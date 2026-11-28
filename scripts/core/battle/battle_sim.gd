@@ -47,6 +47,10 @@ var k_regen: PackedFloat32Array = []     # hp per second
 var k_axe: PackedByteArray = []          # throws axes (for the impact effect)
 var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
 var k_structure: PackedByteArray = []    # a building (the gate): never moves or fights, not counted as a soldier
+var k_raise: PackedInt32Array = []       # necromancers: the kind they raise from fresh corpses (-1 = none)
+var k_raise_name: PackedStringArray = []
+var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius...
+var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0.4)
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -114,6 +118,10 @@ var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 var terrain: BattleTerrain               # null = an open field
 var gate: int = -1                       # the castle gate (a structure unit) in a siege, -1 = none
+var corpses: PackedInt32Array = []       # units fallen in the last CORPSE_TIME seconds, not raised yet
+var raised: int = 0                      # how many dead were raised this battle
+const CORPSE_TIME := 12.0
+var pr_team: PackedByteArray = []        # the thrower's team (bursting missiles)
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -164,6 +172,13 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_axe.append(1 if d.get("missile", "arrow") == "axe" else 0)
 	k_beam.append(String(d.get("beam", "light")))
 	k_structure.append(1 if d.get("structure", false) else 0)
+	k_raise_name.append(String(d.get("raise", "")))
+	k_raise.append(-1)
+	k_splash.append(float(d.get("splash", 0)))
+	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
+	for n in kind_names.size():   # raise targets may be registered after the raiser
+		if k_raise_name[n] != "":
+			k_raise[n] = kind_names.find(k_raise_name[n])
 	sheets.append(sheet)
 	return kind_names.size() - 1
 
@@ -232,7 +247,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 	for k: int in composition:
 		if int(composition[k]) <= 0:
 			continue
-		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
 		lines[line].append(k)
 	var ids: PackedInt32Array = []
 	var cy := zone.get_center().y
@@ -512,6 +527,9 @@ func _update_units() -> void:
 		if k_regen[k] > 0.0:
 			hp[i] = minf(hp[i] + k_regen[k] * TICK, k_hp[k] * hp_mult[team[i]])
 		cd[i] -= TICK
+		if k_raise[k] >= 0 and st[i] != STATE_ATTACK:
+			_update_raiser(i, centroid[team[i]], phase)
+			continue
 		if k_heal[k] > 0.0 and st[i] != STATE_ATTACK:
 			_update_healer(i, centroid[team[i]], phase)
 			continue
@@ -520,7 +538,10 @@ func _update_units() -> void:
 			if hd[i] == 0 and at[i] >= k_hit_time[k]:
 				hd[i] = 1
 				var j := tg[i]
-				if j >= 0 and alive[j] == 1:
+				if k_raise[k] >= 0:
+					if j >= 0:
+						_raise(i, j)   # the target is a corpse
+				elif j >= 0 and alive[j] == 1:
 					if k_heal[k] > 0.0:
 						if team[j] == team[i]:
 							hp[j] = minf(hp[j] + k_heal[k], k_hp[kind[j]] * hp_mult[team[j]])
@@ -773,6 +794,75 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	moving[i] = 1
 
 
+## Necromancers walk to the nearest fresh corpse in reach and raise it (the "attack" clip, event `cast`);
+## with no corpse around they stay with their army.
+func _update_raiser(i: int, home: Vector2, phase: int) -> void:
+	var k := kind[i]
+	var j := target[i]
+	if j < 0 or alive[j] == 1 or not corpses.has(j) or (i % RETARGET_EVERY) == phase:
+		j = _nearest_corpse(Vector2(px[i], py[i]), k_range[k] * 2.5)
+		target[i] = j
+	var here := Vector2(px[i], py[i])
+	var goal := home
+	if j >= 0:
+		goal = Vector2(px[j], py[j])
+		facing_left[i] = 1 if goal.x < here.x else 0
+		if here.distance_to(goal) <= k_range[k]:
+			moving[i] = 0
+			if cooldown[i] <= 0.0:
+				state[i] = STATE_ATTACK
+				anim_t[i] = 0.0
+				hit_done[i] = 0
+				cooldown[i] = k_cd[k] * rng.randf_range(0.9, 1.15)
+			return
+	var d := goal.distance_to(here)
+	if d < 40.0:
+		moving[i] = 0
+		return
+	var stepv := (goal - here) / d * minf(k_speed[k] * TICK, d)
+	if terrain != null and k_fly[k] == 0:
+		var routed := terrain.route(here, goal)
+		var dr := routed.distance_to(here)
+		stepv = _avoid_obstacles(i, (routed - here) / maxf(dr, 0.001) * minf(k_speed[k] * TICK * _ground_speed(i), dr))
+	px[i] += stepv.x
+	py[i] += stepv.y
+	facing_left[i] = 1 if stepv.x < 0.0 else 0
+	moving[i] = 1
+
+
+## The nearest corpse (fallen in the last CORPSE_TIME seconds, not raised yet) within `max_dist`, or -1.
+## Old corpses are dropped from the list on the way.
+func _nearest_corpse(from: Vector2, max_dist: float) -> int:
+	var best := -1
+	var best_d := max_dist * max_dist
+	var n := 0
+	while n < corpses.size():
+		var c := corpses[n]
+		if death_t[c] > CORPSE_TIME:
+			corpses.remove_at(n)
+			continue
+		var d := from.distance_squared_to(Vector2(px[c], py[c]))
+		if d < best_d:
+			best_d = d
+			best = c
+		n += 1
+	return best
+
+
+## The necromancer's spell goes off: the corpse rises as a new soldier of its side.
+func _raise(i: int, corpse: int) -> void:
+	var at := corpses.find(corpse)
+	if at < 0 or alive[corpse] == 1:
+		return
+	corpses.remove_at(at)
+	var u := add_unit(k_raise[kind[i]], team[i], px[corpse], py[corpse])
+	facing_left[u] = facing_left[i]
+	raised += 1
+	fx_events.append({"spell": &"beam", "from": Vector2(px[i], py[i] - 30.0), "to": Vector2(px[corpse], py[corpse] - 10.0),
+			"kind": k_beam[kind[i]]})
+	fx_events.append({"spell": &"raise", "pos": Vector2(px[corpse], py[corpse])})
+
+
 ## The ally (not `i`) with the lowest share of health under 90 % within `max_dist`, or -1.
 func _most_wounded_ally(i: int, max_dist: float) -> int:
 	var t := team[i]
@@ -925,6 +1015,8 @@ func _damage(i: int, amount: float) -> void:
 	if hp[i] <= 0.0:
 		alive[i] = 0
 		death_t[i] = 0.0
+		if k_structure[kind[i]] == 0 and k_fly[kind[i]] == 0:
+			corpses.append(i)
 		if k_structure[kind[i]] == 1:
 			if i == gate and terrain != null:
 				terrain.open_gate()
@@ -949,6 +1041,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to))
 	pr_target.append(to)
 	pr_kind.append(kind[from])
+	pr_team.append(team[from])
 	proj_count += 1
 
 
@@ -971,8 +1064,13 @@ func _update_projectiles() -> void:
 				if dx * dx + dy * dy <= r * r and not cover:
 					_damage(j, pr_dmg[i])
 					hit = true
+			var burst := k_splash[pr_kind[i]]
+			if burst > 0.0:   # a bursting bolt: every enemy around the point of impact (grid of this tick)
+				for u in _units_in_radius(Vector2(pr_ex[i], pr_ey[i]), burst):
+					if team[u] != pr_team[i] and u != j:
+						_damage(u, pr_dmg[i] * k_splash_dmg[pr_kind[i]])
 			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),
-					"hit": hit, "axe": k_axe[pr_kind[i]] == 1})
+					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst})
 			_remove_projectile(i)
 			continue
 		i += 1
@@ -997,6 +1095,8 @@ func _remove_projectile(i: int) -> void:
 	pr_target[i] = pr_target[last]
 	pr_target.resize(last)
 	pr_kind[i] = pr_kind[last]
+	pr_team[i] = pr_team[last]
+	pr_team.resize(last)
 	pr_kind.resize(last)
 	proj_count = last
 

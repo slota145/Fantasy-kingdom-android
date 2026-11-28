@@ -129,6 +129,13 @@ w rozstrzyganiu automatycznym). Bitwa testowa: 30% szans na oblężenie (wróg z
 Pojedynki (ta sama armia, normalny vs normalny, 30 bitew, atakujący A): bez murów 15/30, mury poz. 1 — 7/30,
 poz. 3 — 6/30 (bitwa ~220 s; stąd brama 2000 zamiast 2500).
 
+## Pociski niewidoczne — naprawione (build 17)
+
+Bufory MultiMesh są wgrywane „na surowo” (`multimesh_set_buffer`), więc granice, z którymi Godot odcina obiekty
+poza ekranem, zostawały te z pierwszego wgrania — strzały wystrzelone później w innym miejscu były odcinane.
+Teraz wszystkie MultiMeshe bitwy mają `custom_aabb` = całe pole. Kontur drużyny: shader jednostek rysuje 1 px obrys
+(niebieski / czerwony) wokół żołnierzy; propy i brama bez obrysu (`COLOR.g < 0`).
+
 ## Optymalizacje zrobione
 
 | Zmiana | Efekt |

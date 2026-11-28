@@ -1,0 +1,290 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant death knight, the undead (Necropolis) heavy cavalry: a dark knight on a skeletal horse.
+# upgrade idea: death lord: a taller crowned horned helm, a tattered plum cape streaming behind, green runes along the lance and green ghost-fire burning in the horse's ribcage
+# Only `se` is rendered (the game flips it for left/right) and there is no walk: the game hops the sprite.
+# BIG unit: frame 96 with the project's camera.scale (physically bigger, not zoomed); built like cavalry_battle.
+name: death_knight_battle
+extends: ../knight/knight.yaml
+size: 96
+directions: [se]
+camera: {center: [0.24, 1.63, 0]}   # 1.5 px left of the cavalry: room for the flame tail when it rears
+shadow: {rx: 24, ry: 9, alpha: 120}
+
+brief:
+  summary: an undead knight of the Necropolis - rusty dark-iron armour over a plum tabard, a closed horned helm with a glowing green eye slit, a dark iron heater shield and a long iron lance with a plum pennon, riding a skeletal horse of aged ivory bone whose mane and tail are green ghost-flames
+  head: the knight's round helm with the visor closed, a T-shaped eye slit glowing ghost-green, a rusty trim and two ivory horns curving out and forward from the dome; no hair, no face (the visor hides it). The horse's head is a bare ivory skull - a tapered muzzle, two short ears, a dark socket with a green spark
+  must_keep: [skeletal ivory horse with rib bands, green ghost-flame mane and tail, horned helm with green eye slit, dark iron armour, lance]
+  simplify: [no reins, bridle or stirrups, ribs as 3-4 painted dark bands on a solid barrel (not open bones), legs as plain bone cones with knobbed joints, flames as tapered tubes, no cape (it would hide the horse's rump)]
+  decisions: copied from cavalry_battle (same rig, frame, camera and attack timing); the horse is the cavalry's body re-materialled in bone with painted rib gaps and a bony skull head; the caparison becomes a short tattered plum saddle cloth so the ribcage reads; armour is a rusty dark-iron spec ramp, the tabard and pennon plum, no royal blue anywhere (the team recolour never touches it); the green ghost ramp is emissive for the eye slit, the horse's eyes and the flames
+
+remove: [animations.walk, use.sword, use.cape, use.hair]
+
+ramps:   # this asset only: bright, violet shadows, never black
+  iron:   ["#1c1430", "#33284a", "#4e4262", "#6e5f7c", "#978598", "#c8b4b8"]   # rusty dark iron, violet shadows
+  rust:   ["#2a1428", "#5a2a2e", "#8a4430", "#b86a3a", "#d89458"]              # rusty trim (instead of gold)
+  plum:   ["#1a1028", "#2e183e", "#482656", "#623872", "#80528e", "#a272ac"]   # dark desaturated plum (hue ~0.82)
+  bone:   ["#3a2438", "#6e5260", "#a8927e", "#d2c0a0", "#f0e6c8"]              # aged ivory, warm
+  hollow: ["#120a1e", "#1e1230", "#2a1a3e", "#382450", "#46305e"]                                 # the dark between the ribs
+  ghost:  ["#173a34", "#1f7a52", "#3cc46e", "#7dff9a", "#c4ffd2", "#f0fff4"]   # the undead's green glow
+  vink:   ["#1e1028", "#2e1a3a"]                                              # violet ink (not the blue band)
+  dwood:  ["#1e1228", "#3a2230", "#583438", "#7a4c44", "#9a6a54", "#b88a68"]            # dark lance wood
+
+materials:
+  steel: {ramp: iron, finish: metal}       # the knight's armour, helm and shield become rusty dark iron
+  cloth: {ramp: plum, finish: matte}       # the tabard skirt
+  gold: {ramp: rust, finish: metal}        # the helm trim
+  wood: {ramp: dwood, finish: matte}       # the lance shaft and the shield's wooden face
+  leather: {ramp: plum, bands: [0, 2]}     # boots and the cantle
+  skin: {ramp: iron, finish: metal}        # gauntleted hands (the face is behind the visor)
+  ink: {ramp: vink, emissive: true, band: 0, outline: false}
+  slit: {ramp: ghost, emissive: true, band: 3, outline: false, glow: {color: "#7dff9a", mix: 0.45, radius: 1}}
+  bone: {ramp: bone, finish: soft}
+  hollow: {ramp: hollow, finish: matte}
+  plum: {ramp: plum, finish: matte}
+  flame: {ramp: ghost, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  flame_core: {ramp: ghost, emissive: true, band: 4}
+  eye: {ramp: ghost, emissive: true, band: 4, outline: false}
+  hoof: {ramp: iron, finish: metal}
+
+use:
+  - {kit: helmet, at: head, with: {visor: true, nasal: false, crest: 0, trim: true, brow: 0.27, opening: 0.3}}
+
+channels:
+  rear: 0                  # horse rearing (radians, the front rises about the hind hooves)
+  hbob: 0                  # horse body bob (world units)
+  hnod: 0                  # neck pitch (+ lowers the head)
+  hhead: 0                 # head pitch at the poll
+  tail: 0                  # tail swish (radians about the vertical)
+  flick: 0                 # ghost-flame flicker (-1..1: the flame tips sway and stretch)
+  fhoof_L: [0.2, 0.1, 0.6]     # front hoof target, in the horse frame
+  hhoof_L: [0.24, 0.12, -0.7]    # hind hoof target, on the ground (root frame)
+  foot_L: [0.54, 1.12, 0.22]   # rider's foot, in the horse frame (hanging at the flank)
+  hand_L: [0.16, 0.22, 0.34]   # rein hand
+  hand_R: [0.30, 0.20, 0.18]   # lance hand
+  lance_pitch: -0.75           # lance elevation about the grip (negative: the point rises)
+  lance_yaw: -0.45            # lance turned out from the horse's neck
+
+bones:
+  horse_pivot: {parent: root, pos: [0, 0, -0.7], rot: "[-rear, 0, 0]"}
+  horse:       {parent: horse_pivot, pos: "[0, hbob, 0.7]"}   # unscaled: the rider hangs from it
+  hb:          {parent: horse, scale: 1.2}                     # the horse's own frame: a big charger
+  hneck:       {parent: hb, pos: [0, 1.18, 0.62], rot: "[hnod, 0, 0]"}
+  hhead:       {parent: hneck, pos: [0, 0.48, 0.26], rot: "[hhead, 0, 0]"}
+  htail:       {parent: hb, pos: [0, 1.22, -0.78], rot: "[0, tail, 0]"}
+  fshoulder_L: {parent: hb, pos: [0.17, 1.0, 0.56]}
+  hhip_L:      {parent: hb, pos: [0.17, 1.02, -0.56]}
+  saddle:      {parent: horse, pos: [0, 1.82, -0.07]}
+  # the knight rides: its pelvis on the saddle, its legs in the horse's frame
+  torso_rot:   {parent: saddle, pos: "[0, bob, 0]"}
+  hip_L:       {parent: pelvis, pos: [0.2, -0.02, 0.0]}
+  legyaw:      {parent: horse}
+  footyaw:     {parent: horse}
+  lance:       {parent: torso_rot, pos: "hand_R*[-1, 1, 1]", rot: "[lance_pitch, -lance_yaw, 0]"}   # the grip in the right fist, the shaft along +z
+
+ik:
+  leg_L: {space: horse, target: "foot_L", pole: [1.0, 0, 0.7]}
+  fleg_L: {start: fshoulder_L, space: hb, target: fhoof_L, lengths: [0.6, 0.55],
+           pole: [0, 0, 1], pole_space: hb, joint: fknee_L, end: fankle_L}
+  hleg_L: {start: hhip_L, space: root, target: hhoof_L, lengths: [0.62, 0.55],
+           pole: [0, 0, -1], pole_space: hb, joint: hknee_L, end: hankle_L}
+
+parts:
+  leg_L: {material: steel}     # armoured legs
+  helmet_horn_L:    # ivory horns curving out from the dome, then forward and up
+    material: bone
+    space: head
+    prims:
+      - tube: {pts: [[0.15, 0.3, -0.04], [0.33, 0.33, -0.04], [0.38, 0.47, -0.02], [0.33, 0.58, 0.03]], r: [0.06, 0.012]}
+  horse_hollow:     # the dark inside of the ribcage, seen between the ribs
+    material: hollow
+    space: hb
+    prims:
+      - ellipsoid: {c: [0, 1.0, 0.02], r: [0.21, 0.22, 0.44]}
+  horse_ribs:       # ivory rib hoops around the barrel
+    material: bone
+    space: hb
+    blend: 0.02
+    prims:
+      - torus: {c: [0, 1.0, -0.3], R: 0.21, r: 0.04, rot: [1.5708, 0, 0]}
+      - torus: {c: [0, 1.0, -0.14], R: 0.245, r: 0.042, rot: [1.5708, 0, 0]}
+      - torus: {c: [0, 1.0, 0.02], R: 0.26, r: 0.042, rot: [1.5708, 0, 0]}
+      - torus: {c: [0, 1.0, 0.18], R: 0.25, r: 0.042, rot: [1.5708, 0, 0]}
+      - torus: {c: [0, 1.02, 0.33], R: 0.22, r: 0.04, rot: [1.5708, 0, 0]}
+  horse_spine:      # chest and rump bones joined by the spine along the back
+    material: bone
+    space: hb
+    blend: 0.1
+    prims:
+      - ellipsoid: {c: [0, 1.08, 0.46], r: [0.17, 0.24, 0.2]}    # chest
+      - ellipsoid: {c: [0, 1.1, -0.46], r: [0.25, 0.22, 0.26]}   # pelvis
+      - cylinder: {a: [0, 1.25, -0.5], b: [0, 1.25, 0.5], r: 0.07, round: 0.03}
+  horse_neck:       # the neck vertebrae: a thinner cone with a knobbed ridge
+    material: bone
+    space: hneck
+    blend: 0.05
+    prims:
+      - cone: {a: [0, -0.02, -0.04], b: [0, 0.46, 0.24], r: [0.15, 0.09]}
+  horse_head:       # a bare skull: cranium and a long tapered muzzle
+    material: bone
+    space: hhead
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.02, 0.02], r: [0.12, 0.11, 0.13]}
+      - cone: {a: [0, 0.0, 0.04], b: [0, -0.2, 0.32], r: [0.1, 0.06]}
+  horse_ear_L:
+    material: bone
+    space: hhead
+    prims:
+      - cone: {a: [0.06, 0.08, -0.04], b: [0.08, 0.2, -0.07], r: [0.035, 0.01]}
+  horse_socket_L:   # a dark eye socket...
+    material: ink
+    space: hhead
+    prims:
+      - sphere: {c: [0.085, 0.045, 0.1], r: 0.05}
+  horse_eye:        # ...with a green spark in it (near side only: the far one would poke out of the outline in se)
+    material: eye
+    space: hhead
+    priority: 3
+    prims:
+      - sphere: {c: [-0.112, 0.05, 0.13], r: 0.03}
+  horse_mane:       # green ghost-flames licking up and back along the neck
+    material: flame
+    space: hneck
+    blend: 0.04
+    prims:
+      - tube: {pts: [[0, 0.5, 0.16], "[0, 0.66 + 0.04*flick, 0.04]", "[0, 0.72 + 0.05*flick, -0.12 - 0.03*flick]"], r: [0.07, 0.012]}
+      - tube: {pts: [[0, 0.3, 0.0], "[0, 0.48 - 0.03*flick, -0.12]", "[0, 0.52 - 0.04*flick, -0.3 + 0.03*flick]"], r: [0.075, 0.012]}
+      - tube: {pts: [[0, 0.08, -0.14], "[0, 0.24 + 0.03*flick, -0.3]", "[0, 0.26 + 0.04*flick, -0.46 - 0.03*flick]"], r: [0.07, 0.012]}
+  horse_mane_core:  # the hot heart of the flames along the neck
+    material: flame_core
+    space: hneck
+    prims:
+      - tube: {pts: [[0, 0.5, 0.13], [0, 0.32, -0.02], [0, 0.08, -0.15]], r: [0.04, 0.045]}
+  horse_tail:       # a long ghost-flame tail streaming back
+    material: flame
+    space: htail
+    blend: 0.04
+    prims:
+      - tube: {pts: [[0, 0, 0.05], "[0, 0.1, -0.2]", "[0, 0.04 + 0.06*flick, -0.38]", "[0, 0.14 - 0.05*flick, -0.56]"], r: [0.08, 0.012]}
+      - tube: {pts: [[0, -0.02, -0.08], "[0, -0.2, -0.24]", "[0, -0.32 - 0.04*flick, -0.4]"], r: [0.06, 0.012]}
+  fleg_L:           # bone legs: thin shafts, knobbed knees
+    material: bone
+    blend: 0.04
+    prims:
+      - cone: {a: "@fshoulder_L", b: "@fknee_L", r: [0.1, 0.055]}
+      - sphere: {c: "@fknee_L", r: 0.07}
+      - cone: {a: "@fknee_L", b: "@fankle_L", r: [0.05, 0.045]}
+  hleg_L:
+    material: bone
+    blend: 0.04
+    prims:
+      - cone: {a: "@hhip_L", b: "@hknee_L", r: [0.12, 0.06]}
+      - sphere: {c: "@hknee_L", r: 0.07}
+      - cone: {a: "@hknee_L", b: "@hankle_L", r: [0.05, 0.045]}
+  fhoof_L:
+    material: hoof
+    space: fankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.12], r: 0.075, round: 0.02}
+  hhoof_L:
+    material: hoof
+    space: hankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.12], r: 0.075, round: 0.02}
+  saddlecloth:      # a short tattered plum cloth over the back, under the rider; the ribs show below it
+    material: plum
+    space: hb
+    prims:
+      - ellipsoid: {c: [0, 1.04, -0.12], r: [0.32, 0.32, 0.4], shell: 0.04}
+    cut:
+      - plane: {n: [0, -1, 0], at: -1.04}
+      - plane: {n: [0, 0, 1], at: 0.2}
+      - plane: {n: [0, 0, -1], at: 0.46}
+      - box: {c: [0.3, 1.0, -0.3], half: [0.2, 0.05, 0.05], rot: [0, 0, 0.4]}    # ragged notches in the hem
+      - box: {c: [0.3, 1.0, 0.0], half: [0.2, 0.06, 0.045], rot: [0, 0, 0.4]}
+      - box: {c: [-0.3, 1.0, -0.15], half: [0.2, 0.05, 0.05], rot: [0, 0, -0.4]}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [1.24], width: 0.04}
+  lance_shaft:
+    material: wood
+    space: lance
+    priority: 2
+    prims:
+      - cylinder: {a: [0, 0, -0.55], b: [0, 0, 1.55], r: 0.032}
+  lance_head:       # a long barbed iron point
+    material: steel
+    space: lance
+    priority: 2
+    prims:
+      - cone: {a: [0, 0, 1.48], b: [0, 0, 1.9], r: [0.075, 0.008]}
+  lance_vamplate:   # the cone guard in front of the fist
+    material: steel
+    space: lance
+    prims:
+      - cone: {a: [0, 0, 0.07], b: [0, 0, 0.3], r: [0.1, 0.035]}
+  lance_pennon:     # a ragged plum pennon under the point
+    material: plum
+    space: lance
+    priority: 2
+    min_cover: 1
+    prims:
+      - tri: {a: [0, 0.0, 1.46], b: [0, 0.0, 1.12], c: [0, -0.24, 1.08], th: 0.02}
+  cantle:           # the back of the saddle behind the rider
+    material: leather
+    space: saddle
+    prims:
+      - extrude: {c: [0, -0.04, -0.2], rot: [-0.3, 0, 0], depth: 0.06, round: 0.02, profile: {rect: [0.17, 0.07], round: 0.04}}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.02*sin(p)"
+      hbob: "0.02*sin(p - 0.4)"
+      squash: "1 + 0.012*sin(p)"
+      hnod: "0.06*sin(p - 1.0)"
+      tail: "0.25*sin(p - 1.6)"
+      flick: "sin(2*p)"
+      head_pitch: "-0.03*sin(p - 0.5)"
+      hand_L: "[0.16, 0.22 + 0.015*sin(p - 0.6), 0.34]"
+      hand_R: "[0.30, 0.20 + 0.015*sin(p - 0.6), 0.18]"
+      coat: 0
+  attack:           # the horse half-rears while the rider draws the lance back, then lands and drives the couched lance home
+    loop: false
+    keys:
+      - {ms: 80, set: {rear: 0.06, hnod: -0.1, lance_pitch: -0.85, hand_R: [0.30, 0.24, 0.12], tail: 0.1, flick: 0.5}}
+      - {ms: 150, set: {rear: 0.17, hnod: -0.28, hhead: 0.1, tail: 0.35, lean: -0.08, twist: -0.1, head_pitch: -0.05, flick: 1,
+                        hand_R: [0.34, 0.29, -0.10], lance_pitch: -0.62, lance_yaw: -0.6,
+                        fhoof_L: [0.2, 0.45, 0.78], hhoof_L: [0.24, 0.12, -0.62]}}
+      - {ms: 130, set: {rear: 0.24, hnod: -0.34, hhead: 0.14, tail: 0.5, lean: -0.1, twist: -0.14, head_pitch: -0.06, squash: 0.97, flick: 0.3,
+                                       hand_R: [0.36, 0.30, -0.18], lance_pitch: -0.5, lance_yaw: -0.62,
+                                       fhoof_L: [0.2, 0.6, 0.76], hhoof_L: [0.24, 0.12, -0.6]}}
+      - {ms: 60, set: {root: [0, 0, 0.1], rear: 0.08, hnod: 0.05, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03, flick: -0.6,
+                       hand_R: [0.22, 0.30, 0.34], lance_pitch: -0.15, lance_yaw: -0.25,
+                       fhoof_L: [0.2, 0.3, 0.9]}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.12], rear: 0, hnod: 0.12, hhead: -0.05, tail: 0.1, lean: 0.26, twist: 0.25, squash: 1.02, flick: -1,
+                                   hand_R: [0.16, 0.30, 0.52], lance_pitch: 0.14, lance_yaw: -0.1,
+                                   fhoof_L: [0.2, 0.1, 0.72]}}
+      - {ms: 110, set: {root: [0, 0, 0.11], hnod: 0.08, tail: -0.15, lean: 0.2, twist: 0.2, flick: -0.4,
+                        hand_R: [0.18, 0.28, 0.46], lance_pitch: 0.06, lance_yaw: -0.14}}
+      - {ms: 120, set: {root: [0, 0, 0.08], hnod: 0.02, tail: -0.2, lean: 0.08, twist: 0.08, flick: 0.4,
+                        hand_R: [0.26, 0.22, 0.28], lance_pitch: -0.45, lance_yaw: -0.38}}
+      - {ms: 100, set: {root: [0, 0, 0.02], tail: -0.05, flick: 0, hand_R: [0.29, 0.21, 0.2], lance_pitch: -0.68, lance_yaw: -0.43}}
+
+sockets:
+  lance_tip: {bone: lance, offset: [0, 0, 1.8]}   # where the thrust lands
+
+timing: {attack: {hit: 420ms, total: 840ms}}
+
+review:
+  keep:
+    skeletal_horse: {materials: [bone], min_px: 200}
+    rib_bands: {parts: [horse_ribs], min_px: 20}
+    hollow_ribcage: {parts: [horse_hollow], min_px: 6}
+    ghost_flames: {parts: [horse_mane, horse_mane_core, horse_tail], min_px: 20}
+    horned_helm: {parts: [helmet_horn_L, helmet_horn_R], min_px: 6}
+    eye_slit: {materials: [slit], min_px: 2}
+    lance: {parts: [lance_shaft, lance_head], min_px: 12}

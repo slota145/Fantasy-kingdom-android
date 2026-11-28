@@ -8,6 +8,9 @@ uniform float columns = 8.0;
 uniform float interp = 1.0;                  // 0 = previous tick, 1 = current tick
 uniform float hop_height = 4.0;
 uniform float hop_speed = 11.0;
+uniform vec2 texel = vec2(0.001, 0.0002);    // one atlas pixel in UV (for the team outline)
+uniform vec4 team0_outline : source_color = vec4(0.35, 0.6, 1.0, 0.7);
+uniform vec4 team1_outline : source_color = vec4(1.0, 0.3, 0.3, 0.7);
 
 varying vec4 v_data;
 
@@ -61,5 +64,14 @@ void fragment() {
 		}
 	}
 	rgb = mix(rgb, vec3(1.0), v_data.b * 0.8);
-	COLOR = vec4(rgb, t.a * v_data.a);
+	vec4 outc = vec4(rgb, t.a);
+	// a thin team-coloured outline around soldiers (props and the gate have no team: COLOR.g < 0 marks them)
+	if (t.a < 0.5 && v_data.g >= 0.0) {
+		float n = texture(atlas, UV + vec2(texel.x, 0.0)).a + texture(atlas, UV - vec2(texel.x, 0.0)).a
+				+ texture(atlas, UV + vec2(0.0, texel.y)).a + texture(atlas, UV - vec2(0.0, texel.y)).a;
+		if (n > 0.5) {
+			outc = v_data.r > 0.5 ? team1_outline : team0_outline;
+		}
+	}
+	COLOR = vec4(outc.rgb, outc.a * v_data.a);
 }

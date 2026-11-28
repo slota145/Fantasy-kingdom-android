@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level.",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep.",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -431,6 +431,211 @@
     "walls"
    ],
    "level": 1
+  }
+ },
+ "skeleton": {
+  "name_key": "UNIT_SKELETON",
+  "plural_key": "UNIT_SKELETON_PLURAL",
+  "sheet": "res://assets/spritekiln/skeleton_battle/skeleton_battle",
+  "race": "undead",
+  "hp": 40,
+  "damage": 6,
+  "armor": 1,
+  "range": 6,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 3
+  },
+  "upkeep": {
+   "gold": 0.08
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
+  }
+ },
+ "skeleton_archer": {
+  "name_key": "UNIT_SKELETON_ARCHER",
+  "plural_key": "UNIT_SKELETON_ARCHER_PLURAL",
+  "sheet": "res://assets/spritekiln/skeleton_archer_battle/skeleton_archer_battle",
+  "race": "undead",
+  "hp": 50,
+  "damage": 8,
+  "armor": 1,
+  "range": 250,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "arrow",
+  "cost": {
+   "gold": 7,
+   "wood": 2
+  },
+  "upkeep": {
+   "gold": 0.22
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "zombie": {
+  "name_key": "UNIT_ZOMBIE",
+  "plural_key": "UNIT_ZOMBIE_PLURAL",
+  "sheet": "res://assets/spritekiln/zombie_battle/zombie_battle",
+  "race": "undead",
+  "hp": 150,
+  "damage": 13,
+  "armor": 2,
+  "range": 6,
+  "radius": 12,
+  "speed": 30,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "regen": 1.0,
+  "cost": {
+   "gold": 8
+  },
+  "upkeep": {
+   "gold": 0.25
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "death_knight": {
+  "name_key": "UNIT_DEATH_KNIGHT",
+  "plural_key": "UNIT_DEATH_KNIGHT_PLURAL",
+  "sheet": "res://assets/spritekiln/death_knight_battle/death_knight_battle",
+  "race": "undead",
+  "hp": 190,
+  "damage": 20,
+  "armor": 6,
+  "range": 10,
+  "radius": 17,
+  "speed": 76,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "charge": 2.4,
+  "cost": {
+   "gold": 25,
+   "mana": 1
+  },
+  "upkeep": {
+   "gold": 0.7
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  }
+ },
+ "necromancer": {
+  "name_key": "UNIT_NECROMANCER",
+  "plural_key": "UNIT_NECROMANCER_PLURAL",
+  "sheet": "res://assets/spritekiln/necromancer_battle/necromancer_battle",
+  "race": "undead",
+  "hp": 50,
+  "damage": 0,
+  "armor": 0,
+  "range": 150,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 7.0,
+  "hit_event": "cast",
+  "raise": "skeleton",
+  "raise_value": 14,
+  "power": 1.4,
+  "beam": "death",
+  "cost": {
+   "gold": 16,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.4,
+   "mana": 0.05
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  }
+ },
+ "lich": {
+  "name_key": "UNIT_LICH",
+  "plural_key": "UNIT_LICH_PLURAL",
+  "sheet": "res://assets/spritekiln/lich_battle/lich_battle",
+  "race": "undead",
+  "hp": 160,
+  "damage": 14.0,
+  "armor": 2,
+  "range": 220,
+  "radius": 12,
+  "speed": 50,
+  "cooldown": 2.5,
+  "hit_event": "release",
+  "fly": true,
+  "projectile": true,
+  "projectile_speed": 260,
+  "missile": "orb",
+  "splash": 30.0,
+  "cost": {
+   "gold": 38,
+   "mana": 6
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "mana": 0.1
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 2
+  },
+  "splash_damage": 0.3
+ },
+ "bone_dragon": {
+  "name_key": "UNIT_BONE_DRAGON",
+  "plural_key": "UNIT_BONE_DRAGON_PLURAL",
+  "sheet": "res://assets/spritekiln/bone_dragon_battle/bone_dragon_battle",
+  "race": "undead",
+  "hp": 380,
+  "damage": 36,
+  "armor": 5,
+  "range": 12,
+  "radius": 20,
+  "speed": 72,
+  "cooldown": 1.4,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 1.6,
+  "cost": {
+   "gold": 65,
+   "mana": 12
+  },
+  "upkeep": {
+   "gold": 1.1,
+   "mana": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3
   }
  }
 }

@@ -59,7 +59,23 @@
  },
  "undead": {
   "name_key": "RACE_UNDEAD",
-  "enabled": false,
-  "color": "#7a4fb0"
+  "enabled": true,
+  "color": "#7a4fb0",
+  "units": [
+   "skeleton",
+   "skeleton_archer",
+   "zombie",
+   "death_knight",
+   "necromancer",
+   "lich",
+   "bone_dragon"
+  ],
+  "start_army": {
+   "skeleton": 24,
+   "skeleton_archer": 10,
+   "zombie": 10
+  },
+  "faction_key": "FACTION_NECROPOLIS",
+  "marker_unit": "skeleton"
  }
 }

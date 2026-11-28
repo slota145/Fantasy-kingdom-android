@@ -166,7 +166,7 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 6] = 0.0
 		b[p + 7] = py[i] + kind_offset_y[k]
 		b[p + 8] = float(sim.team[i])
-		b[p + 9] = float((i * 37) % 100) / 100.0
+		b[p + 9] = float((i * 37) % 100) / 100.0 if sim.k_structure[k] == 0 else -1.0
 		b[p + 10] = clampf(sim.flash_t[i] * 8.0, 0.0, 1.0)
 		b[p + 11] = alpha
 		b[p + 12] = ox[i] - px[i]
@@ -187,7 +187,7 @@ func _write_prop(b: PackedFloat32Array, p: int, q: int) -> void:
 	b[p + 6] = 0.0
 	b[p + 7] = prop_y[q]
 	b[p + 8] = 0.0
-	b[p + 9] = 0.0
+	b[p + 9] = -1.0   # no team outline
 	b[p + 10] = 0.0
 	b[p + 11] = 1.0
 	b[p + 12] = 0.0
@@ -215,7 +215,8 @@ func _build_arrows(sim: BattleSim) -> void:
 		var dir := (ahead - cur).normalized()
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
-		var axe := kind_axe.size() > sim.pr_kind[i] and kind_axe[sim.pr_kind[i]] == 1
+		var look := kind_axe[sim.pr_kind[i]] if kind_axe.size() > sim.pr_kind[i] else 0   # 0 arrow, 1 axe, 3 orb
+		var axe := look == 1
 		if axe:
 			dir = dir.rotated(sim.pr_t[i] * 18.0)   # it spins
 		var p := i * FLOATS
@@ -233,7 +234,7 @@ func _build_arrows(sim: BattleSim) -> void:
 		b[p + 11] = 1.0
 		b[p + 12] = prv.x - cur.x
 		b[p + 13] = prv.y - cur.y
-		b[p + 14] = 1.0 if axe else 0.0
+		b[p + 14] = float(look)
 		b[p + 15] = 0.0
 		# its shadow: where it is above the ground (no arc), smaller and fainter the higher it flies
 		var u := clampf(sim.pr_t[i] / sim.pr_dur[i], 0.0, 1.0)
