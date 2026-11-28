@@ -1,8 +1,8 @@
 {
- "build": 20,
+ "build": 21,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowa rasa: Demony (Otchłań)! Chochliki, miotacze ognia (podpalają), rogaci wojownicy, sukkuby (oczarowują wrogów, którzy na chwilę walczą dla ciebie), ogary piekielne, kamienne gargulce i władcy otchłani, których ciosy palą wszystko wokół. Wyrównany balans pięciu ras.",
-  "en": "New race: the Demons (Abyss)! Imps, fire hurlers (set enemies on fire), horned warriors, succubi (charm enemies to fight for you for a while), hellhounds, stone gargoyles and abyss lords whose blows burn everything around. Balance tuned across all five races."
+  "pl": "Ulepszone jednostki! Rozbuduj koszary, stajnie albo świątynię, a odblokujesz elitarne wersje wszystkich 35 jednostek z nowym wyglądem (paladyni, archanioły, berserkerzy, trolle wojenne, arcylisze, smoki grozy, mistrzowie ostrzy, prastare enty, dwugłowe ogary...). Istniejące oddziały możesz ulepszyć za różnicę ceny. Poprawka: bitwy na telefonach ze słabszą grafiką (za duża tekstura jednostek).",
+  "en": "Unit upgrades! Upgrade barracks, stables or a temple to unlock elite versions of all 35 units with a new look (paladins, archangels, berserkers, war trolls, archliches, dread dragons, blademasters, ancient ents, two-headed hounds...). Upgrade your existing troops for the difference in price. Fix: battles on phones with weaker graphics (the unit texture was too big)."
  }
 }
