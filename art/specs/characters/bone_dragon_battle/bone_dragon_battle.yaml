@@ -1,0 +1,312 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant bone dragon, the biggest unit of the undead (Necropolis): a skeletal dragon with no rider, frame 96
+# at the shared density (0.04), one direction (se, flipped by the game). A flyer: it hovers about 0.6 above the
+# ground (its ground shadow stays on the ground); `idle` is a seamless wing-flap loop the game also plays while it
+# moves. Built like the wyvern rider's wyvern (same bones and channels), but every piece is bone.
+# upgrade idea: dread bone dragon: black-iron plates bolted on the skull and spine, longer curling horns, green ghost-fire streaming from the eyes and the wing tips and a burning green tail spike.
+name: bone_dragon_battle
+kind: character
+size: 96
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.04, center: [-0.15, 1.72, -0.1]}
+shadow: {rx: 22, ry: 7.5, alpha: 110}
+
+brief:
+  summary: a skeletal dragon of the Necropolis - ivory bones, a long beaded neck and tail, an open ribcage with green ghost-fire burning inside, big bone wings with tattered dark plum membranes, a horned dragon skull with dark sockets and green glowing eyes, bony hind legs with claws
+  head: "a long dragon skull: a rounded braincase, a tapering snout, a brow ridge over two dark eye sockets with a green glowing dot each, a separate lower jaw with bone teeth top and bottom (the inner line is the jaw line), two swept-back darker horns and a cheek spike; no flesh, no tongue"
+  must_keep: [bone wings with tattered plum membranes, ribcage with green ghost-fire inside, horned skull with green eyes, long bony neck and tail]
+  simplify: [ribs as hoops cut out of one shell (5 per side), vertebrae as beads of spheres, three wing fingers per wing, no front legs (wings are the arms), claws as three short toes]
+  decisions: "battle variant renders only `se`; UNDEAD race: aged ivory bone (warm, lightest #f0e6c8), darker horn-coloured horns and wing fingers for contrast, dark desaturated plum membranes (hue about 0.85, far from the royal-blue team band), green ghost-fire (#7dff9a) as the only accent - no royal blue anywhere; standalone spec (no humanoid base, no rider); hovering is the `body` bone raised, the root and shadow stay on the ground; the membranes are scalloped deep and torn so they read as rotten; attack is a diving bite: rear up with the wings high and the jaw wide, then pitch down, the neck shoots forward and the jaw snaps shut on `hit`"
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet, never black, never blue
+  bone:     ["#3a2240", "#6a4a58", "#a08870", "#c8b490", "#e2d4ae", "#f0e6c8"]
+  horn:     ["#2a1830", "#4a3040", "#6e5254", "#927866", "#b49c80", "#d2bc98"]
+  membrane: ["#1a0c22", "#30163a", "#48224e", "#603062", "#784276", "#90588a"]
+  socket:   ["#1a0e24", "#2a1838"]
+  glow:     ["#0e3a2a", "#1f7a4a", "#3ac46a", "#7dff9a", "#c8ffd4", "#f0fff4"]
+
+materials:
+  bone: {ramp: bone, finish: soft}
+  horn: {ramp: horn, finish: soft}
+  membrane: {ramp: membrane, finish: matte, two_sided: true}
+  socket: {ramp: socket, emissive: true, band: 1, outline: false, line: false}
+  eye: {ramp: glow, emissive: true, band: 4, outline: false, glow: {color: "#7dff9a", mix: 0.45, radius: 1}}
+  fire: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  fire_core: {ramp: glow, emissive: true, band: 5}
+
+channels:
+  root: [0, 0, 0]
+  hover: 0          # extra height of the body (world units; the shadow stays on the ground)
+  wpitch: 0         # body pitch (+: nose down, a dive)
+  neck_pitch: 0     # neck lean (+: forward and down)
+  head_pitch: 0     # skull pitch (+: snout down)
+  jaw: 0.3          # lower jaw opening (radians)
+  wing_flap: 0.35   # wing raise at the shoulder (radians, +: up)
+  wing_sweep: 0.15  # wing sweep back at the shoulder (radians)
+  wing_bend: 0      # hand raise relative to the arm (radians): the outer wing lags in the flap
+  hleg: 0.45        # leg swing (+: feet trail back)
+  tail: 0           # tail raise (radians)
+  tail_sway: 0      # tail side to side
+  fire: 0           # ghost-fire flicker (-1..1)
+
+bones:
+  body:      {parent: root, pos: "[0, 1.2 + hover, 0]", rot: "[wpitch, 0, 0]", scale: 1.35}
+  neck:      {parent: body, pos: [0, 0.10, 0.30], rot: "[neck_pitch - 0.5, 0, 0]"}
+  skull:     {parent: neck, pos: [0, 0.66, 0.44], rot: "[head_pitch + 0.5 - wpitch*0.5, 0, 0]", scale: 1.3}
+  jaw:       {parent: skull, pos: [0, -0.04, 0.02], rot: "[jaw, 0, 0]"}
+  wing_L:    {parent: body, pos: [0.20, 0.18, 0.12], rot: "[0.2, wing_sweep, wing_flap]"}
+  wingout_L: {parent: wing_L, pos: [0.62, 0.03, 0.06], rot: "[0, 0.2, wing_bend]"}
+  hleg_L:    {parent: body, pos: [0.15, -0.08, -0.30], rot: "[hleg, 0, 0]"}
+  tail:      {parent: body, pos: [0, 0.10, -0.42], rot: "[tail - 0.45, tail_sway + 0.5, 0]"}
+
+parts:
+  # ---------------- the body ----------------
+  ribcage:          # one ivory shell cut into hoops: ribs from the spine to the breastbone, open front and back
+    material: bone
+    space: body
+    prims:
+      - ellipsoid: {c: [0, 0.0, 0.0], r: [0.22, 0.20, 0.30], shell: 0.045}
+    cut:
+      - plane: {n: [0, 0, 1], at: 0.25}
+      - plane: {n: [0, 0, -1], at: 0.27}
+      - box: {c: [0, 0, 0.16], half: [0.4, 0.4, 0.04]}
+      - box: {c: [0, 0, 0.04], half: [0.4, 0.4, 0.04]}
+      - box: {c: [0, 0, -0.08], half: [0.4, 0.4, 0.04]}
+      - box: {c: [0, 0, -0.20], half: [0.4, 0.4, 0.04]}
+  spine:            # the backbone along the top, from the neck to the tail, with short spikes
+    material: bone
+    space: body
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0, 0.16, 0.34], [0, 0.24, 0.0], [0, 0.17, -0.44]], r: [0.06, 0.05]}
+      - cone: {a: [0, 0.24, 0.18], b: [0, 0.34, 0.12], r: [0.03, 0.006]}
+      - cone: {a: [0, 0.25, 0.02], b: [0, 0.36, -0.04], r: [0.032, 0.006]}
+      - cone: {a: [0, 0.23, -0.14], b: [0, 0.33, -0.20], r: [0.03, 0.006]}
+      - cone: {a: [0, 0.20, -0.30], b: [0, 0.28, -0.36], r: [0.026, 0.006]}
+  sternum:          # the breastbone under the ribs
+    material: bone
+    space: body
+    prims:
+      - ellipsoid: {c: [0, -0.19, 0.0], r: [0.06, 0.035, 0.27]}
+  hips:             # the pelvis at the back of the ribcage
+    material: bone
+    space: body
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.10, -0.38], r: [0.17, 0.07, 0.11]}
+      - ellipsoid: {c: [0, 0.0, -0.36], r: [0.09, 0.12, 0.07]}
+  fire:             # green ghost-fire burning inside the ribs, tongues licking up between them
+    material: fire
+    space: body
+    blend: 0.05
+    floating: true
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.0], r: "[0.19, 0.17 + 0.01*fire, 0.27]"}
+      - cone: {a: [0.06, 0.04, 0.10], b: "[0.07, 0.24 + 0.04*fire, 0.08]", r: [0.06, 0.01]}
+      - cone: {a: [-0.06, 0.04, -0.06], b: "[-0.06, 0.24 - 0.04*fire, -0.08]", r: [0.06, 0.01]}
+  fire_core:
+    material: fire_core
+    space: body
+    floating: true
+    prims:
+      - ellipsoid: {c: [0, -0.04, 0.02], r: [0.08, 0.07, 0.12]}
+
+  # ---------------- the neck and skull ----------------
+  vertebrae:        # the neck as a string of bone beads curving up and forward
+    material: bone
+    space: neck
+    prims:
+      - sphere: {c: [0, -0.02, -0.04], r: 0.085}
+      - sphere: {c: [0, 0.12, 0.0], r: 0.08}
+      - sphere: {c: [0, 0.26, 0.06], r: 0.075}
+      - sphere: {c: [0, 0.39, 0.14], r: 0.07}
+      - sphere: {c: [0, 0.50, 0.24], r: 0.065}
+      - sphere: {c: [0, 0.59, 0.34], r: 0.06}
+  neck_core:        # the thinner cord between the beads (darker, it reads as the gaps)
+    material: horn
+    space: neck
+    prims:
+      - tube: {pts: [[0, -0.04, -0.06], [0, 0.30, 0.06], [0, 0.56, 0.26], [0, 0.68, 0.44]], r: [0.05, 0.04]}
+  braincase:        # a long dragon skull with a tapering snout and a brow ridge
+    material: bone
+    space: skull
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.0], r: [0.12, 0.10, 0.14]}
+      - cone: {a: [0, 0.03, 0.08], b: [0, 0.0, 0.34], r: [0.085, 0.045]}
+      - ellipsoid: {c: [0, 0.08, 0.08], r: [0.11, 0.04, 0.08]}
+    paint:
+      - material: socket          # the eye sockets under the brow, and two nostril holes at the snout
+        prims:
+          - ellipsoid: {c: [0.08, 0.05, 0.10], r: [0.05, 0.04, 0.05]}
+          - ellipsoid: {c: [-0.08, 0.05, 0.10], r: [0.05, 0.04, 0.05]}
+          - sphere: {c: [0.025, 0.04, 0.33], r: 0.018}
+          - sphere: {c: [-0.025, 0.04, 0.33], r: 0.018}
+  eye_L:
+    material: eye
+    space: skull
+    prims:
+      - sphere: {c: [0.098, 0.05, 0.105], r: 0.024}
+  jawbone:          # the lower jaw: its inner line against the skull is the jaw line
+    material: bone
+    space: jaw
+    blend: 0.03
+    prims:
+      - cone: {a: [0, -0.01, -0.02], b: [0, -0.03, 0.29], r: [0.07, 0.03]}
+  mouth:            # the dark inside, seen while the jaw is open
+    material: socket
+    space: skull
+    prims:
+      - ellipsoid: {c: [0, -0.04, 0.17], r: [0.055, 0.03, 0.14]}
+  tooth_L:          # upper teeth, pointing down
+    material: bone
+    space: skull
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.045, -0.02, 0.31], b: [0.045, -0.09, 0.315], r: [0.02, 0.006]}
+      - cone: {a: [0.06, -0.02, 0.21], b: [0.06, -0.08, 0.215], r: [0.018, 0.006]}
+  ltooth_L:         # lower teeth, pointing up
+    material: bone
+    space: jaw
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.04, -0.01, 0.25], b: [0.04, 0.05, 0.245], r: [0.018, 0.006]}
+  horn_L:           # swept-back horns, darker than the skull
+    material: horn
+    space: skull
+    prims:
+      - tube: {pts: [[0.06, 0.10, -0.02], [0.11, 0.19, -0.12], [0.12, 0.23, -0.27]], r: [0.045, 0.012]}
+  cheekspike_L:     # a short spike behind the jaw
+    material: horn
+    space: skull
+    prims:
+      - cone: {a: [0.09, -0.02, -0.04], b: [0.17, -0.06, -0.16], r: [0.03, 0.008]}
+
+  # ---------------- legs and tail ----------------
+  thigh_L:          # bony hind legs hanging while it hovers
+    material: bone
+    space: hleg_L
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.07}
+      - cone: {a: [0, 0, 0], b: [0.03, -0.20, 0.10], r: [0.055, 0.04]}
+      - cone: {a: [0.03, -0.20, 0.10], b: [0.03, -0.36, -0.06], r: [0.04, 0.032]}
+  claw_L:
+    material: horn
+    space: hleg_L
+    blend: 0.02
+    prims:
+      - cone: {a: [0.03, -0.36, -0.06], b: [0.03, -0.43, 0.02], r: [0.035, 0.028]}
+      - cone: {a: [0.03, -0.43, 0.02], b: [0.07, -0.47, 0.10], r: [0.024, 0.008]}
+      - cone: {a: [0.03, -0.43, 0.02], b: [-0.02, -0.48, 0.10], r: [0.024, 0.008]}
+  tailbones:        # the tail as beads getting smaller
+    material: bone
+    space: tail
+    prims:
+      - sphere: {c: [0, 0.0, 0.0], r: 0.075}
+      - sphere: {c: [0, -0.02, -0.13], r: 0.07}
+      - sphere: {c: [0, -0.04, -0.26], r: 0.065}
+      - sphere: {c: [0.01, -0.06, -0.39], r: 0.06}
+      - sphere: {c: [0.03, -0.08, -0.52], r: 0.055}
+      - sphere: {c: [0.04, -0.10, -0.64], r: 0.05}
+      - sphere: {c: [0.03, -0.11, -0.76], r: 0.045}
+      - sphere: {c: [0.0, -0.11, -0.87], r: 0.04}
+      - sphere: {c: [-0.04, -0.10, -0.97], r: 0.035}
+  tail_core:
+    material: horn
+    space: tail
+    prims:
+      - tube: {pts: [[0, 0, 0.04], [0, -0.04, -0.36], [0.06, -0.12, -0.70], [-0.05, -0.10, -1.0]], r: [0.045, 0.02]}
+  tailspike:        # a bone blade at the tip, laid flat so it shows from above
+    material: horn
+    space: tail
+    prims:
+      - extrude: {c: [-0.08, -0.10, -1.08], rot: [1.5708, 0.35, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[0, -0.15], [0.09, 0.0], [0.03, 0.03], [0, 0.07], [-0.03, 0.03], [-0.09, 0.0]]}}
+
+  # --- the wings: bone arms and fingers, tattered plum membranes (inner on the arm, outer on the hand) ---
+  wingarm_L:
+    material: bone
+    space: wing_L
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.07}
+      - tube: {pts: [[-0.04, 0, 0.02], [0.30, 0.04, 0.10], [0.62, 0.03, 0.06]], r: [0.055, 0.04]}
+      - sphere: {c: [0.62, 0.03, 0.06], r: 0.05}
+  wingin_L:
+    material: membrane
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.28, 0.0, -0.12], th: 0.03, scallop: [3, 4], scallop_depth: 0.5,
+                   ring: [[-0.02, 0, 0.04], [0.30, 0.03, 0.09], [0.62, 0.03, 0.05], [0.62, 0, -0.40],
+                          [0.32, 0, -0.42], [0.02, 0, -0.30]]}
+  wingout_L:
+    material: membrane
+    space: wingout_L
+    prims:
+      - membrane: {hub: [0.20, 0.0, -0.18], th: 0.03, scallop: [2, 3, 4], scallop_depth: 0.55,
+                   ring: [[-0.02, 0.0, 0.03], [0.40, 0.02, 0.04], [0.88, 0, -0.08], [0.62, 0, -0.46],
+                          [0.26, 0, -0.56], [0.0, 0, -0.44]]}
+  wingfinger_L:     # the hand's finger bones and a thumb claw at the wrist
+    material: bone
+    space: wingout_L
+    prims:
+      - tube: {pts: [[-0.02, 0.01, 0.03], [0.44, 0.02, 0.04], [0.88, 0, -0.08]], r: [0.042, 0.016]}
+      - tube: {pts: [[0, 0, 0], [0.32, 0.01, -0.22], [0.62, 0, -0.46]], r: [0.032, 0.014]}
+      - tube: {pts: [[0, 0, 0], [0.14, 0.01, -0.28], [0.26, 0, -0.56]], r: [0.032, 0.014]}
+  wingthumb_L:
+    material: horn
+    space: wingout_L
+    prims:
+      - cone: {a: [0.0, 0.03, 0.04], b: [0.06, 0.10, 0.14], r: [0.03, 0.008]}
+
+animations:
+  idle:             # wing-flap loop, played while it hovers and while it moves
+    frames: 6
+    ms: 100
+    channels:
+      wing_flap: "0.26 + 0.50*sin(p)"
+      wing_bend: "0.40*sin(p - 1.0)"
+      wing_sweep: "0.15 - 0.10*cos(p)"
+      hover: "-0.05*sin(p - 0.6)"
+      neck_pitch: "0.05*sin(p - 1.0)"
+      head_pitch: "-0.05*sin(p - 1.2)"
+      jaw: "0.3 + 0.06*sin(p - 1.4)"
+      tail: "0.12*sin(p - 1.6)"
+      tail_sway: "0.10*sin(p - 2.0)"
+      hleg: "0.45 + 0.08*sin(p - 1.4)"
+      fire: "sin(2*p)"
+  attack:           # rear up, wings high, jaw wide -> dive: the neck shoots forward and the jaw snaps (`hit`) -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {wpitch: -0.12, wing_flap: 0.56, wing_bend: 0.2, hover: 0.03, neck_pitch: -0.2, head_pitch: -0.1, jaw: 0.5, fire: 0.5}}
+      - {ms: 130, set: {wpitch: -0.22, wing_flap: 0.48, wing_bend: 0.12, wing_sweep: 0.35, hover: 0.06, root: [0, 0, -0.08],
+                                       neck_pitch: -0.35, head_pitch: -0.15, jaw: 0.8, hleg: 0.25, tail: 0.1, fire: 1}}
+      - {ms: 60, set: {wpitch: 0.20, wing_flap: 0.12, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.02, root: [0, 0, 0.12],
+                       neck_pitch: 0.30, head_pitch: 0.0, jaw: 0.95, hleg: 0.6, tail: -0.05, fire: -0.5}}
+      - {ms: 100, event: hit, set: {wpitch: 0.30, wing_flap: -0.08, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.05, root: [0, 0, 0.20],
+                                    neck_pitch: 0.55, head_pitch: 0.1, jaw: 0.02, hleg: 0.7, tail: -0.12, fire: 1}}
+      - {ms: 100, set: {wpitch: 0.26, wing_flap: 0.0, wing_bend: -0.1, hover: -0.04, root: [0, 0, 0.19],
+                        neck_pitch: 0.5, head_pitch: 0.08, jaw: 0.08, hleg: 0.65, tail: -0.05, fire: 0.3}}
+      - {ms: 110, set: {wpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.12],
+                        neck_pitch: 0.25, head_pitch: 0.0, jaw: 0.25, hleg: 0.55, tail: 0.0, fire: -0.3}}
+      - {ms: 110, set: {wpitch: -0.04, wing_flap: 0.65, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
+                        neck_pitch: 0.05, jaw: 0.3, tail: 0.05, fire: 0.2}}
+      - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], fire: 0}}
+
+timing: {attack: {hit: 280ms, total: 800ms}}
+
+sockets:
+  hit: {bone: jaw, offset: [0, 0, 0.3]}   # where the bite lands
+
+review:
+  keep:
+    wings: {parts: [wingin_L, wingin_R, wingout_L, wingout_R, wingarm_L, wingarm_R, wingfinger_L, wingfinger_R], min_px: 150}
+    ghost_fire_ribcage: {parts: [ribcage, fire, fire_core], min_px: 60}
+    green_fire: {materials: [fire, fire_core], min_px: 12}
+    horned_skull: {parts: [braincase, jawbone, horn_L, horn_R, eye_L, eye_R], min_px: 40}
+    neck_and_tail: {parts: [vertebrae, tailbones, tailspike], min_px: 60}

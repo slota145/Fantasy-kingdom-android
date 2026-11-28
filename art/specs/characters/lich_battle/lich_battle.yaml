@@ -214,7 +214,7 @@ animations:
     loop: false
     keys:
       - {ms: 90, set: {staff_pitch: -0.25, hand_R: [0.28, 0.20, 0.10], hand_L: [0.32, 0.26, 0.18], hem: 0.3, coat: -0.1}}
-      - {ms: 140, event: windup, set: {staff_pitch: -0.45, hand_R: [0.30, 0.34, -0.06], hand_L: [0.38, 0.46, 0.26], lean: -0.12, hover: 0.06,
+      - {ms: 140, set: {staff_pitch: -0.45, hand_R: [0.30, 0.34, -0.06], hand_L: [0.38, 0.46, 0.26], lean: -0.12, hover: 0.06,
                                        squash: 0.97, head_pitch: -0.1, aura: 0.4, coat: -0.3, hem: 0.6}}
       - {ms: 120, set: {staff_pitch: -0.5, hand_R: [0.30, 0.38, -0.10], hand_L: [0.40, 0.50, 0.28], lean: -0.15, hover: 0.08,
                         squash: 0.96, head_pitch: -0.12, aura: 1.0, coat: -0.4, hem: 0.8}}

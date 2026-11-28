@@ -1,0 +1,165 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant zombie (undead / Necropolis, the main infantry). In battle units do not walk: the game hops the sprite
+# procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: plague brute: a bloated grey-green body bound in rusty chains, an iron manacle on each wrist and green ghost-fire leaking from the wounds.
+# Human height but bulkier: the pelvis bone is scaled wider (x, z), the limbs are thicker, the back is hunched (lean).
+name: zombie_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.05, 0.86, 0.1]}   # headroom for the fists raised over the shoulder
+shadow: {rx: 12, ry: 4.2, alpha: 120}
+
+brief:
+  summary: a hunched, broad, shambling zombie of the Necropolis - sickly grey-green skin, a torn brown peasant shirt with holes, ragged dark trousers, bare feet, one arm reaching forward; slightly bulkier than a human
+  head: a heavy, slightly sunken head hanging forward, a strong jaw, thin ashen hair with a few lank locks; glowing green eyes only (minimal face), no nose
+  must_keep: [grey-green skin, torn brown shirt, reaching arm, green eyes]
+  simplify: [no wounds or bones showing, holes in the shirt as painted skin spots, ragged hems as notches]
+  decisions: no royal blue anywhere (the game recolours it); width from a wider pelvis-bone scale (1.25 x, 1.12 z) so torso, shoulders and hips widen together; the hunch is a strong `lean` with the head pitched forward; the attack is a two-handed hammer-fist swipe (fists together over the right shoulder, smashed down across the front) with the template's smear; the green glowing eyes are the race's accent
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows violet, never black
+  zskin:  ["#26183a", "#3c3c52", "#56685e", "#7a9476", "#a2ba92", "#ccdcb6"]
+  shirt:  ["#22142a", "#40283a", "#5e3e3a", "#7c5a4a", "#9c7a60", "#bc9a7c"]
+  trousers: ["#1e1428", "#362640", "#504048", "#6c5a58", "#8a786c"]
+  ashen:  ["#1e1428", "#342838", "#4a3c4a", "#62545e", "#7e7078"]
+  glow:   ["#123a2c", "#2a8a50", "#7dff9a", "#d4ffe0"]
+
+materials:
+  skin: {ramp: zskin, gamma: 0.8, finish: soft}
+  shirt: {ramp: shirt, finish: matte}
+  trousers: {ramp: trousers, finish: matte}
+  leather: {ramp: shirt, finish: matte, bands: [1, 3]}
+  hair: {ramp: ashen, finish: matte}
+  glow: {ramp: glow, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the battle stance (attack keys fall back to them)
+  lean: 0.26
+  head_pitch: -0.35
+  hand_L: [0.22, 0.38, 0.46]      # the reaching arm
+  hand_R: [0.36, -0.02, 0.1]
+  foot_L: [0.18, 0, 0.1]
+  foot_R: [0.17, 0, -0.08]
+
+bones:
+  pelvis:    {parent: torso_rot, scale: "[1.25/sqrt(squash), squash, 1.12/sqrt(squash)]"}
+  headbase:  {parent: pelvis, pos: [0, 0.66, 0.08], inherit_rot: false, inherit_scale: false,
+              rot: "[lean*0.6, twist, roll]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.22}
+
+ik:
+  arm_L: {lengths: [0.31, 0.3]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.12, jaw: 0.9, chin: 0.3, nose: 0, ears: 1}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.15, part: 0.6, locks: 1.0, length: 0.5, volume: 0.6}}
+
+parts:
+  torso:            # a broad slumped chest and a hunched back in a torn shirt; skin shows through the holes
+    material: shirt
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.06, 0.01], r: [0.165, 0.12, 0.13]}
+      - ellipsoid: {c: [0, 0.26, 0.02], r: [0.18, 0.16, 0.14]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.27, 0.16, 0.15]}
+      - ellipsoid: {c: [0, 0.55, -0.05], r: [0.16, 0.08, 0.09]}      # the hunch the head hangs from
+    paint:
+      - material: skin
+        prims:
+          - sphere: {c: [0.08, 0.32, 0.15], r: 0.09}
+          - sphere: {c: [-0.13, 0.14, 0.13], r: 0.08}
+          - sphere: {c: [0.15, 0.48, -0.13], r: 0.08}
+          - sphere: {c: [-0.18, 0.4, 0.06], r: 0.07}
+          - cone: {a: [0, 0.6, 0.12], b: [0, 0.44, 0.2], r: [0.09, 0.03]}   # the torn collar opening
+  coat:             # the shirt's hem hanging over the trousers, ragged
+    material: shirt
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.12, -0.02], r: [0.17, 0.185]}
+    cut:
+      - box: {c: [0.14, -0.13, 0.12], half: [0.035, 0.06, 0.2], rot: [0, 0, 0.3]}
+      - box: {c: [-0.12, -0.13, 0.1], half: [0.03, 0.07, 0.2], rot: [0, 0, -0.3]}
+      - box: {c: [0.02, -0.14, -0.2], half: [0.04, 0.06, 0.1], rot: [0, 0, 0.2]}
+  belt:             # a rope belt
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.07, 0.0], b: [0, 0.11, 0.0], r: 0.172}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.5, 0.02], b: [0, 0.68, 0.09], r: [0.09, 0.08]}
+  eye_L:            # a glowing green eye on the face's side slope
+    material: glow
+    space: head
+    prims:
+      - extrude: {c: [0.075, 0.12, 0.092], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.02, 0.03], round: 0.008}}
+  arm_L:            # bare grey-green arms, thick
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.1}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.085, 0.068]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.07, 0.058]}
+  sleeve_L:         # a torn short sleeve on the upper arm
+    material: shirt
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.11}
+      - cone: {a: "@shoulder_L", b: {between: ["@shoulder_L", "@elbow_L"], t: 0.5}, r: [0.105, 0.09]}
+  hand_L:           # big clumsy hands
+    material: skin
+    prims:
+      - sphere: {c: [0, 0, 0.045], r: 0.068}
+  leg_L:            # thick legs in ragged trousers, torn above the ankle
+    material: trousers
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.115, 0.088]}
+      - cone: {a: "@knee_L", b: {between: ["@knee_L", "@ankle_L"], t: 0.75}, r: [0.09, 0.085]}
+  boot_L:           # a bare foot and shin
+    material: skin
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.14, 0], b: [0, 0.0, 0.0], r: [0.06, 0.06]}
+      - ellipsoid: {c: [0, -0.035, 0.05], r: [0.072, 0.045, 0.115]}
+
+animations:
+  idle:             # a slow sway; the reaching arm drifts
+    frames: 6
+    ms: 170
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      roll: "0.04*sin(p)"
+      head_pitch: "-0.35 - 0.05*sin(p - 0.5)"
+      head_yaw: "0.08*sin(p - 0.8)"
+      hand_L: "[0.22, 0.38 + 0.03*sin(p - 0.6), 0.46]"
+      hand_R: "[0.36, -0.02 + 0.02*sin(p - 0.9), 0.1]"
+      coat: "0.12*sin(p - 1.0)"
+  attack:           # a heavy two-handed hammer-fist swipe: fists together over the right shoulder, smash down across the front
+    loop: false
+    keys:
+      - {ms: 100, set: {hand_L: [0.05, 0.42, 0.3], hand_R: [0.3, 0.4, 0.15], twist: -0.15, lean: 0.25, head_pitch: -0.3}}
+      - {ms: 220, event: windup, set: {hand_L: [-0.12, 0.72, -0.02], hand_R: [0.2, 0.74, -0.06], twist: -0.5, lean: 0.1, bob: 0.02,
+                                       squash: 1.03, roll: -0.08, head_pitch: -0.25, foot_L: [0.18, 0, 0.16], foot_R: [0.17, 0, -0.1], coat: -0.3}}
+      - {ms: 60, set: {root: [0, 0, 0.06], hand_L: [0.02, 0.55, 0.42], hand_R: [0.06, 0.58, 0.38], twist: 0.05, lean: 0.35, squash: 0.98,
+                       roll: 0.04, head_pitch: -0.3, foot_L: [0.18, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.4,
+                       smear_a0: -1.6, smear_a1: -0.05, smear_w: 0.1, smear_y: 0.75}}
+      - {ms: 100, event: hit, set: {root: [0, 0, 0.1], hand_L: [0.12, 0.08, 0.42], hand_R: [-0.06, 0.1, 0.44], twist: 0.4, lean: 0.5,
+                                    bob: -0.07, squash: 0.92, roll: 0.06, head_pitch: -0.25, foot_L: [0.18, 0, 0.22], foot_R: [0.17, 0, -0.12],
+                                    coat: 0.7, smear_a0: -1.2, smear_a1: 1.1, smear_w: 0.11, smear_y: 0.55}}
+      - {ms: 130, set: {root: [0, 0, 0.1], hand_L: [0.18, 0.02, 0.36], hand_R: [-0.02, 0.04, 0.4], twist: 0.48, lean: 0.52, bob: -0.08,
+                        squash: 0.94, roll: 0.06, foot_L: [0.18, 0, 0.22], foot_R: [0.17, 0, -0.12], coat: 0.4,
+                        smear_a0: 0.3, smear_a1: 1.3, smear_w: 0.06, smear_fade: 0.7, smear_y: 0.5}}
+      - {ms: 140, set: {root: [0, 0, 0.05], hand_L: [0.2, 0.2, 0.42], hand_R: [0.22, 0.04, 0.25], twist: 0.2, lean: 0.4, bob: -0.03,
+                        foot_L: [0.18, 0, 0.14], foot_R: [0.17, 0, -0.1], coat: 0.1}}
+      - {ms: 150, set: {root: [0, 0, 0.01], twist: 0.03, coat: -0.05}}
+
+timing: {attack: {hit: 380ms, total: 900ms}}
+
+review:
+  keep:
+    grey_green_skin: {materials: [skin], min_px: 120}
+    torn_shirt: {materials: [shirt], min_px: 80}
+    reaching_arm: {parts: [arm_L, hand_L], min_px: 15}
+    green_eyes: {parts: [eye_L, eye_R], min_px: 2}

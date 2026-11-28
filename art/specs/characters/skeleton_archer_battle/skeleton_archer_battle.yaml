@@ -1,0 +1,226 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant skeleton archer (undead / Necropolis, ranged). In battle units do not walk: the game hops the sprite
+# procedurally and flips it horizontally for left/right, so only `se` is rendered. Body as skeleton_battle.
+# upgrade idea: skeleton marksman: a longer black-iron recurve bow with bone tips, a tall hood with a torn bone-trimmed mantle and green ghost-fire on the arrowheads.
+name: skeleton_archer_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.05, 1.0, 0.05]}
+
+brief:
+  summary: a skeleton archer of the Necropolis - aged-ivory bones, a ribcage of painted rib bands, a ragged plum hood and mantle, a tattered plum loincloth, a simple old-wood bow in the left hand, a brown quiver with pale fletchings on the back
+  head: a bare skull under a ragged plum hood - dark eye sockets with a glowing green dot each, cheekbones and a jaw line; no hair, no nose (minimal face)
+  must_keep: [plum hood, skull with green eyes, bow, quiver]
+  simplify: [no individual ribs or finger bones, ribs as 3 painted gaps and a sternum, quiver as one tube with a tuft of fletchings, ragged hem as notches cut in the mantle]
+  decisions: no royal blue anywhere (the game recolours it); the hood is plum like the rags (hue ~0.85), so the race reads as one army; the attack copies the human archer's clip structure (nock, draw, aim, release, recover) on the same skeleton; fletchings pale plum, arrowhead rusty iron
+
+remove: [animations.walk, use.hair, use.head, use.sword]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows violet, never black
+  bone:   ["#2e1838", "#5e4058", "#9a8478", "#c8b694", "#e4d6b0", "#f0e6c8"]
+  hollow: ["#140c24", "#24183a", "#38264e"]
+  plum:   ["#1e1028", "#3a1e40", "#5a3058", "#7a4874", "#9a6890", "#bc90b0"]
+  rust:   ["#241830", "#463a50", "#6a5e6c", "#908288", "#b8aaa2", "#e2d8cc"]
+  oldwood: ["#22142a", "#42283a", "#664036", "#8a5c42", "#ae7e58", "#cca27a"]
+  glow:   ["#123a2c", "#2a8a50", "#7dff9a", "#d4ffe0"]
+
+materials:
+  bone: {ramp: bone, finish: soft, gamma: 0.8}
+  hollow: {ramp: hollow, finish: matte, line: false}
+  rags: {ramp: plum, finish: matte, bands: [1, 4]}
+  sash: {ramp: plum, finish: matte, bands: [2, 5]}
+  hood: {ramp: plum, finish: matte, bands: [1, 5]}
+  steel: {ramp: rust, finish: metal}
+  wood: {ramp: oldwood, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  string: {ramp: bone, bands: [3, 4], line: false}
+  feather: {ramp: plum, finish: matte, bands: [3, 5]}
+  glow: {ramp: glow, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the battle stance
+  lean: 0.08
+  head_pitch: -0.12
+  foot_L: [0.14, 0, 0.05]
+  foot_R: [0.14, 0, -0.03]
+  bow_pitch: 0      # extra lean of the bow at the wrist
+  bow_roll: 0.8     # turn of the bow about its grip (the kit's `roll`)
+  draw: 0           # 0: string straight (kit string), > 0: string pulled to the right hand (V string)
+  arrow: 0          # > 0.5: an arrow nocked between the right hand and the bow
+
+ik:
+  arm_L: {up: [0, 0.7, 0.7]}   # as the human archer: an upright bow for both a hanging and a raised arm
+
+use:
+  - {kit: hood, as: hood, at: head, with: {size: 0.9, depth: 0.15, tip: 0.06, tilt: -0.35, mantle: false}}
+  - {kit: bow, as: bow, at: wrist_L, with: {length: 1.05, depth: 0.16, thick: 0.07, pitch: bow_pitch, roll: bow_roll}}
+
+parts:
+  hood:             # the kit's hood with a ragged edge round the neck: notches cut into its lower rim
+    cut:
+      - plane: {n: [0, -0.3, 1], c: [0, 0, 0.045]}
+      - box: {c: [0.2, -0.13, 0.0], half: [0.03, 0.05, 0.1], rot: [0, 0, 0.3]}
+      - box: {c: [-0.2, -0.13, -0.05], half: [0.03, 0.05, 0.1], rot: [0, 0, -0.3]}
+      - box: {c: [0.08, -0.13, -0.2], half: [0.1, 0.05, 0.03], rot: [0.3, 0, 0]}
+      - box: {c: [-0.1, -0.12, -0.2], half: [0.03, 0.04, 0.1], rot: [0, 0.5, 0]}
+  bow_string: {when: "draw < 0.05"}
+  string_pull:      # the drawn string: two lines from the bow tips to the right fist
+    material: string
+    when: "draw >= 0.05"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: {at: bow_stave, off: [-0.11, 0.46, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+      - cylinder: {a: {at: bow_stave, off: [-0.11, -0.46, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+  arrow:
+    material: wood
+    when: "arrow > 0.5"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: {at: wrist_R, off: [0, 0, 0.04]}, b: {between: ["@wrist_R", "@bow_stave"], t: 1.3}, r: 0.016}
+  arrow_head:
+    material: steel
+    when: "arrow > 0.5"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: {between: ["@wrist_R", "@bow_stave"], t: 1.28}, b: {between: ["@wrist_R", "@bow_stave"], t: 1.45}, r: [0.035, 0.006]}
+  quiver:           # a leather tube across the back, its mouth over the right shoulder
+    material: leather
+    space: pelvis
+    prims:
+      - cylinder: {a: [0.12, 0.10, -0.19], b: [-0.26, 0.74, -0.19], r: 0.07, round: 0.02}
+  fletch:           # a tuft of pale fletchings sticking out of the quiver
+    material: feather
+    space: pelvis
+    blend: 0.02
+    prims:
+      - cone: {a: [-0.26, 0.74, -0.19], b: [-0.38, 0.92, -0.19], r: [0.035, 0.025]}
+      - cone: {a: [-0.24, 0.74, -0.16], b: [-0.30, 0.95, -0.12], r: [0.035, 0.025]}
+      - cone: {a: [-0.27, 0.74, -0.22], b: [-0.33, 0.92, -0.27], r: [0.035, 0.025]}
+  torso:            # a ribcage over a bare spine: three dark gaps between the ribs, a sternum down the front
+    material: bone
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.36, 0.0], r: [0.19, 0.17, 0.14]}
+      - ellipsoid: {c: [0, 0.48, -0.01], r: [0.23, 0.08, 0.12]}       # the collarbones' shelf
+      - cylinder: {a: [0, 0.04, -0.03], b: [0, 0.24, -0.03], r: 0.045}  # the spine below the ribs
+      - ellipsoid: {c: [0, 0.03, -0.01], r: [0.14, 0.07, 0.1]}        # the hip bone
+    paint:
+      - material: hollow
+        stripes: {axis: y, at: [0.27, 0.35, 0.43], width: 0.045}
+      - material: bone
+        prims:
+          - box: {c: [0, 0.36, 0.15], half: [0.026, 0.13, 0.08]}
+  coat:             # a short tattered plum loincloth, ragged hem cut by notches
+    material: rags
+    prims:
+      - cone: {a: [0, 0.07, -0.01], b: [0, -0.17, -0.03], r: [0.15, 0.17]}
+    cut:
+      - cone: {a: [0, -0.08, 0.2], b: [0, -0.34, 0.26], r: [0.04, 0.12]}
+      - box: {c: [0.13, -0.19, 0.1], half: [0.035, 0.07, 0.2], rot: [0, 0, 0.3]}
+      - box: {c: [-0.11, -0.19, -0.12], half: [0.035, 0.08, 0.2], rot: [0, 0.8, -0.3]}
+      - box: {c: [0.05, -0.2, -0.16], half: [0.03, 0.06, 0.1], rot: [0, 0, 0.2]}
+  belt:             # the sash tied round the waist, one end hanging at the left hip
+    material: sash
+    space: pelvis
+    prims:
+      - cylinder: {a: [0, 0.06, -0.01], b: [0, 0.12, -0.01], r: 0.17}
+      - tube: {pts: [[0.14, 0.08, 0.06], [0.19, -0.02, 0.08], [0.19, -0.2, 0.06]], r: [0.04, 0.03]}
+  neck:
+    material: bone
+    prims:
+      - cone: {a: [0, 0.5, -0.02], b: [0, 0.7, 0.0], r: [0.04, 0.04]}
+  head:             # the skull: cranium, face and cheekbones; dark eye sockets painted on
+    material: bone
+    space: head
+    blend: 0.035
+    prims:
+      - ellipsoid: {c: [0, 0.18, -0.03], r: [0.135, 0.112, 0.13]}
+      - ellipsoid: {c: [0, 0.115, 0.055], r: [0.105, 0.09, 0.085]}
+      - ellipsoid: {c: [0.07, 0.1, 0.06], r: [0.05, 0.04, 0.06]}
+      - ellipsoid: {c: [-0.07, 0.1, 0.06], r: [0.05, 0.04, 0.06]}
+    paint:
+      - material: hollow
+        prims:
+          - sphere: {c: [0.048, 0.13, 0.125], r: 0.048}
+          - sphere: {c: [-0.048, 0.13, 0.125], r: 0.048}
+          - sphere: {c: [0, 0.075, 0.135], r: 0.02}    # the nose hole
+  jaw:              # a separate lower jaw: the line under the skull reads as the jaw
+    material: bone
+    space: head
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0.08], r: [0.075, 0.045, 0.065]}
+  eye_L:            # a green glowing dot in each socket
+    material: glow
+    space: head
+    prims:
+      - sphere: {c: [0.048, 0.128, 0.138], r: 0.022}
+  arm_L:            # thick stylised bones with knob joints
+    material: bone
+    blend: 0.025
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.065}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.046, 0.04]}
+      - sphere: {c: "@elbow_L", r: 0.05}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.042, 0.038]}
+  hand_L:
+    material: bone
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.048}
+  leg_L:
+    material: bone
+    blend: 0.025
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.055, 0.045]}
+      - sphere: {c: "@knee_L", r: 0.056}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.046, 0.04]}
+  boot_L:           # a bony foot
+    material: bone
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 0.02, 0], r: 0.045}
+      - ellipsoid: {c: [0, -0.04, 0.06], r: [0.05, 0.035, 0.1]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.12 - 0.03*sin(p - 0.5)"
+      hand_L: "[0.33, 0.06 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.30, 0.10 + 0.02*sin(p - 0.6), 0.16]"
+      coat: "0.15*sin(p - 1.0)"
+      bow_pitch: "0.03*sin(p - 0.6)"
+      bow_roll: 2.4       # at rest the bow turns its D shape to the camera beside the body
+  attack:           # as the human archer: nock, draw, aim, release, recover; `release` when the arrow leaves
+    loop: false
+    keys:
+      - {ms: 90, set: {arrow: 1, bow_roll: 1.6, hand_L: [0.30, 0.30, 0.30], hand_R: [0.10, 0.30, 0.30], twist: -0.2, head_yaw: 0.2}}
+      - {ms: 100, set: {arrow: 1, draw: 0.3, bow_pitch: 0.4, hand_L: [0.40, 0.52, 0.42], hand_R: [0.10, 0.55, 0.30], twist: -0.4, head_yaw: 0.35,
+                        foot_L: [0.14, 0, 0.10], foot_R: [0.14, 0, -0.06]}}
+      - {ms: 120, set: {arrow: 1, draw: 0.7, bow_pitch: 0.5, hand_L: [0.45, 0.57, 0.46], hand_R: [0.07, 0.62, 0.18], twist: -0.45, head_yaw: 0.45,
+                        lean: 0.0, squash: 0.98, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 180, event: aim, set: {arrow: 1, draw: 1, bow_pitch: 0.5, hand_L: [0.47, 0.58, 0.48], hand_R: [0.05, 0.66, 0.10], twist: -0.48, head_yaw: 0.5,
+                                    lean: -0.02, squash: 0.97, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 60, event: release, set: {hand_L: [0.48, 0.60, 0.50], hand_R: [0.18, 0.70, -0.08], twist: -0.5, head_yaw: 0.5, bow_pitch: 0.62,
+                                       lean: 0.02, squash: 1.02, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 100, set: {hand_L: [0.46, 0.57, 0.47], hand_R: [0.24, 0.62, -0.12], twist: -0.45, head_yaw: 0.45, bow_pitch: 0.56,
+                        lean: 0.03, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 110, set: {bow_pitch: 0.25, bow_roll: 1.4, hand_L: [0.38, 0.36, 0.32], hand_R: [0.28, 0.25, 0.05], twist: -0.3, head_yaw: 0.25,
+                        foot_L: [0.14, 0, 0.07], foot_R: [0.14, 0, -0.03]}}
+      - {ms: 90, set: {bow_roll: 2.4, hand_L: [0.34, 0.12, 0.10], hand_R: [0.30, 0.12, 0.16], twist: -0.08, head_yaw: 0.08}}
+
+
+timing: {attack: {release: 490ms, total: 850ms}}
+
+review:
+  keep:
+    plum_hood: {parts: [hood], min_px: 25}
+    skull_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    bow: {parts: [bow_limbs, bow_riser], min_px: 12}
+    quiver: {parts: [quiver, fletch], min_px: 6}
