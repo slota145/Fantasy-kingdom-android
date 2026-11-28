@@ -1,0 +1,294 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant wood-elf stag rider (mass real-time battle), the Forest elves' cavalry: an elf spearman seated on
+# a great stag. Only `se` is rendered (the game flips it for left/right) and there is no walk: the game hops it.
+# BIG unit: frame 96 with the project's camera.scale (physically bigger, not zoomed). Rig copied from cavalry_battle.
+# upgrade idea: a stag lord on a white stag whose antlers bloom with leaves and gold-leaf rings, the rider in gilded leaf armour with a long leaf-bladed glaive.
+name: stag_rider_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96                        # big unit: physically bigger, same camera.scale (0.04)
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.25, 1.72, 0]}
+shadow: {rx: 22, ry: 8, alpha: 120}
+
+brief:
+  summary: a wood-elf stag rider - a great stag with wide branching cream antlers, a warm brown coat with a cream belly, throat and rump patch, carrying a slender elf in a leaf-green tunic and tan leather with a long elven spear (a leaf-shaped pale silver head and an autumn-orange pennon); a green saddle cloth with a gold hem
+  head: "elf: the head kit with long pointed ears (the race's signature), a soft jaw and pointed chin; warm blond hair with a side fringe, temple locks and a high ponytail streaming back; eyes only (minimal face), no nose. Stag: a tapered muzzle with a dark nose, ears sticking out sideways, a 1 px dark eye, and wide antlers (two curving beams with three tines each) - the stag's signature"
+  must_keep: [wide branching antlers, brown stag with cream belly, elf rider with pointed ears, spear]
+  simplify: [no reins, bridle or stirrups, a saddle cloth and a leather cantle only, hooves as plain dark caps, the tail as one short cream tube, the rider's armour as tan leather paint on a green tunic]
+  decisions: "rig copied from cavalry_battle (the rider re-parented to a `saddle` frame on the mount, the spear driven like the cavalry's lance from the torso frame); elves carry NO royal blue (hue 0.55-0.72 is recoloured by the game): every ramp is the spec's own with violet darkest tones, the spearhead is a pale green-silver 'elven steel' instead of the palette's blue steel and the eyes use a violet ink; the stag's legs are slimmer and longer than the horse's; the attack is a charge: the stag gathers, then lunges with its head and antlers lowered while the elf thrusts the spear forward (`hit`)"
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only: bright, darkest tones violet (hue > 0.72), never black or royal blue
+  stag:      ["#2e1630", "#5a2e2e", "#8a4e34", "#b4743e", "#d89c5a", "#f0c282"]
+  cream:     ["#3a2030", "#7a5a54", "#b8a084", "#e2d0aa", "#f6ead0", "#fffaf0"]
+  antler:    ["#3a2030", "#6e4a4a", "#a8866e", "#d6bf98", "#f2e6c4", "#fffaea"]
+  hoof:      ["#26142a", "#3e2438", "#5a3a48", "#7a5a5a"]
+  elf_green: ["#2a1838", "#2f6a3a", "#4a9a3c", "#7cc844", "#b4e868", "#e8fcaa"]
+  moss:      ["#2a1838", "#2c4636", "#3d6a3a", "#5a9040", "#86b852", "#c0e080"]
+  tan:       ["#3a1a2a", "#6e3e32", "#a46e4a", "#cf9e68", "#ecca94"]
+  autumn:    ["#3a1428", "#7a2a2a", "#b84a26", "#e47a30", "#f8a848", "#ffd27a"]
+  blond:     ["#3a1c24", "#7a4a22", "#c98c34", "#f0c25a", "#fde49a"]
+  elf_steel: ["#2a1838", "#4e4a68", "#7e8c90", "#b0c8bc", "#dcf0e4", "#ffffff"]
+  elf_ink:   ["#26102a", "#3a1838"]
+
+materials:
+  skin: {ramp: skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: elf_green, finish: matte, bands: [1, 4]}   # the template's tunic, sleeves and skirt
+  trousers: {ramp: moss, finish: matte, bands: [1, 4]}
+  leather: {ramp: tan, finish: soft}
+  hair: {ramp: blond}
+  tie: {ramp: gold, finish: metal}
+  gold: {ramp: gold, finish: metal}
+  steel: {ramp: elf_steel, finish: metal}
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  ink: {ramp: elf_ink, emissive: true, band: 0, outline: false}
+  stag: {ramp: stag, finish: soft}
+  cream: {ramp: cream, finish: soft}
+  antler: {ramp: antler, finish: soft}
+  hoof: {ramp: hoof, finish: matte}
+  saddlecloth: {ramp: moss, finish: matte}
+  pennon: {ramp: autumn, finish: matte}
+
+channels:
+  rear: 0                  # stag rearing (radians, the front rises about the hind hooves)
+  hbob: 0                  # stag body bob (world units)
+  hnod: 0                  # neck pitch (+ lowers the head)
+  hhead: 0                 # head pitch at the poll (+ lowers the antlers to the front)
+  tail: 0                  # tail flick (radians, + raises it)
+  fhoof_L: [0.17, 0.1, 0.58]     # front hoof target, in the stag frame
+  hhoof_L: [0.2, 0.12, -0.66]    # hind hoof target, on the ground (root frame)
+  foot_L: [0.44, 1.02, 0.22]     # rider's foot, in the stag frame (hanging at the flank)
+  hand_L: [0.16, 0.2, 0.32]      # the free hand, resting on the stag's withers
+  hand_R: [0.36, 0.20, 0.18]     # spear hand
+  spear_pitch: -1.1              # spear elevation about the grip (negative: the point rises)
+  spear_yaw: -0.2                # spear turned out from the stag's neck
+  spear_splay: -0.25              # sideways lean (+ tips the point out to the rider's right, away from the antlers)
+
+bones:
+  stag_pivot:  {parent: root, pos: [0, 0, -0.66], rot: "[-rear, 0, 0]"}
+  stag:        {parent: stag_pivot, pos: "[0, hbob, 0.66]"}   # unscaled: the rider hangs from it
+  hb:          {parent: stag, scale: 1.2}                     # the stag's own frame: a great forest stag
+  hneck:       {parent: hb, pos: [0, 1.14, 0.6], rot: "[hnod, 0, 0]"}
+  hhead:       {parent: hneck, pos: [0, 0.52, 0.24], rot: "[hhead, 0, 0]"}
+  antlers:     {parent: hhead, pos: [0, 0.06, -0.02], scale: 1.4}   # the antlers' own frame: big, the stag's signature
+  htail:       {parent: hb, pos: [0, 1.16, -0.7], rot: "[-tail, 0, 0]"}
+  fshoulder_L: {parent: hb, pos: [0.14, 0.98, 0.48]}
+  hhip_L:      {parent: hb, pos: [0.14, 1.0, -0.5]}
+  saddle:      {parent: stag, pos: [0, 1.72, -0.14]}
+  # the elf rides: its pelvis on the saddle, its legs in the stag's frame
+  torso_rot:   {parent: saddle, pos: "[0, bob, 0]"}
+  hip_L:       {parent: pelvis, pos: [0.18, -0.02, 0.0]}
+  legyaw:      {parent: stag}
+  footyaw:     {parent: stag}
+  spear:       {parent: torso_rot, pos: "hand_R*[-1, 1, 1]", rot: "[spear_pitch, -spear_yaw, spear_splay]"}   # the grip in the right fist, the shaft along +z
+
+ik:
+  leg_L: {space: stag, target: "foot_L", pole: [1.0, 0, 0.7]}
+  fleg_L: {start: fshoulder_L, space: hb, target: fhoof_L, lengths: [0.5, 0.55],
+           pole: [0, 0, 1], pole_space: hb, joint: fknee_L, end: fankle_L}
+  hleg_L: {start: hhip_L, space: root, target: hhoof_L, lengths: [0.6, 0.6],
+           pole: [0, 0, -1], pole_space: hb, joint: hknee_L, end: hankle_L}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.2, chin: 0.7, nose: 0, ears: 2}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.45, part: 0.4, locks: 1.0, length: 0, volume: 1}}
+  - {kit: ponytail, as: ponytail, at: head, with: {height: 0.8, length: 1.2, volume: 1}}
+
+parts:
+  # ---------------- the elf ----------------
+  torso:            # leaf-green tunic with a tan leather jerkin over the chest
+    paint:
+      - material: leather
+        prims:
+          - box: {c: [0, 0.4, 0], half: [0.3, 0.13, 0.3]}
+  belt: {material: leather}
+  leg_L: {material: trousers}
+  arm_L:            # green sleeve with a tan leather bracer
+    paint:
+      - material: leather
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
+  eye_L:            # a bit bigger and further out than the template's: the locks frame it closely
+    prims:
+      - extrude: {c: [0.072, 0.105, 0.105], rot: [0, 0.6, 0], depth: 0.05, profile: {rect: [0.022, 0.042], round: 0.008}}
+  head_ear_L:       # the elf's long pointed ear, sweeping out, up and back past the hair (the race's signature)
+    prims:
+      - cone: {a: [0.12, 0.095, -0.025], b: [0.29, 0.2, -0.1], r: [0.036, 0.008]}
+  # ---------------- the stag ----------------
+  stag_body:
+    material: stag
+    space: hb
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 1.04, 0], r: [0.25, 0.26, 0.56]}
+      - ellipsoid: {c: [0, 1.08, 0.42], r: [0.23, 0.28, 0.25]}    # chest
+      - ellipsoid: {c: [0, 1.1, -0.44], r: [0.25, 0.26, 0.27]}    # rump
+    paint:
+      - material: cream                                            # the pale belly
+        prims:
+          - box: {c: [0, 0.8, 0], half: [0.4, 0.1, 0.9]}
+      - material: cream                                            # the white rump patch around the tail
+        prims:
+          - sphere: {c: [0, 1.14, -0.72], r: 0.17}
+  stag_neck:
+    material: stag
+    space: hneck
+    blend: 0.08
+    prims:
+      - cone: {a: [0, -0.02, -0.04], b: [0, 0.5, 0.22], r: [0.18, 0.115]}
+    paint:
+      - material: cream                                            # the pale throat
+        prims:
+          - box: {c: [0, 0.26, 0.2], half: [0.2, 0.36, 0.08], rot: [0.3, 0, 0]}
+  stag_head:
+    material: stag
+    space: hhead
+    blend: 0.05
+    prims:
+      - cone: {a: [0, 0.04, -0.02], b: [0, -0.12, 0.26], r: [0.1, 0.06]}
+    paint:
+      - material: cream                                            # a pale muzzle
+        prims:
+          - sphere: {c: [0, -0.15, 0.27], r: 0.08}
+  stag_nose:
+    material: hoof
+    space: hhead
+    prims:
+      - sphere: {c: [0, -0.1, 0.31], r: 0.04}
+  stag_ear_L:       # ears sticking out sideways under the antlers
+    material: stag
+    space: hhead
+    prims:
+      - cone: {a: [0.06, 0.06, -0.04], b: [0.2, 0.1, -0.08], r: [0.04, 0.012]}
+  stag_eye_L:
+    material: ink
+    space: hhead
+    prims:
+      - sphere: {c: [0.085, 0.02, 0.06], r: 0.024}
+  antler_L:         # a wide antler: the beam curves out, up and back, with three tines rising forward
+    material: antler
+    space: antlers
+    blend: 0.02
+    priority: 2
+    prims:
+      - tube: {pts: [[0.05, 0.04, -0.02], [0.2, 0.14, -0.02], [0.34, 0.36, -0.02], [0.36, 0.6, -0.06]], r: [0.04, 0.018]}
+      - tube: {pts: [[0.13, 0.11, -0.02], [0.16, 0.18, 0.08], [0.14, 0.24, 0.14]], r: [0.026, 0.012]}       # brow tine
+      - tube: {pts: [[0.27, 0.24, -0.02], [0.25, 0.36, 0.06], [0.21, 0.44, 0.1]], r: [0.024, 0.011]}       # middle tine
+      - tube: {pts: [[0.35, 0.44, -0.04], [0.45, 0.52, -0.02], [0.51, 0.58, 0.0]], r: [0.022, 0.01]}      # outer tine
+  stag_tail:
+    material: cream
+    space: htail
+    prims:
+      - tube: {pts: [[0, 0.02, 0.04], [0, 0.0, -0.1], [0, -0.1, -0.13]], r: [0.06, 0.035]}
+  fleg_L:
+    material: stag
+    blend: 0.05
+    prims:
+      - cone: {a: "@fshoulder_L", b: "@fknee_L", r: [0.11, 0.06]}
+      - cone: {a: "@fknee_L", b: "@fankle_L", r: [0.055, 0.045]}
+  hleg_L:
+    material: stag
+    blend: 0.05
+    prims:
+      - cone: {a: "@hhip_L", b: "@hknee_L", r: [0.15, 0.065]}
+      - cone: {a: "@hknee_L", b: "@hankle_L", r: [0.055, 0.045]}
+  fhoof_L:
+    material: hoof
+    space: fankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.09], r: 0.058, round: 0.018}
+  hhoof_L:
+    material: hoof
+    space: hankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.09], r: 0.058, round: 0.018}
+  saddlecloth:      # a moss-green cloth over the back under the rider, a gold hem
+    material: saddlecloth
+    space: hb
+    prims:
+      - ellipsoid: {c: [0, 1.04, -0.04], r: [0.29, 0.3, 0.36], shell: 0.04}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.86}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.88], width: 0.05}
+  cantle:           # the back of the saddle behind the rider
+    material: leather
+    space: saddle
+    prims:
+      - extrude: {c: [0, -0.04, -0.2], rot: [-0.3, 0, 0], depth: 0.06, round: 0.02, profile: {rect: [0.16, 0.07], round: 0.04}}
+  # ---------------- the spear ----------------
+  spear_shaft:
+    material: wood
+    space: spear
+    priority: 2
+    prims:
+      - cylinder: {a: [0, 0, -0.5], b: [0, 0, 1.45], r: 0.028}
+  spear_head:       # a leaf-shaped blade of pale elven steel
+    material: steel
+    space: spear
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0, 1.58], rot: [1.5708, 0, 0], depth: 0.04, round: 0.01,
+                  profile: {bezier: [[0, -0.16], [0.075, -0.06], [0.0, 0.16], [-0.075, -0.06]]}}
+  spear_pennon:     # an autumn-orange pennon under the head
+    material: pennon
+    space: spear
+    priority: 2
+    min_cover: 1
+    prims:
+      - tri: {a: [0, 0.0, 1.4], b: [0, 0.0, 1.12], c: [0, -0.2, 1.08], th: 0.02}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.02*sin(p)"
+      hbob: "0.02*sin(p - 0.4)"
+      squash: "1 + 0.012*sin(p)"
+      hnod: "0.05*sin(p - 1.0)"
+      hhead: "-0.04*sin(p - 1.4)"
+      tail: "0.2*sin(p - 1.6)"
+      head_pitch: "-0.03*sin(p - 0.5)"
+      hand_L: "[0.16, 0.2 + 0.015*sin(p - 0.6), 0.32]"
+      hand_R: "[0.36, 0.20 + 0.015*sin(p - 0.6), 0.18]"
+      ponytail_swing: "0.1 + 0.08*sin(p - 1.2)"
+      coat: 0
+  attack:           # the stag gathers on its haunches, then lunges with head and antlers lowered while the elf drives the spear forward
+    loop: false
+    keys:
+      - {ms: 80, set: {rear: 0.04, hnod: -0.08, spear_pitch: -1.0, hand_R: [0.34, 0.24, 0.14], tail: 0.1}}
+      - {ms: 150, set: {rear: 0.12, hnod: -0.2, hhead: -0.1, tail: 0.35, lean: -0.1, twist: -0.12, head_pitch: -0.05,
+                        hand_R: [0.34, 0.32, -0.12], spear_pitch: -0.7, spear_yaw: -0.45,
+                        fhoof_L: [0.17, 0.35, 0.72], hhoof_L: [0.2, 0.12, -0.6], ponytail_swing: 0.0}}
+      - {ms: 130, set: {rear: 0.16, hnod: -0.24, hhead: -0.12, tail: 0.45, lean: -0.12, twist: -0.16, head_pitch: -0.06, squash: 0.97,
+                        hand_R: [0.36, 0.34, -0.2], spear_pitch: -0.55, spear_yaw: -0.48,
+                        fhoof_L: [0.17, 0.45, 0.7], hhoof_L: [0.2, 0.12, -0.56], ponytail_swing: -0.1}}
+      - {ms: 60, set: {root: [0, 0, 0.12], rear: 0.0, hnod: 0.25, hhead: 0.3, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03,
+                       hand_R: [0.22, 0.30, 0.34], spear_pitch: -0.12, spear_yaw: -0.2,
+                       fhoof_L: [0.17, 0.25, 0.86], hhoof_L: [0.2, 0.12, -0.72], ponytail_swing: 0.5}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.16], rear: -0.04, hnod: 0.4, hhead: 0.45, tail: 0.15, lean: 0.26, twist: 0.25, squash: 1.02,
+                                   hand_R: [0.16, 0.30, 0.5], spear_pitch: 0.1, spear_yaw: -0.08,
+                                   fhoof_L: [0.17, 0.1, 0.72], hhoof_L: [0.2, 0.12, -0.74], ponytail_swing: 0.7}}
+      - {ms: 110, set: {root: [0, 0, 0.14], rear: -0.03, hnod: 0.34, hhead: 0.38, tail: -0.05, lean: 0.2, twist: 0.2,
+                        hand_R: [0.18, 0.28, 0.44], spear_pitch: 0.02, spear_yaw: -0.12, ponytail_swing: 0.5}}
+      - {ms: 120, set: {root: [0, 0, 0.08], hnod: 0.15, hhead: 0.15, tail: -0.1, lean: 0.08, twist: 0.08,
+                        hand_R: [0.26, 0.22, 0.26], spear_pitch: -0.55, spear_yaw: -0.25, ponytail_swing: 0.3}}
+      - {ms: 100, set: {root: [0, 0, 0.02], tail: -0.02, hand_R: [0.35, 0.21, 0.18], spear_pitch: -1.05, spear_yaw: -0.22, spear_splay: -0.22, ponytail_swing: 0.15}}
+
+sockets:
+  spear_tip: {bone: spear, offset: [0, 0, 1.6]}   # where the thrust lands
+
+timing: {attack: {hit: 420ms, total: 840ms}}
+
+review:
+  keep:
+    antlers: {parts: [antler_L, antler_R], min_px: 30}
+    brown_stag: {materials: [stag], min_px: 200}
+    cream_belly: {materials: [cream], min_px: 20}
+    elf_ears: {parts: [head_ear_L, head_ear_R], min_px: 2}
+    spear: {parts: [spear_shaft, spear_head], min_px: 12}

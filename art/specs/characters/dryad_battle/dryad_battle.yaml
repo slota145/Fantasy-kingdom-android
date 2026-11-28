@@ -127,22 +127,21 @@ animations:
     keys:
       - {ms: 80, set: {twist: -0.3, hand_R: [0.36, 0.40, -0.02], hand_L: [0.26, 0.20, 0.25], foot_L: [0.14, 0, 0.08], foot_R: [0.14, 0, -0.04], coat: -0.2}}
       - ms: 150
-        event: windup
         set: {twist: -0.55, lean: -0.04, bob: -0.04, squash: 0.95, hand_R: [0.40, 0.66, -0.18], hand_L: [0.20, 0.34, 0.30],
               foot_L: [0.14, 0, 0.14], foot_R: [0.14, 0, -0.08], coat: -0.4, head_pitch: -0.10}
       - ms: 50
-        set: {root: [0, 0, 0.10], twist: 0.30, lean: 0.25, squash: 1.04, hand_R: [0.05, 0.36, 0.55], hand_L: [0.30, 0.16, 0.0],
+        set: {root: [0, 0, 0.10], twist: 0.30, lean: 0.25, squash: 1.04, hand_R: [0.05, 0.48, 0.55], hand_L: [0.30, 0.16, 0.0],
               foot_L: [0.14, 0, 0.24], foot_R: [0.14, 0, -0.12], coat: 0.6,
-              smear_r: 0.6, smear_a0: -1.6, smear_a1: -0.05, smear_w: 0.07}
+              smear_r: 0.6, smear_y: 1.15, smear_a0: -1.6, smear_a1: -0.05, smear_w: 0.07}
       - ms: 90
         event: hit
-        set: {root: [0, 0, 0.14], twist: 0.60, lean: 0.30, squash: 1.02, hand_R: [-0.30, 0.20, 0.42], hand_L: [0.32, 0.12, -0.05],
+        set: {root: [0, 0, 0.14], twist: 0.60, lean: 0.30, squash: 1.02, hand_R: [-0.30, 0.38, 0.42], hand_L: [0.32, 0.12, -0.05],
               foot_L: [0.14, 0, 0.26], foot_R: [0.14, 0, -0.12], coat: 0.8,
-              smear_r: 0.6, smear_a0: -1.2, smear_a1: 1.15, smear_w: 0.08}
+              smear_r: 0.6, smear_y: 1.15, smear_a0: -1.2, smear_a1: 1.15, smear_w: 0.08}
       - ms: 100
-        set: {root: [0, 0, 0.12], twist: 0.65, lean: 0.25, squash: 0.98, hand_R: [-0.38, 0.08, 0.18], hand_L: [0.32, 0.10, -0.05],
+        set: {root: [0, 0, 0.12], twist: 0.65, lean: 0.25, squash: 0.98, hand_R: [-0.38, 0.22, 0.18], hand_L: [0.32, 0.10, -0.05],
               foot_L: [0.14, 0, 0.24], foot_R: [0.14, 0, -0.10], coat: 0.4,
-              smear_r: 0.6, smear_a0: 0.3, smear_a1: 1.35, smear_w: 0.05, smear_fade: 0.7}
+              smear_r: 0.6, smear_y: 1.15, smear_a0: 0.3, smear_a1: 1.35, smear_w: 0.05, smear_fade: 0.7}
       - ms: 110
         set: {root: [0, 0, 0.06], twist: 0.30, lean: 0.14, hand_R: [0.05, 0.10, 0.25], foot_L: [0.13, 0, 0.12], foot_R: [0.13, 0, -0.02], coat: 0.1}
       - ms: 120

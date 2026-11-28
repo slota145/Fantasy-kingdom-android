@@ -7,7 +7,7 @@ name: druid_battle
 extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0, 1.1, 0]}    # headroom for the antlers and the raised staff
+camera: {center: [0, 1.18, 0]}    # headroom for the antlers and the raised staff
 
 brief:
   summary: a wood-elf druid, the healer of the Forest elves - a long moss-green robe sprinkled with spring leaves and a few autumn ones, a mossy leaf mantle on the shoulders, a tan leather belt with a gold buckle, an antler headdress, long auburn hair and long pointed ears, a living-wood staff crowned with green leaves around a soft golden-green glow
@@ -46,7 +46,7 @@ materials:
 
 channels:
   staff_pitch: -0.05  # lean of the staff (radians about the body's x; + tips the top forward)
-  staff_splay: 0.3    # sideways lean of the staff (radians; + tips the top away from the body)
+  staff_splay: 0.2    # sideways lean of the staff (radians; + tips the top away from the body)
   burst: 0            # 0: no spell; > 0: the size of the golden-green flash around the staff head
   ring: 0             # 0: no ring; > 0: the ring of light spreading from it (its radius)
 
@@ -75,6 +75,10 @@ parts:
         spots: {scale: 0.1, density: 0.3, seed: 7}
       - material: autumn
         stripes: {axis: y, at: [-0.71], width: 0.07}
+  cape:             # the leaf mantle: a few autumn leaves among the green
+    paint:
+      - material: autumn
+        spots: {scale: 0.12, density: 0.25, seed: 5}
   belt: {material: leather}
   belt_buckle:      # a gold leaf-shaped buckle
     material: gold
@@ -89,7 +93,7 @@ parts:
   eye_L:            # a bit bigger and further out than the template's: the hair's locks frame it closely
     material: ink
     prims:
-      - extrude: {c: [0.075, 0.125, 0.1], rot: [0, 0.6, 0], depth: 0.05, profile: {rect: [0.022, 0.042], round: 0.008}}
+      - extrude: {c: [0.072, 0.105, 0.105], rot: [0, 0.6, 0], depth: 0.05, profile: {rect: [0.022, 0.042], round: 0.008}}
   head_ear_L:       # the elf's long pointed ear, sweeping out, up and back past the hair (the race's signature)
     prims:
       - cone: {a: [0.12, 0.095, -0.025], b: [0.29, 0.2, -0.1], r: [0.036, 0.008]}
@@ -98,30 +102,30 @@ parts:
     space: head
     blend: 0.02
     prims:
-      - tube: {pts: [[0.08, 0.27, -0.02], [0.2, 0.36, -0.04], [0.22, 0.52, -0.1], [0.3, 0.62, -0.14]], r: [0.032, 0.016]}
+      - tube: {pts: [[0.08, 0.27, -0.02], [0.2, 0.36, -0.04], [0.22, 0.5, -0.1], [0.3, 0.57, -0.15]], r: [0.032, 0.016]}
       - tube: {pts: [[0.19, 0.4, -0.05], [0.23, 0.47, 0.03], [0.24, 0.53, 0.06]], r: [0.022, 0.012]}
   staff_leaf_a:     # the living wood greens at its top: leaves sprouting around the glow
     material: leaf
     space: staff_top
     prims:
-      - extrude: {c: [0.1, 0.12, 0], rot: [0, 0, -0.9], depth: 0.04, round: 0.008,
-                  profile: {bezier: [[0, -0.08], [0.05, 0], [0, 0.08], [-0.05, 0]]}}
-      - extrude: {c: [-0.1, 0.12, 0], rot: [0, 0, 0.9], depth: 0.04, round: 0.008,
-                  profile: {bezier: [[0, -0.08], [0.05, 0], [0, 0.08], [-0.05, 0]]}}
+      - extrude: {c: [0.12, 0.13, 0], rot: [0, 0, -0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
+      - extrude: {c: [-0.12, 0.13, 0], rot: [0, 0, 0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
   staff_leaf_b:
     material: leaf
     space: staff_top
     prims:
       - extrude: {c: [0, 0.12, 0.1], rot: [0, 1.5708, 0.9], depth: 0.04, round: 0.008,
-                  profile: {bezier: [[0, -0.08], [0.05, 0], [0, 0.08], [-0.05, 0]]}}
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
       - extrude: {c: [0.04, 0.24, -0.02], rot: [0, 0.6, -0.2], depth: 0.04, round: 0.008,
-                  profile: {bezier: [[0, -0.07], [0.045, 0], [0, 0.07], [-0.045, 0]]}}
+                  profile: {bezier: [[0, -0.09], [0.06, 0], [0, 0.09], [-0.06, 0]]}}
   staff_leaf_autumn:  # one autumn leaf among the green
     material: autumn
     space: staff_top
     prims:
       - extrude: {c: [0, 0.1, -0.1], rot: [0, 1.5708, -0.9], depth: 0.04, round: 0.008,
-                  profile: {bezier: [[0, -0.07], [0.045, 0], [0, 0.07], [-0.045, 0]]}}
+                  profile: {bezier: [[0, -0.09], [0.06, 0], [0, 0.09], [-0.06, 0]]}}
   burst_flash:      # the cast: a golden-green flash around the staff head
     material: burst
     space: staff_top
@@ -135,7 +139,7 @@ parts:
     when: "ring > 0"
     floating: true
     prims:
-      - torus: {c: [0, 0.1, 0], R: "0.12 + 0.3*ring", r: 0.028, rot: [1.2, 0, 0]}
+      - torus: {c: [0, 0.1, 0], R: "0.12 + 0.26*ring", r: 0.028, rot: [1.2, 0, 0]}
 
 sockets:
   cast: {bone: staff_top, offset: [0, 0.1, 0]}   # the glow: where the game starts the heal effect on `cast`
@@ -149,25 +153,25 @@ animations:
       squash: "1 + 0.012*sin(p)"
       head_pitch: "-0.04*sin(p - 0.5)"
       hand_L: "[0.30, 0.08 + 0.02*sin(p - 0.6), 0.10]"
-      hand_R: "[0.34, 0.16 + 0.02*sin(p - 0.6), 0.16]"
+      hand_R: "[0.40, 0.16 + 0.02*sin(p - 0.6), 0.08]"
       staff_pitch: "-0.05 + 0.03*sin(p - 0.9)"
       coat: "0.1*sin(p - 1.0)"
   attack:           # cast: gather, raise the staff high, `cast` = the glow bursts from the leaves, then lower it
     loop: false
     keys:
-      - {ms: 90, set: {hand_R: [0.34, 0.2, 0.18], hand_L: [0.26, 0.14, 0.18], staff_pitch: -0.05, squash: 0.98, bob: -0.01, head_pitch: 0.04}}
-      - {ms: 110, set: {lean: 0.12, hand_R: [0.34, 0.36, 0.2], hand_L: [0.16, 0.28, 0.26], staff_pitch: 0.0, staff_splay: 0.34, squash: 0.96, bob: -0.03,
+      - {ms: 90, set: {hand_R: [0.40, 0.2, 0.1], hand_L: [0.26, 0.14, 0.18], staff_pitch: -0.05, squash: 0.98, bob: -0.01, head_pitch: 0.04}}
+      - {ms: 110, set: {lean: 0.12, hand_R: [0.37, 0.36, 0.2], hand_L: [0.16, 0.28, 0.26], staff_pitch: 0.0, staff_splay: 0.35, squash: 0.96, bob: -0.03,
                         head_pitch: 0.1, burst: 0.08, coat: -0.15}}
-      - {ms: 160, set: {lean: -0.06, hand_R: [0.32, 0.56, 0.12], hand_L: [0.40, 0.44, 0.16], staff_pitch: -0.2, staff_splay: 0.36, squash: 1.03, bob: 0.01,
-                        head_pitch: -0.12, burst: 0.18, coat: 0.15}}
-      - {ms: 70, event: cast, set: {lean: -0.08, hand_R: [0.32, 0.6, 0.16], hand_L: [0.46, 0.5, 0.12], staff_pitch: -0.12, staff_splay: 0.38, squash: 1.05, bob: 0.02,
-                                    head_pitch: -0.16, burst: 0.7, ring: 0.2, coat: 0.25}}
-      - {ms: 90, set: {lean: -0.07, hand_R: [0.32, 0.59, 0.17], hand_L: [0.46, 0.49, 0.12], staff_pitch: -0.1, staff_splay: 0.38, squash: 1.04, bob: 0.02,
-                       head_pitch: -0.15, burst: 1.0, ring: 0.6, coat: 0.15}}
-      - {ms: 100, set: {lean: -0.03, hand_R: [0.33, 0.52, 0.17], hand_L: [0.42, 0.4, 0.14], staff_pitch: -0.12, staff_splay: 0.36, squash: 1.02, bob: 0.01,
+      - {ms: 160, set: {lean: -0.02, hand_R: [0.39, 0.51, 0.12], hand_L: [0.40, 0.44, 0.16], staff_pitch: -0.2, staff_splay: 0.48, squash: 1.03, bob: 0.01,
+                        head_pitch: -0.12, burst: 0.18, coat: 0.05}}
+      - {ms: 70, event: cast, set: {lean: -0.02, hand_R: [0.39, 0.54, 0.16], hand_L: [0.46, 0.5, 0.12], staff_pitch: -0.12, staff_splay: 0.5, squash: 1.03, bob: 0.02,
+                                    head_pitch: -0.16, burst: 0.7, ring: 0.2, coat: 0.05}}
+      - {ms: 90, set: {lean: -0.02, hand_R: [0.39, 0.53, 0.17], hand_L: [0.46, 0.49, 0.12], staff_pitch: -0.1, staff_splay: 0.5, squash: 1.02, bob: 0.02,
+                       head_pitch: -0.15, burst: 1.0, ring: 0.6, coat: 0.0}}
+      - {ms: 100, set: {lean: 0.0, hand_R: [0.39, 0.52, 0.17], hand_L: [0.42, 0.4, 0.14], staff_pitch: -0.12, staff_splay: 0.48, squash: 1.02, bob: 0.01,
                         head_pitch: -0.1, burst: 0.4, ring: 1.0}}
-      - {ms: 110, set: {lean: 0.04, hand_R: [0.34, 0.3, 0.17], hand_L: [0.34, 0.2, 0.14], staff_pitch: -0.07, staff_splay: 0.32, squash: 0.99, head_pitch: -0.03}}
-      - {ms: 110, set: {hand_R: [0.34, 0.17, 0.16], hand_L: [0.30, 0.09, 0.10], staff_pitch: -0.05, staff_splay: 0.3}}
+      - {ms: 110, set: {lean: 0.04, hand_R: [0.37, 0.3, 0.17], hand_L: [0.34, 0.2, 0.14], staff_pitch: -0.07, staff_splay: 0.32, squash: 0.99, head_pitch: -0.03}}
+      - {ms: 110, set: {hand_R: [0.40, 0.17, 0.09], hand_L: [0.30, 0.09, 0.10], staff_pitch: -0.05, staff_splay: 0.22}}
 
 timing: {attack: {cast: 360ms, total: 840ms}}
 

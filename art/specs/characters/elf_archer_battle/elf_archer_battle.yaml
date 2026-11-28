@@ -1,0 +1,150 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant elf archer (wood elves, "Forest of X": the ranged line). In battle units do not walk: the game
+# hops the sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: a ranger captain with a longer gold-tipped bow, a cloak lined with autumn-red leaves, a gold leaf circlet and glowing golden-green arrowheads.
+name: elf_archer_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.0, 0]}
+
+brief:
+  summary: a slender wood-elf archer - a leaf-green hooded cloak (hood down on the shoulders), a tan leather jerkin with a gold buckle, moss-green trousers, brown boots and bracer, a tall longbow in the left hand, a quiver with autumn-orange fletchings on the back
+  head: long warm-blond hair (fringe, temple locks, down to the shoulder blades), long pointed ears sweeping up and back out of the hair - the race's signature; golden-amber eyes only (minimal face), no nose
+  must_keep: [long pointed ears, green cloak, longbow, quiver]
+  simplify: [no arrows in the idle hand, no stitching, quiver as one tube with a tuft of fletchings, the lowered hood as a thick roll of cloak around the neck]
+  decisions: hood down (a rolled cowl at the nape) so the long ears read - the race's silhouette matters more on a 64 px unit than a raised hood; no royal blue anywhere (the game recolours it); the clip is archer_battle's draw-and-release, unchanged so both archers shoot on the same beat
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
+  cloak: ["#1a1c44", "#1d4a44", "#24733f", "#3c9a3e", "#6cc04a", "#b0e27c"]
+  tan:   ["#3a1e34", "#6e4438", "#a87a52", "#d2a670", "#ecc994", "#fae8c0"]
+  moss:  ["#1c1a3a", "#2a3a40", "#3c5a3c", "#587a40", "#7e9c54", "#a8c070"]
+  elf_eye: ["#1a1236", "#3a1a40"]
+
+materials:
+  cloth: {ramp: tan, finish: soft, bands: [1, 4]}
+  steel: {ramp: steel, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  gold: {ramp: gold, finish: metal}
+  ink: {ramp: elf_eye, emissive: true, band: 0, outline: false}
+  cape: {ramp: cloak, finish: matte, bands: [1, 4]}
+  string: {ramp: tan, bands: [4, 5], line: false}       # the bow kit's string
+  feather: {ramp: roof, finish: matte}                   # autumn-orange fletchings
+  trousers: {ramp: moss, finish: matte}
+
+channels:
+  bow_pitch: 0      # extra lean of the bow at the wrist
+  bow_roll: 0.8     # turn of the bow about its grip (the kit's `roll`): which side of its curve the camera sees
+  draw: 0           # 0: string straight (kit string), > 0: string pulled to the right hand (V string)
+  arrow: 0          # > 0.5: an arrow nocked between the right hand and the bow
+
+ik:
+  # as archer_battle: half up, half forward keeps the bow upright for a hanging arm and for the draw
+  arm_L: {up: [0, 0.7, 0.7]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.92, jaw: 0.2, chin: 0.6, nose: 0, ears: 2}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.25, part: 0.4, locks: 0.6, length: 1.4, volume: 1}}
+  - {kit: cape, as: cape, at: pelvis, with: {length: 0.8, width: 0.4, flare: 0.22, collar: true, clasp: true}}
+  - {kit: bow, as: bow, at: wrist_L, with: {length: 1.3, depth: 0.15, thick: 0.065, pitch: bow_pitch, roll: bow_roll}}
+
+parts:
+  head_ear_L:       # long elf ears: drawn out of the hair, up and back, to a fine point
+    min_cover: 1
+    prims:
+      - cone: {a: [0.12, 0.095, -0.025], b: [0.25, 0.2, -0.1], r: [0.034, 0.008]}
+  torso:            # a slim leather jerkin
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.17, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.16, 0.16, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.23, 0.15, 0.14]}
+  coat: {material: cloth}
+  belt:
+    material: leather
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0, 0.13, 0.2], half: [0.035, 0.035, 0.05]}
+  leg_L: {material: trousers}
+  arm_L:            # tan sleeve with a brown leather bracer on the forearm
+    paint:
+      - material: leather
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.3}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
+  hood_down:        # the lowered hood: a thick roll of cloak at the nape
+    material: cape
+    space: pelvis
+    prims:
+      - ellipsoid: {c: [0, 0.64, -0.12], r: [0.17, 0.08, 0.09], rot: [0.3, 0, 0]}
+  bow_string: {when: "draw < 0.05"}
+  string_pull:      # the drawn string: two lines from the bow tips to the right fist
+    material: string
+    when: "draw >= 0.05"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: {at: bow_stave, off: [-0.10, 0.58, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+      - cylinder: {a: {at: bow_stave, off: [-0.10, -0.58, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+  arrow:
+    material: wood
+    when: "arrow > 0.5"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: {at: wrist_R, off: [0, 0, 0.04]}, b: {between: ["@wrist_R", "@bow_stave"], t: 1.3}, r: 0.016}
+  arrow_head:
+    material: gold
+    when: "arrow > 0.5"
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: {between: ["@wrist_R", "@bow_stave"], t: 1.28}, b: {between: ["@wrist_R", "@bow_stave"], t: 1.45}, r: [0.035, 0.006]}
+  quiver:           # a leather tube across the back, its mouth over the right shoulder
+    material: leather
+    space: pelvis
+    prims:
+      - cylinder: {a: [0.12, 0.10, -0.24], b: [-0.26, 0.74, -0.24], r: 0.07, round: 0.02}
+  fletch:           # a tuft of autumn-orange fletchings sticking out of the quiver
+    material: feather
+    space: pelvis
+    blend: 0.02
+    prims:
+      - cone: {a: [-0.26, 0.74, -0.24], b: [-0.38, 0.92, -0.24], r: [0.035, 0.025]}
+      - cone: {a: [-0.24, 0.74, -0.21], b: [-0.30, 0.95, -0.17], r: [0.035, 0.025]}
+      - cone: {a: [-0.27, 0.74, -0.27], b: [-0.33, 0.92, -0.32], r: [0.035, 0.025]}
+
+animations:
+  idle:
+    channels:
+      bow_pitch: "0.03*sin(p - 0.6)"
+      bow_roll: 2.4       # at rest the bow turns its D shape to the camera beside the body
+  attack:           # bow draw -> release -> recover; `release` when the arrow leaves (archer_battle's clip)
+    loop: false
+    keys:
+      - {ms: 90, set: {arrow: 1, bow_roll: 1.6, hand_L: [0.30, 0.30, 0.30], hand_R: [0.10, 0.30, 0.30], twist: -0.2, head_yaw: 0.2}}
+      - {ms: 100, set: {arrow: 1, draw: 0.3, bow_pitch: 0.4, hand_L: [0.40, 0.52, 0.42], hand_R: [0.10, 0.55, 0.30], twist: -0.4, head_yaw: 0.35,
+                        foot_L: [0.14, 0, 0.10], foot_R: [0.14, 0, -0.06]}}
+      - {ms: 120, set: {arrow: 1, draw: 0.7, bow_pitch: 0.5, hand_L: [0.45, 0.57, 0.46], hand_R: [0.07, 0.62, 0.18], twist: -0.45, head_yaw: 0.45,
+                        lean: 0.0, squash: 0.98, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 180, set: {arrow: 1, draw: 1, bow_pitch: 0.5, hand_L: [0.47, 0.58, 0.48], hand_R: [0.05, 0.66, 0.10], twist: -0.48, head_yaw: 0.5,
+                                    lean: -0.02, squash: 0.97, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 60, event: release, set: {hand_L: [0.48, 0.60, 0.50], hand_R: [0.18, 0.70, -0.08], twist: -0.5, head_yaw: 0.5, bow_pitch: 0.62,
+                                       lean: 0.02, squash: 1.02, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 100, set: {hand_L: [0.46, 0.57, 0.47], hand_R: [0.24, 0.62, -0.12], twist: -0.45, head_yaw: 0.45, bow_pitch: 0.56,
+                        lean: 0.03, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.08]}}
+      - {ms: 110, set: {bow_pitch: 0.25, bow_roll: 1.4, hand_L: [0.38, 0.36, 0.32], hand_R: [0.28, 0.25, 0.05], twist: -0.3, head_yaw: 0.25,
+                        foot_L: [0.14, 0, 0.07], foot_R: [0.14, 0, -0.03]}}
+      - {ms: 90, set: {bow_roll: 2.4, hand_L: [0.34, 0.12, 0.10], hand_R: [0.30, 0.12, 0.16], twist: -0.08, head_yaw: 0.08}}
+
+timing: {attack: {release: 490ms, total: 850ms}}
+
+review:
+  keep:
+    pointed_ears: {parts: [head_ear_L, head_ear_R], min_px: 3, dirs: [s, se, e, ne, n, nw, w, sw]}
+    green_cloak: {parts: [cape, cape_collar, hood_down], min_px: 25}
+    longbow: {parts: [bow_limbs, bow_riser], min_px: 12}
+    quiver: {parts: [quiver, fletch], min_px: 6}
