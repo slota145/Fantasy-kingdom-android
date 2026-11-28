@@ -111,6 +111,7 @@ var mana_max: float = MANA_MAX         # campaign battles: the kingdom's mana, n
 var mana_regen: float = MANA_REGEN
 var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 %)
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
+var terrain: BattleTerrain               # null = an open field
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -473,6 +474,14 @@ func _update_units() -> void:
 	var fl := facing_left
 	var mv := moving
 	var phase := ticks % RETARGET_EVERY
+	var has_terrain := terrain != null
+	var has_river := has_terrain and terrain.has_river()
+	var tcells := terrain.cells if has_terrain else PackedByteArray()
+	var tgw := terrain.gw if has_terrain else 1
+	var tgh := terrain.gh if has_terrain else 1
+	var inv_tc := 1.0 / BattleTerrain.CELL
+	var rx := terrain.river_x if has_river else PackedFloat32Array()
+	var r_half := terrain.river_half + 8.0 if has_river else 0.0
 	for i in count:
 		if alive[i] == 0:
 			death_t[i] += TICK
@@ -502,7 +511,7 @@ func _update_units() -> void:
 					else:
 						var reach := k_range[k] + k_radius[k] + k_radius[kind[j]] + 8.0
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
-							_damage(j, k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0))
+							_damage(j, k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j))
 			if at[i] >= k_attack_len[k]:
 				st[i] = STATE_MOVE
 			mv[i] = 0
@@ -526,7 +535,7 @@ func _update_units() -> void:
 			# a holding squad only reacts to enemies near its post (ranged ones: within their range)
 			var reach_search := CELL * SEARCH_RINGS
 			if holding:
-				reach_search = k_range[k] + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
+				reach_search = (_range_of(i) if has_terrain else k_range[k]) + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
 			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), reach_search, NO_EXCLUDE)
 			tg[i] = j if j >= 0 else -2
 		if holding and j >= 0 and k_proj[k] == 0 \
@@ -538,7 +547,7 @@ func _update_units() -> void:
 		var dist := 0.0
 		if j >= 0:
 			goal = Vector2(x[j], y[j])
-			var reach := k_range[k] + k_radius[k] + k_radius[kind[j]]
+			var reach := (_range_of(i) if has_terrain and k_proj[k] == 1 else k_range[k]) + k_radius[k] + k_radius[kind[j]]
 			var d := goal - Vector2(x[i], y[i])
 			dist = d.length()
 			fl[i] = 1 if d.x < 0.0 else 0
@@ -567,6 +576,20 @@ func _update_units() -> void:
 			if dist < 1.0:
 				mv[i] = 0
 				continue
+		var ground := has_terrain and k_fly[k] == 0
+		var ground_t := 0
+		if ground:
+			ground_t = tcells[clampi(int(y[i] * inv_tc), 0, tgh - 1) * tgw + clampi(int(x[i] * inv_tc), 0, tgw - 1)]
+		var crossing := false
+		if ground and has_river:   # cheap test first: both on the same bank, away from the water
+			var rf: float = rx[clampi(int(y[i] * inv_tc), 0, tgh - 1)]
+			var rg: float = rx[clampi(int(goal.y * inv_tc), 0, tgh - 1)]
+			crossing = absf(x[i] - rf) <= r_half or (x[i] < rf) != (goal.x < rg)
+		if crossing:   # round the river through a ford
+			var routed := terrain.route(Vector2(x[i], y[i]), goal)
+			if routed != goal:
+				goal = routed
+				dist = goal.distance_to(Vector2(x[i], y[i]))
 		var dir := (goal - Vector2(x[i], y[i])) / maxf(dist, 0.001)
 		# ranks: a ground melee unit going for an enemy waits behind a standing (fighting) ally in front of it
 		# instead of pushing into it; after a while it edges sideways to find a gap at the end of the line
@@ -580,7 +603,17 @@ func _update_units() -> void:
 			dir = Vector2(-dir.y, dir.x) * side * 0.7 + dir * 0.15
 		else:
 			blocked_t[i] = 0.0
-		var stepv := dir * minf(k_speed[k] * TICK, dist)
+		var mult := 1.0
+		if ground and ground_t != BattleTerrain.OPEN:
+			mult = _ground_speed(i)
+		var stepv := dir * minf(k_speed[k] * TICK * mult, dist)
+		if ground:
+			# fast path: the ground a little ahead is passable (3 steps ≈ 6 px); else turn aside
+			var ahead: int = tcells[clampi(int((y[i] + stepv.y * 3.0) * inv_tc), 0, tgh - 1) * tgw \
+					+ clampi(int((x[i] + stepv.x * 3.0) * inv_tc), 0, tgw - 1)]
+			if ahead == BattleTerrain.WATER or ahead == BattleTerrain.ROCK or ground_t == BattleTerrain.WATER \
+					or ground_t == BattleTerrain.ROCK:
+				stepv = _avoid_obstacles(i, stepv)
 		x[i] += stepv.x
 		y[i] += stepv.y
 		if absf(stepv.x) > 0.05:
@@ -596,6 +629,53 @@ func _update_units() -> void:
 	hit_done = hd
 	facing_left = fl
 	moving = mv
+
+
+# ---------------------------------------------------------------- terrain
+
+## Attack range of unit i: archers on a hill shoot further.
+func _range_of(i: int) -> float:
+	var k := kind[i]
+	if terrain != null and k_proj[k] == 1 and k_fly[k] == 0 and terrain.at(px[i], py[i]) == BattleTerrain.HILL:
+		return k_range[k] * BattleTerrain.HILL_RANGE
+	return k_range[k]
+
+
+## Damage multiplier of i hitting j: from a hill down onto lower ground.
+func _height_bonus(i: int, j: int) -> float:
+	if terrain == null or k_fly[kind[i]] == 1:
+		return 1.0
+	if terrain.at(px[i], py[i]) == BattleTerrain.HILL and (k_fly[kind[j]] == 1 or terrain.at(px[j], py[j]) != BattleTerrain.HILL):
+		return BattleTerrain.HILL_DAMAGE
+	return 1.0
+
+
+## Speed factor of the ground under ground unit i.
+func _ground_speed(i: int) -> float:
+	var t := terrain.at(px[i], py[i])
+	if t == BattleTerrain.FOREST and k_speed[kind[i]] >= 70.0:
+		return BattleTerrain.SPEED_RIDER_FOREST
+	var s: float = BattleTerrain.SPEED[t]
+	return s if s > 0.0 else 1.0   # standing in water / rock (pushed there): let it walk out
+
+
+## A step that would end in water or rock turns aside (45°, then 90°; each unit has its favourite side).
+func _avoid_obstacles(i: int, stepv: Vector2) -> Vector2:
+	if stepv == Vector2.ZERO or not terrain.passable(px[i], py[i]):
+		return stepv
+	var reach := stepv.normalized() * maxf(stepv.length(), 6.0)   # look a little ahead
+	if _clear(i, stepv, reach):
+		return stepv
+	var side := 1.0 if (i % 2) == 0 else -1.0
+	for a: float in [0.785, -0.785, 1.571, -1.571, 2.356, -2.356]:
+		if _clear(i, stepv.rotated(a * side), reach.rotated(a * side)):
+			return stepv.rotated(a * side)
+	return Vector2.ZERO
+
+
+func _clear(i: int, stepv: Vector2, reach: Vector2) -> bool:
+	return terrain.passable(px[i] + stepv.x, py[i] + stepv.y) and terrain.passable(px[i] + reach.x, py[i] + reach.y) \
+			and terrain.passable(px[i] + reach.x * 0.5, py[i] + reach.y * 0.5)
 
 
 ## Is there a standing ally (fighting or waiting) right in front of unit i, in direction `dir`?
@@ -650,6 +730,10 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 		moving[i] = 0
 		return
 	var stepv := (goal - here) / d * minf(k_speed[k] * TICK, d)
+	if terrain != null and k_fly[k] == 0:
+		var routed := terrain.route(here, goal)
+		var dr := routed.distance_to(here)
+		stepv = _avoid_obstacles(i, (routed - here) / maxf(dr, 0.001) * minf(k_speed[k] * TICK * _ground_speed(i), dr))
 	px[i] += stepv.x
 	py[i] += stepv.y
 	facing_left[i] = 1 if stepv.x < 0.0 else 0
@@ -688,6 +772,11 @@ func _separate() -> void:
 	var y := py
 	var head := cell_head
 	var nxt := cell_next
+	var has_terrain := terrain != null
+	var tcells := terrain.cells if has_terrain else PackedByteArray()
+	var tgw := terrain.gw if has_terrain else 1
+	var tgh := terrain.gh if has_terrain else 1
+	var inv_tc := 1.0 / BattleTerrain.CELL
 	for i in count:
 		if alive[i] == 0:
 			continue
@@ -727,8 +816,16 @@ func _separate() -> void:
 							push_x += dx / d * overlap
 							push_y += dy / d * overlap
 					j = nxt[j]
-		x[i] = clampf(x[i] + push_x, 4.0, width - 4.0)
-		y[i] = clampf(y[i] + push_y, 4.0, height - 4.0)
+		if push_x == 0.0 and push_y == 0.0:
+			continue
+		var nx := clampf(x[i] + push_x, 4.0, width - 4.0)
+		var ny := clampf(y[i] + push_y, 4.0, height - 4.0)
+		if has_terrain and k_fly[kind[i]] == 0:
+			var tn: int = tcells[clampi(int(ny * inv_tc), 0, tgh - 1) * tgw + clampi(int(nx * inv_tc), 0, tgw - 1)]
+			if (tn == BattleTerrain.WATER or tn == BattleTerrain.ROCK) and terrain.passable(x[i], y[i]):
+				continue   # the bank / the rock holds: no pushing into it
+		x[i] = nx
+		y[i] = ny
 	px = x
 	py = y
 
@@ -811,7 +908,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_ey.append(ey)
 	pr_t.append(0.0)
 	pr_dur.append(maxf(dist / k_proj_speed[kind[from]], 0.15))
-	pr_dmg.append(k_dmg[kind[from]])
+	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to))
 	pr_target.append(to)
 	pr_kind.append(kind[from])
 	proj_count += 1
@@ -828,7 +925,9 @@ func _update_projectiles() -> void:
 				var dx := px[j] - pr_ex[i]
 				var dy := py[j] - pr_ey[i]
 				var r := k_radius[kind[j]] + 6.0
-				if dx * dx + dy * dy <= r * r:
+				var cover := terrain != null and k_fly[kind[j]] == 0 and terrain.at(px[j], py[j]) == BattleTerrain.FOREST \
+						and rng.randf() < BattleTerrain.FOREST_COVER
+				if dx * dx + dy * dy <= r * r and not cover:
 					_damage(j, pr_dmg[i])
 					hit = true
 			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),

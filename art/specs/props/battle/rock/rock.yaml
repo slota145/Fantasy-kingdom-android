@@ -1,0 +1,50 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battlefield prop: a cluster of grey-lilac boulders, drawn among the battle units and y-sorted with them.
+name: rock
+kind: prop
+view: topdown
+size: 64
+directions: [se]                 # one direction, the game never rotates it
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}   # pivot (ground under the boulders) in the lower part of the frame
+shadow: {rx: 24, ry: 7, alpha: 100}
+
+brief:
+  summary: a cluster of three faceted grey-lilac boulders - one big, one medium leaning on it, one small in front - about waist high on a human, wider than tall
+  must_keep: [grey-lilac stone, three boulders]
+  simplify: [no cracks or moss texture, faceted blocks rather than smooth balls]
+  decisions: one direction (se) only, a static prop with a 1-frame idle; about 50 px wide and a human's waist high; pivot at the base of the cluster's middle so the game y-sorts it with units; each boulder its own part so inner lines separate them; chamfered boxes so the stone reads crisp, not inflated
+
+bones:
+  rocks: {parent: root, rot: [0, -0.785, 0], scale: [1.15, 0.72, 1.1]}     # turned so x runs across the screen in se
+
+materials:
+  stone: {ramp: stone, finish: matte, bands: [1, 3], gamma: 2.0, crease: true, edge_highlight: true}
+
+parts:
+  boulder_big:                   # the main block, a little left of the pivot
+    material: stone
+    space: rocks
+    blend: {mode: chamfer, k: 0.06}
+    prims:
+      - box: {c: [-0.2, 0.3, -0.12], half: [0.46, 0.3, 0.36], rot: [0.1, 0.35, -0.06], round: 0.05}
+      - box: {c: [-0.22, 0.56, -0.15], half: [0.32, 0.14, 0.26], rot: [0.12, -0.25, 0.14], round: 0.05}
+  boulder_mid:                   # leaning on it from the right
+    material: stone
+    space: rocks
+    blend: {mode: chamfer, k: 0.05}
+    prims:
+      - box: {c: [0.5, 0.2, 0.02], half: [0.32, 0.2, 0.28], rot: [-0.12, -0.55, 0.22], round: 0.05}
+  boulder_small:                 # a small stone in front
+    material: stone
+    space: rocks
+    prims:
+      - box: {c: [-0.04, 0.1, 0.38], half: [0.2, 0.1, 0.15], rot: [0.1, 0.75, -0.12], round: 0.04}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone: {materials: [stone], min_px: 500}

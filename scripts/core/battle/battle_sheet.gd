@@ -58,6 +58,11 @@ func parse(data: Dictionary) -> void:
 			it += float(idurs[i]) / 1000.0
 			idle_ends.append(it)
 		idle_length = maxf(it, 0.001)
+	if not anims.has("attack"):   # a static prop (tree, rock): idle only
+		attack_frames = [idle_frame]
+		attack_ends = [idle_length]
+		attack_length = idle_length
+		return
 	var atk: Dictionary = anims["attack"]["directions"][dir]
 	var row := int(atk["row"])
 	var t := 0.0

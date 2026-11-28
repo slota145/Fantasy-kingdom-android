@@ -1,0 +1,142 @@
+extends RefCounted
+
+const MELEE := {"hp": 100, "damage": 14, "armor": 0, "range": 6, "radius": 9, "speed": 42, "cooldown": 1.0}
+const RANGED := {"hp": 60, "damage": 9, "range": 200, "radius": 8, "speed": 40, "cooldown": 1.5,
+		"projectile": true, "projectile_speed": 340, "hit_event": "release"}
+
+
+func _sheet() -> BattleSheet:
+	var s := BattleSheet.new()
+	s.attack_frames = [0, 1]
+	s.attack_ends = [0.2, 0.4]
+	s.attack_length = 0.4
+	s.event_time = {"hit": 0.2, "release": 0.2}
+	return s
+
+
+func _sim(t: BattleTerrain) -> BattleSim:
+	var sim := BattleSim.new(3, t.width, t.height)
+	sim.add_unit_type("melee", MELEE, _sheet())
+	sim.add_unit_type("ranged", RANGED, _sheet())
+	sim.terrain = t
+	# a far-off enemy keeps the battle going (it holds its corner: nobody fights it)
+	var foe := sim.add_squad(1, 0, 1, Vector2(t.width - 12.0, t.height - 12.0))
+	sim.order_squad(foe, BattleSim.ORDER_HOLD)
+	return sim
+
+
+func _fill(t: BattleTerrain, r: Rect2, kind: int) -> void:
+	for gy in t.gh:
+		for gx in t.gw:
+			if r.has_point(Vector2((gx + 0.5) * BattleTerrain.CELL, (gy + 0.5) * BattleTerrain.CELL)):
+				t.cells[gy * t.gw + gx] = kind
+
+
+## A straight river at x = 600 (half width 40) with one ford at y 520..640.
+func _river_field() -> BattleTerrain:
+	var t := BattleTerrain.new(1200, 800)
+	t.river_half = 40.0
+	t.river_x.resize(t.gh)
+	t.river_x.fill(600.0)
+	t.fords = [Vector2(520, 640)]
+	_fill(t, Rect2(560, 0, 80, 800), BattleTerrain.WATER)
+	_fill(t, Rect2(560, 520, 80, 120), BattleTerrain.FORD)
+	return t
+
+
+func test_generation_is_deterministic_and_keeps_zones_clear() -> String:
+	var zones: Array[Rect2] = [Rect2(100, 60, 700, 1100), Rect2(1700, 60, 700, 1100)]
+	for key: String in GameData.table("terrain"):
+		var cfg: Dictionary = GameData.terrain(key)["battle"]
+		cfg = cfg.duplicate()
+		cfg["river"] = 1.0
+		var a := BattleTerrain.generate(5, 2600, 1250, cfg, zones)
+		var b := BattleTerrain.generate(5, 2600, 1250, cfg, zones)
+		if a.cells != b.cells or a.prop_x != b.prop_x:
+			return "%s: the same seed should give the same field" % key
+		if not a.has_river() or a.fords.size() < 2:
+			return "%s: a river with fords expected" % key
+		for z in zones:
+			for y in range(int(z.position.y), int(z.end.y), 16):
+				for x in range(int(z.position.x), int(z.end.x), 16):
+					if not a.passable(x, y):
+						return "%s: water or rock inside a deployment zone at %d,%d" % [key, x, y]
+	return ""
+
+
+func test_units_cross_the_river_at_the_ford() -> String:
+	var t := _river_field()
+	var sim := _sim(t)
+	var s := sim.add_squad(0, 0, 6, Vector2(300, 150))
+	sim.order_squad(s, BattleSim.ORDER_MOVE, Vector2(900, 150))
+	var limit := int(80.0 / BattleSim.TICK)
+	while sim.ticks < limit:
+		sim.step()
+		if sim.is_over():
+			return "the battle ended early"
+		for i in sim.squad_units(s):
+			if t.at(sim.px[i], sim.py[i]) == BattleTerrain.WATER:
+				return "a unit walked into deep water at %.0f,%.0f" % [sim.px[i], sim.py[i]]
+	var c := sim.squad_center(s)
+	return "" if c.distance_to(Vector2(900, 150)) < 80.0 else "the squad should get across by the ford, at %s" % c
+
+
+func test_rocks_are_walked_around() -> String:
+	var t := BattleTerrain.new(1200, 800)
+	_fill(t, Rect2(560, 330, 60, 140), BattleTerrain.ROCK)
+	var sim := _sim(t)
+	var s := sim.add_squad(0, 0, 1, Vector2(300, 400))
+	sim.order_squad(s, BattleSim.ORDER_MOVE, Vector2(900, 400))
+	for n in int(30.0 / BattleSim.TICK):
+		sim.step()
+		var i := sim.squad_units(s)[0]
+		if t.at(sim.px[i], sim.py[i]) == BattleTerrain.ROCK:
+			return "walked into the rock"
+	return "" if sim.squad_center(s).distance_to(Vector2(900, 400)) < 40.0 else "should get round the rock, at %s" % sim.squad_center(s)
+
+
+func test_forest_slows_and_hides_from_arrows() -> String:
+	var t := BattleTerrain.new(1200, 800)
+	_fill(t, Rect2(0, 400, 1200, 400), BattleTerrain.FOREST)
+	var sim := _sim(t)
+	var open := sim.add_squad(0, 0, 1, Vector2(100, 200))
+	var wood := sim.add_squad(0, 0, 1, Vector2(100, 600))
+	sim.order_squad(open, BattleSim.ORDER_MOVE, Vector2(1100, 200))
+	sim.order_squad(wood, BattleSim.ORDER_MOVE, Vector2(1100, 600))
+	for n in 100:
+		sim.step()
+	var d_open := sim.squad_center(open).x - 100.0
+	var d_wood := sim.squad_center(wood).x - 100.0
+	if d_wood > d_open * 0.75:
+		return "the forest should slow the march (%.0f vs %.0f px)" % [d_wood, d_open]
+	# missiles: archers shoot at two dummies, one in the open and one in the wood
+	var t2 := BattleTerrain.new(1200, 800)
+	_fill(t2, Rect2(700, 400, 200, 200), BattleTerrain.FOREST)
+	var sim2 := _sim(t2)
+	var a := sim2.add_unit(1, 0, 300, 450)
+	var hits := [0, 0]
+	for target_y: float in [250.0, 500.0]:
+		for n in 200:
+			sim2._spawn_arrow(a, sim2.add_unit(0, 0, 800, target_y))
+			sim2.pr_ex[sim2.proj_count - 1] = 800.0   # no scatter: every arrow would hit
+			sim2.pr_ey[sim2.proj_count - 1] = target_y
+	for n in 60:
+		sim2._update_projectiles()
+	for i in sim2.count:
+		if sim2.kind[i] == 0 and sim2.hp[i] < 100.0:
+			hits[0 if sim2.py[i] < 400.0 else 1] += 1
+	return "" if hits[1] < hits[0] * 0.8 else "the forest should stop some arrows (open %d, wood %d)" % hits
+
+
+func test_hill_hits_harder() -> String:
+	var t := BattleTerrain.new(1200, 800)
+	_fill(t, Rect2(0, 0, 400, 800), BattleTerrain.HILL)
+	var sim := _sim(t)
+	var up := sim.add_unit(0, 0, 300, 400)
+	var down := sim.add_unit(1, 0, 500, 400)
+	if absf(sim._height_bonus(up, down) - BattleTerrain.HILL_DAMAGE) > 0.001:
+		return "from the hill: x%.2f" % sim._height_bonus(up, down)
+	if sim._height_bonus(down, up) != 1.0:
+		return "uphill should have no bonus"
+	var archer := sim.add_unit(1, 0, 200, 300)
+	return "" if sim._range_of(archer) > 200.0 else "archers on a hill should reach further"

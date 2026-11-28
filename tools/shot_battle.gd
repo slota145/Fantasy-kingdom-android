@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle screenshots: deployment, a split squad, and the clash of the lines.
-## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto]
+## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -21,7 +21,10 @@ func _run() -> void:
 	var scene: Node = (load("res://scenes/battle/battle.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await process_frame
-	scene.start_battle(total, 300.0)
+	var setup := {}
+	if args.has("--terrain"):   # the province terrain of the battlefield (else a random one)
+		setup["terrain"] = args[args.find("--terrain") + 1]
+	scene.start_battle(total, 300.0, setup)
 	await _shot(out + "_deploy.png")
 	var first := -1
 	for id in scene.sim.squad_count:

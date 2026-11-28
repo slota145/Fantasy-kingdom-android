@@ -1,0 +1,82 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battlefield prop: a round fairytale broadleaf tree, drawn among the battle units and y-sorted with them.
+name: tree_oak
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # one direction, the game never rotates it
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.8, 0]}   # pivot (ground under the trunk) near the frame bottom
+shadow: {rx: 22, ry: 6, alpha: 110}
+
+brief:
+  summary: a round, leafy fairytale broadleaf tree - a short brown trunk with root flares and a big rounded green crown in three lumps, bright yellow-green on top
+  must_keep: [green crown, bright crown top, brown trunk]
+  simplify: [no single leaves, no branches outside the crown, no bark texture]
+  decisions: one direction (se) only, a static prop with a 1-frame idle; about 1.8x a human's height on screen; pivot at the base of the trunk so the game y-sorts it with units; crown lumps are separate parts so inner lines split them into clumps
+
+bones:
+  tree: {parent: root, rot: [0, -0.785, 0]}     # turned so x runs across the screen in se
+
+materials:
+  wood: {ramp: wood, finish: soft}
+  leaf: {ramp: leaf, finish: matte, bands: [1, 3]}
+  leaf_top: {ramp: leaf, finish: matte, bands: [3, 4], outline: false, highlight: {size: 0.9, max_px: 8, min_px: 2}}   # sunlit tops of the clumps
+
+parts:
+  trunk:
+    material: wood
+    space: tree
+    blend: 0.08
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 1.9, 0], r: [0.24, 0.15]}
+      - cone: {a: [0, 0.02, 0], b: [0.34, 0.0, 0.12], r: [0.12, 0.05]}     # root flares
+      - cone: {a: [0, 0.02, 0], b: [-0.3, 0.0, 0.18], r: [0.11, 0.05]}
+      - cone: {a: [0, 0.02, 0], b: [0.05, 0.0, -0.32], r: [0.11, 0.05]}
+      - cone: {a: [0, 1.2, 0], b: [0.45, 1.85, 0.1], r: [0.1, 0.07]}       # a fork into the crown
+  crown_main:                    # the big top clump
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [0, 2.8, -0.15], r: [0.82, 0.70, 0.82]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.15, 3.35, 0.0], r: 0.6}}]
+  crown_left:                    # screen-left clump
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [-0.78, 2.3, 0.0], r: [0.66, 0.56, 0.66]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.95, 2.75, 0.1], r: 0.42}}]
+  crown_right:                   # screen-right clump
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [0.8, 2.35, -0.05], r: [0.64, 0.54, 0.64]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [0.65, 2.8, 0.0], r: 0.4}}]
+  crown_front:                   # a low clump in front, over the fork
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [0.1, 2.15, 0.45], r: [0.6, 0.51, 0.6]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.05, 2.55, 0.6], r: 0.4}}]
+  crown_back:                    # fills the crown from behind
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [0, 2.4, -0.6], r: [0.75, 0.64, 0.75]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    green_crown: {materials: [leaf], min_px: 800}
+    brown_trunk: {parts: [trunk], min_px: 25}

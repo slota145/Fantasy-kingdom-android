@@ -16,8 +16,11 @@ var _fx: Array[Dictionary] = []
 
 ## Builds the combined atlas from the sim's sheets: every frame is copied into an equal cell so that all units'
 ## ground points (pivots) coincide — big (96 px) and normal (64 px) units then share one quad.
-func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRenderData) -> void:
-	var sheets := sim.sheets
+## `prop_sheets`: the terrain's decorations (trees, rocks...), drawn in the same y-sorted MultiMesh as the units.
+func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRenderData,
+		prop_sheets: Array[BattleSheet] = []) -> void:
+	var sheets: Array[BattleSheet] = sim.sheets.duplicate()
+	sheets.append_array(prop_sheets)
 	var ref := Vector2.ZERO
 	for sh in sheets:
 		ref.x = maxf(ref.x, sh.pivot.x)
@@ -37,7 +40,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	var fly := PackedByteArray()
 	for k in sheets.size():
 		var sh := sheets[k]
-		var path := sh.base_path if sh.base_path != "" else base_paths[k]
+		var path := sh.base_path if sh.base_path != "" or k >= base_paths.size() else base_paths[k]
 		var img := (load(path + ".png") as Texture2D).get_image()
 		img.decompress()
 		img.convert(Image.FORMAT_RGBA8)
@@ -47,9 +50,11 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 				var src := Rect2i(c * sh.frame_size, r * sh.frame_size, sh.frame_size, sh.frame_size)
 				var dst := Vector2i(c * cell.x, (row_offsets[k] + r) * cell.y) + off
 				atlas.blit_rect(img, src, dst)
-		fly.append(sim.k_fly[k])
+		fly.append(sim.k_fly[k] if k < sim.k_fly.size() else 0)
 	render_data.setup(sheets, row_offsets, columns, ref)
 	render_data.set_flyers(fly)
+	if sim.terrain != null:
+		render_data.set_props(sim.terrain, sim.sheets.size())
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
 		axes.append(1 if GameData.unit(k).get("missile", "arrow") == "axe" else 0)
