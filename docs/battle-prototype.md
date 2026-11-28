@@ -110,6 +110,25 @@ AI: czekająca armia zajmuje pobliskie wzgórze, łucznicy szukają wzgórza alb
 Pojedynki na terenie (normalny vs łatwy, 30 bitew): wzgórza 21, las 22, bagna 17.
 Koszt: sprawdzenia terenu wpisane w pętle (bez wywołań funkcji) — narzut przy 3200 jednostkach w granicach szumu (≤ 10%).
 
+## Oblężenia (build 15)
+
+Gdy broniona prowincja ma **mury**, bitwa (oglądana) toczy się pod zamkiem: przed strefą obrońcy staje mur od góry
+do dołu pola, z **bramą** pośrodku i basztami na końcach (zamiast premii +30% zdrowia, która zostaje tylko
+w rozstrzyganiu automatycznym). Bitwa testowa: 30% szans na oblężenie (wróg za murami).
+
+- **Mur** — teren `WALL` (nie do przejścia); routing jak rzeka, „brodem” jest brama (`BattleTerrain._wall`).
+- **Brama** — „budowla” (`structure` w `data/units.json`): jednostka, która się nie rusza i nie walczy, nie liczy się
+  do zwycięstwa ani do ocalałych; zdrowie 2000 × (0,6 + 0,4 × poziom miasta), pancerz 8. Piechota atakująca,
+  której cel stoi za murem, bije w bramę; łucznicy strzelają do żołnierzy w zasięgu, bramę biorą tylko gdy nie ma
+  nikogo innego; kapłani jej nie leczą. Gdy padnie — przejście się otwiera (chmura pyłu).
+- **Blanki** (`RAMPART`, 80 px za murem) — jak wzgórze (+20% obrażeń, łucznicy +20% zasięgu) i osłona: połowa
+  pocisków odbija się od kamienia.
+- **Latający** przelatują nad murem.
+- **AI obrońcy** czeka za murami, dopóki stoi brama; jej strzelcy zajmują blanki. AI atakującego wali w bramę.
+
+Pojedynki (ta sama armia, normalny vs normalny, 30 bitew, atakujący A): bez murów 15/30, mury poz. 1 — 7/30,
+poz. 3 — 6/30 (bitwa ~220 s; stąd brama 2000 zamiast 2500).
+
 ## Optymalizacje zrobione
 
 | Zmiana | Efekt |

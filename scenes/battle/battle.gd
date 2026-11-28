@@ -71,6 +71,9 @@ var _mana_bar: ProgressBar
 var _perf_label: Label
 var _terrain_label: Label
 var terrain_key: String = ""   # the province's terrain ("" = an open field: the benchmark)
+var siege_team: int = -1       # the team behind the castle wall, -1 = no siege
+const GATE_HP := 2000.0        # the gate at city level N has GATE_HP x (0.6 + 0.4 x N)
+const TEST_SIEGE_CHANCE := 0.3
 var _spell_buttons: Dictionary = {}
 var _speed_button: Button
 var _size_button: Button
@@ -129,7 +132,8 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ battle lifecycle
 
 ## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color),
-## terrain (the province's terrain key: the battlefield is generated from it; test battles pick one at random).
+## terrain (the province's terrain key: the battlefield is generated from it; test battles pick one at random),
+## walls (the city's level: a siege with a castle wall and a gate; 0 = none), wall_team (the defenders' team).
 func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -156,19 +160,34 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if benchmark:   # the benchmark wants the armies to clash fast
 		zones = [Rect2(w * 0.5 - gap * 0.5 - w * 0.2, h * 0.06, w * 0.2, h * 0.88), Rect2(w * 0.5 + gap * 0.5, h * 0.06, w * 0.2, h * 0.88)]
 	terrain_key = ""
+	siege_team = -1
 	if not benchmark:   # the benchmark stays on an open field (comparable numbers)
 		var keys := GameData.table("terrain").keys()
 		terrain_key = setup.get("terrain", keys[randi() % keys.size()])
-		sim.terrain = BattleTerrain.generate(randi(), w, h, GameData.terrain(terrain_key).get("battle", {}), zones)
+		var walls := int(setup.get("walls", 0))
+		if not setup.has("comp0") and randf() < TEST_SIEGE_CHANCE:
+			walls = 2   # test battles: sometimes the enemy holds a castle
+		var wall_x := -1.0
+		if walls > 0:
+			siege_team = int(setup.get("wall_team", 1))
+			wall_x = zones[1].position.x - 60.0 if siege_team == 1 else zones[0].end.x + 60.0
+		sim.terrain = BattleTerrain.generate(randi(), w, h, GameData.terrain(terrain_key).get("battle", {}), zones,
+				wall_x, 1.0 if siege_team == 1 else -1.0)
+		if walls > 0:
+			sim.add_gate(sim.kind_index("gate"), siege_team, Vector2(wall_x, h * 0.5), GATE_HP * (0.6 + 0.4 * walls))
 		if not setup.has("ground"):
 			_ground.material.set_shader_parameter("ground", Color(GameData.terrain(terrain_key).get("color", "#8cc65a")))
 	var gm := _ground.material as ShaderMaterial
 	gm.set_shader_parameter("has_terrain", sim.terrain != null)
 	gm.set_shader_parameter("field", Vector2(w, h))
+	gm.set_shader_parameter("has_walls", sim.terrain != null and sim.terrain.wall)
 	if sim.terrain != null:
 		gm.set_shader_parameter("masks", ImageTexture.create_from_image(sim.terrain.to_mask_image()))
+		gm.set_shader_parameter("masks2", ImageTexture.create_from_image(sim.terrain.to_mask2_image()))
 	if _terrain_label != null:
 		_terrain_label.text = tr(GameData.terrain(terrain_key).get("name_key", "")).capitalize() if terrain_key != "" else ""
+		if siege_team >= 0:
+			_terrain_label.text += "  ·  " + tr("BATTLE_SIEGE_DEFEND" if siege_team == 0 else "BATTLE_SIEGE")
 	sim.spawn_layout(0, comp0, zones[0])
 	sim.spawn_layout(1, comp1, zones[1])
 	# the benchmark keeps the simple charge (comparable numbers); campaign battles follow the game's difficulty
@@ -247,8 +266,9 @@ func _start_campaign_battle() -> void:
 	start_battle(total, 360.0, {
 		"comp0": pb["defender"] if defends else pb["attacker"],
 		"comp1": pb["attacker"] if defends else pb["defender"],
-		"hp_mult0": 1.0 + float(pb.get("defense", 0.0)) if defends else 1.0,
-		"hp_mult1": 1.0 if defends else 1.0 + float(pb.get("defense", 0.0)),
+		# walls stand on the battlefield (a wall and a gate) instead of the auto-resolve's health bonus
+		"walls": c.level[pb["province"]] if float(pb.get("defense", 0.0)) > 0.0 else 0,
+		"wall_team": 0 if defends else 1,
 		"mana0": float(c.player()["res"]["mana"]),
 		"mana1": float(c.factions[enemy_f]["res"]["mana"]) if enemy_f >= 0 else 0.0,
 		"regen": 0.0,

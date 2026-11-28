@@ -7,6 +7,8 @@ uniform vec3 ground : source_color = vec3(0.45, 0.68, 0.36);
 uniform sampler2D masks : filter_linear, repeat_disable;
 uniform vec2 field = vec2(2400.0, 1300.0);
 uniform bool has_terrain = false;
+uniform sampler2D masks2 : filter_nearest, repeat_disable;   // R = stone under the wall and gate, G = ramparts
+uniform bool has_walls = false;
 
 varying vec2 world;
 
@@ -70,6 +72,16 @@ void fragment() {
 			if (max(water, ford) < 0.6) {
 				c = vec3(0.86, 0.8, 0.6);   // the bank
 			}
+		}
+	}
+	if (has_walls) {
+		vec4 m2 = texture(masks2, wp / field);
+		if (m2.g > 0.5) {   // ramparts: a paved walkway, slabs in 8 px blocks
+			vec2 slab = floor(wp / 8.0);
+			c = mix(vec3(0.74, 0.7, 0.76), vec3(0.66, 0.62, 0.7), step(0.5, h(slab)));
+		}
+		if (m2.r > 0.5) {
+			c = vec3(0.58, 0.55, 0.64);   // stone under the wall (and the gateway once the gate falls)
 		}
 	}
 	COLOR = vec4(c, 1.0);

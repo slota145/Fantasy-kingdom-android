@@ -140,3 +140,65 @@ func test_hill_hits_harder() -> String:
 		return "uphill should have no bonus"
 	var archer := sim.add_unit(1, 0, 200, 300)
 	return "" if sim._range_of(archer) > 200.0 else "archers on a hill should reach further"
+
+
+## A siege field: a wall at x = 700, defenders (team 1) on the right, the gate in the middle.
+func _siege(gate_hp: float = 400.0) -> BattleSim:
+	var zones: Array[Rect2] = [Rect2(60, 60, 300, 680), Rect2(820, 60, 300, 680)]
+	var t := BattleTerrain.generate(1, 1200, 800, {}, zones, 700.0, 1.0)
+	var sim := BattleSim.new(3, 1200, 800)
+	sim.add_unit_type("melee", MELEE, _sheet())
+	sim.add_unit_type("ranged", RANGED, _sheet())
+	sim.add_unit_type("gate", {"hp": 1, "damage": 0, "range": 0, "radius": 34, "speed": 0, "cooldown": 99,
+			"structure": true}, _sheet())
+	sim.terrain = t
+	sim.add_gate(2, 1, Vector2(700, 400), gate_hp)
+	return sim
+
+
+func test_siege_wall_holds_until_the_gate_falls() -> String:
+	var sim := _siege(400.0)
+	var attackers := sim.add_squad(0, 0, 8, Vector2(300, 250))
+	var defenders := sim.add_squad(1, 0, 4, Vector2(1000, 400))
+	sim.order_squad(defenders, BattleSim.ORDER_HOLD)
+	var gate_fell := -1.0
+	for n in int(120.0 / BattleSim.TICK):
+		sim.step()
+		if sim.is_over():
+			break
+		if gate_fell < 0.0 and not sim.gate_standing():
+			gate_fell = sim.time
+		if sim.gate_standing():
+			for i in sim.squad_units(attackers):
+				if sim.px[i] > 712.0:
+					return "an attacker got behind the wall before the gate fell"
+	if gate_fell < 0.0:
+		return "the attackers should break the gate"
+	if sim.terrain.at(700, 400) == BattleTerrain.WALL:
+		return "the gateway should open"
+	return "" if sim.winner == 0 else "8 against 4 should win once inside, winner %d" % sim.winner
+
+
+func test_gate_is_not_a_soldier() -> String:
+	var sim := _siege()
+	if sim.alive_count[1] != 0:
+		return "the gate must not count as a soldier"
+	sim.add_unit(0, 0, 300, 400)
+	sim.add_unit(0, 1, 1000, 400)
+	sim._damage(sim.count - 1, 1e6)
+	sim._update_winner()
+	if sim.winner != 0:
+		return "with every defender dead the attackers win (the gate still stands)"
+	return "" if sim.survivors(1).is_empty() else "the gate is not a survivor"
+
+
+func test_archers_shoot_soldiers_not_the_gate() -> String:
+	var sim := _siege()
+	var archer := sim.add_unit(1, 0, 560, 400)   # in front of the gate
+	var soldier := sim.add_unit(0, 1, 760, 300)   # on the ramparts, in reach
+	for n in 40:
+		sim.step()
+	if sim.target[archer] == sim.gate:
+		return "the archer should aim at the soldier, not the gate"
+	return "" if sim.terrain.at(sim.px[soldier], sim.py[soldier]) == BattleTerrain.RAMPART and sim._high(BattleTerrain.RAMPART) \
+			else "the soldier should stand on the ramparts (high ground)"

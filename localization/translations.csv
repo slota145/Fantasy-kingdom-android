@@ -395,3 +395,7 @@ EVT_BANDITS_GUARD,Hire guards,Najmij straż
 EVT_BANDITS_IGNORE,Ignore them,Zignoruj ich
 BATTLE_AUTO_OFF,Auto: off,Auto: wył.
 BATTLE_AUTO_ON,Auto: on,Auto: wł.
+UNIT_GATE,Gate,Brama
+BATTLE_SIEGE,Siege — break the gate!,Oblężenie — rozbij bramę!
+BATTLE_SIEGE_DEFEND,Siege — hold the walls!,Oblężenie — utrzymaj mury!
+BATTLE_GATE_DOWN,The gate has fallen!,Brama padła!

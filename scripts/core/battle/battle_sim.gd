@@ -46,6 +46,7 @@ var k_fly: PackedByteArray = []          # flyers pass over ground units (no pus
 var k_regen: PackedFloat32Array = []     # hp per second
 var k_axe: PackedByteArray = []          # throws axes (for the impact effect)
 var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
+var k_structure: PackedByteArray = []    # a building (the gate): never moves or fights, not counted as a soldier
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -112,6 +113,7 @@ var mana_regen: float = MANA_REGEN
 var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 %)
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 var terrain: BattleTerrain               # null = an open field
+var gate: int = -1                       # the castle gate (a structure unit) in a siege, -1 = none
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -161,6 +163,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_regen.append(float(d.get("regen", 0)))
 	k_axe.append(1 if d.get("missile", "arrow") == "axe" else 0)
 	k_beam.append(String(d.get("beam", "light")))
+	k_structure.append(1 if d.get("structure", false) else 0)
 	sheets.append(sheet)
 	return kind_names.size() - 1
 
@@ -198,8 +201,21 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	off_y.append(0.0)
 	blocked_t.append(0.0)
 	cell_next.append(-1)
-	alive_count[unit_team] += 1
+	if k_structure[unit_kind] == 0:
+		alive_count[unit_team] += 1
 	return i
+
+
+## A siege: the castle gate of `of_team` at `at` (a structure; walls are terrain). Returns its index.
+func add_gate(gate_kind: int, of_team: int, at: Vector2, gate_hp: float) -> int:
+	gate = add_unit(gate_kind, of_team, at.x, at.y)
+	hp[gate] = gate_hp
+	facing_left[gate] = 0
+	return gate
+
+
+func gate_standing() -> bool:
+	return gate >= 0 and alive[gate] == 1
 
 
 ## Places an army as one squad per unit type in a default layout inside `zone` (melee in front, ranged
@@ -481,6 +497,8 @@ func _update_units() -> void:
 	var tgh := terrain.gh if has_terrain else 1
 	var inv_tc := 1.0 / BattleTerrain.CELL
 	var rx := terrain.river_x if has_river else PackedFloat32Array()
+	var gate_closed := gate_standing()
+	var wall_x: float = terrain.river_x[0] if has_terrain and terrain.wall else -1.0
 	var r_half := terrain.river_half + 8.0 if has_river else 0.0
 	for i in count:
 		if alive[i] == 0:
@@ -489,6 +507,8 @@ func _update_units() -> void:
 		if flash_t[i] > 0.0:
 			flash_t[i] -= TICK
 		var k := kind[i]
+		if k_structure[k] == 1:
+			continue
 		if k_regen[k] > 0.0:
 			hp[i] = minf(hp[i] + k_regen[k] * TICK, k_hp[k] * hp_mult[team[i]])
 		cd[i] -= TICK
@@ -538,6 +558,15 @@ func _update_units() -> void:
 				reach_search = (_range_of(i) if has_terrain else k_range[k]) + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
 			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), reach_search, NO_EXCLUDE)
 			tg[i] = j if j >= 0 else -2
+		if j >= 0 and k_structure[kind[j]] == 1 and k_proj[k] == 1:
+			var other := _nearest_enemy_of(team[i], Vector2(x[i], y[i]), _range_of(i) + 30.0, {j: true})
+			if other >= 0:
+				j = other   # archers shoot soldiers, not the gate, while they have any in reach
+				tg[i] = j
+		if gate_closed and j >= 0 and j != gate and k_fly[k] == 0 and team[i] != team[gate] \
+				and (x[i] < wall_x) != (x[j] < wall_x) and k_proj[k] == 0:
+			j = gate   # the wall is in the way: break the gate first
+			tg[i] = j
 		if holding and j >= 0 and k_proj[k] == 0 \
 				and Vector2(x[j] - home_x[i], y[j] - home_y[i]).length() > HOLD_ENGAGE * 1.5 \
 				and Vector2(x[j] - x[i], y[j] - y[i]).length() > k_range[k] + k_radius[k] + k_radius[kind[j]] + 24.0:
@@ -611,8 +640,7 @@ func _update_units() -> void:
 			# fast path: the ground a little ahead is passable (3 steps ≈ 6 px); else turn aside
 			var ahead: int = tcells[clampi(int((y[i] + stepv.y * 3.0) * inv_tc), 0, tgh - 1) * tgw \
 					+ clampi(int((x[i] + stepv.x * 3.0) * inv_tc), 0, tgw - 1)]
-			if ahead == BattleTerrain.WATER or ahead == BattleTerrain.ROCK or ground_t == BattleTerrain.WATER \
-					or ground_t == BattleTerrain.ROCK:
+			if BattleTerrain.BLOCKS[ahead] == 1 or BattleTerrain.BLOCKS[ground_t] == 1:
 				stepv = _avoid_obstacles(i, stepv)
 		x[i] += stepv.x
 		y[i] += stepv.y
@@ -636,7 +664,7 @@ func _update_units() -> void:
 ## Attack range of unit i: archers on a hill shoot further.
 func _range_of(i: int) -> float:
 	var k := kind[i]
-	if terrain != null and k_proj[k] == 1 and k_fly[k] == 0 and terrain.at(px[i], py[i]) == BattleTerrain.HILL:
+	if terrain != null and k_proj[k] == 1 and k_fly[k] == 0 and _high(terrain.at(px[i], py[i])):
 		return k_range[k] * BattleTerrain.HILL_RANGE
 	return k_range[k]
 
@@ -645,9 +673,14 @@ func _range_of(i: int) -> float:
 func _height_bonus(i: int, j: int) -> float:
 	if terrain == null or k_fly[kind[i]] == 1:
 		return 1.0
-	if terrain.at(px[i], py[i]) == BattleTerrain.HILL and (k_fly[kind[j]] == 1 or terrain.at(px[j], py[j]) != BattleTerrain.HILL):
+	if _high(terrain.at(px[i], py[i])) and (k_fly[kind[j]] == 1 or not _high(terrain.at(px[j], py[j]))):
 		return BattleTerrain.HILL_DAMAGE
 	return 1.0
+
+
+## Hills and ramparts: high ground.
+static func _high(t: int) -> bool:
+	return t == BattleTerrain.HILL or t == BattleTerrain.RAMPART
 
 
 ## Speed factor of the ground under ground unit i.
@@ -754,7 +787,7 @@ func _most_wounded_ally(i: int, max_dist: float) -> int:
 		for gx in range(maxi(cx - r, 0), mini(cx + r, grid_w - 1) + 1):
 			var j := cell_head[gy * grid_w + gx]
 			while j >= 0:
-				if j != i and team[j] == t:
+				if j != i and team[j] == t and k_structure[kind[j]] == 0:
 					var share := hp[j] / (k_hp[kind[j]] * hp_mult[t])
 					if share < best_share:
 						var dx := px[j] - from.x
@@ -778,7 +811,7 @@ func _separate() -> void:
 	var tgh := terrain.gh if has_terrain else 1
 	var inv_tc := 1.0 / BattleTerrain.CELL
 	for i in count:
-		if alive[i] == 0:
+		if alive[i] == 0 or k_structure[kind[i]] == 1:
 			continue
 		var ri := k_radius[kind[i]]
 		var cx := clampi(int(x[i] / CELL), 0, grid_w - 1)
@@ -812,7 +845,7 @@ func _separate() -> void:
 								dx = cos(ang) * sgn
 								dy = sin(ang) * sgn
 								d = 1.0
-							var overlap := (min_d - d) * 0.5
+							var overlap := (min_d - d) * (1.0 if k_structure[kind[j]] == 1 else 0.5)
 							push_x += dx / d * overlap
 							push_y += dy / d * overlap
 					j = nxt[j]
@@ -822,7 +855,7 @@ func _separate() -> void:
 		var ny := clampf(y[i] + push_y, 4.0, height - 4.0)
 		if has_terrain and k_fly[kind[i]] == 0:
 			var tn: int = tcells[clampi(int(ny * inv_tc), 0, tgh - 1) * tgw + clampi(int(nx * inv_tc), 0, tgw - 1)]
-			if (tn == BattleTerrain.WATER or tn == BattleTerrain.ROCK) and terrain.passable(x[i], y[i]):
+			if BattleTerrain.BLOCKS[tn] == 1 and terrain.passable(x[i], y[i]):
 				continue   # the bank / the rock holds: no pushing into it
 		x[i] = nx
 		y[i] = ny
@@ -892,7 +925,12 @@ func _damage(i: int, amount: float) -> void:
 	if hp[i] <= 0.0:
 		alive[i] = 0
 		death_t[i] = 0.0
-		alive_count[team[i]] -= 1
+		if k_structure[kind[i]] == 1:
+			if i == gate and terrain != null:
+				terrain.open_gate()
+				fx_events.append({"spell": &"gate_down", "pos": Vector2(px[i], py[i])})
+		else:
+			alive_count[team[i]] -= 1
 
 
 func _spawn_arrow(from: int, to: int) -> void:
@@ -925,8 +963,11 @@ func _update_projectiles() -> void:
 				var dx := px[j] - pr_ex[i]
 				var dy := py[j] - pr_ey[i]
 				var r := k_radius[kind[j]] + 6.0
-				var cover := terrain != null and k_fly[kind[j]] == 0 and terrain.at(px[j], py[j]) == BattleTerrain.FOREST \
-						and rng.randf() < BattleTerrain.FOREST_COVER
+				var cover := false
+				if terrain != null and k_fly[kind[j]] == 0:
+					var tj := terrain.at(px[j], py[j])
+					cover = (tj == BattleTerrain.FOREST and rng.randf() < BattleTerrain.FOREST_COVER) \
+							or (tj == BattleTerrain.RAMPART and rng.randf() < BattleTerrain.RAMPART_COVER)
 				if dx * dx + dy * dy <= r * r and not cover:
 					_damage(j, pr_dmg[i])
 					hit = true
@@ -973,7 +1014,7 @@ func _update_winner() -> void:
 func survivors(of_team: int) -> Dictionary:
 	var out := {}
 	for i in count:
-		if alive[i] == 1 and team[i] == of_team:
+		if alive[i] == 1 and team[i] == of_team and k_structure[kind[i]] == 0:
 			var k := kind_names[kind[i]]
 			out[k] = int(out.get(k, 0)) + 1
 	return out

@@ -1,0 +1,95 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battlefield prop: a round castle tower that ends a north-south run of wall_segment pieces.
+name: wall_tower
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # same camera direction as wall_segment
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.6, 0]}   # pivot (centre of the round footprint) low in the frame
+shadow: {rx: 21, ry: 10, alpha: 100}
+
+brief:
+  summary: a round light grey-lilac stone tower with a sloped base, a corbelled crenellated parapet and a pointed terracotta-red cone roof, a small royal-blue pennant on the tip
+  must_keep: [grey-lilac stone, crenellated top, red cone roof, blue pennant]
+  simplify: [no stone texture, arrow slits are painted, no door]
+  decisions: one direction (s) like the wall segment; footprint a circle of radius 0.76 at the base (38 px wide, about 23 px of screen y) so the 22 px wall reads as joining into it; drum 2.2 units, merlons to 2.5, roof tip at 3.2 (about 1.8x a human); the roof sits inside the merlon ring so the crenellation shows all round; pennant blue (the knight's colour) against the red roof; pivot at the centre of the footprint
+
+bones:
+  flag: {parent: root, pos: [0, 3.08, 0]}       # the pole foot on the roof tip
+
+materials:
+  stone: {ramp: stone, finish: matte, bands: [1, 3], gamma: 2.0, crease: true, edge_highlight: true}
+  walk:  {ramp: stone, finish: matte, bands: [1, 2], gamma: 2.0, line: false}
+  roof:  {ramp: roof, finish: matte, bands: [1, 4], crease: true}
+  wood:  {ramp: wood, finish: soft}
+  gold:  {ramp: gold, finish: metal}
+  flag:  {ramp: cloth, finish: matte, two_sided: true, bands: [1, 4]}
+  slit:  {ramp: slit, outline: false, line: false}
+
+parts:
+  drum:                          # the round body on a sloped plinth
+    material: stone
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - revolve: {c: [0, 0, 0], profile: {polygon: [[-0.76, 0], [0.76, 0], [0.64, 0.8], [-0.64, 0.8]]}}   # sloped plinth
+      - cylinder: {a: [0, 0, 0], b: [0, 2.2, 0], r: 0.64}
+    paint:
+      - material: slit
+        prims:
+          - box: {c: [0.0, 1.45, 0.64], half: [0.035, 0.13, 0.08]}
+          - box: {c: [0.45, 1.0, 0.45], half: [0.035, 0.12, 0.08], rot: [0, 0.785, 0]}
+  parapet:                       # a corbelled ring that overhangs the drum, open on top
+    material: stone
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - revolve: {c: [0, 1.95, 0], profile: {polygon: [[-0.64, 0], [0.64, 0], [0.74, 0.15], [0.74, 0.35], [-0.74, 0.35], [-0.74, 0.15]]}}
+    cut:
+      - cylinder: {a: [0, 2.22, 0], b: [0, 2.6, 0], r: 0.62}
+    paint:
+      - material: walk
+        prims:
+          - cylinder: {a: [0, 2.18, 0], b: [0, 2.26, 0], r: 0.63}
+  merlons:                       # 8 merlons around the ring
+    material: stone
+    prims:
+      - box: {c: [0.0, 2.39, 0.68], half: [0.11, 0.1, 0.06], rot: [0, 0.0, 0]}
+      - box: {c: [0.481, 2.39, 0.481], half: [0.11, 0.1, 0.06], rot: [0, 0.785, 0]}
+      - box: {c: [0.68, 2.39, 0.0], half: [0.11, 0.1, 0.06], rot: [0, 1.571, 0]}
+      - box: {c: [0.481, 2.39, -0.481], half: [0.11, 0.1, 0.06], rot: [0, 2.356, 0]}
+      - box: {c: [0.0, 2.39, -0.68], half: [0.11, 0.1, 0.06], rot: [0, 3.142, 0]}
+      - box: {c: [-0.481, 2.39, -0.481], half: [0.11, 0.1, 0.06], rot: [0, 3.927, 0]}
+      - box: {c: [-0.68, 2.39, 0.0], half: [0.11, 0.1, 0.06], rot: [0, 4.712, 0]}
+      - box: {c: [-0.481, 2.39, 0.481], half: [0.11, 0.1, 0.06], rot: [0, 5.498, 0]}
+  roof:                          # a pointed cone inside the ring, a little flared at the eaves
+    material: roof
+    prims:
+      - revolve: {c: [0, 2.15, 0], profile: {polygon: [[-0.6, 0], [0.6, 0], [0.56, 0.08], [0, 1.05], [-0.56, 0.08]]}}
+  flagpole:
+    material: wood
+    space: flag
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.48, 0], r: 0.025}
+  flagpole_top:
+    material: gold
+    space: flag
+    prims:
+      - sphere: {c: [0, 0.5, 0], r: 0.04}
+  pennant:
+    material: flag
+    space: flag
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -0.35, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 0.46], [0.42, 0.36], [0.02, 0.24]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone: {materials: [stone], min_px: 500}
+    merlons: {parts: [merlons], min_px: 30}
+    red_roof: {parts: [roof], min_px: 150}
+    blue_pennant: {parts: [pennant], min_px: 8}

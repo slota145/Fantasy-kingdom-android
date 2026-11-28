@@ -132,7 +132,7 @@ func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
-		fx["life"] = 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else 0.6)
+		fx["life"] = 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
 		_fx.append(fx)
 	if _fx.size() > MAX_FX:
 		_fx = _fx.slice(_fx.size() - MAX_FX)
@@ -167,6 +167,14 @@ func _draw() -> void:
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
 				draw_line(fx["from"], fx["to"], Color(1, 1, 1, 0.85 * (1.0 - k)), 2.0)
 				draw_circle(fx["to"], 7.0 * (1.0 - k) + 3.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)))
+			&"gate_down":   # a cloud of dust and splinters where the gate stood
+				var p: Vector2 = fx["pos"]
+				for n in 9:
+					var a := float(n) * 0.7
+					var d := 10.0 + 50.0 * k
+					draw_circle(p + Vector2(cos(a) * d, sin(a) * d * 0.6 - 20.0 * k), 14.0 * (1.0 - k * 0.5),
+							Color(0.78, 0.7, 0.58, 0.6 * (1.0 - k)))
+				draw_circle(p, 30.0 * (1.0 - k), Color(0.55, 0.4, 0.28, 0.5 * (1.0 - k)))
 			&"fireball":
 				var r: float = fx["radius"] * (0.4 + 0.6 * k)
 				draw_circle(fx["pos"], r, Color(1.0, 0.55, 0.15, 0.55 * (1.0 - k)))

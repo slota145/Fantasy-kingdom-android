@@ -1,7 +1,8 @@
 extends SceneTree
 ## Battle AI duel: the same army on both sides, commanders of two levels, sides swapped every other battle.
 ## godot --headless --path . -s "$PWD/tools/battle_ai_duel.gd" -- [level_a level_b battles army]
-## army: light | orcs | mixed (light vs orcs); terrain: a province terrain key for the battlefield (default: open)
+## army: light | orcs | mixed (light vs orcs); terrain: a province terrain key for the battlefield (default: open);
+## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
@@ -16,6 +17,7 @@ func _initialize() -> void:
 	var battles := int(args[2]) if args.size() > 2 else 10
 	var army: String = args[3] if args.size() > 3 else "light"
 	var terrain: String = args[4] if args.size() > 4 else ""
+	var siege := int(args[5]) if args.size() > 5 else 0
 	var wins := 0
 	var left_sum := 0.0
 	var secs := 0.0
@@ -23,7 +25,8 @@ func _initialize() -> void:
 		var a_side := b % 2   # A plays team 0 in even battles, team 1 in odd ones
 		var comp0: Dictionary = ARMIES["light" if army == "mixed" else army]
 		var comp1: Dictionary = ARMIES["orcs" if army == "mixed" else army]
-		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain)
+		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
+				(1 - a_side) if siege > 0 else -1, siege)
 		if r["winner"] == a_side:
 			wins += 1
 			left_sum += r["left"][a_side] / float(r["start"][a_side])
@@ -35,7 +38,7 @@ func _initialize() -> void:
 
 
 static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: int, level1: int,
-		terrain: String = "") -> Dictionary:
+		terrain: String = "", wall_team: int = -1, walls: int = 0) -> Dictionary:
 	var total := 0
 	for c: Dictionary in [comp0, comp1]:
 		for k: String in c:
@@ -52,11 +55,17 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 			out[sim.kind_index(k)] = int(c[k])
 		return out
 	var zones: Array[Rect2] = [Rect2(w * 0.08, h * 0.06, w * 0.3, h * 0.88), Rect2(w * 0.62, h * 0.06, w * 0.3, h * 0.88)]
-	if terrain != "":
-		sim.terrain = BattleTerrain.generate(seed_value * 31, w, h, GameData.terrain(terrain)["battle"], zones)
+	if terrain != "" or wall_team >= 0:
+		var wall_x := -1.0
+		if wall_team >= 0:
+			wall_x = zones[1].position.x - 60.0 if wall_team == 1 else zones[0].end.x + 60.0
+		sim.terrain = BattleTerrain.generate(seed_value * 31, w, h, GameData.terrain(terrain if terrain != "" else "plains")["battle"],
+				zones, wall_x, 1.0 if wall_team == 1 else -1.0)
+		if wall_team >= 0:
+			sim.add_gate(sim.kind_index("gate"), wall_team, Vector2(wall_x, h * 0.5), 2000.0 * (0.6 + 0.4 * walls))
 	sim.spawn_layout(0, by.call(comp0), zones[0])
 	sim.spawn_layout(1, by.call(comp1), zones[1])
-	var ais := [BattleAI.new(sim, 0, level0), BattleAI.new(sim, 1, level1)]
+	var ais := [BattleAI.new(sim, 0, level0, wall_team == 0), BattleAI.new(sim, 1, level1, wall_team == 1)]
 	for t in OS.get_environment("AI_OFF").split(",", false):   # tuning: AI_OFF=kite,reserve switches tactics off
 		for ai: BattleAI in ais:
 			ai.tactics[t] = false
