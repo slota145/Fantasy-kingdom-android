@@ -1,8 +1,8 @@
 {
- "build": 8,
+ "build": 9,
  "min_apk": 3,
  "notes": {
-  "pl": "Dzielenie i łączenie armii (suwaki, pół na pół). Obrona: gdy wróg atakuje twoją prowincję lub armię, wybierasz Broń się (bitwa jako obrońca, mury, odwrót ratuje ocalałych) albo Rozstrzygnij.",
-  "en": "Splitting and merging armies (sliders, half and half). Defence: when an enemy attacks your province or army you choose Defend (a battle as the defender, walls, retreat saves survivors) or Auto-resolve."
+  "pl": "Dyplomacja! Wojna, pokój, sojusze i umowy handlowe. Gra zaczyna się w pokoju, przeciwnicy mają opinię o tobie (z powodami), wypowiadają wojny, proponują pokój, sojusz i handel. Możesz dawać prezenty. Sojusznicy pomagają w wojnach i dzielą widok.",
+  "en": "Diplomacy! War, peace, alliances and trade agreements. The game starts at peace; opponents have an opinion of you (with reasons), declare wars, offer peace, alliances and trade. You can give gifts. Allies help in wars and share vision."
  }
 }

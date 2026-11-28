@@ -256,3 +256,55 @@ SPLIT_TITLE,Split the army,Podziel armię
 SPLIT_HINT,Choose who leaves to form a new army; somebody must stay.,"Wybierz, kto odchodzi do nowej armii; ktoś musi zostać."
 SPLIT_HALF,Half and half,Pół na pół
 SPLIT_DO,Split,Podziel
+HUD_DIPLOMACY,Diplomacy,Dyplomacja
+DIPLO_TITLE,Diplomacy,Dyplomacja
+DIPLO_STATE_WAR,War,Wojna
+DIPLO_STATE_PEACE,Peace,Pokój
+DIPLO_STATE_ALLIANCE,Alliance,Sojusz
+DIPLO_TRADING,trade agreement,umowa handlowa
+DIPLO_DEFEATED,Defeated,Pokonani
+DIPLO_RELATION,Relation: %s (for %d turns),Relacje: %s (od %d tur)
+DIPLO_OPINION,Their opinion of you: %d,Ich opinia o tobie: %d
+DIPLO_STATS,"Provinces: %d · Strength: %s","Prowincje: %d · Siła: %s"
+DIPLO_POWER_WEAKER,weaker than you,słabsi od ciebie
+DIPLO_POWER_EQUAL,about as strong as you,podobni do ciebie
+DIPLO_POWER_STRONGER,stronger than you,silniejsi od ciebie
+DIPLO_PROPOSE_PEACE,Propose peace,Zaproponuj pokój
+DIPLO_PROPOSE_ALLIANCE,Propose an alliance,Zaproponuj sojusz
+DIPLO_PROPOSE_TRADE,Propose trade (+6 gold/turn),Umowa handlowa (+6 złota/turę)
+DIPLO_END_TRADE,End the trade agreement,Zerwij umowę handlową
+DIPLO_BREAK_ALLIANCE,Break the alliance,Zerwij sojusz
+DIPLO_DECLARE_WAR,Declare war,Wypowiedz wojnę
+DIPLO_CONFIRM_WAR,Tap again: declare war!,Stuknij ponownie: wypowiedz wojnę!
+DIPLO_GIFT,Gift %d gold,Podaruj %d złota
+DIPLO_GIFT_THANKS,They gladly accept your gift.,Z radością przyjmują twój dar.
+DIPLO_WAR_DECLARED,War is declared!,Wojna wypowiedziana!
+DIPLO_ALLIANCE_BROKEN,The alliance is broken.,Sojusz zerwany.
+DIPLO_TRADE_ENDED,The trade agreement is over.,Umowa handlowa zerwana.
+DIPLO_NOT_AT_WAR,"""We are not at war.""","""Nie jesteśmy w stanie wojny."""
+DIPLO_AT_WAR,"""Not while we are at war!""","""Nie w czasie wojny!"""
+DIPLO_ACCEPT_PEACE,"""Let there be peace between us.""","""Niech zapanuje między nami pokój."""
+DIPLO_ACCEPT_ALLIANCE,"""Together we stand!""","""Razem jesteśmy silniejsi!"""
+DIPLO_ACCEPT_TRADE,"""Gold flows both ways — agreed.""","""Złoto płynie w obie strony — zgoda."""
+DIPLO_REFUSE_WINNING,"""Why stop when we are winning?""","""Po co przestawać, skoro wygrywamy?"""
+DIPLO_REFUSE_HATE,"""We do not make peace with the likes of you!""","""Nie zawieramy pokoju z takimi jak wy!"""
+DIPLO_REFUSE_TRUST,"""We do not trust you enough.""","""Za mało wam ufamy."""
+OPINION_SAME_RACE,Same race,Ta sama rasa
+OPINION_RACE_HATRED,Old hatred between your races,Odwieczna wrogość ras
+OPINION_BORDER,Shared border,Wspólna granica
+OPINION_AT_WAR,At war,Wojna
+OPINION_ALLIES,Allies,Sojusznicy
+OPINION_TRADE,Trade agreement,Umowa handlowa
+OPINION_MEMORY_GOOD,Remembers your kindness,Pamięta twoją życzliwość
+OPINION_MEMORY_BAD,"Remembers your wrongs (wars, betrayals)","Pamięta twoje krzywdy (wojny, zdrady)"
+PROV_RELATION,Relation with you: %s,Relacje z tobą: %s
+ROUTE_PEACE,"You are at peace with %s: declare war in Diplomacy to attack.","Masz pokój z: %s — wypowiedz wojnę w Dyplomacji, by zaatakować."
+EVENT_WAR_DECLARED,%s declares war on you!,%s wypowiada ci wojnę!
+OFFER_PEACE,%s offers peace.,%s proponuje pokój.
+OFFER_ALLIANCE,%s offers an alliance.,%s proponuje sojusz.
+OFFER_TRADE,%s offers a trade agreement (+6 gold per turn for both).,%s proponuje umowę handlową (+6 złota na turę dla obu stron).
+OFFER_ACCEPT,Accept,Przyjmij
+OFFER_REFUSE,Refuse,Odrzuć
+OFFER_ACCEPTED_PEACE,Peace with %s.,Pokój z: %s.
+OFFER_ACCEPTED_ALLIANCE,Alliance with %s.,Sojusz z: %s.
+OFFER_ACCEPTED_TRADE,Trade agreement with %s.,Umowa handlowa z: %s.

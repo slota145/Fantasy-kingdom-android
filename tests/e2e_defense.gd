@@ -15,6 +15,7 @@ func _run() -> void:
 	var next: int = c.map.neighbors[cap][0]
 	c.owner[next] = 1
 	c._add_army(1, next, {"orc_warrior": 70, "goblin": 40, "troll": 4})
+	c.diplomacy.declare_war(1, 0)
 	var mine: Dictionary = c.army_of(0, cap)
 	mine["units"] = {"knight": 40, "archer": 20}
 	change_scene_to_file("res://scenes/world/world_map.tscn")

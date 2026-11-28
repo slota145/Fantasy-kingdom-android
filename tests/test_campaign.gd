@@ -159,6 +159,7 @@ func test_ai_attacks_on_player_wait_for_a_decision() -> String:
 	c.owner[next] = 1
 	var ai := c._add_army(1, next, {"knight": 300})
 	c.config["ai_aggression"] = 2
+	c.diplomacy.declare_war(1, 0)
 	var events := c.begin_end_turn()
 	if c.pending_defenses.is_empty():
 		return "a strong AI army next to the player's capital should queue an attack (events %s)" % [events]
@@ -171,3 +172,54 @@ func test_ai_attacks_on_player_wait_for_a_decision() -> String:
 	c.finish_end_turn()
 	return "" if c.owner[d["province"]] == 1 and r.get("escaped_to", -1) >= 0 or c.owner[d["province"]] == 1 \
 			else "the attacker should hold the province after winning"
+
+
+
+func test_peace_blocks_attacks_war_allows_them() -> String:
+	var c := _game(51)
+	var cap: int = c.player()["capital"]
+	var next: int = c.map.neighbors[cap][0]
+	c.owner[next] = 1
+	var army := c.army_of(0, cap)
+	if c.can_move(army, next):
+		return "at peace the player must not attack faction 1"
+	c.diplomacy.declare_war(0, 1)
+	return "" if c.can_move(army, next) else "at war the attack should be allowed"
+
+
+func test_diplomacy_answers_and_gifts() -> String:
+	var c := _game(52)
+	var before: int = c.diplomacy.opinion(1, 0)["value"]
+	c.player()["res"]["gold"] = 1000.0
+	c.diplomacy.gift(0, 1, 300.0)
+	if c.diplomacy.opinion(1, 0)["value"] <= before:
+		return "a gift should raise the opinion"
+	c.diplomacy.declare_war(0, 1)
+	# make the AI clearly lose, then it accepts peace
+	for a in c.armies:
+		if a["faction"] == 1:
+			a["units"] = {"goblin": 1}
+	c.army_of(0, c.player()["capital"])["units"] = {"knight": 500}
+	var r := c.diplomacy.propose(0, 1, "peace")
+	return "" if r["accepted"] and not c.diplomacy.at_war(0, 1) else "a losing AI should accept peace: %s" % r
+
+
+func test_diplomacy_survives_save() -> String:
+	var c := _game(53)
+	c.diplomacy.declare_war(0, 2)
+	c.diplomacy.set_trade(0, 1, true)
+	var d: Campaign = Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	return "" if d.diplomacy.at_war(0, 2) and d.diplomacy.trading(0, 1) and not d.diplomacy.at_war(0, 1) \
+			else "relations should load back"
+
+
+func test_ai_declares_wars_over_time() -> String:
+	var c := Campaign.new_game({"seed": 54, "provinces": 40, "map_type": "pangaea", "ai_count": 4,
+			"ai_aggression": 2, "difficulty": 2, "race": "light", "modifiers": []})
+	for t in 40:
+		c.end_turn()
+	var wars := 0
+	for k: String in c.diplomacy.relations:
+		if c.diplomacy.relations[k]["state"] == Diplomacy.WAR:
+			wars += 1
+	return "" if wars > 0 else "aggressive AIs should start at least one war in 40 turns"

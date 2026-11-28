@@ -96,7 +96,15 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   z siłami i szansami → „Broń się” (bitwa jako obrońca, mury = +30% zdrowia twoich wojsk, „Odwrót” ratuje
   ocalałych do sąsiedniej prowincji) albo „Rozstrzygnij”. Stan tury zapisuje się (`ending_turn`), więc zamknięcie
   gry w trakcie obrony nic nie psuje.
-- Jeszcze nie ma: dyplomacji, wydarzeń losowych, bohaterów.
+- **Dyplomacja** (`scripts/core/world/diplomacy.gd`, ekran „Dyplomacja”): stany wojna / pokój / sojusz dla każdej
+  pary frakcji + umowy handlowe (+6 złota/turę obu stronom). Start w pokoju; atakować można tylko frakcje, z którymi
+  jest wojna (i wolne ziemie). Opinia AI (−100…100) z powodami: rasa (orkowie vs Światło), wspólna granica, wojna,
+  sojusz, handel, pamięć (prezenty, zdrady — zerwanie traktatu młodszego niż 10 tur). Akcje gracza: wojna (z
+  potwierdzeniem), pokój, sojusz, handel, prezenty 100/300 złota, zerwanie sojuszu/handlu. AI: wypowiada wojny
+  słabszym sąsiadom, których nie lubi (od 6. tury, zależnie od agresji), proponuje pokój gdy przegrywa, sojusz/handel
+  gdy lubi; sojusznicy dołączają do wojen; sojusznicy dzielą widoczność we mgle. Propozycje AI = okienka
+  „Przyjmij / Odrzuć” na końcu tury. Stare zapisy (bez dyplomacji) wczytują się ze stanem „wszyscy w wojnie”.
+- Jeszcze nie ma: wydarzeń losowych, bohaterów.
 
 ## [DO USTALENIA]
 
