@@ -281,3 +281,27 @@ func test_bursting_bolt_hits_a_crowd() -> String:
 		if sim.hp[u] < sim.k_hp[0]:
 			hurt += 1
 	return "" if hurt >= 4 else "the bolt should burst over the crowd (hurt %d)" % hurt
+
+
+func test_poison_breath_keeps_hurting() -> String:
+	var sim := _sim()
+	var dragon := sim.add_unit_type("dragon", {"hp": 300, "damage": 10, "range": 110, "radius": 18, "speed": 0,
+			"cooldown": 99, "projectile": true, "projectile_speed": 200, "splash": 40, "splash_damage": 0.5,
+			"poison": 5, "poison_time": 4, "hit_event": "release"}, _sheet())
+	var d := sim.add_unit(dragon, 1, 400, 350)
+	var a := sim.add_unit(0, 0, 500, 350)
+	var b := sim.add_unit(0, 0, 515, 360)   # beside the target: caught in the cloud
+	sim.k_armor[0] = 20.0   # armour stops the hit, not the poison
+	sim._rebuild_grid()
+	sim._spawn_arrow(d, a)
+	sim.pr_ex[0] = 500.0
+	sim.pr_ey[0] = 350.0
+	for n in 20:
+		sim._update_projectiles()
+	if sim.poison_t[a] <= 0.0 or sim.poison_t[b] <= 0.0:
+		return "the target and its neighbour should be poisoned"
+	var hp_before: float = sim.hp[b]
+	sim.k_speed[0] = 0.0
+	for n in int(3.0 / BattleSim.TICK):
+		sim.step()
+	return "" if sim.hp[b] < hp_before - 10.0 else "poison should keep hurting through armour (%.1f -> %.1f)" % [hp_before, sim.hp[b]]

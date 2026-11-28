@@ -368,6 +368,10 @@ func _fill_stats() -> void:
 		ab.append(tr("ABILITY_RAISE"))
 	if float(u.get("splash", 0)) > 0.0:
 		ab.append(tr("ABILITY_SPLASH") % int(u["splash"]))
+	if float(u.get("regen_forest", 0)) > 0.0:
+		ab.append(tr("ABILITY_REGEN_FOREST") % float(u["regen_forest"]))
+	if float(u.get("poison", 0)) > 0.0:
+		ab.append(tr("ABILITY_POISON") % [float(u["poison"]), float(u["poison_time"])])
 	if not ab.is_empty():
 		lines.append(tr("STAT_ABILITIES") % ", ".join(ab))
 	lines.append(tr("STAT_COST") % _cost_text(u.get("cost", {})))

@@ -51,6 +51,9 @@ var k_raise: PackedInt32Array = []       # necromancers: the kind they raise fro
 var k_raise_name: PackedStringArray = []
 var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius...
 var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0.4)
+var k_regen_forest: PackedFloat32Array = []  # extra hp per second while standing in a forest (dryads, ents)
+var k_poison: PackedFloat32Array = []       # its hits poison: hp per second (armour does not help)...
+var k_poison_time: PackedFloat32Array = []  # ...for this many seconds
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -60,6 +63,8 @@ var py: PackedFloat32Array = []
 var prev_x: PackedFloat32Array = []
 var prev_y: PackedFloat32Array = []
 var hp: PackedFloat32Array = []
+var poison_t: PackedFloat32Array = []     # seconds of poison left
+var poison_dps: PackedFloat32Array = []
 var cooldown: PackedFloat32Array = []
 var anim_t: PackedFloat32Array = []
 var death_t: PackedFloat32Array = []
@@ -176,6 +181,9 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_raise.append(-1)
 	k_splash.append(float(d.get("splash", 0)))
 	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
+	k_regen_forest.append(float(d.get("regen_forest", 0)))
+	k_poison.append(float(d.get("poison", 0)))
+	k_poison_time.append(float(d.get("poison_time", 0)))
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
@@ -215,6 +223,8 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	off_x.append(0.0)
 	off_y.append(0.0)
 	blocked_t.append(0.0)
+	poison_t.append(0.0)
+	poison_dps.append(0.0)
 	cell_next.append(-1)
 	if k_structure[unit_kind] == 0:
 		alive_count[unit_team] += 1
@@ -524,8 +534,17 @@ func _update_units() -> void:
 		var k := kind[i]
 		if k_structure[k] == 1:
 			continue
-		if k_regen[k] > 0.0:
-			hp[i] = minf(hp[i] + k_regen[k] * TICK, k_hp[k] * hp_mult[team[i]])
+		var regen := k_regen[k]
+		if k_regen_forest[k] > 0.0 and has_terrain and tcells[clampi(int(y[i] * inv_tc), 0, tgh - 1) * tgw \
+				+ clampi(int(x[i] * inv_tc), 0, tgw - 1)] == BattleTerrain.FOREST:
+			regen += k_regen_forest[k]   # the wood heals its own
+		if regen > 0.0:
+			hp[i] = minf(hp[i] + regen * TICK, k_hp[k] * hp_mult[team[i]])
+		if poison_t[i] > 0.0:
+			poison_t[i] -= TICK
+			_damage(i, poison_dps[i] * TICK, true)
+			if alive[i] == 0:
+				continue
 		cd[i] -= TICK
 		if k_raise[k] >= 0 and st[i] != STATE_ATTACK:
 			_update_raiser(i, centroid[team[i]], phase)
@@ -1007,11 +1026,20 @@ func _units_in_radius(at: Vector2, radius: float) -> PackedInt32Array:
 	return out
 
 
-func _damage(i: int, amount: float) -> void:
+## A hit by a poisonous kind: the poison runs for its time again (not stacking).
+func _poison(i: int, by_kind: int) -> void:
+	if k_poison[by_kind] > 0.0 and alive[i] == 1 and k_structure[kind[i]] == 0:
+		poison_dps[i] = maxf(poison_dps[i] if poison_t[i] > 0.0 else 0.0, k_poison[by_kind])
+		poison_t[i] = k_poison_time[by_kind]
+
+
+## `pierce`: armour does not help (poison).
+func _damage(i: int, amount: float, pierce: bool = false) -> void:
 	if alive[i] == 0:
 		return
-	hp[i] -= maxf(amount - k_armor[kind[i]], amount * 0.2)
-	flash_t[i] = 0.12
+	hp[i] -= amount if pierce else maxf(amount - k_armor[kind[i]], amount * 0.2)
+	if not pierce:
+		flash_t[i] = 0.12
 	if hp[i] <= 0.0:
 		alive[i] = 0
 		death_t[i] = 0.0
@@ -1063,14 +1091,16 @@ func _update_projectiles() -> void:
 							or (tj == BattleTerrain.RAMPART and rng.randf() < BattleTerrain.RAMPART_COVER)
 				if dx * dx + dy * dy <= r * r and not cover:
 					_damage(j, pr_dmg[i])
+					_poison(j, pr_kind[i])
 					hit = true
 			var burst := k_splash[pr_kind[i]]
 			if burst > 0.0:   # a bursting bolt: every enemy around the point of impact (grid of this tick)
 				for u in _units_in_radius(Vector2(pr_ex[i], pr_ey[i]), burst):
 					if team[u] != pr_team[i] and u != j:
 						_damage(u, pr_dmg[i] * k_splash_dmg[pr_kind[i]])
+						_poison(u, pr_kind[i])
 			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),
-					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst})
+					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst, "poison": k_poison[pr_kind[i]] > 0.0})
 			_remove_projectile(i)
 			continue
 		i += 1
