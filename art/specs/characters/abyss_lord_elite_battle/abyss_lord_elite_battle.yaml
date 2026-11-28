@@ -11,13 +11,10 @@ brief:
   head: the base's broad demonic head, glowing eyes and flame mane; four horns, white-hot flames licking up round their roots
   must_keep: [blade of living flame, crown of four horns with white-hot fire, burning flame mane, bat wings with burning edges, charcoal plate with brass filigree, crimson skin with molten cracks]
   simplify: [filigree as brass bands and a centre line on the plate, the burning wing edge as a fire band painted along the trailing edge]
-  decisions: "same silhouette family as the abyss lord; the plate covers the chest, so the molten cracks now show on the arms; the sword is a little longer than the base's (fsword scale 0.88 -> 0.9, the frame takes no more point-down in the idle), wider, with a wider white-hot core and more flames; no royal blue"
+  decisions: "same silhouette family as the abyss lord; the plate covers the chest, so the molten cracks show on the arms and leak through cracks in the plate; the sword keeps the base's length (its slam already touches the 96 px frame) but is wider, with a wider white-hot core and more flames; no royal blue"
 
 materials:
   whitefire: {ramp: fire, emissive: true, band: 4, outline: false, glow: {color: "#ffe890", mix: 0.5, radius: 1}}
-
-bones:
-  fsword: {parent: torso_rot, at: wrist_R, rot: "[sword_tilt, 0, sword_roll]", scale: 0.9}
 
 parts:
   breastplate:      # full charcoal plate over chest and belly, brass filigree bands and a centre line
@@ -33,6 +30,29 @@ parts:
       - material: brass
         prims:
           - box: {c: [0, 0.45, 0.4], half: [0.025, 0.2, 0.1]}
+      - material: crack              # molten light leaking through cracks in the plate
+        prims:
+          - box: {c: [0.2, 0.48, 0.36], half: [0.025, 0.12, 0.2], rot: [0, 0, 0.5]}
+          - box: {c: [-0.2, 0.5, 0.36], half: [0.025, 0.1, 0.2], rot: [0, 0, -0.45]}
+          - box: {c: [0.14, 0.14, 0.3], half: [0.025, 0.09, 0.2], rot: [0, 0, -0.4]}
+  arm_L:            # the base's arm: two wider molten cracks on the bare upper arm, the bracer with a brass rim
+    material: skin
+    blend: 0.05
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.22}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.21, 0.15]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.16, 0.13]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.55}, half: [0.3, 0.035, 0.035], rot: [0, 0, 0.7]}
+          - box: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.85}, half: [0.3, 0.03, 0.03], rot: [0, 0, -0.5]}
+      - material: armour
+        prims:
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.45}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: 0.22}
+      - material: brass
+        prims:
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.40}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.50}, r: 0.22}
   leg_L:            # the base's legs, with charcoal cuisses over the thighs as well
     material: skin
     blend: 0.05
@@ -91,7 +111,7 @@ parts:
     priority: 2
     prims:
       - extrude: {c: [0, 0.62, 0], depth: 0.05, round: 0.01,
-                  profile: {polygon: [[-0.14, -0.46], [0.14, -0.46], [0.16, 0.32], [0, 0.62], [-0.16, 0.32]]}}
+                  profile: {polygon: [[-0.14, -0.46], [0.14, -0.46], [0.17, 0.30], [0, 0.58], [-0.17, 0.30]]}}
     paint:
       - material: firecore
         prims:
@@ -108,7 +128,6 @@ parts:
       - cone: {a: [-0.15, 0.62, 0], b: "[-0.25, 0.74 - 0.03*flame, 0.0]", r: [0.045, 0.01]}
       - cone: {a: [-0.15, 0.82, 0], b: "[-0.25, 0.94 + 0.03*flame, 0.0]", r: [0.045, 0.01]}
       - cone: {a: [0.14, 0.98, 0], b: "[0.23, 1.10 - 0.03*flame, 0.0]", r: [0.04, 0.01]}
-      - cone: {a: [0, 1.2, 0], b: "[0.03*flame, 1.34, 0.0]", r: [0.04, 0.01]}
 
 review:
   keep:

@@ -18,16 +18,14 @@ materials:
   ghostskull: {ramp: glow, finish: soft, bands: [1, 5]}   # shaded (not flat emissive) so it reads as a skull
 
 parts:
-  crown_spikes:     # the base crown's five points drawn out about twice as tall
+  crown_spikes:     # the base crown's five points the front and side points longer and splayed outwards (the raised attack frames have no headroom for more height)
     material: gold
     space: head
     blend: 0.015
     prims:
-      - cone: {a: [0, 0.29, 0.09], b: [0, 0.46, 0.11], r: [0.032, 0.006]}
-      - cone: {a: [0.1, 0.295, 0.04], b: [0.125, 0.43, 0.05], r: [0.028, 0.006]}
-      - cone: {a: [-0.1, 0.295, 0.04], b: [-0.125, 0.43, 0.05], r: [0.028, 0.006]}
-      - cone: {a: [0.085, 0.285, -0.12], b: [0.105, 0.41, -0.14], r: [0.028, 0.006]}
-      - cone: {a: [-0.085, 0.285, -0.12], b: [-0.105, 0.41, -0.14], r: [0.028, 0.006]}
+      - cone: {a: [0, 0.29, 0.09], b: [0, 0.375, 0.12], r: [0.034, 0.006]}
+      - cone: {a: [0.1, 0.295, 0.04], b: [0.19, 0.38, 0.06], r: [0.028, 0.006]}
+      - cone: {a: [-0.1, 0.295, 0.04], b: [-0.19, 0.38, 0.06], r: [0.028, 0.006]}
   crown_gem:        # a bigger green gem in the front of the crown
     prims:
       - sphere: {c: [0, 0.29, 0.105], r: 0.034}
@@ -37,16 +35,16 @@ parts:
     floating: true
     blend: 0.02
     prims:
-      - sphere: {c: "[0.54 + 0.25*coat, 0.92 + 2*hover, 0.0 - 0.2*coat]", r: 0.1}
-      - ellipsoid: {c: "[0.54 + 0.25*coat, 0.84 + 2*hover, 0.05 - 0.2*coat]", r: [0.06, 0.05, 0.06]}
+      - sphere: {c: "[0.6 + 0.25*coat, 0.64 + 2*hover, 0.0 - 0.2*coat]", r: 0.1}
+      - ellipsoid: {c: "[0.6 + 0.25*coat, 0.56 + 2*hover, 0.05 - 0.2*coat]", r: [0.06, 0.05, 0.06]}
   ghost_skull_sockets:   # two dark eye sockets turned to the camera
     material: socket
     space: pelvis
     floating: true
     priority: 3
     prims:
-      - sphere: {c: "[0.575 + 0.25*coat, 0.95 + 2*hover, 0.08 - 0.2*coat]", r: 0.028}
-      - sphere: {c: "[0.505 + 0.25*coat, 0.95 + 2*hover, 0.08 - 0.2*coat]", r: 0.028}
+      - sphere: {c: "[0.635 + 0.25*coat, 0.67 + 2*hover, 0.08 - 0.2*coat]", r: 0.028}
+      - sphere: {c: "[0.565 + 0.25*coat, 0.67 + 2*hover, 0.08 - 0.2*coat]", r: 0.028}
   fire_cape:        # tongues of green ghost-fire trailing down and back from the hem, behind the rags
     material: ghostfire
     space: hembase
