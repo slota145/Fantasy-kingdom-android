@@ -1,8 +1,8 @@
 {
- "build": 11,
+ "build": 12,
  "min_apk": 3,
  "notes": {
-  "pl": "Stolica ma teraz miejsce na wszystkie budynki.",
-  "en": "The capital now has room for every building."
+  "pl": "Wydarzenia losowe! 15 wydarzeń na początku tury (żyła złota, nieurodzaj, zaraza, najemnicy, uchodźcy, bunt, poselstwo, spór graniczny, spadająca gwiazda...) z wyborem w okienku. Częstotliwość ustawisz na ekranie nowej gry.",
+  "en": "Random events! 15 events at the start of a turn (gold vein, poor harvest, plague, mercenaries, refugees, unrest, envoy, border dispute, falling star...) with choices in a popup. Set their frequency on the new-game screen."
  }
 }

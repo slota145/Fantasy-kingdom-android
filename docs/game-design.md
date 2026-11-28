@@ -104,7 +104,14 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   słabszym sąsiadom, których nie lubi (od 6. tury, zależnie od agresji), proponuje pokój gdy przegrywa, sojusz/handel
   gdy lubi; sojusznicy dołączają do wojen; sojusznicy dzielą widoczność we mgle. Propozycje AI = okienka
   „Przyjmij / Odrzuć” na końcu tury. Stare zapisy (bez dyplomacji) wczytują się ze stanem „wszyscy w wojnie”.
-- Jeszcze nie ma: wydarzeń losowych, bohaterów.
+- **Wydarzenia losowe** (build 12): `scripts/core/world/events.gd` + `data/events.json` (15 wydarzeń: ekonomia,
+  wojsko, magia, dyplomacja). Na początku tury każda frakcja może dostać jedno (szansa wg ustawienia nowej gry:
+  wyłączone / rzadkie 12% / normalne 25% / częste 40%). Gracz wybiera w okienku z obrazkiem (koszt i skutki
+  opisane na przyciskach, niedostępne wyszarzone); AI wybiera losowo z tego, na co ją stać. Skutki: zasoby,
+  jednostki, opinia, bunt (prowincja wraca do wolnych ziem), poziom, darmowy budynek, czasowe mnożniki dochodu
+  (prowincji lub całej frakcji — widoczne w panelu prowincji). Kwoty rosną z turą (+6%/turę, do ×3).
+  Nowe wydarzenie = wpis w JSON + teksty `EVT_<KLUCZ>_TITLE/_TEXT` i przyciski w `translations.csv`.
+- Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]
 

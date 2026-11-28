@@ -29,6 +29,12 @@ var _diplo: DiplomacyScreen
 var _split_panel: PanelContainer
 var _split_box: VBoxContainer
 var _split_sliders: Dictionary = {}
+var _event_panel: PanelContainer
+var _event_picture: TextureRect
+var _event_title: Label
+var _event_text: Label
+var _event_choices: VBoxContainer
+var _after_events: Callable   # what happens once every pending event is answered
 
 
 func _ready() -> void:
@@ -52,6 +58,8 @@ func _ready() -> void:
 		_return_from_battle()
 	elif campaign.ending_turn:
 		_continue_turn.call_deferred()   # the app was closed while the AI's attacks were being answered
+	elif not campaign.random_events.pending.is_empty():
+		_run_events.call_deferred(Callable())   # the app was closed before the events were answered
 	_refresh()
 
 
@@ -63,7 +71,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy or _city.visible or _split_panel.visible or _diplo.visible:
+	if _popup.visible or _busy or _city.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
 		return
 	var p := view.province_at(world_pos)
 	if sel_army >= 0:
@@ -398,6 +406,8 @@ func _owned_panel(p: int) -> void:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	_add_text(tr("PROV_YIELD") % ", ".join(parts), 17, Color(0.8, 0.95, 0.75))
 	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
+	for line in _event_mods_text(p):
+		_add_text(line, 17, Color(1.0, 0.85, 0.5))
 	for t: String in ["overview", "build", "recruit"]:
 		var b := _add_button(tr({"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT"}[t]),
 				func() -> void: _city.open(campaign, p, t))
@@ -495,7 +505,10 @@ func _do_split(army_id: int) -> void:
 # ------------------------------------------------------------------ turn, popups
 
 func _end_turn() -> void:
-	if _busy:
+	if _busy or _event_panel.visible:
+		return
+	if not campaign.random_events.pending.is_empty():
+		_run_events(Callable())   # this turn's events need an answer first
 		return
 	_deselect_army()
 	GameState.turn_report = PackedStringArray()
@@ -631,7 +644,12 @@ func _finish_turn() -> void:
 	if game_over != "":
 		GameState.delete_save()
 		_show_popup(tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT"), [[tr("MENU_BACK"), _to_menu]])
-	elif lines.size() > 1:
+	else:
+		_run_events(func() -> void: _show_summary(lines, waiting))
+
+
+func _show_summary(lines: PackedStringArray, waiting: Array[Dictionary]) -> void:
+	if lines.size() > 1:
 		var buttons: Array = [["OK", _close_popup]]
 		if not waiting.is_empty():
 			var w: Dictionary = waiting[0]
@@ -641,6 +659,137 @@ func _finish_turn() -> void:
 				camera.position = view.province_pos(selected)
 				_pre_battle(w["army"], w["province"])])
 		_show_popup("\n".join(lines), buttons)
+
+
+# ------------------------------------------------------------------ random events
+
+## Shows the pending events one by one; `then` runs after the last answer.
+func _run_events(then: Callable) -> void:
+	_after_events = then
+	_next_event()
+
+
+func _next_event() -> void:
+	var evs := campaign.random_events
+	if evs.pending.is_empty():
+		_event_panel.visible = false
+		_refresh()
+		if _after_events.is_valid():
+			var cb := _after_events
+			_after_events = Callable()
+			cb.call()
+		return
+	var ev: Dictionary = evs.pending[0]
+	var key := "EVT_" + String(ev["key"]).to_upper()
+	var tex := _event_texture(ev)
+	_event_picture.texture = tex
+	_event_picture.visible = tex != null
+	_event_title.text = tr(key + "_TITLE")
+	_event_text.text = tr(key + "_TEXT").format(_event_words(ev))
+	if ev["province"] >= 0:
+		selected = ev["province"]
+		camera.position = view.province_pos(selected)
+	for n in _event_choices.get_children():
+		n.queue_free()
+	for i in evs.choices(ev).size():
+		var choice: Dictionary = evs.choices(ev)[i]
+		var lines: PackedStringArray = [tr(choice["key"])]
+		var details: PackedStringArray = []
+		var cost := evs.cost(ev, i)
+		if not cost.is_empty():
+			details.append(tr("EVT_COST") % _cost_text(cost))
+		for e in evs.effects(ev, i):
+			details.append(_effect_text(ev, e))
+		if details.is_empty():
+			details.append(tr("EVT_NOTHING"))
+		lines.append(" · ".join(details))
+		var ok := evs.can_choose(ev, i)
+		if not ok:
+			lines.append(tr("EVT_CANT_AFFORD"))
+		var b := _make_button("\n".join(lines), func() -> void: _answer_event(ev, i))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(620, 74)
+		b.add_theme_font_size_override("font_size", 19)
+		b.disabled = not ok
+		_event_choices.add_child(b)
+	_event_panel.visible = true
+	_refresh()
+
+
+func _answer_event(ev: Dictionary, i: int) -> void:
+	if not campaign.random_events.choose(ev, i):
+		return
+	campaign.random_events.pending.erase(ev)
+	GameState.save_campaign()
+	_next_event()
+
+
+## The words an event's texts may use: {province}, {faction}, {building}.
+func _event_words(ev: Dictionary) -> Dictionary:
+	var words := {"province": "", "faction": "", "building": ""}
+	if ev["province"] >= 0:
+		words["province"] = campaign.map.names[ev["province"]]
+	if ev["other"] >= 0:
+		words["faction"] = _faction_name(ev["other"])
+	if ev["building"] != "":
+		words["building"] = tr(GameData.building(ev["building"]).get("name_key", ev["building"]))
+	return words
+
+
+func _effect_text(ev: Dictionary, e: Dictionary) -> String:
+	var words := _event_words(ev)
+	match String(e["type"]):
+		"res":
+			var parts: PackedStringArray = []
+			for k: String in e["res"]:
+				parts.append(tr("EVT_FX_RES").format({"res": tr("RES_" + k.to_upper()), "amount": "%+d" % int(e["res"][k])}))
+			return ", ".join(parts)
+		"yield":
+			words["res"] = tr("EVT_ALL_INCOME") if e["res"] == "all" else tr("RES_" + String(e["res"]).to_upper())
+			words["pct"] = "%+d" % int(round((float(e["mult"]) - 1.0) * 100.0))
+			words["turns"] = int(e["turns"])
+			return tr("EVT_FX_YIELD_PROVINCE" if e["scope"] == "province" else "EVT_FX_YIELD_FACTION").format(words)
+		"units":
+			return tr("EVT_FX_UNITS").format({"count": int(e["count"]),
+					"unit": tr(GameData.unit(e["kind"]).get("plural_key", e["kind"]))})
+		"lose_units":
+			return tr("EVT_FX_LOSE_UNITS").format({"pct": int(round(float(e["fraction"]) * 100.0))})
+		"opinion":
+			words["amount"] = "%+d" % int(e["amount"])
+			return tr("EVT_FX_OPINION").format(words)
+		"revolt":
+			return tr("EVT_FX_REVOLT").format(words)
+		"level":
+			return tr("EVT_FX_LEVEL").format(words)
+		"building":
+			return tr("EVT_FX_BUILDING").format(words)
+	return ""
+
+
+func _event_texture(ev: Dictionary) -> Texture2D:
+	var pic := String(campaign.random_events.data(ev).get("picture", ""))
+	var base := ""
+	if pic.begins_with("building:"):
+		base = KilnFrames.building_base(pic.trim_prefix("building:"))
+	elif pic.begins_with("unit:"):
+		var roster := campaign.roster(ev["faction"])
+		if not roster.is_empty():
+			base = KilnFrames.unit_base(roster[clampi(int(pic.trim_prefix("unit:")), 0, roster.size() - 1)])
+	elif pic == "castle":
+		base = "res://assets/spritekiln/castle_map/castle_map"
+	if base == "" or not KilnFrames.exists(base):
+		return null
+	return KilnFrames.first_frame(base)[0]
+
+
+## Active event effects (plague, harvest...) shown in a province's panel.
+func _event_mods_text(p: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var mods := campaign.random_events.province_mods(p)
+	mods.append_array(campaign.random_events.faction_mods(0))
+	for m in mods:
+		out.append(tr("EVT_ACTIVE").format({"name": tr("EVT_" + String(m["key"]).to_upper() + "_TITLE"), "turns": m["turns"]}))
+	return out
 
 
 func _show_battle(r: Dictionary) -> void:
@@ -773,12 +922,55 @@ func _build_hud() -> void:
 	_split_panel.add_child(_split_box)
 	_split_panel.visible = false
 	hud.add_child(_split_panel)
+	_build_event_panel(hud)
 	_city = CityScreen.new()
 	hud.add_child(_city)
 	_diplo = DiplomacyScreen.new()
 	hud.add_child(_diplo)
 	_diplo.changed.connect(_refresh)
 	_city.changed.connect(_refresh)
+
+
+func _build_event_panel(hud: CanvasLayer) -> void:
+	_event_panel = PanelContainer.new()
+	_event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_event_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_event_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var st := _style(Color(0.1, 0.08, 0.17, 1.0))
+	st.border_color = Color(0.85, 0.7, 0.35)
+	st.set_border_width_all(3)
+	st.set_content_margin_all(18)
+	_event_panel.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	_event_panel.add_child(vb)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
+	vb.add_child(head)
+	_event_picture = TextureRect.new()
+	_event_picture.custom_minimum_size = Vector2(128, 128)
+	_event_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_event_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(_event_picture)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(texts)
+	_event_title = Label.new()
+	_event_title.add_theme_font_size_override("font_size", 30)
+	_event_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	_event_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	texts.add_child(_event_title)
+	_event_text = Label.new()
+	_event_text.add_theme_font_size_override("font_size", 20)
+	_event_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_event_text.custom_minimum_size = Vector2(476, 0)
+	_event_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	texts.add_child(_event_text)
+	_event_choices = VBoxContainer.new()
+	_event_choices.add_theme_constant_override("separation", 10)
+	vb.add_child(_event_choices)
+	_event_panel.visible = false
+	hud.add_child(_event_panel)
 
 
 func _style(color: Color) -> StyleBoxFlat:

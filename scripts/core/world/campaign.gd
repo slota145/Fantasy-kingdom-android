@@ -29,6 +29,7 @@ var ending_turn: bool = false
 var diplomacy: Diplomacy
 ## Offers from AI factions waiting for the player's answer: [{from, kind: peace|alliance|trade}]
 var pending_proposals: Array[Dictionary] = []   # between begin_end_turn() and finish_end_turn() (survives save/load)
+var random_events: CampaignEvents               # random events and their timed effects
 
 
 # ------------------------------------------------------------------ setup
@@ -74,6 +75,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		c._add_army(i, cap, army)
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
+	c.random_events = CampaignEvents.new(c)
 	return c
 
 
@@ -165,6 +167,8 @@ func province_yield(p: int) -> Dictionary:
 	var rich := 1.5 if has_modifier("rich_lands") else 1.0
 	for k: String in out:
 		out[k] *= lvl_mult * rich
+		if random_events != null:
+			out[k] *= random_events.province_mult(p, k)
 		if k == "mana" and has_modifier("magic_storm"):
 			out[k] *= 2.0
 	return out
@@ -192,6 +196,9 @@ func income(f: int) -> Dictionary:
 			var y := province_yield(p)
 			for k: String in y:
 				out[k] += y[k]
+	if random_events != null:
+		for k: String in out:
+			out[k] *= random_events.faction_mult(f, k)
 	if not factions[f]["player"]:
 		var mult: float = [0.8, 1.0, 1.25][clampi(int(config.get("difficulty", 1)), 0, 2)]
 		for k: String in out:
@@ -611,6 +618,7 @@ func end_turn() -> Array[Dictionary]:
 	for p in pending_proposals:
 		diplomacy.refuse_offer(p)
 	pending_proposals.clear()
+	answer_events_automatically()
 	events.append_array(finish_end_turn())
 	return events
 
@@ -662,6 +670,7 @@ func finish_end_turn() -> Array[Dictionary]:
 			_desert(fac["id"])
 			if fac["player"]:
 				events.append({"type": "starving"})
+	random_events.tick()
 	for a in armies:
 		a["mp"] = MOVE_POINTS
 	turn += 1
@@ -672,11 +681,23 @@ func finish_end_turn() -> Array[Dictionary]:
 			if r["battle"] >= 0:
 				events.append({"type": "army_waiting", "army": r["army"], "province": r["battle"]})
 	_update_alive()
+	if winner == -1:
+		random_events.roll()   # the player's wait in events.pending for an answer
 	if winner != -1:
 		events.append({"type": "victory" if winner == 0 else "defeat"})
 	elif not factions[0]["alive"]:
 		events.append({"type": "defeat"})
 	return events
+
+
+## The player's unanswered events get an answer (end_turn for tests and the AI-only flow): the first choice
+## that can be paid.
+func answer_events_automatically() -> void:
+	for ev in random_events.pending:
+		for i in random_events.choices(ev).size():
+			if random_events.choose(ev, i):
+				break
+	random_events.pending.clear()
 
 
 # ------------------------------------------------------------------ splitting and merging
@@ -754,7 +775,7 @@ func to_dict() -> Dictionary:
 			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn,
-			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals}
+			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -794,6 +815,8 @@ static func from_dict(d: Dictionary) -> Campaign:
 		c.diplomacy.setup(Diplomacy.WAR)   # saves from before diplomacy: everybody was at war
 	for pp: Dictionary in d.get("pending_proposals", []):
 		c.pending_proposals.append({"from": int(pp["from"]), "kind": String(pp["kind"])})
+	c.random_events = CampaignEvents.new(c)
+	c.random_events.from_dict(d.get("events", {}))
 	for pd: Dictionary in d.get("pending_defenses", []):
 		c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
 	return c
