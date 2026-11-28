@@ -88,6 +88,28 @@ Wnioski z pomiarów: w tej symulacji **skupiona szarża jest bardzo silna** (pra
 taktyka, która dzieli armię albo opóźnia część wojska, przegrywa: odwód trzymany z tyłu (−), jazda wysłana w objazd
 przed starciem (2/40!). Wycięte. Największy zysk: celowane czary i jazda na strzelców po zderzeniu.
 
+## Teren pola bitwy (build 14)
+
+`scripts/core/battle/battle_terrain.gd` — siatka 16 px z typami: otwarte, **las**, **wzgórze**, **woda**, **bród**,
+**skała**, plus dekoracje (dąb, sosna, skała, krzak). Generowane z seeda i terenu prowincji — blok `battle` w
+`data/terrain.json` (udział lasu, gaje, wzgórza, skały, szansa rzeki, bajora, rodzaj drzew, krzaki). Bitwa testowa
+losuje teren; benchmark zostaje na otwartym polu.
+
+| Teren | Działanie (tylko jednostki naziemne; latające ignorują teren) |
+|---|---|
+| las | wolniej (×0,65, jazda ×0,45), 35% pocisków grzęźnie w gałęziach |
+| wzgórze | +20% obrażeń w dół, łucznicy +20% zasięgu, wolniej ×0,85 |
+| bród / bajoro | wolno (×0,5) |
+| woda, skała | nie do przejścia — rzeka tylko brodami (`BattleTerrain.route`), skały omijane (`_avoid_obstacles`) |
+
+Rysowanie: drzewa i skały są w tym samym MultiMeshu co jednostki (sortowanie po y — jednostki chowają się za
+drzewami), podłoże maluje `assets/shaders/battle_ground.gdshader` z maski (R las, G wzgórze, B woda, A bród;
+wygładzona i poszarpana szumem). Grafiki: `art/specs/props/battle/` (SpriteKiln, `directions: [se]`, jedna klatka).
+
+AI: czekająca armia zajmuje pobliskie wzgórze, łucznicy szukają wzgórza albo lasu; przez rzekę — brodami.
+Pojedynki na terenie (normalny vs łatwy, 30 bitew): wzgórza 21, las 22, bagna 17.
+Koszt: sprawdzenia terenu wpisane w pętle (bez wywołań funkcji) — narzut przy 3200 jednostkach w granicach szumu (≤ 10%).
+
 ## Optymalizacje zrobione
 
 | Zmiana | Efekt |

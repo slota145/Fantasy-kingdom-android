@@ -8,7 +8,9 @@ extends RefCounted
 ## - melee squads march in one line and charge when close; a weaker army (or a defender) waits on its ground;
 ## - archers keep shooting range behind the line and step back from melee closing in;
 ## - riders and flyers charge with the line, then strike the archers and healers behind the enemy's line;
-## - spells go where they hit the most enemies (fireball, lightning) or heal the most (hard).
+## - spells go where they hit the most enemies (fireball, lightning) or heal the most (hard);
+## - terrain: a waiting army takes a nearby hill, archers look for a hill or a wood near their post
+##   (the river is crossed at its fords by the simulation's routing).
 ##
 ## Measured with tools/battle_ai_duel.gd (see docs/battle-prototype.md): in this simulation a concentrated
 ## charge is very strong, so the tactics keep the army together; holding troops back (a reserve) or sending
@@ -24,6 +26,7 @@ const FLANK_REACH_FLY := 800.0         # flyers reach further (over the melee)
 const SPELL_MIN_HITS := 4.0            # a fireball / lightning needs at least this many enemies in reach
 const HEAL_MIN := 200.0                # hard: heal when this much health is missing in the circle...
 const HEAL_SPARE_MANA := 60.0          # ...and this much mana is left
+const GROUND_SEARCH := 260.0           # how far a waiting squad looks for a hill
 
 const ROLE_MELEE := 0
 const ROLE_RANGED := 1
@@ -38,7 +41,7 @@ var contact_time := -1.0        # sim time of the first clash
 var role: Dictionary = {}       # squad id -> ROLE_*
 var target_of: Dictionary = {}  # rider squad id -> the enemy squad it goes for
 ## Tuning switches (tools/battle_ai_duel.gd turns them off one by one to measure each tactic).
-var tactics := {"line": true, "kite": true, "flank": true, "wait": true, "spells": true}
+var tactics := {"line": true, "kite": true, "flank": true, "wait": true, "spells": true, "ground": true}
 
 var _issued: Dictionary = {}    # squad id -> [order, point] last given (to avoid re-issuing the same order)
 var _todo: Dictionary = {}      # squad id -> [order, point] decided this think
@@ -151,8 +154,10 @@ func think() -> void:
 			ROLE_MELEE:
 				if not tactics["line"] or d < CHARGE_DIST or (fighting and not defensive):
 					_order(s, BattleSim.ORDER_ADVANCE)
-				elif waiting or _c[s].x * forward.x > rear + 60.0:
-					_hold(s)   # stand (defending), or let the rest of the line catch up
+				elif waiting:
+					_take_ground(s, false)   # stand — on a hill, if there is one close by
+				elif _c[s].x * forward.x > rear + 60.0:
+					_hold(s)   # let the rest of the line catch up
 				else:
 					_order(s, BattleSim.ORDER_MOVE, _c[s] + forward * 160.0)
 			ROLE_RANGED:
@@ -184,9 +189,37 @@ func _ranged(s: int, enemies: Array[int], waiting: bool) -> void:
 			_order(s, BattleSim.ORDER_MOVE, back)
 			return
 	if d > reach * 0.95 and not waiting:
-		_order(s, BattleSim.ORDER_HOLD, _c[s] + (_c[near] - _c[s]).normalized() * minf(d - reach * 0.8, 180.0))
+		var post := _c[s] + (_c[near] - _c[s]).normalized() * minf(d - reach * 0.8, 180.0)
+		_order(s, BattleSim.ORDER_HOLD, _better_ground(post, 140.0, true))
+	elif waiting:
+		_take_ground(s, true)
 	else:
 		_hold(s)
+
+
+## A waiting squad moves onto a hill (archers: or into a wood) close by, else stands where it is.
+func _take_ground(s: int, ranged: bool) -> void:
+	var spot := _better_ground(_c[s], GROUND_SEARCH, ranged)
+	if spot.distance_to(_c[s]) > 30.0:
+		_order(s, BattleSim.ORDER_MOVE, spot)
+	else:
+		_hold(s)
+
+
+## The nearest hill to `p` within `radius` (archers: else a wood), or `p` itself.
+func _better_ground(p: Vector2, radius: float, ranged: bool) -> Vector2:
+	if sim.terrain == null or not tactics["ground"]:
+		return p
+	if sim.terrain.at(p.x, p.y) == BattleTerrain.HILL:
+		return p
+	var hill := sim.terrain.nearest_of(p, BattleTerrain.HILL, radius)
+	if hill != Vector2.INF:
+		return hill
+	if ranged and sim.terrain.at(p.x, p.y) != BattleTerrain.FOREST:
+		var wood := sim.terrain.nearest_of(p, BattleTerrain.FOREST, radius * 0.6)
+		if wood != Vector2.INF:
+			return wood
+	return p
 
 
 ## Riders and flyers, once the lines meet: strike the enemy's archers and healers when they are near enough

@@ -113,6 +113,8 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   Nowe wydarzenie = wpis w JSON + teksty `EVT_<KLUCZ>_TITLE/_TEXT` i przyciski w `translations.csv`.
 - **AI bitewna** (build 13): dowódca wg trudności kampanii, przycisk „Auto” dla gracza — opis i pomiary w
   `docs/battle-prototype.md`.
+- **Teren pola bitwy** (build 14): las, wzgórza, rzeka z brodami, skały, bajora — zależnie od prowincji
+  (`docs/battle-prototype.md`). Jeszcze nie: mury zamku na polu bitwy.
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]

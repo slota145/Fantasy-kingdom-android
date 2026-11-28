@@ -1,5 +1,5 @@
 {
- "_comment": "Province terrain. color = map colour (pixel-art base), yield = resources per turn at level 1, garrison = neutral defenders. move = movement points to enter (an army has 3 per turn).",
+ "_comment": "Province terrain. color = map colour (pixel-art base), yield = resources per turn at level 1, garrison = neutral defenders. move = movement points to enter (an army has 3 per turn). battle = the battlefield of a fight there (BattleTerrain.generate): forest = share of the field under woods, groves = small round woods, hills, rocks = rock clusters, river = chance of a river with fords, ponds = shallow slow pools, trees = oak/pine/mixed, bushes.",
  "plains": {
   "name_key": "TERRAIN_PLAINS",
   "color": "#8cc65a",
@@ -8,7 +8,17 @@
    "gold": 3
   },
   "garrison": 8,
-  "move": 1
+  "move": 1,
+  "battle": {
+   "forest": 0.04,
+   "groves": 2,
+   "hills": 1,
+   "rocks": 2,
+   "river": 0.35,
+   "ponds": 0,
+   "trees": "oak",
+   "bushes": 40
+  }
  },
  "forest": {
   "name_key": "TERRAIN_FOREST",
@@ -19,7 +29,17 @@
    "gold": 2
   },
   "garrison": 10,
-  "move": 1
+  "move": 1,
+  "battle": {
+   "forest": 0.28,
+   "groves": 3,
+   "hills": 1,
+   "rocks": 2,
+   "river": 0.25,
+   "ponds": 0,
+   "trees": "mixed",
+   "bushes": 30
+  }
  },
  "hills": {
   "name_key": "TERRAIN_HILLS",
@@ -30,7 +50,17 @@
    "food": 2
   },
   "garrison": 12,
-  "move": 1
+  "move": 1,
+  "battle": {
+   "forest": 0.06,
+   "groves": 1,
+   "hills": 4,
+   "rocks": 5,
+   "river": 0.2,
+   "ponds": 0,
+   "trees": "pine",
+   "bushes": 20
+  }
  },
  "mountains": {
   "name_key": "TERRAIN_MOUNTAINS",
@@ -40,7 +70,17 @@
    "gold": 4
   },
   "garrison": 16,
-  "move": 2
+  "move": 2,
+  "battle": {
+   "forest": 0.04,
+   "groves": 1,
+   "hills": 3,
+   "rocks": 10,
+   "river": 0.15,
+   "ponds": 0,
+   "trees": "pine",
+   "bushes": 8
+  }
  },
  "desert": {
   "name_key": "TERRAIN_DESERT",
@@ -50,7 +90,17 @@
    "food": 1
   },
   "garrison": 8,
-  "move": 1
+  "move": 1,
+  "battle": {
+   "forest": 0.0,
+   "groves": 0,
+   "hills": 2,
+   "rocks": 5,
+   "river": 0.1,
+   "ponds": 0,
+   "trees": "oak",
+   "bushes": 6
+  }
  },
  "swamp": {
   "name_key": "TERRAIN_SWAMP",
@@ -61,7 +111,17 @@
    "mana": 2
   },
   "garrison": 10,
-  "move": 2
+  "move": 2,
+  "battle": {
+   "forest": 0.1,
+   "groves": 2,
+   "hills": 0,
+   "rocks": 1,
+   "river": 0.5,
+   "ponds": 5,
+   "trees": "oak",
+   "bushes": 30
+  }
  },
  "snow": {
   "name_key": "TERRAIN_SNOW",
@@ -72,6 +132,16 @@
    "food": 1
   },
   "garrison": 10,
-  "move": 1
+  "move": 1,
+  "battle": {
+   "forest": 0.1,
+   "groves": 2,
+   "hills": 2,
+   "rocks": 4,
+   "river": 0.2,
+   "ponds": 0,
+   "trees": "pine",
+   "bushes": 5
+  }
  }
 }

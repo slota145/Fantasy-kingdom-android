@@ -30,6 +30,11 @@ var arrow_buffer: PackedFloat32Array = []
 var arrow_visible: int = 0
 var shadow_buffer: PackedFloat32Array = []   # one soft ellipse on the ground under every missile
 
+# the terrain's decorations: static instances sorted together with the units (index >= sim.count in _order)
+var prop_x := PackedFloat32Array()
+var prop_y := PackedFloat32Array()
+var prop_cell := PackedInt32Array()
+
 var _order: PackedInt32Array = []
 var _bucket: PackedInt32Array = []
 
@@ -60,6 +65,15 @@ func set_flyers(fly: PackedByteArray) -> void:
 	kind_fly = fly
 
 
+## Trees, rocks, bushes: `first_kind` = index of the first prop sheet (after the unit kinds) in setup().
+func set_props(terrain: BattleTerrain, first_kind: int) -> void:
+	prop_x = terrain.prop_x.duplicate()
+	prop_y = terrain.prop_y.duplicate()
+	prop_cell.resize(prop_x.size())
+	for p in prop_x.size():
+		prop_cell[p] = kind_idle[first_kind + terrain.prop_kind[p]]
+
+
 func set_axes(axe: PackedByteArray) -> void:
 	kind_axe = axe
 
@@ -88,6 +102,10 @@ func _build_units(sim: BattleSim) -> void:
 			continue
 		bucket[_key(sim, i, h) + 1] += 1
 		visible += 1
+	var props := prop_x.size()
+	for p in props:
+		bucket[clampi(int(prop_y[p]), 0, h - 1) + 1] += 1
+	visible += props
 	for y in span:
 		bucket[y + 1] += bucket[y]
 	if _order.size() < visible:
@@ -98,6 +116,10 @@ func _build_units(sim: BattleSim) -> void:
 			continue
 		var y := _key(sim, i, h)
 		order[bucket[y]] = i
+		bucket[y] += 1
+	for p in props:
+		var y := clampi(int(prop_y[p]), 0, h - 1)
+		order[bucket[y]] = n + p
 		bucket[y] += 1
 	_order = order
 	_bucket = bucket
@@ -111,8 +133,11 @@ func _build_units(sim: BattleSim) -> void:
 	var oy := sim.prev_y
 	for o in visible:
 		var i := order[o]
-		var k := sim.kind[i]
 		var p := o * FLOATS
+		if i >= n:   # a tree / rock: still, no team colour
+			_write_prop(b, p, i - n)
+			continue
+		var k := sim.kind[i]
 		var cell := kind_idle[k]
 		var fly := kind_fly[k] == 1
 		if fly and not kind_idle_cells[k].is_empty():
@@ -150,6 +175,25 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i] + (4 if fly else 0))
 	unit_buffer = b
 	unit_visible = visible
+
+
+func _write_prop(b: PackedFloat32Array, p: int, q: int) -> void:
+	b[p] = 1.0
+	b[p + 1] = 0.0
+	b[p + 2] = 0.0
+	b[p + 3] = prop_x[q]
+	b[p + 4] = 0.0
+	b[p + 5] = 1.0
+	b[p + 6] = 0.0
+	b[p + 7] = prop_y[q]
+	b[p + 8] = 0.0
+	b[p + 9] = 0.0
+	b[p + 10] = 0.0
+	b[p + 11] = 1.0
+	b[p + 12] = 0.0
+	b[p + 13] = 0.0
+	b[p + 14] = float(prop_cell[q])
+	b[p + 15] = float(q % 2)   # every other one mirrored: less repetition
 
 
 func _key(sim: BattleSim, i: int, h: int) -> int:

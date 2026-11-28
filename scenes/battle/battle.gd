@@ -69,6 +69,8 @@ var _allies_label: Label
 var _enemies_label: Label
 var _mana_bar: ProgressBar
 var _perf_label: Label
+var _terrain_label: Label
+var terrain_key: String = ""   # the province's terrain ("" = an open field: the benchmark)
 var _spell_buttons: Dictionary = {}
 var _speed_button: Button
 var _size_button: Button
@@ -99,7 +101,9 @@ func _ready() -> void:
 	campaign_mode = GameState.battle_mode == &"campaign" and not GameState.pending_battle.is_empty()
 	_ground = ColorRect.new()
 	_ground.color = Color(0.45, 0.68, 0.36)
-	_ground.material = _ground_material()
+	var gm := ShaderMaterial.new()
+	gm.shader = preload("res://assets/shaders/battle_ground.gdshader")
+	_ground.material = gm
 	add_child(_ground)
 	_camera = Camera2D.new()
 	add_child(_camera)
@@ -124,7 +128,8 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ battle lifecycle
 
-## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color).
+## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color),
+## terrain (the province's terrain key: the battlefield is generated from it; test battles pick one at random).
 func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -150,6 +155,20 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	zones = [Rect2(w * 0.08, h * 0.06, w * 0.3, h * 0.88), Rect2(w * 0.62, h * 0.06, w * 0.3, h * 0.88)]
 	if benchmark:   # the benchmark wants the armies to clash fast
 		zones = [Rect2(w * 0.5 - gap * 0.5 - w * 0.2, h * 0.06, w * 0.2, h * 0.88), Rect2(w * 0.5 + gap * 0.5, h * 0.06, w * 0.2, h * 0.88)]
+	terrain_key = ""
+	if not benchmark:   # the benchmark stays on an open field (comparable numbers)
+		var keys := GameData.table("terrain").keys()
+		terrain_key = setup.get("terrain", keys[randi() % keys.size()])
+		sim.terrain = BattleTerrain.generate(randi(), w, h, GameData.terrain(terrain_key).get("battle", {}), zones)
+		if not setup.has("ground"):
+			_ground.material.set_shader_parameter("ground", Color(GameData.terrain(terrain_key).get("color", "#8cc65a")))
+	var gm := _ground.material as ShaderMaterial
+	gm.set_shader_parameter("has_terrain", sim.terrain != null)
+	gm.set_shader_parameter("field", Vector2(w, h))
+	if sim.terrain != null:
+		gm.set_shader_parameter("masks", ImageTexture.create_from_image(sim.terrain.to_mask_image()))
+	if _terrain_label != null:
+		_terrain_label.text = tr(GameData.terrain(terrain_key).get("name_key", "")).capitalize() if terrain_key != "" else ""
 	sim.spawn_layout(0, comp0, zones[0])
 	sim.spawn_layout(1, comp1, zones[1])
 	# the benchmark keeps the simple charge (comparable numbers); campaign battles follow the game's difficulty
@@ -170,7 +189,10 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNITS_JSON))
 	for k in sim.kind_names:
 		paths.append(d[k]["sheet"])
-	view.setup(sim, paths, data)
+	var props: Array[BattleSheet] = []
+	for name in BattleTerrain.PROP_NAMES:
+		props.append(BattleSheet.load_from("res://assets/spritekiln/%s/%s" % [name, name]))
+	view.setup(sim, paths, data, props)
 	data.build(sim)
 	view.upload(data)
 	_ground.position = Vector2.ZERO
@@ -231,6 +253,7 @@ func _start_campaign_battle() -> void:
 		"mana1": float(c.factions[enemy_f]["res"]["mana"]) if enemy_f >= 0 else 0.0,
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
+		"terrain": c.map.terrain[pb["province"]],
 		"ai_level": int(c.config.get("difficulty", 1)),
 		"ai_defends": not defends,
 	})
@@ -639,6 +662,10 @@ func _build_hud() -> void:
 	mana_fill.bg_color = Color(0.35, 0.55, 1.0)
 	_mana_bar.add_theme_stylebox_override("fill", mana_fill)
 	top.add_child(_mana_bar)
+	_terrain_label = _label(20)
+	_terrain_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_terrain_label.add_theme_color_override("font_color", Color(0.85, 0.95, 0.75))
+	top.add_child(_terrain_label)
 	_perf_label = _label(18)
 	top.add_child(_perf_label)
 
@@ -939,25 +966,3 @@ func _restart_benchmark() -> void:
 func _device_line() -> String:
 	return "%s · %s · %d CPU · %s" % [OS.get_name(), OS.get_model_name(), OS.get_processor_count(),
 			RenderingServer.get_video_adapter_name()]
-
-
-static func _ground_material() -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
-shader_type canvas_item;
-// cheap pixel-art ground: 4 px blocks of slightly varied `ground` colour (the province's terrain)
-uniform vec3 ground : source_color = vec3(0.45, 0.68, 0.36);
-varying vec2 world;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-void vertex() { world = VERTEX; }
-void fragment() {
-	vec2 cell = floor(world / 4.0);
-	float n = h(cell);
-	vec3 c = mix(ground * 0.93, ground * 1.06, step(0.55, n));
-	c = mix(c, ground * 0.82, step(0.93, n));
-	COLOR = vec4(c, 1.0);
-}
-"""
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	return m
