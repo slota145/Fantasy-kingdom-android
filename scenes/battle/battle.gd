@@ -104,6 +104,7 @@ func _ready() -> void:
 	campaign_mode = GameState.battle_mode == &"campaign" and not GameState.pending_battle.is_empty()
 	_ground = ColorRect.new()
 	_ground.color = Color(0.45, 0.68, 0.36)
+	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE   # a Control: it would swallow every touch of the battle
 	var gm := ShaderMaterial.new()
 	gm.shader = preload("res://assets/shaders/battle_ground.gdshader")
 	_ground.material = gm
