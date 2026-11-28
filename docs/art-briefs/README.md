@@ -9,6 +9,8 @@ Agent zna tylko to, co dostanie — dlatego brief ma być kompletny.
 | `race-<rasa>.md` | wspólny wygląd rasy + lista jej 7 jednostek (przykłady: undead, elves, demons, dwarves) |
 | `elite-unit.md` | ulepszone wersje (`<unit>_elite_battle`, `extends` specu podstawowego) — z pomysłami dla Światła i orków |
 | `building.md` | ilustracje budynków do menu miasta (`building_<key>`, prop 96 px) |
+| `building-race.md` | 9 budynków jednej rasy (`building_<key>_<rasa>`, 1 agent na rasę) + pomysły dla 5 ras |
+| `town-map.md` | zamek i wioska rasy na mapie (`castle_<rasa>` / `village_<rasa>`) + flaga w kolorze frakcji (rampa `team`) |
 
 ## Jak zlecić nową rasę
 1. Złącz `battle-unit.md` + nowy `race-<rasa>.md` (wzór: `race-dwarves.md`) w jeden plik w scratchpadzie.
