@@ -1,8 +1,8 @@
 {
- "build": 4,
+ "build": 5,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa prowincji! Nowa gra z ustawieniami (wielkość i typ mapy, przeciwnicy, mgła wojny, modyfikatory), budynki, ulepszanie prowincji, rekrutacja, podbój i przeciwnicy AI. Zapis gry i Kontynuuj w menu.",
-  "en": "Province map! New game setup (map size and type, opponents, fog of war, modifiers), buildings, province upgrades, recruiting, conquest and AI opponents. Autosave and Continue in the menu."
+  "pl": "Nowy system ruchu: stuknij armię, potem cel — trasa z liczbą tur, marsz na kilka tur. Bitwy z mapy: Walcz (prawdziwa bitwa, czary z many królestwa), Rozstrzygnij albo Wstrzymaj. Przycisk Następna armia.",
+  "en": "New movement: tap an army, then a target — route with turn count, multi-turn marches. Battles from the map: Fight (a real battle, spells use the kingdom's mana), Auto-resolve or Hold back. Next army button."
  }
 }
