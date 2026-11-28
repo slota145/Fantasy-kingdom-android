@@ -30,7 +30,7 @@ ramps:   # this asset only: bright, darkest tones violet (hue > 0.72), never bla
 
 materials:
   skin: {ramp: skin, gamma: 0.75, finish: soft}
-  cloth: {ramp: moss, finish: matte}          # the template's torso, sleeves, legs and skirt: the moss robe
+  cloth: {ramp: moss, finish: matte, bands: [1, 4]}          # the template's torso, sleeves, legs and skirt: the moss robe
   leaf: {ramp: elf_leaf, finish: matte}
   autumn: {ramp: autumn, finish: matte}
   hair: {ramp: auburn}
@@ -39,7 +39,7 @@ materials:
   steel: {ramp: gold, finish: metal}           # the staff kit's collar: a gold band
   wood: {ramp: wood, finish: matte, bands: [2, 5]}
   antler: {ramp: antler, finish: soft}
-  cape: {ramp: elf_leaf, finish: matte}       # the cape kit's mantle: a short cloak of leaves
+  cape: {ramp: elf_leaf, finish: matte, bands: [1, 4]}       # the cape kit's mantle: a short cloak of leaves
   ink: {ramp: elf_ink, emissive: true, band: 0, outline: false}
   magic: {ramp: elf_magic, emissive: true, band: 4, glow: {color: "#e6f070", mix: 0.5, radius: 1}}
   burst: {ramp: elf_magic, emissive: true, band: 3, glow: {color: "#f4fca0", mix: 0.6, radius: 1}}
@@ -57,7 +57,7 @@ bones:
 
 use:
   - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.2, chin: 0.7, nose: 0, ears: 2}}
-  - {kit: hair, as: hair, at: head, with: {fringe: 0.55, part: 0.4, locks: 1.6, length: 1.5, volume: 1.05}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.4, part: 0.4, locks: 1.4, length: 1.5, volume: 1.05}}
   - {kit: cape, as: cape, at: pelvis, with: {length: 0.55, width: 0.46, flare: 0.25, drape: 0.1, collar: true, clasp: true}}
   - {kit: staff, as: staff, at: wrist_R, with: {length: 1.12, butt: 0.72, thick: 0.07, orb: 0.07, cheat: 0}}
 
@@ -86,8 +86,13 @@ parts:
       - material: leather
         prims:
           - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.7}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
-  eye_L:            # a bit further out: the narrow elf face would bury the template's
+  eye_L:            # a bit bigger and further out than the template's: the hair's locks frame it closely
     material: ink
+    prims:
+      - extrude: {c: [0.075, 0.125, 0.1], rot: [0, 0.6, 0], depth: 0.05, profile: {rect: [0.022, 0.042], round: 0.008}}
+  head_ear_L:       # the elf's long pointed ear, sweeping out, up and back past the hair (the race's signature)
+    prims:
+      - cone: {a: [0.12, 0.095, -0.025], b: [0.29, 0.2, -0.1], r: [0.036, 0.008]}
   antler_L:         # a cream antler rising from the crown, curving out and back, one tine forward
     material: antler
     space: head
