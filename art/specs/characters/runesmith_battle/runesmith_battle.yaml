@@ -45,6 +45,7 @@ materials:
   ink: {ramp: dink, emissive: true, band: 0, outline: false}
   rune: {ramp: rune, emissive: true, band: 3, outline: false, glow: {color: "#ffa030", mix: 0.5, radius: 1}}
   rune_core: {ramp: rune, emissive: true, band: 4, outline: false}
+  rune_mark: {ramp: rune, emissive: true, band: 2, outline: false}   # runes cut in the hammer: no glow halo, so thin strokes stay strokes
 
 channels:
   hand_L: [0.3, 0.02, 0.16]     # the hammer hand (near side in se)
@@ -163,18 +164,26 @@ parts:
         stripes: {axis: y, at: [-0.3, -0.41], width: 0.035}
   hammer_head:      # the forge hammer's iron head, runes burning on its sides
     paint:
-      - material: rune
+      - material: rune_mark
         prims:
-          - box: {c: "[0, 0.6, 0.0]", half: [0.2, 0.07, 0.02]}           # a bar round the middle
+          - box: {c: "[0, 0.6, 0.0]", half: [0.2, 0.09, 0.028]}            # a rune on each side: a stave
+          - box: {c: "[0, 0.65, 0.05]", half: [0.2, 0.055, 0.022], rot: [0.75, 0, 0]}    # and two arms (an elk rune)
+          - box: {c: "[0, 0.65, -0.05]", half: [0.2, 0.055, 0.022], rot: [-0.75, 0, 0]}           # a bar round the middle
           - box: {c: "[0, 0.6, 0.13]", half: [0.2, 0.025, 0.035]}            # and a tick on the face side
+          - box: {c: "[0, 0.6, 0.22]", half: [0.03, 0.085, 0.04]}            # a rune bar on the striking face
+          - box: {c: "[0.04, 0.63, 0.22]", half: [0.05, 0.022, 0.04], rot: [0, 0, 0.7]}
+          - box: {c: "[0, 0.72, 0.1]", half: [0.022, 0.04, 0.13]}             # a glowing line along the top of the head
       - material: rune_core
         prims:
-          - box: {c: "[0, 0.6, 0.0]", half: [0.2, "0.07*glow", 0.02]}
+          - box: {c: "[0, 0.6, 0.0]", half: [0.2, "0.09*glow", 0.028]}
   hammer_back:
     paint:
-      - material: rune
+      - material: rune_mark
         prims:
           - box: {c: "[0, 0.6, -0.13]", half: [0.2, 0.025, 0.035]}
+          - box: {c: "[0, 0.6, -0.22]", half: [0.03, 0.085, 0.04]}
+          - box: {c: "[-0.04, 0.63, -0.22]", half: [0.05, 0.022, 0.04], rot: [0, 0, -0.7]}
+          - box: {c: "[0, 0.72, -0.1]", half: [0.022, 0.04, 0.13]}
   hammer_haft: {material: wood}
   rune_ring:        # the cast: a ring of rune light running out along the ground
     material: rune
@@ -244,6 +253,6 @@ timing: {attack: {cast: 430ms, total: 890ms}}
 review:
   keep:
     rune_hammer: {parts: [hammer_head, hammer_back, hammer_haft], min_px: 14}
-    gold_runes: {materials: [rune, rune_core], min_px: 3}
+    gold_runes: {materials: [rune, rune_core, rune_mark], min_px: 3}
     apron_tunic: {materials: [apron, cloth], min_px: 80}
     grey_beard: {parts: [beard, braid_L, braid_R, moustache_L, moustache_R], min_px: 25}
