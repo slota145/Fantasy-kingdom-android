@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s); the felled wood is only fallen birch (pale elbark logs) and a sapling is planted to say the elves take wood with care; pavilion and dome from castle_wood_elves (elwhite posts, pine dome, gold trim); no ground shadow; a static prop with a 1-frame idle
 
 bones:
-  site:  {parent: root, scale: 1.4}
+  site:  {parent: root, scale: 1.35}
   pile:  {parent: site, pos: [-0.5, 0, 0.42], rot: [0, -0.55, 0]}
 
 ramps:   # this asset only (the shared palette is not edited)

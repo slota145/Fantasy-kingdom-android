@@ -7,7 +7,7 @@ view: topdown
 size: 96                         # a card illustration; same pitch and density as every asset
 directions: [s]                  # a menu illustration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 1.9, 0]}
+camera: {pitch: 38, scale: 0.04, center: [0, 1.55, 0]}
 shadow: null                     # the mossy base is the ground
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s); the glow is a cyan-teal mana ramp of its own (manaleaf, emissive) so the magic reads apart from the golden-green canopies of the other buildings; trunk, roots, chamber and dome from castle_wood_elves (elbark, elwhite, pine dome, gold trim); no ground shadow; a static prop with a 1-frame idle
 
 bones:
-  site:  {parent: root, scale: 1.25}
+  site:  {parent: root, scale: 1.1}
 
 ramps:   # this asset only (the shared palette is not edited)
   elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
