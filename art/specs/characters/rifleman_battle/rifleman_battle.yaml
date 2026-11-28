@@ -257,7 +257,7 @@ animations:
       - {ms: 100, set: {rifle_pitch: 0.9, rifle_splay: -0.35, rifle_yaw: 0.2, hand_R: [0.1, 0.3, 0.26], hand_L: [0.1, 0.36, 0.34], twist: 0.1, head_pitch: -0.28}}
       - {ms: 120, set: {rifle_pitch: 1.4, rifle_splay: 0.0, rifle_yaw: 0.4, hand_R: [0.06, 0.46, 0.17], hand_L: [0.06, 0.44, 0.3], twist: 0.22, head_pitch: -0.22,
                         foot_L: [0.16, 0, 0.1], foot_R: [0.16, 0, -0.07]}}
-      - {ms: 200, event: aim, set: {rifle_pitch: 1.53, rifle_splay: 0.0, rifle_yaw: 0.45, hand_R: [0.05, 0.5, 0.15], hand_L: [0.06, 0.48, 0.31], twist: 0.25, head_pitch: -0.15,
+      - {ms: 200, set: {rifle_pitch: 1.53, rifle_splay: 0.0, rifle_yaw: 0.45, hand_R: [0.05, 0.5, 0.15], hand_L: [0.06, 0.48, 0.31], twist: 0.25, head_pitch: -0.15,
                                     lean: 0.1, squash: 0.98, foot_L: [0.16, 0, 0.12], foot_R: [0.16, 0, -0.08]}}
       - {ms: 70, event: release, set: {flash: 1, smoke: 1, root: [0, 0, -0.03], rifle_pitch: 1.36, rifle_splay: 0.0, rifle_yaw: 0.45, hand_R: [0.05, 0.53, 0.1],
                                        hand_L: [0.06, 0.51, 0.26], twist: 0.25, head_pitch: -0.2, lean: 0.0, squash: 1.02, foot_L: [0.16, 0, 0.12], foot_R: [0.16, 0, -0.08]}}
@@ -269,9 +269,9 @@ animations:
 
 timing: {attack: {release: 420ms, total: 900ms}}
 
-review:
+review:   # only se is rendered (battle variant)
   keep:
-    rifle: {parts: [rifle_barrel, rifle_stock, rifle_brass], min_px: 20}
-    brimmed_helmet: {parts: [helm, helm_rim], min_px: 30}
-    braided_beard: {parts: [beard, braid_L, braid_R, moustache], min_px: 30}
-    powder_horn: {parts: [powder_horn, horn_cap], min_px: 4}
+    rifle: {parts: [rifle_barrel, rifle_stock, rifle_brass], min_px: 20, dirs: [se]}
+    brimmed_helmet: {parts: [helm, helm_rim], min_px: 30, dirs: [se]}
+    braided_beard: {parts: [beard, braid_L, braid_R, moustache], min_px: 30, dirs: [se]}
+    powder_horn: {parts: [powder_horn, horn_cap], min_px: 4, dirs: [se]}

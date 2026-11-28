@@ -227,8 +227,8 @@ animations:
 
 timing: {attack: {hit: 310ms, total: 770ms}}
 
-review:
+review:   # only se is rendered (battle variant)
   keep:
-    braided_beard: {parts: [beard, braid_L, braid_R, moustache], min_px: 30}
-    cap_candle: {parts: [cap, lamp, candle, flame], min_px: 25}
-    pickaxe: {parts: [pick_haft, pick_head], min_px: 15}
+    braided_beard: {parts: [beard, braid_L, braid_R, moustache], min_px: 30, dirs: [se]}
+    cap_candle: {parts: [cap, lamp, candle, flame], min_px: 25, dirs: [se]}
+    pickaxe: {parts: [pick_haft, pick_head], min_px: 15, dirs: [se]}
