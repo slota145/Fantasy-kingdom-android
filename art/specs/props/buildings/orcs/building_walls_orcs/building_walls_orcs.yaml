@@ -1,0 +1,154 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the walls - a spiked stake palisade with a skull gate.
+name: building_walls_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.86, 0]}
+shadow: null                     # a long wall: an ellipse would read as a blob
+
+brief:
+  summary: an orc palisade - a curved line of tall sharpened log stakes in two wood tones bound by a rusty iron band and a back rail, curving back at both ends; in the middle a gate of two thick posts topped with horned skulls, a log lintel with the owner's war banner (team) hanging from it, plank doors with rusty bands; in front two crossed-stake barricades (cheval de frise) with bone spikes
+  must_keep: [sharpened stake palisade, skull-topped gate, team banner over the gate, crossed-stake barricades]
+  simplify: [no bark texture, no ropes, the band is one painted stripe]
+  decisions: one direction (s); the wall curves away at the ends so it reads as a ring around the city; stakes and gate copied from castle_orcs (stake, log, bone, rust ramps); a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  wall:  {parent: site, scale: [1, 1.3, 1]}            # the stakes, taller than they are wide
+
+ramps:
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+
+materials:
+  wood:  {ramp: wood, finish: soft}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  door:  {ramp: hidepale, finish: matte}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the palisade: stakes in two parts so they alternate in colour and get inner lines between them
+  stakes_a:
+    material: stake
+    space: wall
+    prims:
+      - revolve: {c: [-1.28, 0, -0.43], rot: [0.03, 0, 0.01], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.78], [0, 0.98], [-0.075, 0.78]]}}
+      - revolve: {c: [-0.98, 0, -0.23], rot: [0.02, 0, 0.04], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.74], [0, 0.94], [-0.075, 0.74]]}}
+      - revolve: {c: [-0.67, 0, -0.08], rot: [0.05, 0, -0.00], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.87], [0, 1.07], [-0.075, 0.87]]}}
+      - revolve: {c: [-0.39, 0, 0.01], rot: [0.05, 0, 0.03], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.82], [0, 1.02], [-0.075, 0.82]]}}
+      - revolve: {c: [0.54, 0, -0.04], rot: [0.07, 0, -0.06], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.79], [0, 0.99], [-0.075, 0.79]]}}
+      - revolve: {c: [0.85, 0, -0.16], rot: [0.03, 0, 0.05], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.85], [0, 1.05], [-0.075, 0.85]]}}
+      - revolve: {c: [1.15, 0, -0.34], rot: [0.01, 0, -0.05], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.88], [0, 1.08], [-0.075, 0.88]]}}
+    paint:
+      - material: rust                       # the iron band binding the stakes
+        stripes: {axis: y, at: [0.32], width: 0.06}
+  stakes_b:
+    material: log
+    space: wall
+    prims:
+      - revolve: {c: [-1.13, 0, -0.33], rot: [0.01, 0, 0.02], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.84], [0, 1.04], [-0.075, 0.84]]}}
+      - revolve: {c: [-0.82, 0, -0.15], rot: [0.04, 0, 0.06], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.78], [0, 0.98], [-0.075, 0.78]]}}
+      - revolve: {c: [-0.53, 0, -0.03], rot: [0.07, 0, 0.02], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.76], [0, 0.96], [-0.075, 0.76]]}}
+      - revolve: {c: [0.39, 0, 0.00], rot: [0.05, 0, 0.03], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.75], [0, 0.95], [-0.075, 0.75]]}}
+      - revolve: {c: [0.70, 0, -0.09], rot: [0.07, 0, 0.03], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.82], [0, 1.02], [-0.075, 0.82]]}}
+      - revolve: {c: [1.00, 0, -0.25], rot: [0.07, 0, -0.01], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.87], [0, 1.07], [-0.075, 0.87]]}}
+      - revolve: {c: [1.30, 0, -0.45], rot: [0.03, 0, 0.06], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.77], [0, 0.97], [-0.075, 0.77]]}}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.32], width: 0.06}
+  back_rail:
+    material: wood
+    space: wall
+    prims:
+      - tube: {pts: [[-1.3, 0.6, -0.52], [-0.7, 0.6, -0.12], [-0.3, 0.6, -0.08]], r: 0.04}
+      - tube: {pts: [[0.3, 0.6, -0.08], [0.7, 0.6, -0.12], [1.3, 0.6, -0.54]], r: 0.04}
+
+  # --- the gate: thick posts with horned skulls, a lintel, plank doors
+  gate_posts:
+    material: wood
+    space: site
+    prims:
+      - cylinder: {a: [-0.28, 0, 0.06], b: [-0.28, 1.7, 0.06], r: 0.1}
+      - cylinder: {a: [0.28, 0, 0.06], b: [0.28, 1.7, 0.06], r: 0.1}
+      - box: {c: [0, 1.5, 0.06], half: [0.4, 0.06, 0.07]}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.42, 1.28], width: 0.06}
+  gate_doors:
+    material: door
+    space: site
+    prims:
+      - box: {c: [0, 0.5, 0.04], half: [0.19, 0.5, 0.05]}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.2, 0.75], width: 0.08}
+      - material: dark
+        prims:
+          - box: {c: [0, 0.5, 0.1], half: [0.016, 0.5, 0.05]}
+  gate_skulls:
+    material: bone
+    space: site
+    blend: 0.02
+    prims:
+      - sphere: {c: [-0.28, 1.80, 0.08], r: 0.1}
+      - sphere: {c: [0.28, 1.80, 0.08], r: 0.1}
+      - tube: {pts: [[-0.36, 1.84, 0.06], [-0.5, 1.86, 0.08], [-0.52, 2.00, 0.06]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.2, 1.84, 0.06], [-0.06, 1.86, 0.08], [-0.04, 2.00, 0.06]], r: [0.035, 0.01]}
+      - tube: {pts: [[0.2, 1.84, 0.06], [0.06, 1.86, 0.08], [0.04, 2.00, 0.06]], r: [0.035, 0.01]}
+      - tube: {pts: [[0.36, 1.84, 0.06], [0.5, 1.86, 0.08], [0.52, 2.00, 0.06]], r: [0.035, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.315, 1.81, 0.17], r: 0.025}
+          - sphere: {c: [-0.245, 1.81, 0.17], r: 0.025}
+          - sphere: {c: [0.245, 1.81, 0.17], r: 0.025}
+          - sphere: {c: [0.315, 1.81, 0.17], r: 0.025}
+  banner:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0, 0, 0.15], depth: 0.04,
+                  profile: {polygon: [[-0.18, 1.48], [0.18, 1.48], [0.18, 1.04], [0, 1.13], [-0.18, 1.04]]}}
+
+  # --- two crossed-stake barricades in front of the wall
+  barricades:
+    material: log
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.95, 0.0, 0.48], b: [-0.68, 0.42, 0.62], r: 0.04}
+      - cylinder: {a: [-0.62, 0.0, 0.48], b: [-0.92, 0.42, 0.62], r: 0.04}
+      - cylinder: {a: [-1.05, 0.2, 0.55], b: [-0.55, 0.2, 0.55], r: 0.035}
+      - cylinder: {a: [0.62, 0.0, 0.48], b: [0.92, 0.42, 0.62], r: 0.04}
+      - cylinder: {a: [0.95, 0.0, 0.48], b: [0.68, 0.42, 0.62], r: 0.04}
+      - cylinder: {a: [0.55, 0.2, 0.55], b: [1.05, 0.2, 0.55], r: 0.035}
+  barricade_spikes:
+    material: bone
+    space: site
+    prims:
+      - cone: {a: [-0.68, 0.42, 0.62], b: [-0.64, 0.52, 0.66], r: [0.035, 0.008]}
+      - cone: {a: [-0.92, 0.42, 0.62], b: [-0.96, 0.52, 0.66], r: [0.035, 0.008]}
+      - cone: {a: [0.92, 0.42, 0.62], b: [0.96, 0.52, 0.66], r: [0.035, 0.008]}
+      - cone: {a: [0.68, 0.42, 0.62], b: [0.64, 0.52, 0.66], r: [0.035, 0.008]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    palisade: {parts: [stakes_a, stakes_b], min_px: 250}
+    skull_gate: {parts: [gate_posts, gate_skulls, gate_doors], min_px: 80}
+    team_banner: {parts: [banner], min_px: 20}
+    barricades: {parts: [barricades], min_px: 20}
