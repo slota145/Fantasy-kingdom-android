@@ -1,0 +1,37 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# Builds / exports
+build/
+*.apk
+*.aab
+*.idx
+*.pck
+
+# Android
+android/build/
+*.keystore
+*.jks
+!debug.keystore.example
+
+# SpriteKiln
+.kilncache/
+art/specs/**/out/
+art/specs/**/preview-draft/
+
+# Python / tools
+.venv/
+__pycache__/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/*
+!.vscode/extensions.json
