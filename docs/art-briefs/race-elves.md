@@ -1,0 +1,14 @@
+WOOD ELVES RACE (new, "Forest of X") — one shared look so the race reads as one army:
+- Colours: fresh LEAF GREENS (spring to moss), warm BARK BROWNS and tan leather, honey GOLD accents (buckles, leaf jewellery, the druid's glow), touches of AUTUMN orange/red leaves; magic and eyes glow soft AMBER/golden-green. NO royal blue anywhere (hue 0.55–0.72 saturated is recoloured by the game). Shadows violet as always.
+- Elves: slender, tall-ish (keep the humanoid template scale), long POINTED EARS (the race's signature silhouette), minimal faces (eyes only), hair warm blond / chestnut / auburn.
+- UPGRADE NOTE (the owner wants it recorded now, no art for it yet): a YAML comment line right under the header comment of each spec: `# upgrade idea: <one sentence on how the upgraded version would look>`.
+- Any new ramps go into the spec's own `ramps:` block (never edit art/specs/palettes/fairytale.yaml).
+
+UNITS (name, frame, event, notes):
+1. dryad (64, event hit): the cheapest unit — a forest spirit with smooth bark-brown wooden skin, hair made of leaves with a few tiny flowers, vines wrapped around the arms and waist like a dress; attack: a quick clawing swipe with twig-like fingers.
+2. elf_archer (64, event release): a slender elf in a green hooded cloak and tan leather, a tall longbow, a quiver; attack: draw and release (copy archer_battle's clip structure).
+3. blade_dancer (64, event hit): the elves' main infantry — an agile elf with TWO curved leaf-shaped blades, light leaf-patterned leather armour, a long braid; attack: a fast spinning double slash.
+4. stag_rider (96, event hit, BIG like the cavalry): an elf with a spear riding a large stag with wide branching antlers (cream belly, warm brown coat); attack: a charging spear thrust (the stag lowers its antlers). Not a flyer. Copy conventions from cavalry_battle.
+5. druid (64, event cast): an elf druid in robes of leaves and moss with an antler headdress and a living-wood staff with green leaves at its top; attack clip = raising the staff, a soft golden-green glow at the `cast` frame (the game heals then). Copy conventions from priest_battle / shaman_battle.
+6. ent (96, event hit, BIG ground unit like the troll): a walking tree giant — a thick bark body, two branch arms ending in twig hands, short root legs, a leafy crown with a bird's-nest touch, moss patches, glowing amber eyes in the bark; attack: a heavy two-armed overhead slam. Not a flyer. Copy conventions from troll_battle.
+7. forest_dragon (96, event release, FLYER): a slender green dragon with leaf-like wing membranes (green fading to autumn orange at the edges), a mossy back ridge, golden eyes; hovers, `idle` = wing-flap loop; attack: rear back and BREATHE a short puff of green poison mist — the event is `release` (the moment the breath leaves the mouth; the game draws the cloud). Copy conventions from wyvern_rider_battle (no rider).
