@@ -118,6 +118,10 @@ func _after_purchase() -> void:
 	_rebuild()
 
 
+func _race() -> String:
+	return campaign.factions[maxi(campaign.owner[province], 0)]["race"]
+
+
 # ------------------------------------------------------------------ overview
 
 func _overview_tab() -> Control:
@@ -125,10 +129,11 @@ func _overview_tab() -> Control:
 	var p := province
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
-	var is_capital: bool = c.factions[0]["capital"] == p
-	var base := "res://assets/spritekiln/castle_map/castle_map" if is_capital else "res://assets/spritekiln/village_map/village_map"
+	var fac: Dictionary = c.factions[maxi(c.owner[p], 0)]
+	var is_capital: bool = fac["capital"] == p
 	var pic := TextureRect.new()
-	pic.texture = KilnFrames.first_frame(base)[0]
+	pic.texture = KilnFrames.first_frame(KilnFrames.town_base(fac["race"], is_capital))[0]
+	pic.material = KilnFrames.team_material(Color(fac["color"]))
 	pic.custom_minimum_size = Vector2(380, 380)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -186,6 +191,7 @@ func _build_tab() -> Control:
 	grid.add_theme_constant_override("v_separation", 14)
 	box.add_child(grid)
 	var options := c.build_options(p)
+	var team := KilnFrames.team_material(Color(c.factions[maxi(c.owner[p], 0)]["color"]))
 	for b: String in GameData.table("buildings"):
 		var bd := GameData.building(b)
 		var card := PanelContainer.new()
@@ -195,7 +201,8 @@ func _build_tab() -> Control:
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
 		var pic := TextureRect.new()
-		pic.texture = KilnFrames.first_frame(KilnFrames.building_base(b))[0]
+		pic.texture = KilnFrames.first_frame(KilnFrames.building_base(b, _race()))[0]
+		pic.material = team
 		pic.custom_minimum_size = Vector2(160, 160)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

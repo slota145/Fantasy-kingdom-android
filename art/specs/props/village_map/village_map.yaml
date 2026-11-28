@@ -11,8 +11,8 @@ camera: {pitch: 38, scale: 0.04, center: [0, 0.34, 0]}
 shadow: null                     # each building sits on the map; a single ellipse would read as a blob
 
 brief:
-  summary: a small fairytale village - three plaster-and-timber cottages with warm terracotta and red gable roofs, a stone well with blue water and a round green tree
-  must_keep: [warm roofs, cream plaster walls, tree, well]
+  summary: a small fairytale village - three plaster-and-timber cottages with warm terracotta and red gable roofs, a stone well with blue water and a round green tree; a small owner-colour pennant (`team` ramp, repainted by the game) on a pole on house A's ridge
+  must_keep: [warm roofs, cream plaster walls, tree, well, team pennant]
   simplify: [no tiles or thatch texture, no fences, no paths, windows are painted warm squares]
   decisions: one direction (s) only; houses turned to different angles so the cluster does not read as a grid; a static prop with a 1-frame idle; no ground shadow ellipse (each house has its own contact shade)
 
@@ -23,6 +23,7 @@ bones:
   house_c: {parent: village, pos: [0.05, 0, 0.42], rot: [0, 0.35, 0]}     # small cottage in front
   well:    {parent: village, pos: [-0.66, 0, 0.42]}
   tree:    {parent: village, pos: [0.74, 0, 0.28]}
+  pole:    {parent: village, pos: [-0.29, 0.6, -0.43]}                     # the owner's pennant, on house A's ridge
 
 materials:
   plaster: {ramp: plaster, finish: matte, crease: true}
@@ -33,6 +34,7 @@ materials:
   window:  {ramp: gold, bands: [3, 4], outline: false, line: false}
   water:   {ramp: cloth, finish: glossy}
   leaf:    {ramp: leaf, finish: matte}
+  flag:    {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
 
 parts:
   # --- house A: long cottage, ridge along x, chimney
@@ -138,6 +140,20 @@ parts:
       - sphere: {c: [-0.12, 0.36, 0.06], r: 0.14}
       - sphere: {c: [0.12, 0.38, 0.04], r: 0.14}
 
+  # --- the owner's pennant: a thin pole on house A's ridge, the flag flying right above the roofs
+  flagpole:
+    material: wood
+    space: pole
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.5, 0], r: 0.022}
+  pennant:
+    material: flag
+    space: pole
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.01, 0.5], [0.42, 0.38], [0.01, 0.25]]}}
+
 animations:
   idle: {frames: 1, ms: 1000, channels: {}}
 
@@ -146,3 +162,4 @@ review:
     warm_roofs: {materials: [roof, roof_red], min_px: 60}
     tree: {parts: [tree_crown], min_px: 15}
     well: {parts: [well_ring, well_water], min_px: 6}
+    team_pennant: {parts: [pennant], min_px: 12}

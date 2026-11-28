@@ -11,8 +11,8 @@ camera: {pitch: 38, scale: 0.04, center: [0, 1.4, 0]}
 shadow: {rx: 39, ry: 13, alpha: 90}
 
 brief:
-  summary: a small fairytale castle - light stone curtain wall with crenellations and four round corner towers, a tall central keep tower; blue conical roofs with gold trim and finials; one red pennant on the keep
-  must_keep: [blue conical roofs, red pennant on top, crenellated light-stone walls, gate]
+  summary: a small fairytale castle - light stone curtain wall with crenellations and four round corner towers, a tall central keep tower; blue conical roofs with gold trim and finials; one owner-colour pennant (`team` ramp, repainted by the game) on the keep
+  must_keep: [blue conical roofs, team pennant on top, crenellated light-stone walls, gate]
   simplify: [no stone texture, windows are painted slits, no heraldry]
   decisions: one direction (s) only - the gate faces the camera; a static prop with a 1-frame idle
 
@@ -23,7 +23,7 @@ materials:
   stone: {ramp: stone, finish: matte, crease: true, edge_highlight: true}
   roof:  {ramp: cloth, finish: matte, bands: [1, 4], edge_highlight: true}   # the knight's royal blue
   gold:  {ramp: gold, finish: metal}
-  flag:  {ramp: cape, finish: matte, two_sided: true}
+  flag:  {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
   wood:  {ramp: wood, finish: soft}
   slit:  {ramp: slit, outline: false, line: false}
 
@@ -150,7 +150,7 @@ parts:
     space: castle
     prims:
       - extrude: {c: [0, 0, -0.2], rot: [0, 0.35, 0], depth: 0.04,
-                  profile: {polygon: [[0.02, 2.9], [0.5, 2.79], [0.02, 2.64]]}}
+                  profile: {polygon: [[0.02, 2.9], [0.66, 2.76], [0.02, 2.56]]}}
 
 animations:
   idle: {frames: 1, ms: 1000, channels: {}}
@@ -158,5 +158,5 @@ animations:
 review:
   keep:
     blue_roofs: {materials: [roof], min_px: 60}
-    red_pennant: {parts: [pennant], min_px: 8}
+    team_pennant: {parts: [pennant], min_px: 40}
     gate: {materials: [wood], min_px: 10}

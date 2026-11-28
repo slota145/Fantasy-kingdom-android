@@ -1,8 +1,8 @@
 {
- "build": 22,
+ "build": 23,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowa rasa: Krasnoludy (Twierdza)! Górnicy, strzelcy z rusznicami (potężny strzał z dymem), żelazne tarcze (najgrubszy pancerz), kowale run (runiczna osłona dodaje sojusznikom pancerza), jeźdźcy na baranach, żyrokoptery zrzucające bomby i czołgi parowe z armatą. Wszystkie z ulepszonymi wersjami.",
-  "en": "New race: the Dwarves (Fortress)! Miners, riflemen (a mighty shot in a puff of smoke), ironshields (the thickest armour), runesmiths (runic shields give allies armour), ram riders, gyrocopters dropping bombs and steam tanks with a cannon. All with elite versions."
+  "pl": "Każda rasa ma własny zamek i wioskę na mapie (orkowie, nieumarli, elfy, demony, krasnoludy). Flagi na zamkach i wioskach mają kolor właściciela; prowincje niczyje mają szarą flagę.",
+  "en": "Every race has its own castle and village on the map (orcs, undead, elves, demons, dwarves). Flags on castles and villages show the owner's colour; unowned provinces fly a grey flag."
  }
 }

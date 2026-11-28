@@ -1,5 +1,5 @@
 {
- "_comment": "Playable races. enabled = has units and can be chosen; units = recruitment list (cheapest first); start_army = what each faction starts with.",
+ "_comment": "Playable races. enabled = has units and can be chosen; units = recruitment list (cheapest first); start_army = what each faction starts with; castle / village = SpriteKiln exports of its map markers (capital / province).",
  "light": {
   "name_key": "RACE_LIGHT",
   "enabled": true,
@@ -19,7 +19,9 @@
    "knight": 10
   },
   "faction_key": "FACTION_NAME",
-  "marker_unit": "knight"
+  "marker_unit": "knight",
+  "castle": "res://assets/spritekiln/castle_map/castle_map",
+  "village": "res://assets/spritekiln/village_map/village_map"
  },
  "demons": {
   "name_key": "RACE_DEMONS",
@@ -40,7 +42,9 @@
    "horned_warrior": 10
   },
   "faction_key": "FACTION_ABYSS",
-  "marker_unit": "horned_warrior"
+  "marker_unit": "horned_warrior",
+  "castle": "res://assets/spritekiln/castle_demons/castle_demons",
+  "village": "res://assets/spritekiln/village_demons/village_demons"
  },
  "wood_elves": {
   "name_key": "RACE_WOOD_ELVES",
@@ -61,7 +65,9 @@
    "blade_dancer": 10
   },
   "faction_key": "FACTION_FOREST",
-  "marker_unit": "elf_archer"
+  "marker_unit": "elf_archer",
+  "castle": "res://assets/spritekiln/castle_wood_elves/castle_wood_elves",
+  "village": "res://assets/spritekiln/village_wood_elves/village_wood_elves"
  },
  "dwarves": {
   "name_key": "RACE_DWARVES",
@@ -82,7 +88,9 @@
    "ironshield": 10
   },
   "faction_key": "FACTION_FORTRESS",
-  "marker_unit": "ironshield"
+  "marker_unit": "ironshield",
+  "castle": "res://assets/spritekiln/castle_dwarves/castle_dwarves",
+  "village": "res://assets/spritekiln/village_dwarves/village_dwarves"
  },
  "orcs": {
   "name_key": "RACE_ORCS",
@@ -103,7 +111,9 @@
    "axe_thrower": 8
   },
   "faction_key": "FACTION_HORDE",
-  "marker_unit": "orc_warrior"
+  "marker_unit": "orc_warrior",
+  "castle": "res://assets/spritekiln/castle_orcs/castle_orcs",
+  "village": "res://assets/spritekiln/village_orcs/village_orcs"
  },
  "undead": {
   "name_key": "RACE_UNDEAD",
@@ -124,6 +134,8 @@
    "zombie": 10
   },
   "faction_key": "FACTION_NECROPOLIS",
-  "marker_unit": "skeleton"
+  "marker_unit": "skeleton",
+  "castle": "res://assets/spritekiln/castle_undead/castle_undead",
+  "village": "res://assets/spritekiln/village_undead/village_undead"
  }
 }

@@ -11,12 +11,14 @@ func _initialize() -> void:
 		TranslationServer.set_locale(args[2])
 	if args.has("--campaign"):   # scenes that need a running campaign (the world map)
 		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents",
-				"continents": 3, "ai_count": 3, "fog": not args.has("--no-fog")})
+				"continents": 3, "fog": not args.has("--no-fog"),
+				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3})
 	if args.has("--event"):   # world map: a pending random event (key after the flag) shows its popup
 		var camp = root.get_node("GameState").campaign
 		camp.turn = 10
 		camp.random_events.pending.append(camp.random_events.make_event(0, args[args.find("--event") + 1]))
-	root.add_child((load(scene_path) as PackedScene).instantiate())
+	var scene := (load(scene_path) as PackedScene).instantiate()
+	root.add_child(scene)
 	var frames := int(args[3]) if args.size() > 3 else 10
 	if args.has("--turns"):   # world map: let the AI play a few turns first
 		var camp = root.get_node("GameState").campaign
@@ -24,6 +26,11 @@ func _initialize() -> void:
 			camp.end_turn()
 	for i in frames:
 		await process_frame
+	if args.has("--capital"):   # world map: centre on faction N's capital (e.g. to see another race's castle)
+		var camp = root.get_node("GameState").campaign
+		scene.camera.position = scene.view.province_pos(camp.factions[int(args[args.find("--capital") + 1])]["capital"])
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
 	print("saved ", out)

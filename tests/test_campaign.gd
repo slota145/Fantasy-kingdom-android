@@ -302,3 +302,19 @@ func test_every_unit_has_an_elite() -> String:
 			if GameData.unit(e)["hp"] <= GameData.unit(k)["hp"]:
 				return "%s should be stronger than %s" % [e, k]
 	return ""
+
+
+func test_every_race_has_town_art() -> String:
+	for race: String in GameData.table("races"):
+		if race.begins_with("_") or not GameData.table("races")[race]["enabled"]:
+			continue
+		for capital in [true, false]:
+			var key := "castle" if capital else "village"
+			var base: String = GameData.table("races")[race].get(key, "")
+			if not KilnFrames.exists(base):
+				return "%s has no %s art (%s)" % [race, key, base]
+			if KilnFrames.town_base(race, capital) != base:
+				return "town_base(%s) does not use the race's own %s" % [race, key]
+	if KilnFrames.building_base("farm", "no_such_race") != "res://assets/spritekiln/building_farm/building_farm":
+		return "a race without its own building art should fall back to the shared one"
+	return ""
