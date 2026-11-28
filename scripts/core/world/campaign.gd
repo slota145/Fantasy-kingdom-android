@@ -218,8 +218,15 @@ func _pay(f: int, cost: Dictionary) -> void:
 		res[k] = float(res.get(k, 0)) - float(cost[k])
 
 
+## Building slots: a capital has room for every building, other provinces level + 1.
 func slots(p: int) -> int:
+	if is_capital(p):
+		return GameData.table("buildings").size()
 	return level[p] + 1
+
+
+func is_capital(p: int) -> bool:
+	return owner[p] >= 0 and int(factions[owner[p]]["capital"]) == p
 
 
 func build_options(p: int) -> Array[String]:

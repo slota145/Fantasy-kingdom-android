@@ -140,7 +140,7 @@ func _overview_tab() -> Control:
 	row.add_child(info)
 	info.add_child(_label(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 22))
 	if is_capital:
-		info.add_child(_label(tr("CITY_CAPITAL"), 19, Color(1, 0.88, 0.5)))
+		info.add_child(_label(tr("CITY_CAPITAL") + " " + tr("CITY_CAPITAL_ALL_BUILDINGS"), 19, Color(1, 0.88, 0.5)))
 	var y := c.province_yield(p)
 	var yl: PackedStringArray = []
 	for k in Campaign.RESOURCES:
