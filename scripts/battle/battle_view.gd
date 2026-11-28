@@ -21,25 +21,56 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		prop_sheets: Array[BattleSheet] = []) -> void:
 	var sheets: Array[BattleSheet] = sim.sheets.duplicate()
 	sheets.append_array(prop_sheets)
+	# only the kinds in this battle get atlas rows (all races' sprites together would exceed the 8192 px texture
+	# limit of many phones): the units present, what necromancers raise, and every prop
+	var used := PackedByteArray()
+	used.resize(sheets.size())
+	for i in sim.count:
+		used[sim.kind[i]] = 1
+	for k in sim.kind_names.size():
+		if used[k] == 1 and sim.k_raise[k] >= 0:
+			used[sim.k_raise[k]] = 1
+	for k in range(sim.kind_names.size(), sheets.size()):
+		used[k] = 1
 	var ref := Vector2.ZERO
-	for sh in sheets:
-		ref.x = maxf(ref.x, sh.pivot.x)
-		ref.y = maxf(ref.y, sh.pivot.y)
+	for k in sheets.size():
+		if used[k] == 1:
+			ref.x = maxf(ref.x, sheets[k].pivot.x)
+			ref.y = maxf(ref.y, sheets[k].pivot.y)
 	var cell := Vector2i.ZERO
 	var columns := 1
-	for sh in sheets:
-		cell.x = maxi(cell.x, int(ceil(ref.x - sh.pivot.x)) + sh.frame_size)
-		cell.y = maxi(cell.y, int(ceil(ref.y - sh.pivot.y)) + sh.frame_size)
-		columns = maxi(columns, sh.columns)
+	for k in sheets.size():
+		if used[k] == 1:
+			var sh := sheets[k]
+			cell.x = maxi(cell.x, int(ceil(ref.x - sh.pivot.x)) + sh.frame_size)
+			cell.y = maxi(cell.y, int(ceil(ref.y - sh.pivot.y)) + sh.frame_size)
+			columns = maxi(columns, sh.columns)
+	# sheets packed into LANES side by side (each new sheet into the lowest lane): about 4096 px each way at most
+	var lane_w := columns
+	columns = lane_w * LANES
+	var lane_rows := PackedInt32Array()
+	lane_rows.resize(LANES)
 	var row_offsets: PackedInt32Array = []
+	var col_offsets: PackedInt32Array = []
+	for k in sheets.size():
+		var lane := 0
+		for l in LANES:
+			if lane_rows[l] < lane_rows[lane]:
+				lane = l
+		row_offsets.append(lane_rows[lane])   # an unused kind takes no rows: it is never drawn
+		col_offsets.append(lane * lane_w)
+		if used[k] == 1:
+			lane_rows[lane] += sheets[k].rows
 	var total_rows := 0
-	for sh in sheets:
-		row_offsets.append(total_rows)
-		total_rows += sh.rows
+	for l in LANES:
+		total_rows = maxi(total_rows, lane_rows[l])
 	var atlas := Image.create_empty(columns * cell.x, total_rows * cell.y, false, Image.FORMAT_RGBA8)
 	var fly := PackedByteArray()
 	for k in sheets.size():
 		var sh := sheets[k]
+		if used[k] == 0:
+			fly.append(sim.k_fly[k] if k < sim.k_fly.size() else 0)
+			continue
 		var path := sh.base_path if sh.base_path != "" or k >= base_paths.size() else base_paths[k]
 		var img := (load(path + ".png") as Texture2D).get_image()
 		img.decompress()
@@ -48,10 +79,10 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		for r in sh.rows:
 			for c in sh.columns:
 				var src := Rect2i(c * sh.frame_size, r * sh.frame_size, sh.frame_size, sh.frame_size)
-				var dst := Vector2i(c * cell.x, (row_offsets[k] + r) * cell.y) + off
+				var dst := Vector2i((col_offsets[k] + c) * cell.x, (row_offsets[k] + r) * cell.y) + off
 				atlas.blit_rect(img, src, dst)
 		fly.append(sim.k_fly[k] if k < sim.k_fly.size() else 0)
-	render_data.setup(sheets, row_offsets, columns, ref)
+	render_data.setup(sheets, row_offsets, columns, ref, col_offsets)
 	render_data.set_flyers(fly)
 	if sim.terrain != null:
 		render_data.set_props(sim.terrain, sim.sheets.size())
@@ -132,6 +163,7 @@ func set_interp(alpha: float) -> void:
 
 
 const MAX_FX := 160   # big battles throw hundreds of arrows: older small effects are dropped
+const LANES := 3   # atlas lanes side by side
 
 
 func add_effects(events: Array[Dictionary]) -> void:

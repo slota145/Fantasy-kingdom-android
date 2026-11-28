@@ -39,11 +39,15 @@ var _order: PackedInt32Array = []
 var _bucket: PackedInt32Array = []
 
 
-## `row_offsets[k]` = first atlas row of kind k in the combined atlas; `ref_pivot` = the quad's pivot.
-func setup(sheets: Array[BattleSheet], row_offsets: PackedInt32Array, atlas_columns: int, ref_pivot: Vector2) -> void:
+## `row_offsets[k]` / `col_offsets[k]` = where kind k's sheet starts in the combined atlas (in cells);
+## `ref_pivot` = the quad's pivot.
+func setup(sheets: Array[BattleSheet], row_offsets: PackedInt32Array, atlas_columns: int, ref_pivot: Vector2,
+		col_offsets: PackedInt32Array = PackedInt32Array()) -> void:
 	columns = atlas_columns
+	_col_offsets = col_offsets
 	for k in sheets.size():
 		var s := sheets[k]
+		_k = k
 		kind_idle.append(_global(s, s.idle_frame, row_offsets[k]))
 		var cells: PackedInt32Array = []
 		for c in s.attack_frames:
@@ -78,8 +82,13 @@ func set_axes(axe: PackedByteArray) -> void:
 	kind_axe = axe
 
 
+var _col_offsets := PackedInt32Array()
+var _k := 0   # the kind setup() is converting (for its column offset)
+
+
 func _global(s: BattleSheet, cell: int, row_offset: int) -> int:
-	return (cell / s.columns + row_offset) * columns + cell % s.columns
+	var col := _col_offsets[_k] if _k < _col_offsets.size() else 0
+	return (cell / s.columns + row_offset) * columns + cell % s.columns + col
 
 
 func build(sim: BattleSim) -> void:
