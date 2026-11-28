@@ -1,0 +1,162 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a fire altar with horned pillars.
+name: building_temple_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.12, 0]}
+shadow: null                     # the dais is the ground
+
+brief:
+  summary: a demon temple - a round stepped obsidian dais with a glowing lava ring; in the middle a block altar with a horned bone skull on its front and a tall roaring fire on top; at the back a great horned arch (two pillars, a crimson lintel, huge curved bone horns); two smaller horned pillars at the front corners with braziers
+  must_keep: [fire altar with a big flame, horned pillars and arch, stepped obsidian dais]
+  simplify: [no carving, the skull is a few primitives, flames are emissive cones]
+  decisions: one direction (s); a centred, symmetrical shrine so faith reads as a sacred place, like the orc totem circle; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, crimson from the palette's cape ramp as on the other demon cards; no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+
+bones:
+  site: {parent: root, scale: 1.14}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  horn:     {ramp: horn, finish: soft}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame:    {ramp: fire, emissive: true, band: 3, outline: false, glow: {color: "#ffa42a", mix: 0.45, radius: 1}}
+  flame_core: {ramp: fire, emissive: true, band: 4, outline: false}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  eye:      {ramp: fire, emissive: true, band: 4, outline: false}
+
+parts:
+  # --- the stepped dais with a lava ring
+  dais:
+    material: obsidian
+    space: site
+    blend: {mode: stairs, k: 0.03, n: 1}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.1, 0], r: 1.12}
+      - cylinder: {a: [0, 0, -0.05], b: [0, 0.2, -0.05], r: 0.86}
+    paint:
+      - material: lava
+        prims:
+          - cylinder: {a: [0, 0.07, 0], b: [0, 0.13, 0], r: 1.02}
+      - material: obsidian
+        prims:
+          - cylinder: {a: [0, 0.06, 0], b: [0, 0.14, 0], r: 0.96}
+  dais_floor:
+    material: ground
+    space: site
+    prims:
+      - cylinder: {a: [0, 0.18, -0.05], b: [0, 0.22, -0.05], r: 0.8}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.4, 0.22, 0.35], half: [0.18, 0.03, 0.015], rot: [0, 0.5, 0]}
+          - box: {c: [0.45, 0.22, 0.3], half: [0.16, 0.03, 0.015], rot: [0, -0.5, 0]}
+
+  # --- the altar: a block with a horned skull, a roaring fire on top
+  altar:
+    material: obsidian
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.42, 0.05], half: [0.36, 0.22, 0.24]}
+      - box: {c: [0, 0.66, 0.05], half: [0.4, 0.04, 0.28]}
+  altar_skull:
+    material: horn
+    space: site
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 0.46, 0.3], r: 0.11}
+      - box: {c: [0, 0.36, 0.3], half: [0.06, 0.04, 0.05], round: 0.02}
+    paint:
+      - material: eye
+        prims:
+          - sphere: {c: [0.045, 0.47, 0.4], r: 0.03}
+          - sphere: {c: [-0.045, 0.47, 0.4], r: 0.03}
+  altar_skull_horns:
+    material: horn
+    space: site
+    prims:
+      - tube: {pts: [[0.08, 0.52, 0.3], [0.24, 0.56, 0.34], [0.22, 0.7, 0.32]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.08, 0.52, 0.3], [-0.24, 0.56, 0.34], [-0.22, 0.7, 0.32]], r: [0.035, 0.01]}
+  altar_fire:
+    material: flame
+    space: site
+    floating: true
+    prims:
+      - cone: {a: [0, 0.72, 0.05], b: [0.02, 1.42, 0.05], r: [0.24, 0.02]}
+      - cone: {a: [0.18, 0.72, 0.05], b: [0.3, 1.12, 0.05], r: [0.13, 0.01]}
+      - cone: {a: [-0.18, 0.72, 0.05], b: [-0.28, 1.16, 0.05], r: [0.13, 0.01]}
+    paint:
+      - material: flame_core
+        prims:
+          - cone: {a: [0, 0.7, 0.2], b: [0, 1.08, 0.2], r: [0.13, 0.02]}
+
+  # --- the great horned arch at the back
+  arch:
+    material: obsidian
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [-0.6, 0.86, -0.55], half: [0.14, 0.7, 0.14]}
+      - box: {c: [0.6, 0.86, -0.55], half: [0.14, 0.7, 0.14]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.6, 0.8, -0.4], half: [0.02, 0.24, 0.04], rot: [0, 0, 0.3]}
+          - box: {c: [0.6, 0.9, -0.4], half: [0.02, 0.24, 0.04], rot: [0, 0, -0.3]}
+  arch_lintel:
+    material: roof
+    space: site
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - extrude: {c: [0, 1.56, -0.55], depth: 0.34, profile: {polygon: [[-0.86, 0], [0.86, 0], [0.76, 0.2], [0.2, 0.2], [0, 0.32], [-0.2, 0.2], [-0.76, 0.2]]}}
+  arch_horns:
+    material: horn
+    space: site
+    prims:
+      - tube: {pts: [[0.7, 1.74, -0.52], [1.18, 1.92, -0.48], [0.96, 2.5, -0.52]], r: [0.13, 0.025]}
+      - tube: {pts: [[-0.7, 1.74, -0.52], [-1.18, 1.92, -0.48], [-0.96, 2.5, -0.52]], r: [0.13, 0.025]}
+
+  # --- two small horned pillars with braziers at the front
+  front_pillars:
+    material: obsidian
+    space: site
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.72, 0.42, 0.5], half: [0.09, 0.42, 0.09]}
+      - box: {c: [0.72, 0.42, 0.5], half: [0.09, 0.42, 0.09]}
+  pillar_horns:
+    material: horn
+    space: site
+    prims:
+      - tube: {pts: [[-0.64, 0.8, 0.52], [-0.5, 0.86, 0.54], [-0.54, 1.04, 0.52]], r: [0.05, 0.012]}
+      - tube: {pts: [[-0.8, 0.8, 0.52], [-0.94, 0.86, 0.54], [-0.9, 1.04, 0.52]], r: [0.05, 0.012]}
+      - tube: {pts: [[0.64, 0.8, 0.52], [0.5, 0.86, 0.54], [0.54, 1.04, 0.52]], r: [0.05, 0.012]}
+      - tube: {pts: [[0.8, 0.8, 0.52], [0.94, 0.86, 0.54], [0.9, 1.04, 0.52]], r: [0.05, 0.012]}
+  pillar_fires:
+    material: flame
+    space: site
+    floating: true
+    prims:
+      - cone: {a: [-0.72, 0.86, 0.5], b: [-0.72, 1.12, 0.5], r: [0.08, 0.01]}
+      - cone: {a: [0.72, 0.86, 0.5], b: [0.72, 1.12, 0.5], r: [0.08, 0.01]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    altar_fire: {parts: [altar_fire], min_px: 60}
+    horned_pillars: {parts: [arch, arch_horns, front_pillars, pillar_horns], min_px: 200}
+    dais: {parts: [dais, dais_floor], min_px: 300}

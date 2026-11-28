@@ -1,0 +1,202 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the farm - a mushroom cavern in a rock mound and a goat pen.
+name: building_farm_dwarves
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.66, 0]}
+shadow: {rx: 42, ry: 13, alpha: 70}
+
+brief:
+  summary: a dwarven farm - a grey-brown rock mound with a timber-framed cavern mouth glowing with a lantern, beds of big red-capped mushrooms with pale spots growing out of dark earth before it; on the right a round wooden pen with a cream-white goat with dark curled horns, and a hay trough
+  must_keep: [rock mound with a cavern mouth, beds of big red mushrooms, goat in a wooden pen]
+  simplify: [no rock or soil texture, mushroom spots are painted dots, the goat is blocky (body, legs, head, horns, beard)]
+  decisions: one direction (s); food reads through the mushrooms (the biggest saturated accent) and the goat; the cavern is lit warm so it reads as worked, not wild; rock, bronze and forge ramps copied from castle_dwarves / village_dwarves, the goat in a pale bone ramp; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.25}
+  mound: {parent: site, pos: [-0.42, 0, -0.42], rot: [0, 0.25, 0]}
+  beds:  {parent: site, pos: [-0.52, 0, 0.38], rot: [0, 0.25, 0]}
+  pen:   {parent: site, pos: [0.7, 0, 0.1], scale: 1.18}
+  goat:  {parent: pen, pos: [-0.04, 0, 0.04], rot: [0, -0.5, 0], scale: 1.15}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+  goat:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  stalk:  ["#3a2236", "#7a5a64", "#b89c96", "#e4d0bc", "#f8ecdc"]
+  soil:   ["#24142a", "#43263a", "#5e3a3e", "#7c5446", "#9c7054"]
+  hay:    ["#3c2216", "#7a5220", "#b8862e", "#e0b84a", "#f6dc7a", "#fff4b8"]
+
+materials:
+  rock:   {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  soil:   {ramp: soil, finish: matte}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  cap:    {ramp: cape, finish: soft}
+  dots:   {ramp: goat, finish: matte, bands: [4, 5], line: false, outline: false}
+  stalk:  {ramp: stalk, finish: soft}
+  goat:   {ramp: goat, finish: soft, bands: [1, 5]}
+  horn:   {ramp: rock, finish: soft, bands: [0, 2]}
+  hay:    {ramp: hay, finish: matte}
+  dark:   {ramp: slit, outline: false, line: false}
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ff9a2a", mix: 0.3, radius: 1}}
+
+parts:
+  # --- the rock mound with a grassy top and the cavern mouth
+  mound:
+    material: rock
+    space: mound
+    blend: {mode: chamfer, k: 0.04}
+    prims:
+      - extrude: {c: [0, 0, -0.05], depth: 0.6,
+                  profile: {polygon: [[-0.7, 0], [0.7, 0], [0.62, 0.42], [0.3, 0.8], [0.0, 0.88], [-0.32, 0.72], [-0.62, 0.44]]}}
+      - extrude: {c: [0.1, 0, -0.4], rot: [0, 0.3, 0], depth: 0.4,
+                  profile: {polygon: [[-0.6, 0], [0.62, 0], [0.5, 0.6], [0.12, 0.98], [-0.28, 0.8], [-0.52, 0.5]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.1, -0.2], half: [0.9, 0.3, 0.6]}
+        edge: true
+      - material: dark
+        prims:
+          - extrude: {c: [0, 0, 0.26], depth: 0.1, profile: {polygon: [[-0.2, 0], [0.2, 0], [0.2, 0.34], [0, 0.46], [-0.2, 0.34]]}}
+      - material: glow                         # lantern light deep in the cave
+        prims:
+          - box: {c: [0.06, 0.16, 0.26], half: [0.05, 0.06, 0.06]}
+  cave_frame:
+    material: wood
+    space: mound
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.24, 0.22, 0.27], half: [0.04, 0.22, 0.045]}
+      - box: {c: [0.24, 0.22, 0.27], half: [0.04, 0.22, 0.045]}
+      - box: {c: [0, 0.46, 0.27], half: [0.3, 0.04, 0.05]}
+  lantern:
+    material: bronze
+    space: mound
+    prims:
+      - box: {c: [0.31, 0.36, 0.33], half: [0.04, 0.05, 0.04]}
+  lantern_light:
+    material: glow
+    space: mound
+    prims:
+      - box: {c: [0.31, 0.36, 0.38], half: [0.025, 0.035, 0.01]}
+
+  # --- the mushroom beds: dark soil with big red caps
+  bed:
+    material: wood
+    space: beds
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.05, 0], half: [0.52, 0.05, 0.3]}
+    paint:
+      - material: soil
+        prims:
+          - box: {c: [0, 0.1, 0], half: [0.47, 0.03, 0.25]}
+  mushroom_stalks:
+    material: stalk
+    space: beds
+    prims:
+      - cylinder: {a: [-0.32, 0.08, -0.1], b: [-0.32, 0.3, -0.1], r: 0.05}
+      - cylinder: {a: [-0.06, 0.08, 0.05], b: [-0.06, 0.36, 0.05], r: 0.06}
+      - cylinder: {a: [0.22, 0.08, -0.12], b: [0.22, 0.26, -0.12], r: 0.045}
+      - cylinder: {a: [0.36, 0.08, 0.12], b: [0.36, 0.22, 0.12], r: 0.04}
+      - cylinder: {a: [-0.3, 0.08, 0.16], b: [-0.3, 0.2, 0.16], r: 0.035}
+  mushroom_caps:
+    material: cap
+    space: beds
+    prims:
+      - revolve: {c: [-0.32, 0.28, -0.1], profile: {bezier: [[-0.16, 0], [0, 0.2], [0.16, 0], [0, -0.02]]}}
+      - revolve: {c: [-0.06, 0.34, 0.05], profile: {bezier: [[-0.2, 0], [0, 0.24], [0.2, 0], [0, -0.02]]}}
+      - revolve: {c: [0.22, 0.24, -0.12], profile: {bezier: [[-0.14, 0], [0, 0.18], [0.14, 0], [0, -0.02]]}}
+      - revolve: {c: [0.36, 0.2, 0.12], profile: {bezier: [[-0.12, 0], [0, 0.15], [0.12, 0], [0, -0.02]]}}
+      - revolve: {c: [-0.3, 0.18, 0.16], profile: {bezier: [[-0.1, 0], [0, 0.13], [0.1, 0], [0, -0.02]]}}
+    paint:
+      - material: dots
+        grid: {axes: [x, z], spacing: [0.1, 0.1], r: 0.025, offset: [0.02, 0.03]}
+
+  # --- the goat pen: a ring of posts with two rails and a hay trough
+  pen_posts:
+    material: wood
+    space: pen
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.46, 0, 0.0], b: [0.46, 0.36, 0.0], r: 0.03}
+      - cylinder: {a: [0.33, 0, 0.33], b: [0.33, 0.36, 0.33], r: 0.03}
+      - cylinder: {a: [0.0, 0, 0.46], b: [0.0, 0.36, 0.46], r: 0.03}
+      - cylinder: {a: [-0.33, 0, 0.33], b: [-0.33, 0.36, 0.33], r: 0.03}
+      - cylinder: {a: [-0.46, 0, 0.0], b: [-0.46, 0.36, 0.0], r: 0.03}
+      - cylinder: {a: [-0.33, 0, -0.33], b: [-0.33, 0.36, -0.33], r: 0.03}
+      - cylinder: {a: [0.0, 0, -0.46], b: [0.0, 0.36, -0.46], r: 0.03}
+      - cylinder: {a: [0.33, 0, -0.33], b: [0.33, 0.36, -0.33], r: 0.03}
+  pen_rails:
+    material: wood
+    space: pen
+    min_cover: 1
+    prims:
+      - torus: {c: [0, 0.3, 0], R: 0.46, r: 0.022}
+      - torus: {c: [0, 0.16, 0], R: 0.46, r: 0.022}
+  pen_ground:
+    material: soil
+    space: pen
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.02, 0], r: 0.47}
+  trough:
+    material: wood
+    space: pen
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.12, 0.07, -0.3], half: [0.18, 0.07, 0.07], rot: [0, -0.3, 0]}
+  trough_hay:
+    material: hay
+    space: pen
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0.12, 0.14, -0.3], r: [0.16, 0.05, 0.06], rot: [0, -0.3, 0]}
+
+  # --- the goat: cream body, dark curled horns, a little beard
+  goat_body:
+    material: goat
+    space: goat
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.3, 0], r: [0.2, 0.11, 0.11]}
+      - cylinder: {a: [0.13, 0.0, 0.06], b: [0.13, 0.26, 0.06], r: 0.03}
+      - cylinder: {a: [0.13, 0.0, -0.06], b: [0.13, 0.26, -0.06], r: 0.03}
+      - cylinder: {a: [-0.13, 0.0, 0.06], b: [-0.13, 0.26, 0.06], r: 0.03}
+      - cylinder: {a: [-0.13, 0.0, -0.06], b: [-0.13, 0.26, -0.06], r: 0.03}
+      - cone: {a: [0.16, 0.34, 0], b: [0.24, 0.44, 0], r: [0.06, 0.05]}
+      - ellipsoid: {c: [0.28, 0.46, 0], r: [0.09, 0.06, 0.06], rot: [0, 0, -0.5]}
+      - cone: {a: [-0.18, 0.34, 0], b: [-0.24, 0.4, 0], r: [0.03, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.3, 0.49, 0.05], r: 0.018}
+          - sphere: {c: [0.3, 0.49, -0.05], r: 0.018}
+  goat_horns:
+    material: horn
+    space: goat
+    prims:
+      - tube: {pts: [[0.25, 0.5, 0.03], [0.22, 0.62, 0.06], [0.12, 0.6, 0.06], [0.14, 0.5, 0.06]], r: [0.03, 0.012]}
+      - tube: {pts: [[0.25, 0.5, -0.03], [0.22, 0.62, -0.06], [0.12, 0.6, -0.06], [0.14, 0.5, -0.06]], r: [0.03, 0.012]}
+  goat_beard:
+    material: goat
+    space: goat
+    prims:
+      - cone: {a: [0.32, 0.42, 0], b: [0.33, 0.33, 0], r: [0.025, 0.008]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    cavern_mound: {parts: [mound, cave_frame], min_px: 300}
+    mushrooms: {parts: [mushroom_caps], min_px: 40}
+    goat: {parts: [goat_body, goat_horns], min_px: 30}
+    pen: {parts: [pen_posts, pen_rails], min_px: 30}

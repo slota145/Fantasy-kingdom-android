@@ -1,8 +1,8 @@
 {
- "build": 24,
+ "build": 25,
  "min_apk": 3,
  "notes": {
-  "pl": "Orkowie i nieumarli mają własne budynki w mieście (9 każdy).",
-  "en": "Orcs and undead have their own city buildings (9 each)."
+  "pl": "Elfy, demony i krasnoludy mają własne budynki w mieście — teraz każda rasa ma swój zamek, wioskę i 9 budynków.",
+  "en": "Elves, demons and dwarves have their own city buildings — every race now has its own castle, village and 9 buildings."
  }
 }

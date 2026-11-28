@@ -1,0 +1,147 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the walls - a living hedge wall with a wooden arch gate.
+name: building_walls_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.74, 0]}
+shadow: null                     # every piece stands on its own stone footing
+
+brief:
+  summary: an elven wall - a tall thick living hedge of golden-green leaves on a low pale stone footing, curving back at both ends; in the middle a tall pointed arch gate of pale birch wood with gold trim and two wooden doors, and the owner's banner (team) hanging under the arch top; two slender watch posts with teal domes flank the gate, rising out of the hedge
+  must_keep: [living hedge wall, pale wooden arch gate, teal-domed watch posts, team banner over the gate]
+  simplify: [no leaves, the hedge is clumps, the doors are flat planks]
+  decisions: one direction (s); the wall curves away at the ends so it reads as a ring around the city like the other races' walls; hedge in the castle's eltree ramp, gate in elbark, domes in pine, gold trim; no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.24}
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green hedge, teal shadows
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch wood
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold stone footing
+
+materials:
+  footing: {ramp: elwhite, finish: matte, crease: true, edge_highlight: true}
+  hedge:  {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  bark:   {ramp: elbark, finish: soft}
+  door:   {ramp: wood, finish: soft}
+  post:   {ramp: elwhite, finish: soft}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+  flower: {ramp: gold, bands: [3, 5], outline: false}
+  window: {ramp: gold, bands: [3, 4], outline: false, line: false}
+
+parts:
+  # --- the stone footing, a curved band
+  footing:
+    material: footing
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [-0.72, 0.08, -0.1], half: [0.42, 0.08, 0.2], rot: [0, -0.3, 0]}
+      - box: {c: [0.72, 0.08, -0.1], half: [0.42, 0.08, 0.2], rot: [0, 0.3, 0]}
+      - box: {c: [-1.18, 0.08, -0.5], half: [0.2, 0.08, 0.2], rot: [0, -0.9, 0]}
+      - box: {c: [1.18, 0.08, -0.5], half: [0.2, 0.08, 0.2], rot: [0, 0.9, 0]}
+
+  # --- the hedge, in clumps (two parts so lines show between them)
+  hedge_a:
+    material: hedge
+    space: site
+    blend: 0.08
+    prims:
+      - box: {c: [-0.8, 0.5, -0.1], half: [0.32, 0.42, 0.17], rot: [0, -0.3, 0], round: 0.14}
+      - sphere: {c: [-0.68, 0.92, -0.04], r: 0.16}
+      - sphere: {c: [-0.98, 0.9, -0.18], r: 0.15}
+      - box: {c: [1.2, 0.46, -0.52], half: [0.2, 0.38, 0.17], rot: [0, 0.9, 0], round: 0.14}
+      - sphere: {c: [1.2, 0.84, -0.52], r: 0.15}
+    paint:
+      - material: flower
+        spots: {scale: 0.05, density: 0.06, seed: 2}
+  hedge_b:
+    material: hedge
+    space: site
+    blend: 0.08
+    prims:
+      - box: {c: [0.8, 0.5, -0.1], half: [0.32, 0.42, 0.17], rot: [0, 0.3, 0], round: 0.14}
+      - sphere: {c: [0.68, 0.92, -0.04], r: 0.16}
+      - sphere: {c: [0.98, 0.9, -0.18], r: 0.15}
+      - box: {c: [-1.2, 0.46, -0.52], half: [0.2, 0.38, 0.17], rot: [0, -0.9, 0], round: 0.14}
+      - sphere: {c: [-1.2, 0.84, -0.52], r: 0.15}
+    paint:
+      - material: flower
+        spots: {scale: 0.05, density: 0.06, seed: 5}
+
+  # --- the arch gate of pale birch wood
+  arch:
+    material: bark
+    space: site
+    blend: 0.03
+    prims:
+      - extrude: {c: [0, 0, 0.05], depth: 0.2, profile: {polygon: [[-0.36, 0], [-0.22, 0], [-0.22, 0.7], [-0.12, 0.92], [0, 1.0], [0.12, 0.92], [0.22, 0.7], [0.22, 0], [0.36, 0], [0.36, 0.76], [0.2, 1.06], [0, 1.2], [-0.2, 1.06], [-0.36, 0.76]]}}
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0, 0.76, 0.05], half: [0.4, 0.035, 0.2]}
+          - sphere: {c: [0, 1.2, 0.15], r: 0.07}
+  doors:
+    material: door
+    space: site
+    prims:
+      - extrude: {c: [0, 0, 0.02], depth: 0.06, profile: {polygon: [[-0.22, 0], [0.22, 0], [0.22, 0.7], [0.12, 0.92], [0, 1.0], [-0.12, 0.92], [-0.22, 0.7]]}}
+    paint:
+      - material: bark
+        stripes: {axis: x, at: [0], width: 0.035}
+      - material: gold
+        stripes: {axis: y, at: [0.2, 0.5], width: 0.035}
+  banner:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0, 0, 0.17], depth: 0.04, profile: {polygon: [[-0.1, 0.95], [0.1, 0.95], [0.1, 0.7], [0, 0.76], [-0.1, 0.7]]}}
+
+  # --- two watch posts with teal domes
+  watch_posts:
+    material: post
+    space: site
+    blend: 0.02
+    prims:
+      - cylinder: {a: [-0.46, 0, 0.05], b: [-0.46, 1.3, 0.05], r: 0.12}
+      - cylinder: {a: [0.46, 0, 0.05], b: [0.46, 1.3, 0.05], r: 0.12}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.24], width: 0.04}
+      - material: window
+        prims:
+          - box: {c: [-0.46, 1.1, 0.18], half: [0.035, 0.07, 0.04]}
+          - box: {c: [0.46, 1.1, 0.18], half: [0.035, 0.07, 0.04]}
+  watch_domes:
+    material: dome
+    space: site
+    prims:
+      - revolve: {c: [-0.46, 1.28, 0.05], profile: {polygon: [[-0.2, 0], [0.2, 0], [0.16, 0.1], [0.08, 0.22], [0, 0.34], [-0.08, 0.22], [-0.16, 0.1]]}}
+      - revolve: {c: [0.46, 1.28, 0.05], profile: {polygon: [[-0.2, 0], [0.2, 0], [0.16, 0.1], [0.08, 0.22], [0, 0.34], [-0.08, 0.22], [-0.16, 0.1]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.3], width: 0.035}
+  finials:
+    material: gold
+    space: site
+    min_cover: 2
+    prims:
+      - sphere: {c: [-0.46, 1.63, 0.05], r: 0.04}
+      - sphere: {c: [0.46, 1.63, 0.05], r: 0.04}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    hedge: {parts: [hedge_a, hedge_b], min_px: 500}
+    arch_gate: {parts: [arch, doors], min_px: 120}
+    watch_posts: {parts: [watch_posts, watch_domes], min_px: 80}
+    team_banner: {parts: [banner], min_px: 20}

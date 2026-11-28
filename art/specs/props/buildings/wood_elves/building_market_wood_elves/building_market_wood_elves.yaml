@@ -1,0 +1,204 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the market - a pavilion with hanging lanterns between trees.
+name: building_market_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.75, 0]}
+shadow: null                     # the plaza is the ground
+
+brief:
+  summary: an elven market - a round plaza of pale white-gold stone; in the middle an open pavilion on slender white posts under a teal dome with gold trim and the owner's pennant (team) on its spire; a curved counter under it with a heap of gold coins, a basket of fruit and bolts of teal and gold cloth; two slender golden-green trees on the sides with garlands from the trees to the pavilion hung with glowing golden lanterns
+  must_keep: [teal-domed pavilion, glowing hanging lanterns between trees, gold coins on the counter, team pennant]
+  simplify: [no people, goods are a few round shapes, garlands are thin tubes]
+  decisions: one direction (s); a plaza like the Light market so the two read as the same building; gold coins keep "trade" readable; dome, posts and trees from castle_wood_elves (pine dome, elwhite, eltree, elbark); lanterns use the shared gold ramp as an emissive; no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.36}
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green canopy, teal shadows
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold stone and posts
+
+materials:
+  floor:  {ramp: elwhite, finish: matte, bands: [1, 3]}
+  edge:   {ramp: elwhite, finish: matte, edge_highlight: true}
+  post:   {ramp: elwhite, finish: soft}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  coins:  {ramp: gold, finish: metal, bands: [2, 5]}
+  wood:   {ramp: wood, finish: soft}
+  bark:   {ramp: elbark, finish: soft}
+  canopy: {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  cloth:  {ramp: pine, finish: matte}
+  fruit:  {ramp: cape, finish: glossy, bands: [2, 5]}
+  pumpkin: {ramp: roof, finish: soft, bands: [2, 5]}
+  rope:   {ramp: wood, finish: matte, bands: [2, 4]}
+  lamp:   {ramp: gold, emissive: true, band: 3, glow: {color: "#fde27a", mix: 0.4, radius: 1}}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the plaza
+  plaza:
+    material: floor
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.07, 0], r: 1.12, round: 0.02}
+    paint:
+      - material: edge
+        rings: {axis: y, at: [1.04], width: 0.05}
+      - material: gold
+        rings: {axis: y, at: [0.62], width: 0.035}
+
+  # --- the pavilion
+  posts:
+    material: post
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.42, 0.07, 0.18], b: [-0.42, 0.88, 0.18], r: 0.045}
+      - cylinder: {a: [0.42, 0.07, 0.18], b: [0.42, 0.88, 0.18], r: 0.045}
+      - cylinder: {a: [-0.42, 0.07, -0.5], b: [-0.42, 0.88, -0.5], r: 0.045}
+      - cylinder: {a: [0.42, 0.07, -0.5], b: [0.42, 0.88, -0.5], r: 0.045}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.82], width: 0.04}
+  dome:
+    material: dome
+    space: site
+    prims:
+      - revolve: {c: [0, 0.86, -0.16], profile: {polygon: [[-0.62, 0], [0.62, 0], [0.58, 0.1], [0.42, 0.26], [0.22, 0.44], [0.08, 0.6], [0, 0.7], [-0.08, 0.6], [-0.22, 0.44], [-0.42, 0.26], [-0.58, 0.1]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.89], width: 0.045}
+  spire:
+    material: gold
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [0, 1.5, -0.16], b: [0, 1.98, -0.16], r: 0.025}
+      - sphere: {c: [0, 1.99, -0.16], r: 0.04}
+  pennant:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0, 0, -0.16], depth: 0.04, profile: {polygon: [[0.02, 1.94], [0.42, 1.86], [0.02, 1.7]]}}
+
+  # --- the counter with goods
+  counter:
+    material: wood
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.22, 0.37], half: [0.4, 0.15, 0.12]}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.33], width: 0.04}
+  coins:
+    material: coins
+    space: site
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [-0.14, 0.4, 0.37], r: [0.16, 0.08, 0.1]}
+      - sphere: {c: [-0.12, 0.44, 0.38], r: 0.07}
+  fruit_basket:
+    material: wood
+    space: site
+    prims:
+      - revolve: {c: [0.2, 0.37, 0.37], profile: {polygon: [[-0.09, 0], [0.09, 0], [0.11, 0.07], [-0.11, 0.07]]}}
+  fruit:
+    material: fruit
+    space: site
+    blend: 0.02
+    prims:
+      - sphere: {c: [0.17, 0.47, 0.37], r: 0.05}
+      - sphere: {c: [0.24, 0.47, 0.39], r: 0.045}
+  cloth_bolts:
+    material: cloth
+    space: site
+    prims:
+      - cylinder: {a: [-0.86, 0.15, 0.36], b: [-0.56, 0.15, 0.5], r: 0.08}
+      - cylinder: {a: [-0.84, 0.15, 0.56], b: [-0.54, 0.15, 0.7], r: 0.08}
+      - cylinder: {a: [-0.84, 0.3, 0.46], b: [-0.54, 0.3, 0.6], r: 0.08}
+    paint:
+      - material: gold
+        stripes: {axis: x, at: [-0.7], width: 0.04}
+
+  crate_basket:
+    material: wood
+    space: site
+    prims:
+      - revolve: {c: [0.7, 0.07, 0.5], profile: {polygon: [[-0.16, 0], [0.16, 0], [0.19, 0.16], [-0.19, 0.16]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.19], width: 0.035}
+  crate_goods:
+    material: pumpkin
+    space: site
+    blend: 0.03
+    prims:
+      - sphere: {c: [0.64, 0.25, 0.5], r: 0.08}
+      - sphere: {c: [0.78, 0.25, 0.46], r: 0.075}
+      - sphere: {c: [0.72, 0.26, 0.6], r: 0.07}
+
+  # --- two slender trees on the sides
+  trunks:
+    material: bark
+    space: site
+    blend: 0.05
+    prims:
+      - cone: {a: [-0.9, 0.07, -0.25], b: [-0.88, 1.15, -0.28], r: [0.08, 0.05]}
+      - cone: {a: [0.9, 0.07, -0.25], b: [0.88, 1.15, -0.28], r: [0.08, 0.05]}
+  canopy_L:
+    material: canopy
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [-0.88, 1.28, -0.3], r: 0.28}
+      - sphere: {c: [-0.78, 1.5, -0.35], r: 0.2}
+      - sphere: {c: [-1.0, 1.12, -0.22], r: 0.17}
+  canopy_R:
+    material: canopy
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [0.88, 1.28, -0.3], r: 0.28}
+      - sphere: {c: [0.78, 1.5, -0.35], r: 0.2}
+      - sphere: {c: [1.0, 1.12, -0.22], r: 0.17}
+
+  # --- garlands from the trees to the pavilion, with lanterns
+  garlands:
+    material: rope
+    space: site
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.86, 1.05, -0.2], [-0.62, 0.6, 0.08], [-0.42, 0.86, 0.18]], r: 0.018}
+      - tube: {pts: [[0.86, 1.05, -0.2], [0.62, 0.6, 0.08], [0.42, 0.86, 0.18]], r: 0.018}
+  lanterns:
+    material: lamp
+    space: site
+    min_cover: 2
+    prims:
+      - ellipsoid: {c: [-0.63, 0.68, 0.04], r: [0.09, 0.11, 0.09]}
+      - ellipsoid: {c: [0.63, 0.68, 0.04], r: [0.09, 0.11, 0.09]}
+  lantern_caps:
+    material: gold
+    space: site
+    min_cover: 1
+    prims:
+      - cone: {a: [-0.63, 0.77, 0.04], b: [-0.63, 0.84, 0.04], r: [0.06, 0.02]}
+      - cone: {a: [0.63, 0.77, 0.04], b: [0.63, 0.84, 0.04], r: [0.06, 0.02]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    pavilion: {parts: [dome, posts], min_px: 250}
+    lanterns: {parts: [lanterns], min_px: 20}
+    gold_coins: {parts: [coins], min_px: 12}
+    team_pennant: {parts: [pennant], min_px: 15}

@@ -1,0 +1,178 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the temple - an ancestor hall guarded by two bearded stone statues.
+name: building_temple_dwarves
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.86, 0]}
+shadow: {rx: 42, ry: 13, alpha: 80}
+
+brief:
+  summary: a dwarven ancestor hall - a wide, solemn hall of pale dressed stone with a portico of four thick square pillars under a stone pediment bearing a glowing golden rune disc, a green turf roof behind it, stone steps up to a forge-lit doorway; two big statues of bearded dwarf ancestors in grey-brown rock (helmet, long beard, a hammer held upright) guard the steps on carved plinths, with small fire bowls at their feet
+  must_keep: [columned stone hall with a pediment, golden rune disc, two bearded ancestor statues, steps to a glowing doorway]
+  simplify: [statues are blocky (helmet, head, beard wedge, robe, hammer), no carving texture, runes are gold ticks]
+  decisions: one direction (s); the hall faces the camera square-on and symmetric (solemn, unlike the turned working buildings); statues in the darker warm rock so they read against the pale hall; ramps copied from castle_dwarves; no team colour (faith building); a static prop with a 1-frame idle
+
+bones:
+  site:     {parent: root, scale: 1.22}
+  statue_L: {parent: site, pos: [1.0, 0, 0.4], scale: 1.25}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  statue: {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  earth:  {ramp: leather, finish: matte}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  rune:   {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  beard:  {ramp: ashlar, finish: matte, bands: [2, 5], crease: true}
+  slit:   {ramp: slit, outline: false, line: false}
+  moss:   {ramp: pine, finish: matte, bands: [2, 4]}
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ff9a2a", mix: 0.3, radius: 1}}
+
+parts:
+  # --- the hall behind the portico, with a turf roof (ridge along x)
+  hall:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.45, -0.35], half: [0.74, 0.45, 0.42]}
+    paint:
+      - material: glow                       # forge-lit doorway between the middle pillars
+        prims:
+          - box: {c: [0, 0.27, 0.1], half: [0.12, 0.25, 0.06]}
+      - material: bronze
+        stripes: {axis: y, at: [0.82], width: 0.04}
+  roof:
+    material: earth
+    space: site
+    prims:
+      - extrude: {c: [0, 1.0, -0.28], depth: 1.08,
+                  profile: {polygon: [[-0.9, -0.05], [0, 0.36], [0.9, -0.05], [0.78, -0.05], [0, 0.28], [-0.78, -0.05]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.45, -0.35], half: [1, 0.5, 1]}
+        edge: true
+      - material: moss
+        spots: {scale: 0.2, density: 0.22, seed: 7}
+  ridge:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 1.35, -0.3], half: [0.06, 0.04, 0.6]}
+
+  # --- the portico: four square pillars, entablature and a pediment with a rune disc
+  portico:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.6, 0.48, 0.2], half: [0.09, 0.4, 0.09]}
+      - box: {c: [-0.22, 0.48, 0.2], half: [0.09, 0.4, 0.09]}
+      - box: {c: [0.22, 0.48, 0.2], half: [0.09, 0.4, 0.09]}
+      - box: {c: [0.6, 0.48, 0.2], half: [0.09, 0.4, 0.09]}
+      - box: {c: [0, 0.94, 0.0], half: [0.8, 0.07, 0.32]}
+      - extrude: {c: [0, 1.0, 0.26], depth: 0.12, profile: {polygon: [[-0.8, 0], [0.8, 0], [0, 0.42]]}}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.94], width: 0.05}
+      - material: rune
+        prims:
+          - box: {c: [-0.6, 0.48, 0.3], half: [0.03, 0.04, 0.04]}
+          - box: {c: [-0.22, 0.48, 0.3], half: [0.03, 0.04, 0.04]}
+          - box: {c: [0.22, 0.48, 0.3], half: [0.03, 0.04, 0.04]}
+          - box: {c: [0.6, 0.48, 0.3], half: [0.03, 0.04, 0.04]}
+  rune_disc:
+    material: gold
+    space: site
+    prims:
+      - cylinder: {a: [0, 1.15, 0.29], b: [0, 1.15, 0.33], r: 0.13, round: 0.01}
+    paint:
+      - material: rune
+        prims:
+          - box: {c: [0, 1.15, 0.34], half: [0.025, 0.08, 0.03]}
+          - box: {c: [0, 1.15, 0.34], half: [0.07, 0.025, 0.03]}
+  steps:
+    material: stone
+    space: site
+    blend: {mode: stairs, k: 0.04, n: 2}
+    prims:
+      - box: {c: [0, 0.04, 0.28], half: [0.86, 0.04, 0.3]}
+      - box: {c: [0, 0.03, 0.64], half: [0.36, 0.03, 0.1]}
+
+  # --- the ancestor statues (left one mirrored): plinth, robe, head, helmet, beard, upright hammer
+  plinth_L:
+    material: stone
+    space: statue_L
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.1, 0], half: [0.2, 0.1, 0.2]}
+    paint:
+      - material: rune
+        prims:
+          - box: {c: [0, 0.1, 0.2], half: [0.03, 0.04, 0.03]}
+  statue_L:
+    material: statue
+    space: statue_L
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.2, 0], b: [0, 0.64, 0], r: [0.17, 0.12]}            # robe and chest
+      - sphere: {c: [0.15, 0.6, 0.0], r: 0.07}                               # shoulders
+      - sphere: {c: [-0.15, 0.6, 0.0], r: 0.07}
+      - sphere: {c: [0, 0.8, 0.0], r: 0.1}                                   # head
+    paint:
+      - material: slit                                                       # carved eyes
+        prims:
+          - sphere: {c: [0.04, 0.82, 0.1], r: 0.022}
+          - sphere: {c: [-0.04, 0.82, 0.1], r: 0.022}
+  statue_beard_L:
+    material: beard
+    space: statue_L
+    blend: 0.02
+    prims:
+      - extrude: {c: [0, 0, 0.1], depth: 0.08, profile: {polygon: [[-0.1, 0.79], [0.1, 0.79], [0.08, 0.5], [0, 0.38], [-0.08, 0.5]]}}
+  statue_helm_L:
+    material: statue
+    space: statue_L
+    prims:
+      - revolve: {c: [0, 0.85, -0.01], profile: {polygon: [[-0.12, 0], [0.12, 0], [0.1, 0.07], [0, 0.12], [-0.1, 0.07]]}}
+      - cone: {a: [0.09, 0.9, 0], b: [0.2, 1.02, 0], r: [0.03, 0.01]}        # little horns on the helm
+      - cone: {a: [-0.09, 0.9, 0], b: [-0.2, 1.02, 0], r: [0.03, 0.01]}
+  statue_hammer_L:
+    material: statue
+    space: statue_L
+    prims:
+      - cylinder: {a: [-0.18, 0.2, 0.1], b: [-0.18, 0.66, 0.1], r: 0.025}
+      - box: {c: [-0.18, 0.7, 0.1], half: [0.08, 0.05, 0.06]}
+  fire_bowl_L:
+    material: bronze
+    space: statue_L
+    prims:
+      - cylinder: {a: [0, 0.0, 0.27], b: [0, 0.1, 0.27], r: 0.07, round: 0.02}
+  fire_L:
+    material: glow
+    space: statue_L
+    prims:
+      - cone: {a: [0, 0.1, 0.27], b: [0, 0.24, 0.27], r: [0.055, 0.01]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    pillared_hall: {parts: [portico, hall], min_px: 300}
+    rune_disc: {parts: [rune_disc], min_px: 12}
+    ancestor_statues: {parts: [statue_L, statue_R, statue_beard_L, statue_beard_R], min_px: 80}
+    glowing_door: {materials: [glow], min_px: 10}

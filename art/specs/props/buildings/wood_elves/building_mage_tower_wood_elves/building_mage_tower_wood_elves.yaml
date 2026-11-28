@@ -1,0 +1,165 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the mage tower - a slender living tree tower with glowing leaves.
+name: building_mage_tower_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.55, 0]}
+shadow: null                     # the mossy base is the ground
+
+brief:
+  summary: an elven mage tower - a tall slender pale birch trunk rising from flaring roots on a small round mossy base; halfway up a round white-gold chamber wrapped around the trunk with glowing windows and a teal dome roof with gold trim; above it the trunk splits into branches holding a crown of glowing cyan magic leaves, with a few floating glowing motes
+  must_keep: [slender pale tree trunk, white chamber with teal dome, crown of glowing magic leaves]
+  simplify: [no bark texture, leaves are clumps, windows are painted glowing dots]
+  decisions: one direction (s); the glow is a cyan-teal mana ramp of its own (manaleaf, emissive) so the magic reads apart from the golden-green canopies of the other buildings; trunk, roots, chamber and dome from castle_wood_elves (elbark, elwhite, pine dome, gold trim); no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.1}
+
+ramps:   # this asset only (the shared palette is not edited)
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold walls
+  turf:    ["#1a2a44", "#1e5a4a", "#33884a", "#5aae4a", "#8acc5a"]
+  manaleaf: ["#1a2456", "#1a5a8a", "#22a0b8", "#4cd8d8", "#a0f4e8", "#e8fff8"]   # glowing cyan magic leaves
+
+materials:
+  edge:   {ramp: elwhite, finish: matte, edge_highlight: true}
+  turf:   {ramp: turf, finish: matte}
+  bark:   {ramp: elbark, finish: soft}
+  root:   {ramp: elbark, finish: soft, bands: [1, 3]}
+  wall:   {ramp: elwhite, finish: matte}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  wood:   {ramp: wood, finish: soft}
+  leaves: {ramp: manaleaf, finish: matte, bands: [1, 4], edge_highlight: true, glow: {color: "#4cd8d8", mix: 0.25, radius: 1}}
+  window: {ramp: manaleaf, emissive: true, band: 4, outline: false, line: false}
+  sparkle: {ramp: manaleaf, emissive: true, band: 5, outline: false, line: false}
+  mote:   {ramp: manaleaf, emissive: true, band: 5, glow: {color: "#4cd8d8", mix: 0.5, radius: 1}}
+
+parts:
+  base:
+    material: edge
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.1, 0], r: 0.78, round: 0.03}
+    paint:
+      - material: turf
+        prims:
+          - cylinder: {a: [0, 0.08, 0], b: [0, 0.14, 0], r: 0.71}
+
+  trunk:
+    material: bark
+    space: site
+    blend: 0.1
+    prims:
+      - cone: {a: [0, 0.1, 0], b: [0.02, 1.2, 0], r: [0.24, 0.15]}
+      - cone: {a: [0.02, 1.2, 0], b: [-0.04, 2.3, -0.04], r: [0.15, 0.1]}
+      - tube: {pts: [[-0.03, 2.1, -0.03], [-0.24, 2.42, 0.0], [-0.5, 2.6, 0.02]], r: [0.08, 0.035]}
+      - tube: {pts: [[-0.03, 2.1, -0.03], [0.24, 2.4, -0.02], [0.5, 2.54, 0.0]], r: [0.08, 0.035]}
+      - tube: {pts: [[-0.04, 2.2, -0.04], [0.0, 2.6, -0.1], [0.02, 2.82, -0.1]], r: [0.07, 0.03]}
+    paint:
+      - material: wood
+        prims:
+          - extrude: {c: [0, 0, 0.22], depth: 0.16, profile: {polygon: [[-0.09, 0.12], [0.09, 0.12], [0.09, 0.36], [0, 0.45], [-0.09, 0.36]]}}
+      - material: gold
+        prims:
+          - extrude: {c: [0, 0, 0.22], depth: 0.14, profile: {polygon: [[-0.12, 0.12], [0.12, 0.12], [0.12, 0.38], [0, 0.49], [-0.12, 0.38]]}}
+          - box: {c: [0, 0.25, 0.4], half: [0.1, 0.13, 0.1]}
+  roots:
+    material: root
+    space: site
+    blend: 0.05
+    prims:
+      - tube: {pts: [[0.15, 0.35, 0.1], [0.38, 0.14, 0.25], [0.5, 0.12, 0.38]], r: [0.1, 0.05]}
+      - tube: {pts: [[-0.15, 0.35, 0.1], [-0.38, 0.14, 0.22], [-0.52, 0.12, 0.3]], r: [0.1, 0.05]}
+      - tube: {pts: [[0.15, 0.35, -0.1], [0.4, 0.14, -0.22], [0.52, 0.12, -0.3]], r: [0.1, 0.05]}
+      - tube: {pts: [[-0.15, 0.35, -0.1], [-0.38, 0.14, -0.25], [-0.5, 0.12, -0.36]], r: [0.1, 0.05]}
+
+  # --- the chamber around the trunk
+  chamber:
+    material: wall
+    space: site
+    prims:
+      - cylinder: {a: [0, 1.0, 0], b: [0, 1.42, 0], r: 0.38}
+      - cylinder: {a: [0, 0.94, 0], b: [0, 1.0, 0], r: 0.42}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.97], width: 0.05}
+      - material: window
+        prims:
+          - extrude: {c: [0, 0, 0.36], depth: 0.12, profile: {polygon: [[-0.07, 1.08], [0.07, 1.08], [0.07, 1.26], [0, 1.33], [-0.07, 1.26]]}}
+          - extrude: {c: [0, 0, 0], rot: [0, 1.0, 0], depth: 0.9, profile: {polygon: [[-0.06, 1.1], [0.06, 1.1], [0.06, 1.25], [0, 1.31], [-0.06, 1.25]]}}
+          - extrude: {c: [0, 0, 0], rot: [0, -1.0, 0], depth: 0.9, profile: {polygon: [[-0.06, 1.1], [0.06, 1.1], [0.06, 1.25], [0, 1.31], [-0.06, 1.25]]}}
+  chamber_dome:
+    material: dome
+    space: site
+    prims:
+      - revolve: {c: [0, 1.4, 0], profile: {polygon: [[-0.5, 0], [0.5, 0], [0.42, 0.12], [0.26, 0.26], [0.14, 0.4], [-0.14, 0.4], [-0.26, 0.26], [-0.42, 0.12]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.43], width: 0.045}
+
+  # --- the crown of glowing magic leaves, in clumps
+  crown_back:
+    material: leaves
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [0.0, 2.88, -0.16], r: 0.3}
+      - sphere: {c: [-0.26, 2.74, -0.14], r: 0.22}
+      - sphere: {c: [0.26, 2.72, -0.16], r: 0.22}
+    paint:
+      - material: sparkle
+        spots: {scale: 0.06, density: 0.22, seed: 1}
+  crown_L:
+    material: leaves
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [-0.52, 2.6, 0.04], r: 0.26}
+      - sphere: {c: [-0.3, 2.5, 0.12], r: 0.17}
+    paint:
+      - material: sparkle
+        spots: {scale: 0.06, density: 0.22, seed: 2}
+  crown_R:
+    material: leaves
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [0.52, 2.56, 0.02], r: 0.26}
+      - sphere: {c: [0.3, 2.46, 0.12], r: 0.17}
+    paint:
+      - material: sparkle
+        spots: {scale: 0.06, density: 0.22, seed: 3}
+  crown_front:
+    material: leaves
+    space: site
+    prims:
+      - sphere: {c: [0.04, 2.66, 0.14], r: 0.2}
+    paint:
+      - material: sparkle
+        spots: {scale: 0.06, density: 0.22, seed: 4}
+
+  motes:
+    material: mote
+    space: site
+    floating: true
+    min_cover: 2
+    prims:
+      - sphere: {c: [-0.6, 2.2, 0.2], r: 0.04}
+      - sphere: {c: [0.62, 2.12, 0.2], r: 0.035}
+      - sphere: {c: [-0.42, 1.8, 0.3], r: 0.035}
+      - sphere: {c: [0.48, 3.12, 0.0], r: 0.035}
+      - sphere: {c: [0.5, 1.7, 0.3], r: 0.03}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    trunk: {parts: [trunk], min_px: 150}
+    chamber: {parts: [chamber, chamber_dome], min_px: 200}
+    magic_crown: {parts: [crown_back, crown_L, crown_R, crown_front], min_px: 300}

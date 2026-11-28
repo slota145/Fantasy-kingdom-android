@@ -1,0 +1,177 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a spiked pit-arena.
+name: building_barracks_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.0, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a demon barracks - a round fighting pit ringed by a low obsidian wall bristling with spikes, its floor of ash sand with a glowing lava sigil ring; inside a horned training dummy and a rack of tridents; at the back a squat obsidian gatehouse with a crimson roof, bone horns and the owner's banner (team)
+  must_keep: [round spiked arena wall, training dummy and trident rack, crimson-roofed gatehouse, team banner]
+  simplify: [no masonry, spikes are cones, the sigil is a painted emissive ring]
+  decisions: one direction (s); the gatehouse at the back and the arena in front so the fighting pit reads first; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, crimson roofs, charred wood and hot-iron ramps shared with the other demon cards; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  char:     ["#1a0e26", "#2e1a30", "#4a2434", "#6a363a", "#8e4e44", "#b26a52"]   # charred wood
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+  ashsand:  ["#2a1630", "#4a2a3a", "#6e4044", "#92584e", "#b4745c"]                # arena floor
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  arena: {parent: site, pos: [0, 0, 0.22]}
+  gate:  {parent: site, pos: [0, 0, -0.72]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  sand:     {ramp: ashsand, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tile:     {ramp: cape, finish: matte, bands: [1, 2], line: false}
+  horn:     {ramp: horn, finish: soft}
+  char:     {ramp: char, finish: soft}
+  iron:     {ramp: blade, finish: metal}
+  sigil:    {ramp: fire, emissive: true, band: 1, outline: false}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the arena: sand floor, sigil ring, low wall with spikes
+  floor:
+    material: sand
+    space: arena
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.05, 0], r: 0.86}
+    paint:
+      - material: sigil
+        prims:
+          - torus: {c: [0, 0.05, 0], R: 0.42, r: 0.03}
+          - box: {c: [0, 0.05, 0], half: [0.03, 0.03, 0.42]}
+          - box: {c: [0, 0.05, 0], half: [0.42, 0.03, 0.03]}
+  arena_wall:
+    material: obsidian
+    space: arena
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.28, 0], r: 1.0}
+    cut:
+      - cylinder: {a: [0, 0.04, 0], b: [0, 0.4, 0], r: 0.86}
+      - box: {c: [0, 0.2, -0.9], half: [0.22, 0.2, 0.2]}         # the opening to the gatehouse
+  wall_spikes:
+    material: obsidian
+    space: arena
+    prims:
+      - cone: {a: [0.0, 0.26, 0.93], b: [0.0, 0.58, 1.02], r: [0.06, 0.01]}
+      - cone: {a: [0.4, 0.26, 0.84], b: [0.44, 0.56, 0.93], r: [0.06, 0.01]}
+      - cone: {a: [-0.4, 0.26, 0.84], b: [-0.44, 0.56, 0.93], r: [0.06, 0.01]}
+      - cone: {a: [0.72, 0.26, 0.6], b: [0.8, 0.56, 0.66], r: [0.06, 0.01]}
+      - cone: {a: [-0.72, 0.26, 0.6], b: [-0.8, 0.56, 0.66], r: [0.06, 0.01]}
+      - cone: {a: [0.92, 0.26, 0.2], b: [1.02, 0.56, 0.22], r: [0.06, 0.01]}
+      - cone: {a: [-0.92, 0.26, 0.2], b: [-1.02, 0.56, 0.22], r: [0.06, 0.01]}
+      - cone: {a: [0.88, 0.26, -0.28], b: [0.98, 0.56, -0.32], r: [0.06, 0.01]}
+      - cone: {a: [-0.88, 0.26, -0.28], b: [-0.98, 0.56, -0.32], r: [0.06, 0.01]}
+      - cone: {a: [0.6, 0.26, -0.68], b: [0.66, 0.54, -0.76], r: [0.06, 0.01]}
+      - cone: {a: [-0.6, 0.26, -0.68], b: [-0.66, 0.54, -0.76], r: [0.06, 0.01]}
+
+  # --- a horned training dummy and a rack of tridents inside
+  dummy:
+    material: char
+    space: arena
+    blend: 0.02
+    prims:
+      - cylinder: {a: [0.36, 0.04, 0.1], b: [0.36, 0.62, 0.1], r: 0.05}
+      - cylinder: {a: [0.14, 0.46, 0.1], b: [0.58, 0.46, 0.1], r: 0.04}
+      - ellipsoid: {c: [0.36, 0.42, 0.1], r: [0.12, 0.16, 0.09]}
+      - sphere: {c: [0.36, 0.66, 0.1], r: 0.09}
+  dummy_horns:
+    material: horn
+    space: arena
+    prims:
+      - tube: {pts: [[0.42, 0.7, 0.1], [0.54, 0.76, 0.12], [0.52, 0.9, 0.1]], r: [0.035, 0.01]}
+      - tube: {pts: [[0.3, 0.7, 0.1], [0.18, 0.76, 0.12], [0.2, 0.9, 0.1]], r: [0.035, 0.01]}
+  rack:
+    material: char
+    space: arena
+    prims:
+      - box: {c: [-0.4, 0.3, -0.1], half: [0.03, 0.3, 0.03]}
+      - box: {c: [-0.1, 0.3, -0.1], half: [0.03, 0.3, 0.03]}
+      - box: {c: [-0.25, 0.48, -0.1], half: [0.2, 0.025, 0.025]}
+  tridents:
+    material: iron
+    space: arena
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.34, 0.04, -0.04], b: [-0.34, 0.8, -0.06], r: 0.02}
+      - cylinder: {a: [-0.16, 0.04, -0.04], b: [-0.16, 0.8, -0.06], r: 0.02}
+      - box: {c: [-0.34, 0.8, -0.06], half: [0.07, 0.015, 0.015]}
+      - box: {c: [-0.16, 0.8, -0.06], half: [0.07, 0.015, 0.015]}
+      - cone: {a: [-0.41, 0.8, -0.06], b: [-0.41, 0.92, -0.06], r: [0.018, 0.005]}
+      - cone: {a: [-0.34, 0.8, -0.06], b: [-0.34, 0.96, -0.06], r: [0.02, 0.005]}
+      - cone: {a: [-0.27, 0.8, -0.06], b: [-0.27, 0.92, -0.06], r: [0.018, 0.005]}
+      - cone: {a: [-0.23, 0.8, -0.06], b: [-0.23, 0.92, -0.06], r: [0.018, 0.005]}
+      - cone: {a: [-0.16, 0.8, -0.06], b: [-0.16, 0.96, -0.06], r: [0.02, 0.005]}
+      - cone: {a: [-0.09, 0.8, -0.06], b: [-0.09, 0.92, -0.06], r: [0.018, 0.005]}
+
+  # --- the gatehouse at the back
+  gate_body:
+    material: obsidian
+    space: gate
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.42, 0], half: [0.56, 0.42, 0.3]}
+    paint:
+      - material: slit
+        prims:
+          - extrude: {c: [0, 0, 0.3], depth: 0.08, profile: {polygon: [[-0.16, 0.02], [0.16, 0.02], [0.16, 0.36], [0, 0.5], [-0.16, 0.36]]}}
+          - box: {c: [-0.36, 0.56, 0.3], half: [0.035, 0.09, 0.05]}
+          - box: {c: [0.36, 0.56, 0.3], half: [0.035, 0.09, 0.05]}
+  gate_roof:
+    material: roof
+    space: gate
+    prims:
+      - extrude: {c: [0, 0.82, 0], rot: [0, 1.5708, 0], depth: 1.28,
+                  profile: {polygon: [[-0.42, -0.02], [0, 0.4], [0.42, -0.02], [0.32, -0.02], [0, 0.3], [-0.32, -0.02]]}}
+    paint:
+      - material: tile
+        stripes: {axis: y, period: 0.13, offset: 0.03, width: 0.04}
+  gate_gable:
+    material: obsidian
+    space: gate
+    prims:
+      - extrude: {c: [0.6, 0.82, 0], rot: [0, 1.5708, 0], depth: 0.05, profile: {polygon: [[-0.32, 0], [0.32, 0], [0, 0.32]]}}
+      - extrude: {c: [-0.6, 0.82, 0], rot: [0, 1.5708, 0], depth: 0.05, profile: {polygon: [[-0.32, 0], [0.32, 0], [0, 0.32]]}}
+  gate_horns:
+    material: horn
+    space: gate
+    prims:
+      - tube: {pts: [[0.62, 1.12, 0], [0.92, 1.2, 0.02], [0.88, 1.5, 0]], r: [0.075, 0.018]}
+      - tube: {pts: [[-0.62, 1.12, 0], [-0.92, 1.2, 0.02], [-0.88, 1.5, 0]], r: [0.075, 0.018]}
+  flag_pole:
+    material: iron
+    space: gate
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.18, 0], b: [0, 1.82, 0], r: 0.03}
+  banner:
+    material: flag
+    space: gate
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 1.82], [0.5, 1.82], [0.38, 1.67], [0.5, 1.52], [0.02, 1.52]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    spiked_arena: {parts: [arena_wall, wall_spikes], min_px: 250}
+    training_gear: {parts: [dummy, dummy_horns, tridents, rack], min_px: 40}
+    gatehouse: {parts: [gate_body, gate_roof], min_px: 150}
+    team_banner: {parts: [banner], min_px: 25}

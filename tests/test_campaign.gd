@@ -315,6 +315,13 @@ func test_every_race_has_town_art() -> String:
 				return "%s has no %s art (%s)" % [race, key, base]
 			if KilnFrames.town_base(race, capital) != base:
 				return "town_base(%s) does not use the race's own %s" % [race, key]
+		for b: String in GameData.table("buildings"):
+			if b.begins_with("_"):
+				continue
+			var own := "res://assets/spritekiln/building_%s_%s/building_%s_%s" % [b, race, b, race]
+			var want := own if race != "light" else "res://assets/spritekiln/building_%s/building_%s" % [b, b]
+			if KilnFrames.building_base(b, race) != want:
+				return "%s has no own %s building art" % [race, b]
 	if KilnFrames.building_base("farm", "no_such_race") != "res://assets/spritekiln/building_farm/building_farm":
 		return "a race without its own building art should fall back to the shared one"
 	return ""

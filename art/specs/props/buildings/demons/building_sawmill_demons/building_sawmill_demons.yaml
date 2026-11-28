@@ -1,0 +1,195 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a charred-tree yard with a flame saw.
+name: building_sawmill_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.78, 0]}
+shadow: null                     # the ash yard is the ground
+
+brief:
+  summary: a demon sawmill - an ash yard with a crimson-roofed obsidian saw shed on horned posts, under it a big round saw blade with a burning rim biting into a charred log on a stone bench, a stack of charred logs with glowing ember ends in front, a burnt dead tree behind
+  must_keep: [round saw blade with a fire rim, stack of charred logs with ember ends, crimson saw shed]
+  simplify: [no bark texture, the fire is a few emissive cones, no teeth on the blade]
+  decisions: one direction (s); the shed at the back and the log pile in front like the other sawmills; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, charred wood ramp and crimson roofs shared with the other demon cards; no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  char:     ["#1a0e26", "#2e1a30", "#4a2434", "#6a363a", "#8e4e44", "#b26a52"]   # charred wood
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+
+bones:
+  site:  {parent: root, scale: 1.35}
+  shed:  {parent: site, pos: [0.3, 0, -0.5]}
+  saw:   {parent: site, pos: [0.4, 0, 0.32]}
+  pile:  {parent: site, pos: [-0.42, 0, 0.25]}
+  tree:  {parent: site, pos: [-0.75, 0, -0.6]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tile:     {ramp: cape, finish: matte, bands: [1, 2], line: false}
+  horn:     {ramp: horn, finish: soft}
+  char:     {ramp: char, finish: soft}
+  blade:    {ramp: blade, finish: metal}
+  ember:    {ramp: fire, emissive: true, band: 1, outline: false}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame:    {ramp: fire, emissive: true, band: 3, outline: false, glow: {color: "#ffa42a", mix: 0.45, radius: 1}}
+
+parts:
+  # --- the ash yard
+  yard:
+    material: ground
+    space: site
+    prims:
+      - extrude: {c: [0, 0.03, 0], rot: [1.5708, 0, 0], depth: 0.06,
+                  profile: {polygon: [[-1.1, -0.1], [-0.9, -0.8], [0.2, -0.86], [1.05, -0.7], [1.12, 0.2], [0.9, 0.86], [-0.2, 0.9], [-1.02, 0.72]]}}
+    paint:
+      - material: ember
+        prims:
+          - box: {c: [0.7, 0.06, 0.62], half: [0.18, 0.04, 0.015], rot: [0, 0.5, 0]}
+          - box: {c: [-1.0, 0.06, 0.1], half: [0.015, 0.04, 0.14], rot: [0, 0.4, 0]}
+
+  # --- the shed at the back: four obsidian posts, a crimson roof, horns at the eaves
+  shed_posts:
+    material: obsidian
+    space: shed
+    prims:
+      - box: {c: [-0.5, 0.42, 0.22], half: [0.05, 0.42, 0.05]}
+      - box: {c: [0.5, 0.42, 0.22], half: [0.05, 0.42, 0.05]}
+      - box: {c: [-0.5, 0.42, -0.22], half: [0.05, 0.42, 0.05]}
+      - box: {c: [0.5, 0.42, -0.22], half: [0.05, 0.42, 0.05]}
+      - box: {c: [0, 0.3, -0.24], half: [0.5, 0.3, 0.03]}             # back wall
+  shed_roof:
+    material: roof
+    space: shed
+    prims:
+      - extrude: {c: [0, 0.82, 0], rot: [0, 1.5708, 0], depth: 1.2,
+                  profile: {polygon: [[-0.36, -0.02], [0, 0.3], [0.36, -0.02], [0.28, -0.02], [0, 0.22], [-0.28, -0.02]]}}
+    paint:
+      - material: tile
+        stripes: {axis: y, period: 0.11, offset: 0.02, width: 0.04}
+  shed_horns:
+    material: horn
+    space: shed
+    prims:
+      - tube: {pts: [[0.6, 1.08, 0], [0.84, 1.14, 0.02], [0.82, 1.38, 0]], r: [0.06, 0.015]}
+      - tube: {pts: [[-0.6, 1.08, 0], [-0.84, 1.14, 0.02], [-0.82, 1.38, 0]], r: [0.06, 0.015]}
+  stacked_planks:
+    material: char
+    space: shed
+    prims:
+      - box: {c: [0, 0.08, 0.0], half: [0.4, 0.08, 0.14]}
+      - box: {c: [0, 0.2, -0.04], half: [0.36, 0.04, 0.12]}
+
+  # --- the flame saw: a stone bench, a charred log, a big blade with a burning rim
+  bench:
+    material: obsidian
+    space: saw
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.16, 0], half: [0.5, 0.16, 0.16]}
+  bench_log:
+    material: char
+    space: saw
+    prims:
+      - cylinder: {a: [-0.6, 0.42, 0], b: [0.56, 0.42, 0], r: 0.1}
+    paint:
+      - material: ember
+        stripes: {axis: x, at: [-0.59], width: 0.035}
+  saw:
+    material: blade
+    space: saw
+    priority: 2
+    prims:
+      - cylinder: {a: [0.16, 0.7, -0.03], b: [0.16, 0.7, 0.03], r: 0.34}
+    paint:
+      - material: obsidian
+        prims:
+          - sphere: {c: [0.16, 0.7, 0.04], r: 0.07}
+  saw_rim:                                                  # the burning edge of the blade
+    material: flame
+    space: saw
+    prims:
+      - torus: {c: [0.16, 0.7, 0], R: 0.34, r: 0.04, rot: [1.5708, 0, 0]}
+  saw_frame:
+    material: obsidian
+    space: saw
+    prims:
+      - box: {c: [0.16, 0.4, -0.08], half: [0.05, 0.4, 0.04]}
+  saw_flames:
+    material: flame
+    space: saw
+    floating: true
+    prims:
+      - cone: {a: [0.16, 1.04, 0], b: [0.18, 1.22, 0.02], r: [0.07, 0.01]}
+      - cone: {a: [0.4, 0.98, 0], b: [0.52, 1.12, 0.02], r: [0.06, 0.01]}
+      - cone: {a: [-0.08, 0.98, 0], b: [-0.18, 1.1, 0.02], r: [0.06, 0.01]}
+      - cone: {a: [0.5, 0.78, 0], b: [0.66, 0.86, 0.02], r: [0.05, 0.01]}
+
+  # --- the pile of charred logs, ends to the front, glowing ember cores
+  logs:
+    material: char
+    space: pile
+    prims:
+      - cylinder: {a: [-0.26, 0.12, -0.36], b: [-0.26, 0.12, 0.3], r: 0.12}
+      - cylinder: {a: [0.0, 0.12, -0.36], b: [0.0, 0.12, 0.3], r: 0.12}
+      - cylinder: {a: [0.26, 0.12, -0.36], b: [0.26, 0.12, 0.3], r: 0.12}
+      - cylinder: {a: [-0.13, 0.34, -0.36], b: [-0.13, 0.34, 0.28], r: 0.12}
+      - cylinder: {a: [0.13, 0.34, -0.36], b: [0.13, 0.34, 0.28], r: 0.12}
+      - cylinder: {a: [0.0, 0.55, -0.36], b: [0.0, 0.55, 0.26], r: 0.12}
+    paint:
+      - material: ember
+        prims:
+          - cylinder: {a: [-0.26, 0.12, 0.28], b: [-0.26, 0.12, 0.34], r: 0.05}
+          - cylinder: {a: [0.0, 0.12, 0.28], b: [0.0, 0.12, 0.34], r: 0.05}
+          - cylinder: {a: [0.26, 0.12, 0.28], b: [0.26, 0.12, 0.34], r: 0.05}
+          - cylinder: {a: [-0.13, 0.34, 0.26], b: [-0.13, 0.34, 0.32], r: 0.05}
+          - cylinder: {a: [0.13, 0.34, 0.26], b: [0.13, 0.34, 0.32], r: 0.05}
+          - cylinder: {a: [0.0, 0.55, 0.24], b: [0.0, 0.55, 0.3], r: 0.05}
+  axe_stump:
+    material: char
+    space: pile
+    prims:
+      - cylinder: {a: [-0.62, 0, 0.3], b: [-0.62, 0.2, 0.3], r: 0.15}
+  axe:
+    material: blade
+    space: pile
+    prims:
+      - extrude: {c: [-0.6, 0.3, 0.32], rot: [0, -0.3, -0.3], depth: 0.04, profile: {polygon: [[0.02, -0.12], [-0.16, -0.16], [-0.2, 0.04], [-0.14, 0.14], [0.02, 0.08]]}}
+  axe_haft:
+    material: char
+    space: pile
+    prims:
+      - cylinder: {a: [-0.6, 0.22, 0.32], b: [-0.4, 0.58, 0.34], r: 0.03}
+
+  # --- the burnt tree behind
+  tree_dead:
+    material: char
+    floating: true
+    space: tree
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.04, 0.5, 0], [-0.02, 1.0, 0]], r: [0.1, 0.05]}
+      - tube: {pts: [[0, 0.7, 0], [0.2, 0.88, 0.02], [0.3, 1.16, 0]], r: [0.045, 0.015]}
+      - tube: {pts: [[-0.01, 0.8, 0], [-0.24, 0.96, 0], [-0.26, 1.24, 0.02]], r: [0.045, 0.015]}
+    paint:
+      - material: ember
+        prims:
+          - box: {c: [0.03, 0.4, 0.1], half: [0.015, 0.16, 0.05], rot: [0, 0, 0.3]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    flame_saw: {parts: [saw, saw_rim, saw_flames], min_px: 60}
+    charred_logs: {parts: [logs], min_px: 80}
+    saw_shed: {parts: [shed_roof, shed_posts], min_px: 80}
