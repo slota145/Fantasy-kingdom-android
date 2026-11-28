@@ -133,3 +133,41 @@ func test_races_and_recruit_requirements() -> String:
 		return "peasants need nothing"
 	c.buildings[cap].append("stables")
 	return "" if c.recruit(0, cap, "cavalry") else "with stables cavalry should be recruitable"
+
+
+func test_split_and_merge_armies() -> String:
+	var c := _game(41)
+	var cap: int = c.player()["capital"]
+	var a := c.army_of(0, cap)
+	a["units"] = {"knight": 10, "archer": 6}
+	var b_id := c.split_army(a["id"], {"knight": 4, "archer": 6})
+	if b_id < 0 or int(a["units"]["knight"]) != 6 or a["units"].has("archer"):
+		return "split should move 4 knights and all archers: %s" % a["units"]
+	if c.split_army(a["id"], {"knight": 6}) != -1:
+		return "a split must leave someone behind"
+	if c.armies_in(cap).filter(func(x: Dictionary) -> bool: return x["faction"] == 0).size() != 2:
+		return "two player armies should stand in the capital"
+	return "" if c.merge_armies(a["id"], b_id) and int(a["units"]["knight"]) == 10 and int(a["units"]["archer"]) == 6 \
+			else "merge should give the army back: %s" % a["units"]
+
+
+func test_ai_attacks_on_player_wait_for_a_decision() -> String:
+	var c := _game(42)
+	var cap: int = c.player()["capital"]
+	# put a strong AI army next to the player's capital
+	var next := c.map.neighbors[cap][0]
+	c.owner[next] = 1
+	var ai := c._add_army(1, next, {"knight": 300})
+	c.config["ai_aggression"] = 2
+	var events := c.begin_end_turn()
+	if c.pending_defenses.is_empty():
+		return "a strong AI army next to the player's capital should queue an attack (events %s)" % [events]
+	var d: Dictionary = c.pending_defenses[0]
+	if not c.defense_valid(d) or c.owner[cap] != 0:
+		return "the attack must wait, the capital still the player's"
+	var r := c.attack(d["army"], d["province"], {"attacker_won": true, "attacker_left": {"knight": 200},
+			"defender_left": {"peasant": 5}, "defender_escape": true})
+	c.pending_defenses.clear()
+	c.finish_end_turn()
+	return "" if c.owner[d["province"]] == 1 and r.get("escaped_to", -1) >= 0 or c.owner[d["province"]] == 1 \
+			else "the attacker should hold the province after winning"

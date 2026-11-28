@@ -22,6 +22,10 @@ var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: 
 var next_army_id: int = 1
 var rng := RandomNumberGenerator.new()
 var winner: int = -1                    # faction id once only one is left
+## AI attacks on the player waiting for the player's choice (fight / auto-resolve): [{army, province}].
+## While it is not empty the turn is between begin_end_turn() and finish_end_turn().
+var pending_defenses: Array[Dictionary] = []
+var ending_turn: bool = false   # between begin_end_turn() and finish_end_turn() (survives save/load)
 
 
 # ------------------------------------------------------------------ setup
@@ -485,8 +489,12 @@ func move_army(army_id: int, target: int) -> Dictionary:
 ## Returns {type: "battle", won, province, attacker, defender, attacker_lost, defender_lost}.
 func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 	var a := army_by_id(army_id)
-	if not can_move(a, target):
+	if a.is_empty():
 		return {}
+	var queued := int(a.get("queued_attack", -1)) == target and map.are_neighbors(a["province"], target)
+	if not can_move(a, target) and not queued:
+		return {}
+	a.erase("queued_attack")
 	var f: int = a["faction"]
 	var def_units := defenders(target, f)
 	var def_faction := owner[target]
@@ -497,9 +505,18 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			"defender": def_faction, "attacker_lost": AutoBattle.count(a["units"]) - AutoBattle.count(r["attacker_left"]),
 			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
 	if r["attacker_won"]:
+		var escaped: Dictionary = r.get("defender_left", {}) if r.get("defender_escape", false) else {}
 		for other in armies_in(target):
 			if other["faction"] != f:
 				armies.erase(other)
+		if not escaped.is_empty() and def_faction >= 0:
+			# a defender who retreated from the battle: the survivors flee to a neighbouring friendly province
+			for q in map.neighbors[target]:
+				if is_friendly(def_faction, q):
+					var fled := _add_army(def_faction, q, escaped)
+					fled["mp"] = 0
+					result["escaped_to"] = q
+					break
 		garrison[target] = 0
 		a["units"] = r["attacker_left"]
 		if AutoBattle.count(a["units"]) == 0:
@@ -516,15 +533,18 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			if owner[target] == -1:
 				garrison[target] = int(round(AutoBattle.power(r["defender_left"]) / GameData.unit_power("knight")))
 		else:
-			(others[0] as Dictionary)["units"] = r["defender_left"]
+			(others[0] as Dictionary)["units"] = r["defender_left"]   # the survivors gather in one army
+			for i in range(1, others.size()):
+				armies.erase(others[i])
 	_update_alive()
 	return result
 
 
-## Puts the army into `target`, merging it with the faction's army already there. Returns the army that is there.
+## Puts the army into `target` (an AI army merges with its faction's army there). Returns the army that is there.
 func _enter(a: Dictionary, target: int) -> Dictionary:
 	var there := army_of(a["faction"], target)
-	if not there.is_empty() and there["id"] != a["id"]:
+	# AI armies merge on arrival; the player's stay separate (they split and merge them by hand)
+	if a["faction"] != 0 and not there.is_empty() and there["id"] != a["id"]:
 		for k: String in a["units"]:
 			there["units"][k] = int(there["units"].get(k, 0)) + int(a["units"][k])
 		there["mp"] = mini(int(there["mp"]), int(a["mp"]))
@@ -551,12 +571,53 @@ func _update_alive() -> void:
 
 # ------------------------------------------------------------------ turns
 
-## Ends the player's turn: AI factions act, then everyone collects income. Returns events for the UI.
+## Ends the turn in one go (AI, tests): AI attacks on the player are auto-resolved.
 func end_turn() -> Array[Dictionary]:
+	var events := begin_end_turn()
+	while not pending_defenses.is_empty():
+		var d: Dictionary = pending_defenses.pop_front()
+		var r := attack(d["army"], d["province"])
+		if not r.is_empty():
+			events.append(r)
+	events.append_array(finish_end_turn())
+	return events
+
+
+## First half of the turn end: the AI factions act. Their attacks on the player's provinces or armies are
+## not resolved but queued in `pending_defenses` for the player (fight it or auto-resolve, then finish_end_turn).
+func begin_end_turn() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	ending_turn = true
 	for fac in factions:
 		if not fac["player"] and fac["alive"] and winner == -1:
 			events.append_array(CampaignAI.play(self, fac["id"]))
+	return events
+
+
+## Does a battle in p involve the player (their province or an army of theirs there)?
+func involves_player(p: int) -> bool:
+	return owner[p] == 0 or armies_in(p).any(func(a: Dictionary) -> bool: return a["faction"] == 0)
+
+
+func queue_defense(army_id: int, p: int) -> void:
+	pending_defenses.append({"army": army_id, "province": p})
+	var a := army_by_id(army_id)
+	a["mp"] = 0   # the attack is its move this turn
+	a["path"] = []
+	a["queued_attack"] = p
+
+
+## Is a queued attack still possible (the attacker alive and next to the province)?
+func defense_valid(d: Dictionary) -> bool:
+	var a := army_by_id(d["army"])
+	return not a.is_empty() and map.are_neighbors(a["province"], d["province"]) and not is_friendly(a["faction"], d["province"])
+
+
+## Second half: income, upkeep, new turn, the player's standing orders, victory.
+func finish_end_turn() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	ending_turn = false
+	pending_defenses.clear()
 	for fac in factions:
 		if not fac["alive"]:
 			continue
@@ -583,6 +644,44 @@ func end_turn() -> Array[Dictionary]:
 	elif not factions[0]["alive"]:
 		events.append({"type": "defeat"})
 	return events
+
+
+# ------------------------------------------------------------------ splitting and merging
+
+## Moves `units` ({kind: n}) out of an army into a new army in the same province. Returns the new army's id
+## (or -1 when nothing would be left behind or nothing moves).
+func split_army(army_id: int, units: Dictionary) -> int:
+	var a := army_by_id(army_id)
+	if a.is_empty():
+		return -1
+	var moved := {}
+	for k: String in units:
+		var n := clampi(int(units[k]), 0, int(a["units"].get(k, 0)))
+		if n > 0:
+			moved[k] = n
+	var total_moved := AutoBattle.count(moved)
+	if total_moved == 0 or total_moved >= AutoBattle.count(a["units"]):
+		return -1
+	for k: String in moved:
+		a["units"][k] = int(a["units"][k]) - int(moved[k])
+		if int(a["units"][k]) == 0:
+			a["units"].erase(k)
+	var b := _add_army(a["faction"], a["province"], moved)
+	b["mp"] = a["mp"]
+	return b["id"]
+
+
+## Joins army b into army a (same faction and province). The joined army keeps the lower movement points.
+func merge_armies(a_id: int, b_id: int) -> bool:
+	var a := army_by_id(a_id)
+	var b := army_by_id(b_id)
+	if a.is_empty() or b.is_empty() or a_id == b_id or a["faction"] != b["faction"] or a["province"] != b["province"]:
+		return false
+	for k: String in b["units"]:
+		a["units"][k] = int(a["units"].get(k, 0)) + int(b["units"][k])
+	a["mp"] = mini(int(a["mp"]), int(b["mp"]))
+	armies.erase(b)
+	return true
 
 
 ## No food: every army of the faction loses a tenth of its soldiers.
@@ -619,7 +718,8 @@ func visible_to(f: int) -> PackedByteArray:
 func to_dict() -> Dictionary:
 	return {"version": 2, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
-			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner}
+			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
+			"pending_defenses": pending_defenses, "ending_turn": ending_turn}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -651,4 +751,7 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.next_army_id = int(d["next_army_id"])
 	c.rng.state = int(d["rng_state"])
 	c.winner = int(d.get("winner", -1))
+	c.ending_turn = bool(d.get("ending_turn", false))
+	for pd: Dictionary in d.get("pending_defenses", []):
+		c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
 	return c

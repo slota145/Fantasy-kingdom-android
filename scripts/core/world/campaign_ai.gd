@@ -22,9 +22,10 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 				break
 			var target := _choose_target(c, army, aggression, needed_edge)
 			if target >= 0:
-				var r := c.attack(army["id"], target)
-				if r.get("defender", -2) == 0:
-					events.append(r)   # the player wants to hear about attacks on them
+				if c.involves_player(target):
+					c.queue_defense(army["id"], target)   # the player decides how to defend
+				else:
+					c.attack(army["id"], target)
 				break
 			var next := _step_to_frontier(c, army)
 			if next < 0 or not c.can_move(army, next):
