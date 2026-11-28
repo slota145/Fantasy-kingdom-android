@@ -43,7 +43,7 @@ materials:
 
 channels:           # defaults = the battle stance (attack keys fall back to them)
   axe_pitch: -0.1    # the axe's lean from upright towards the front (world-aligned, see bones.axe); + forward/down
-  axe_roll: -1.2    # turn of the bit about the haft: 0 faces the front (the chop), -1.57 out to the right side
+  axe_roll: -2.3    # turn of the bit about the haft: 0 faces the front (the chop), -1.57 out to the right side
   axe_splay: 0.3   # its lean out of the body, to the right side
   lean: 0.12
   head_pitch: -0.15
@@ -168,3 +168,27 @@ animations:
       hand_R: "[0.42, 0.2 + 0.02*sin(p - 0.6), 0.26]"
       axe_pitch: "-0.1 + 0.03*sin(p - 0.9)"
       coat: "0.12*sin(p - 1.0)"
+  attack:           # a two-handed overhead chop: raise, hold high, chop down, follow through, recover; `hit` on impact
+    loop: false
+    keys:
+      - {ms: 80, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], axe_pitch: -0.8, axe_roll: -1.0, twist: -0.15, head_pitch: -0.22}}
+      - {ms: 180, set: {hand_R: [0.14, 0.95, -0.08], hand_L: [0.04, 0.9, -0.04], axe_pitch: -2.3, axe_roll: 0, axe_splay: 0.1, twist: -0.2,
+                        lean: -0.1, bob: 0.02, squash: 1.04, head_pitch: -0.3, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.08], coat: -0.3}}
+      - {ms: 50, set: {root: [0, 0, 0.05], hand_R: [0.12, 0.62, 0.4], hand_L: [0.02, 0.6, 0.38], axe_pitch: 0.6, axe_roll: 0, axe_splay: 0.1,
+                       twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.09], hand_R: [0.1, 0.16, 0.45], hand_L: [0.0, 0.2, 0.42], axe_pitch: 1.85, axe_roll: 0, axe_splay: 0.1,
+                                   twist: 0.15, lean: 0.38, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6}}
+      - {ms: 120, set: {root: [0, 0, 0.09], hand_R: [0.12, 0.12, 0.43], hand_L: [0.02, 0.16, 0.4], axe_pitch: 1.95, axe_roll: 0, axe_splay: 0.1,
+                        twist: 0.18, lean: 0.4, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.05], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], axe_pitch: 0.8, axe_roll: -1.2, axe_splay: 0.2,
+                        twist: 0.08, lean: 0.25, bob: -0.03, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.06]}}
+      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], axe_pitch: 0.0, axe_roll: -2.0, coat: -0.1}}
+
+timing: {attack: {hit: 310ms, total: 770ms}}
+
+review:
+  keep:
+    green_skin: {materials: [skin], min_px: 200}
+    tusks: {parts: [tusk_L, tusk_R], min_px: 2}
+    iron_pauldron: {parts: [pauldron], min_px: 10}
+    big_axe: {parts: [axe_head, axe_haft], min_px: 30}

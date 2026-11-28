@@ -43,17 +43,21 @@ materials:
   burst: {ramp: magic, emissive: true, band: 3, glow: {color: "#b4f890", mix: 0.6, radius: 1}}
 
 channels:
-  staff_pitch: 0    # extra lean of the staff at the wrist
+  staff_pitch: 0    # lean of the staff (radians about the body's x; + tips the top forward)
+  staff_splay: 0.35 # sideways lean of the staff (radians; + tips the top away from the body)
   burst: 0          # 0: no spell; > 0: the size of the green flash around the orb
   ring: 0           # 0: no ring; > 0: the ring of green light spreading from the orb (its radius)
 
 bones:
   torso_rot: {pos: "[0, 0.76 + bob, 0]"}       # an old orc: knees bent, the body low
+  # the staff keeps its own orientation (upright, leaning by staff_pitch forward and staff_splay sideways) instead
+  # of turning with the forearm: raised for the cast it stays a staff held up, not a spear pointed forward
+  staff: {inherit_rot: false, rot: "[staff_pitch, 0, staff_splay]"}
 
 use:
   - {kit: head, as: head, at: head, with: {width: 1.08, jaw: 0.8, chin: 0.3, nose: 0, ears: 2}}
   - {kit: cape, as: cape, at: pelvis, with: {length: 0.72, width: 0.5, flare: 0.3, drape: 0.14, thick: 0.06, collar: true, clasp: true}}
-  - {kit: staff, as: staff, at: wrist_R, with: {length: 1.15, butt: 0.72, thick: 0.07, orb: 0.09, pitch: staff_pitch, splay: 0.1, cheat: 0}}
+  - {kit: staff, as: staff, at: wrist_R, with: {length: 1.15, butt: 0.72, thick: 0.07, orb: 0.1, pitch: staff_pitch, splay: 0.1, cheat: 0}}
 
 parts:
   coat:             # the robe's skirt, down to the knees
@@ -136,8 +140,8 @@ animations:
       bob: "0.025*sin(p)"
       squash: "1 + 0.015*sin(p)"
       hand_L: "[0.30, 0.12 + 0.02*sin(p - 0.6), 0.12]"
-      hand_R: "[0.30, 0.12 + 0.02*sin(p - 0.6), 0.16]"
-      staff_pitch: "-0.2 + 0.03*sin(p - 0.9)"
+      hand_R: "[0.36, 0.12 + 0.02*sin(p - 0.6), 0.14]"
+      staff_pitch: "-0.12 + 0.03*sin(p - 0.9)"
       coat: "0.1*sin(p - 1.0)"
   attack:           # cast: gather, raise the staff high, `cast` = the green flash bursts from the totem, then lower it
     loop: false
