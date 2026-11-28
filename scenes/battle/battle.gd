@@ -33,6 +33,11 @@ var _drag_squad: int = -1
 var _drag_offset := Vector2.ZERO
 var _goto_armed: bool = false
 var _pending_orders: Array[Dictionary] = []
+## Commanders: the enemy's always; the player's own while "Auto" is on (created on the worker when needed).
+var _enemy_ai: BattleAI
+var _player_ai: BattleAI
+var _auto0: bool = false
+var _auto_button: Button
 var _overlay: Node2D
 var _bottom: HBoxContainer
 var _deploy_bar: HBoxContainer
@@ -147,6 +152,10 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		zones = [Rect2(w * 0.5 - gap * 0.5 - w * 0.2, h * 0.06, w * 0.2, h * 0.88), Rect2(w * 0.5 + gap * 0.5, h * 0.06, w * 0.2, h * 0.88)]
 	sim.spawn_layout(0, comp0, zones[0])
 	sim.spawn_layout(1, comp1, zones[1])
+	# the benchmark keeps the simple charge (comparable numbers); campaign battles follow the game's difficulty
+	_enemy_ai = BattleAI.new(sim, 1, 0 if benchmark else int(setup.get("ai_level", 1)), bool(setup.get("ai_defends", false)))
+	_player_ai = null
+	_set_auto(false)
 	deploying = not benchmark
 	_sel_squad = -1
 	_drag_squad = -1
@@ -222,6 +231,8 @@ func _start_campaign_battle() -> void:
 		"mana1": float(c.factions[enemy_f]["res"]["mana"]) if enemy_f >= 0 else 0.0,
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
+		"ai_level": int(c.config.get("difficulty", 1)),
+		"ai_defends": not defends,
 	})
 
 
@@ -311,24 +322,18 @@ func _work() -> void:
 		sim.cast(c["spell"], c["pos"], c["team"])
 	for o in orders:
 		sim.order_squad(o["squad"], o["order"], o["point"])
-	if sim.ticks % 120 == 60:
-		_enemy_cast()
+	_enemy_ai.think()
+	if _auto0:
+		if _player_ai == null:
+			_player_ai = BattleAI.new(sim, 0, 2)
+		_player_ai.think()
+	else:
+		_player_ai = null
 	sim.step()
 	data.build(sim)
 	_fx_out = sim.fx_events
 	sim.fx_events = []
 	_work_ms = (Time.get_ticks_usec() - t0) / 1000.0
-
-
-## The enemy casts a fireball on a random player unit when it has the mana (simple AI for the prototype).
-func _enemy_cast() -> void:
-	if sim.mana[1] < BattleSim.SPELLS[&"fireball"]["cost"] or sim.alive_count[0] == 0:
-		return
-	for tries in 8:
-		var i := sim.rng.randi_range(0, sim.count - 1)
-		if sim.alive[i] == 1 and sim.team[i] == 0:
-			sim.cast(&"fireball", Vector2(sim.px[i], sim.py[i]), 1)
-			return
 
 
 func _queue_cast(spell: StringName, world_pos: Vector2) -> void:
@@ -499,7 +504,17 @@ func _merge_selected() -> void:
 	_update_squad_bar()
 
 
+## "Auto": the player's squads are led by the same commander as the enemy's (the player can still cast).
+## Any order given by hand takes the command back.
+func _set_auto(on: bool) -> void:
+	_auto0 = on   # the worker creates / drops the player's commander (it owns _player_ai)
+	if _auto_button != null:
+		_auto_button.text = tr("BATTLE_AUTO_ON" if on else "BATTLE_AUTO_OFF")
+		_auto_button.button_pressed = on
+
+
 func _queue_order(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
+	_set_auto(false)
 	_mutex.lock()
 	_pending_orders.append({"squad": id, "order": order, "point": point})
 	_mutex.unlock()
@@ -537,7 +552,7 @@ func _update_squad_bar() -> void:
 		_squad_bar.add_child(_button("SQUAD_SPLIT", _split_selected))
 		_squad_bar.add_child(_button("SQUAD_MERGE", _merge_selected))
 	else:
-		var hold := sim.sq_order[_sel_squad] == BattleSim.ORDER_HOLD
+		var hold := sim.sq_order[_sel_squad] != BattleSim.ORDER_ADVANCE
 		var adv := _button("ORDER_ADVANCE", func() -> void:
 			_queue_order(_sel_squad, BattleSim.ORDER_ADVANCE)
 			_goto_armed = false
@@ -663,6 +678,12 @@ func _build_hud() -> void:
 		b.custom_minimum_size = Vector2(180, 72)
 		_spell_buttons[spell] = b
 		bottom.add_child(b)
+	_auto_button = _button("", func() -> void: _set_auto(not _auto0))
+	_auto_button.toggle_mode = true
+	_auto_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_auto_button.custom_minimum_size = Vector2(170, 72)
+	bottom.add_child(_auto_button)
+	_set_auto(_auto0)
 	_speed_button = _button("", _cycle_speed)
 	_speed_button.custom_minimum_size = Vector2(150, 72)
 	bottom.add_child(_speed_button)

@@ -55,6 +55,39 @@ Decyzje projektowe:
 - **Pociski**: strzały i topory 24×12 px lecące łukiem z cieniem na ziemi, pył przy pudle, iskra przy trafieniu,
   promień leczenia (złoty kapłana, zielony szamana); efektów najwyżej 160 naraz.
 
+## AI bitewna (build 13)
+
+`scripts/core/battle/battle_ai.gd` — dowódca jednej drużyny: co 10 ticków (0,5 s) wydaje rozkazy oddziałom,
+co 1–2 s rzuca czary. Działa w wątku roboczym przed `sim.step()` (deterministyczna jak symulacja).
+Poziom = trudność kampanii (bitwa testowa: normalny); benchmark zostaje przy prostej szarży (porównywalne wyniki).
+Przycisk **Auto** w bitwie oddaje oddziały gracza temu samemu dowódcy (poziom trudny); każdy rozkaz ręczny go wyłącza.
+
+| Poziom | Zachowanie |
+|---|---|
+| łatwy | wszyscy naprzód, kula ognia co 6 s w losowego wroga (dawne zachowanie) |
+| normalny | piechota maszeruje jedną linią (rozkaz `MOVE`) i szarżuje z 330 px; słabsza armia lub obrońca czeka do 20 s; strzelcy podchodzą na zasięg i cofają się przed piechotą; jazda i latający szarżują z linią, po zderzeniu uderzają na strzelców/uzdrowicieli w zasięgu 450 px (latający 800 px); kula ognia / błyskawica tam, gdzie trafi ≥ 4 wrogów |
+| trudny | jak normalny + czary dwa razy częściej + leczenie z nadwyżki many |
+
+Nowy rozkaz w symulacji: `ORDER_MOVE` — marsz na pozycję bez zatrzymywania się do walki (piechota oddaje tylko
+wrogowi, który stoi tuż przy niej), po dojściu jak „Stój”.
+
+**Naprawiony błąd „Stój”:** jednostka trzymająca pozycję, odciągnięta dalej niż 255 px od posterunku, wracała na
+niego, ignorując wroga, który ją bił — teraz zawsze oddaje wrogowi w swoim zasięgu (dotyczyło też gracza).
+
+Pomiary: `tools/battle_ai_duel.gd -- A B bitwy armia` (ta sama armia po obu stronach albo Światło vs orkowie,
+strony zamieniane co bitwę, 40 bitew; `AI_OFF=flank,kite` wyłącza taktyki do porównań):
+
+| Pojedynek | Wynik A |
+|---|---:|
+| normalny vs łatwy (Światło vs orkowie) | 29/40 |
+| normalny vs łatwy (orkowie vs orkowie) | 27/40 |
+| trudny vs łatwy | 27/40 |
+| trudny vs normalny | 19/40 |
+
+Wnioski z pomiarów: w tej symulacji **skupiona szarża jest bardzo silna** (prawo kwadratów Lanchestera) — każda
+taktyka, która dzieli armię albo opóźnia część wojska, przegrywa: odwód trzymany z tyłu (−), jazda wysłana w objazd
+przed starciem (2/40!). Wycięte. Największy zysk: celowane czary i jazda na strzelców po zderzeniu.
+
 ## Optymalizacje zrobione
 
 | Zmiana | Efekt |

@@ -1,8 +1,8 @@
 {
- "build": 12,
+ "build": 13,
  "min_apk": 3,
  "notes": {
-  "pl": "Wydarzenia losowe! 15 wydarzeń na początku tury (żyła złota, nieurodzaj, zaraza, najemnicy, uchodźcy, bunt, poselstwo, spór graniczny, spadająca gwiazda...) z wyborem w okienku. Częstotliwość ustawisz na ekranie nowej gry.",
-  "en": "Random events! 15 events at the start of a turn (gold vein, poor harvest, plague, mercenaries, refugees, unrest, envoy, border dispute, falling star...) with choices in a popup. Set their frequency on the new-game screen."
+  "pl": "Mądrzejsza AI w bitwach! Piechota maszeruje linią, łucznicy trzymają dystans i cofają się przed piechotą, jazda i latający uderzają na łuczników i kapłanów, czary trafiają w największe skupiska. Słabsza armia czeka na ataki. Poziom zależy od trudności kampanii. Nowy przycisk Auto — AI dowodzi też Twoimi oddziałami. Poprawka: oddział na rozkaz Stój zawsze oddaje wrogowi, który go bije.",
+  "en": "Smarter battle AI! Infantry marches in line, archers keep their distance and step back from melee, riders and flyers strike archers and priests, spells hit the biggest crowds. A weaker army waits for the attack. Its level follows the campaign difficulty. New Auto button — the AI can lead your squads too. Fix: a squad on Hold always hits back at an enemy attacking it."
  }
 }

@@ -170,3 +170,74 @@ func test_move_order_walks_to_the_point() -> String:
 		sim.step()
 	var d := sim.squad_center(mine).distance_to(Vector2(400, 500))
 	return "" if d < 20.0 else "the squad should stand at the ordered point (%.1f away)" % d
+
+
+func test_holding_unit_hits_back_far_from_its_post() -> String:
+	# regression: a holding unit used to walk back to its post while an enemy beside it kept hitting it
+	var sim := _sim()
+	var s := sim.add_squad(0, 0, 1, Vector2(300, 350))
+	sim.order_squad(s, BattleSim.ORDER_HOLD, Vector2(300, 350))
+	var u := sim.squad_units(s)[0]
+	sim.px[u] = 700.0   # dragged far away from the post
+	sim.add_unit(0, 1, 715.0, 350.0)
+	var enemy := sim.count - 1
+	sim.hp[u] = 10000.0   # survives to fight back
+	_run(sim, 6.0)
+	return "" if sim.hp[enemy] < sim.k_hp[0] else "the holding unit should fight the enemy next to it"
+
+
+func test_move_order_marches_past_enemies() -> String:
+	var sim := _sim()
+	var s := sim.add_squad(0, 0, 4, Vector2(200, 200))
+	sim.add_squad(1, 0, 4, Vector2(500, 500))   # off to the side of the march
+	sim.order_squad(s, BattleSim.ORDER_MOVE, Vector2(900, 200))
+	_run(sim, 18.0)
+	var c := sim.squad_center(s)
+	return "" if c.distance_to(Vector2(900, 200)) < 60.0 else "the squad should reach its post, at %s" % c
+
+
+func test_ai_archers_step_back_from_melee() -> String:
+	var sim := _sim()
+	var archers := sim.add_squad(1, 1, 10, Vector2(800, 350))
+	sim.add_squad(0, 0, 10, Vector2(730, 350))   # melee right in front of them
+	var ai := BattleAI.new(sim, 1, 1)
+	var before := sim.squad_center(archers).x
+	for i in 40:
+		ai.think()
+		sim.step()
+	return "" if sim.squad_center(archers).x > before + 40.0 else "AI archers should back away from melee"
+
+
+func test_ai_fireball_finds_the_crowd() -> String:
+	var sim := _sim()
+	sim.add_squad(0, 0, 16, Vector2(900, 350))   # a crowd
+	for i in 12:   # and scattered loners
+		sim.add_unit(0, 0, 100.0 + i * 70.0, 60.0)
+	sim.add_squad(1, 0, 4, Vector2(200, 600))
+	sim.mana[1] = 30.0
+	sim.mana_regen = 0.0
+	var ai := BattleAI.new(sim, 1, 1)
+	while sim.ticks < BattleAI.SPELL_EVERY[1]:
+		ai.think()
+		sim.step()
+	if sim.mana[1] >= 30.0:
+		return "the AI should have cast its fireball"
+	var hurt := 0
+	for i in sim.count:
+		if sim.team[i] == 0 and sim.hp[i] < sim.k_hp[0]:
+			hurt += 1
+	return "" if hurt >= 6 else "the fireball should hit the crowd, hurt %d" % hurt
+
+
+func test_ai_weaker_army_waits() -> String:
+	var sim := _sim()
+	var mine := sim.add_squad(1, 0, 8, Vector2(1000, 350))
+	sim.add_squad(0, 0, 30, Vector2(200, 350))
+	var ai := BattleAI.new(sim, 1, 1)
+	if not ai.defensive:
+		return "8 against 30 should defend"
+	var start := sim.squad_center(mine)
+	for i in 100:
+		ai.think()
+		sim.step()
+	return "" if sim.squad_center(mine).distance_to(start) < 40.0 else "the weaker army should hold its ground"

@@ -19,6 +19,8 @@ const NO_EXCLUDE := {}
 
 const ORDER_ADVANCE := 0   # seek and fight the enemy
 const ORDER_HOLD := 1      # stand at the home position; fight only what comes close
+const ORDER_MOVE := 2      # march to the home position without stopping to fight, then hold there
+const MOVE_ARRIVED := 24.0 # a marching unit this close to its post fights like a holding one
 const HOLD_ENGAGE := 170.0 # a holding melee unit charges enemies this close
 const BLOCK_SIDESTEP := 1.2  # seconds a unit waits behind a stationary ally before edging sideways
 
@@ -355,10 +357,11 @@ func merge_squads(a: int, b: int) -> bool:
 	return true
 
 
-## Orders: ADVANCE, HOLD (stay where they stand), or HOLD at `point` (walk there in formation).
+## Orders: ADVANCE, HOLD (stay where they stand), HOLD at `point` (walk there in formation, fighting what
+## comes close), or MOVE to `point` (march there in formation without fighting, then hold).
 func order_squad(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
 	sq_order[id] = order
-	if order != ORDER_HOLD:
+	if order == ORDER_ADVANCE:
 		return
 	var units := squad_units(id)
 	if point == Vector2.INF:
@@ -506,10 +509,20 @@ func _update_units() -> void:
 			continue
 		# search only on this unit's turn, or right after its target died; a failed search waits for
 		# the next turn (tg = -2) instead of scanning the whole neighbourhood again every tick
-		var holding := squad[i] >= 0 and sq_order[squad[i]] == ORDER_HOLD
+		var order := sq_order[squad[i]] if squad[i] >= 0 else ORDER_ADVANCE
+		var holding := order != ORDER_ADVANCE
 		var j := tg[i]
 		var lost := j >= 0 and alive[j] == 0
-		if (i % RETARGET_EVERY) == phase or lost or j == -1:
+		var dxh := home_x[i] - x[i]
+		var dyh := home_y[i] - y[i]
+		if order == ORDER_MOVE and dxh * dxh + dyh * dyh > MOVE_ARRIVED * MOVE_ARRIVED:
+			# marching: no stopping for enemies on the way, but a melee unit hits back at one in its face
+			if j >= 0 and (lost or k_proj[k] == 1 or Vector2(x[j] - x[i], y[j] - y[i]).length() > k_range[k] + k_radius[k] * 2.0 + 24.0):
+				j = -2
+			if (i % RETARGET_EVERY) == phase and k_proj[k] == 0:
+				j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), k_range[k] + k_radius[k] * 2.0 + 24.0, NO_EXCLUDE)
+			tg[i] = j if j >= 0 else -2
+		elif (i % RETARGET_EVERY) == phase or lost or j == -1:
 			# a holding squad only reacts to enemies near its post (ranged ones: within their range)
 			var reach_search := CELL * SEARCH_RINGS
 			if holding:
@@ -517,8 +530,9 @@ func _update_units() -> void:
 			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), reach_search, NO_EXCLUDE)
 			tg[i] = j if j >= 0 else -2
 		if holding and j >= 0 and k_proj[k] == 0 \
-				and Vector2(x[j] - home_x[i], y[j] - home_y[i]).length() > HOLD_ENGAGE * 1.5:
-			j = -2   # do not chase a fleeing enemy away from the post
+				and Vector2(x[j] - home_x[i], y[j] - home_y[i]).length() > HOLD_ENGAGE * 1.5 \
+				and Vector2(x[j] - x[i], y[j] - y[i]).length() > k_range[k] + k_radius[k] + k_radius[kind[j]] + 24.0:
+			j = -2   # do not chase a fleeing enemy away from the post (but always hit back at one in reach)
 			tg[i] = j
 		var goal: Vector2
 		var dist := 0.0
