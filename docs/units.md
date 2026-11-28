@@ -13,9 +13,9 @@ Każda rasa ma 7 jednostek.
 |---|---:|---:|---:|---:|---|---|---|
 | Chłopi z widłami | 45 | 6 | 6 | 42 | — | 3 gold, 1 food | — |
 | Łucznicy | 60 | 9 | 260 | 40 | dystans | 7 gold, 2 wood | koszary |
-| Rycerze | 100 | 14 | 6 | 42 | — | 8 gold, 2 food | koszary |
+| Rycerze | 105 | 14 | 6 | 42 | — | 8 gold, 2 food | koszary |
 | Kawaleria | 170 | 18 | 10 | 78 | szarża ×2.5 | 22 gold, 4 food | stajnie |
-| Kapłani | 55 | 0 | 170 | 38 | leczy 14 | 15 gold, 2 mana | świątynia |
+| Kapłani | 55 | 0 | 170 | 38 | leczy 15 | 15 gold, 2 mana | świątynia |
 | Jeźdźcy gryfów | 210 | 22 | 10 | 86 | szarża ×1.8, lata | 35 gold, 4 food, 2 mana | stajnie, poziom 2 |
 | Anioły | 300 | 32 | 10 | 70 | lata | 60 gold, 10 mana | świątynia, poziom 3 |
 
@@ -26,7 +26,7 @@ Armia startowa: Chłopi z widłami 20, Łucznicy 10, Rycerze 10
 | jednostka | hp | obrażenia | zasięg | prędkość | zdolności | koszt | wymaga |
 |---|---:|---:|---:|---:|---|---|---|
 | Gobliny | 35 | 5 | 6 | 50 | — | 2 gold, 1 food | — |
-| Orkowie wojownicy | 125 | 15 | 6 | 40 | — | 9 gold, 2 food | koszary |
+| Orkowie wojownicy | 115 | 15 | 6 | 40 | — | 9 gold, 2 food | koszary |
 | Miotacze toporów | 70 | 11 | 190 | 40 | dystans | 8 gold, 2 wood | koszary |
 | Szamani | 60 | 0 | 160 | 38 | leczy 12 | 14 gold, 2 mana | świątynia |
 | Wilczy jeźdźcy | 160 | 17 | 10 | 85 | szarża ×2.2 | 20 gold, 5 food | stajnie |
@@ -53,9 +53,20 @@ nekromantę, najwyżej ¼ poległych). Pociski liszy wybuchają.
 
 Armia startowa: Szkielety 24, Szkielety łucznicy 10, Zombie 10
 
-Balans (`tools/battle_ai_duel.gd -- 1 1 30 undead:light`, armie ~1200 złota): nieumarli vs Światło 18/30,
-vs orkowie 10/30; orkowie vs Światło 16/20 (Światło najsłabsze — do wyrównania). Lisz był za silny (20/20):
-wybuch 40 px / 60% → 30 px / 30%, obrażenia 18 → 14, co 2,5 s.
+Lisz był za silny (20/20): wybuch 40 px / 60% → 30 px / 30%, obrażenia 18 → 14, co 2,5 s.
+
+## Balans ras (TYMCZASOWY)
+
+Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy AI, armie ~1200 złota,
+40 bitew, strony zamieniane; liczymy wygrane pierwszej rasy: `grep -c winner=0`). Cel: każda para ~50%.
+
+| build | Światło–orkowie | Światło–nieumarli | nieumarli–orkowie | zmiany |
+|---|---:|---:|---:|---|
+| 17 | 4/20 | 12/30 | 10/30 | — |
+| 18 | 20/40 | 24/40 | 20/40 | rycerz hp 100 → 105, kapłan leczy 14 → 15, ork wojownik hp 125 → 115 |
+
+**To balans tymczasowy** (decyzja właściciela): ulepszenia jednostek i unikalne cechy (perki) ras wszystko
+przetasują — wtedy liczymy od nowa tym samym narzędziem.
 
 ## Jak dodać jednostkę
 
