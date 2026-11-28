@@ -7,7 +7,7 @@ name: orc_warrior_battle
 extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0.12, 0.88, 0.1]}  # headroom for the axe raised over the head
+camera: {center: [0.12, 0.76, 0.1]}  # headroom for the axe raised over the head
 shadow: {rx: 13, ry: 4.5, alpha: 120}
 
 brief:
@@ -64,7 +64,7 @@ ik:
 
 use:
   - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 1.6}}
-  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.1, reach: 0.4, head: 0.55, roll: axe_roll, cheat: 0}}
+  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.02, reach: 0.4, head: 0.55, roll: axe_roll, cheat: 0}}
 
 parts:
   torso:            # a barrel chest and big trapezius over a thick waist; a crossed harness painted on it
@@ -172,14 +172,14 @@ animations:
     loop: false
     keys:
       - {ms: 80, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], axe_pitch: -0.8, axe_roll: -1.0, twist: -0.15, head_pitch: -0.22}}
-      - {ms: 180, set: {hand_R: [0.14, 0.95, -0.08], hand_L: [0.04, 0.9, -0.04], axe_pitch: -2.3, axe_roll: 0, axe_splay: 0.1, twist: -0.2,
+      - {ms: 180, set: {hand_R: [0.14, 0.82, -0.06], hand_L: [0.04, 0.78, -0.02], axe_pitch: -2.1, axe_roll: 0, axe_splay: 0.1, twist: -0.2,
                         lean: -0.1, bob: 0.02, squash: 1.04, head_pitch: -0.3, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.08], coat: -0.3}}
       - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.12, 0.66, 0.36], hand_L: [0.02, 0.64, 0.34], axe_pitch: 0.4, axe_roll: 0, axe_splay: 0.1,
                        twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3}}
-      - {ms: 90, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.12, 0.42], hand_L: [0.0, 0.16, 0.4], axe_pitch: 1.95, axe_roll: 0, axe_splay: 0.1,
-                                   twist: 0.15, lean: 0.38, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6}}
-      - {ms: 120, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.08, 0.4], hand_L: [0.02, 0.12, 0.38], axe_pitch: 2.0, axe_roll: 0, axe_splay: 0.1,
-                        twist: 0.18, lean: 0.4, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.1, 0.3], hand_L: [0.0, 0.14, 0.28], axe_pitch: 2.45, axe_roll: 0, axe_splay: 0.1,
+                                   twist: 0.15, lean: 0.3, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6}}
+      - {ms: 120, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.06, 0.28], hand_L: [0.02, 0.1, 0.26], axe_pitch: 2.5, axe_roll: 0, axe_splay: 0.1,
+                        twist: 0.18, lean: 0.32, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3}}
       - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], axe_pitch: 0.8, axe_roll: -1.2, axe_splay: 0.2,
                         twist: 0.08, lean: 0.25, bob: -0.03, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.06]}}
       - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], axe_pitch: 0.0, axe_roll: -2.0, coat: -0.1}}

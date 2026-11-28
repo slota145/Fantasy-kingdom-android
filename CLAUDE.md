@@ -14,6 +14,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/android-build.md` | przy eksporcie/budowaniu APK |
 | `docs/game-design.md` | przy decyzjach o mechanice — punkty **[DO USTALENIA]** decyduje właściciel, nie agent |
 | `docs/updates.md` | przy wydawaniu wersji i zmianach w `project.godot`/autoloadach (aktualizacje bez nowego APK) |
+| `docs/units.md` | przy dodawaniu/zmianie jednostek i ras (tabela składów, jak dodać jednostkę) |
 | `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), wyniki wydajności |
 
 ## Struktura repo
