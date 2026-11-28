@@ -10,6 +10,7 @@ const ARMIES := {
 	"orcs": {"goblin": 40, "orc_warrior": 40, "axe_thrower": 30, "wolf_rider": 12, "shaman": 6, "wyvern_rider": 6},
 	"elves": {"dryad": 40, "elf_archer": 30, "blade_dancer": 30, "stag_rider": 12, "druid": 6, "ent": 4},
 	"demons": {"imp": 40, "fire_hurler": 28, "horned_warrior": 38, "hellhound": 12, "succubus": 6, "gargoyle": 5},
+	"dwarves": {"miner": 36, "rifleman": 22, "ironshield": 28, "ram_rider": 12, "runesmith": 6, "gyrocopter": 5},
 	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
 }   # about 1200 gold each
 

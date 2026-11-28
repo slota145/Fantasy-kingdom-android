@@ -81,6 +81,18 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 - **Ustalone (właściciel):** ulepsza się po **ulepszeniu budynku**, **jeden poziom**, **istniejące oddziały też**
   (za różnicę ceny). Zrobione w buildzie 21 — opis w `docs/units.md`.
 
+## Plan (pomysły właściciela, 2026-11-28)
+
+Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
+1. ~~Krasnoludy~~ — zrobione (build 22).
+2. **Wygląd ras na mapie i w mieście:** każda rasa własny zamek i wioska na mapie (12 znaczników), potem własne
+   grafiki budynków w mieście (6 × 9).
+3. **Większe, ozdobione prowincje:** ozdoby zależne od terenu (drzewa, szczyty gór, wydmy, trzciny) jako jeden
+   MultiMesh sortowany po y, rzeki wzdłuż granic (najpierw ozdoba, później może koszt ruchu). Zmierzyć wydajność.
+4. **Żegluga:** stocznia/port w prowincji nadmorskiej, okręty, przeprawy przez morze (dziś są tylko stałe trasy
+   morskie z +1 ruchu). **[DO USTALENIA]** okręty jako jednostki czy „przeprawa z portu”, zasięg, bitwy morskie.
+5. **Unikalne perki ras.**
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
@@ -129,6 +141,7 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 - **Oblężenia** (build 15): mury prowincji stoją na polu bitwy — mur, brama do rozbicia, blanki dla łuczników.
 - **Nieumarli** (build 17): trzecia grywalna rasa — „Nekropolia”, wskrzeszanie, wybuchające pociski (`docs/units.md`).
 - **Elfy leśne** (build 19): czwarta rasa — „Puszcza”, regeneracja w lesie, trucizna (`docs/units.md`).
+- **Krasnoludy** (build 22): szósta rasa — „Twierdza”, runiczna osłona, rusznice, żyrokopter, czołg parowy (+ elita).
 - **Ulepszone jednostki** (build 21): 35 elitarnych wersji z własnymi grafikami, ulepszanie budynków i oddziałów.
 - **Demony** (build 20): piąta rasa — „Otchłań”, podpalanie, ciosy wokół, urok sukkubusa. Wszystkie planowane rasy
   są w grze → kolej na ulepszenia jednostek i perki ras (decyzje właściciela w sekcji ulepszeń).

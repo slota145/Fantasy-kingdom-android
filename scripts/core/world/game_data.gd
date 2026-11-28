@@ -35,7 +35,7 @@ static func unit_power(key: String) -> float:
 	var u := unit(key)
 	if u.is_empty():
 		return 0.0
-	var output := maxf(maxf(float(u["damage"]), float(u.get("heal", 0))), float(u.get("raise_value", u.get("charm_value", 0))))
+	var output := maxf(maxf(float(u["damage"]), float(u.get("heal", 0))), float(u.get("raise_value", u.get("charm_value", u.get("shield_value", 0)))))
 	var p := sqrt(float(u["hp"]) * output / float(u["cooldown"]))
 	if u.get("projectile", false):
 		p *= 1.3 + (0.3 if float(u.get("splash", 0)) > 0.0 else 0.0)

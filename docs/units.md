@@ -3,7 +3,8 @@
 Dane: `data/units.json` (statystyki, koszty, wymagania), `data/races.json` (składy ras, armie startowe).
 Grafiki bitewne: `art/specs/characters/<unit>_battle/` → `assets/spritekiln/<unit>_battle/` (reguły w CLAUDE.md).
 
-Zdolności: **podpalanie** (jak trucizna, ogniem; także w zwarciu), **ciosy wokół** (zwarcie z `splash`),
+Zdolności: **runiczna osłona** (dodatkowy pancerz sojuszników na kilka sekund), **czarny proch** (dym z lufy),
+**podpalanie** (jak trucizna, ogniem; także w zwarciu), **ciosy wokół** (zwarcie z `splash`),
 **urok** (wróg walczy dla ciebie przez kilka sekund), **regeneracja w lesie**, **trucizna** (obrażenia w czasie, przez pancerz), **wskrzeszanie** (nekromanta: trupy → szkielety), **wybuch** (pocisk rani wrogów wokół celu), **leczenie** (leczy najbardziej rannego sojusznika w zasięgu), **szarża** (mnożnik pierwszego ciosu po rozpędzie),
 **latanie** (przelatuje nad piechotą, rysowany na wierzchu, pętla machania skrzydłami), **regeneracja** (hp/s).
 Każda rasa ma 7 jednostek.
@@ -91,6 +92,25 @@ na 6 s — walczy po stronie demonów (różowy odcień), potem wraca; po bitwie
 
 Armia startowa: Chochliki 24, Miotacze ognia 10, Rogaci wojownicy 10
 
+## Krasnoludy (Twierdza, build 22)
+
+Atut rasy: pancerz i proch. Kowal run daje sojusznikom wokół rannego +5 pancerza na 6 s (złota poświata);
+strzelcy z rusznicami i czołg parowy strzelają rzadko, ale mocno (dym z lufy); bomby żyrokoptera i pociski
+czołgu wybuchają. Słabość: ogień demonów pali przez pancerz. Maszyny — oryginalny projekt (nie kopia z innych gier).
+
+| jednostka | hp | obrażenia | pancerz | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| Górnicy | 50 | 6 | 1 | 6 | 38 | — | 3 gold, 1 food | — |
+| Strzelcy z rusznicami | 60 | 24 | 2 | 240 | 36 | czarny proch, dystans | 9 gold, 2 wood | koszary |
+| Żelazne tarcze | 125 | 12 | 6 | 6 | 34 | — | 10 gold, 2 food, 1 stone | koszary |
+| Kowale run | 70 | 0 | 3 | 150 | 36 | osłona +5 pancerza na 6 s | 16 gold, 2 mana | świątynia |
+| Jeźdźcy na baranach | 175 | 17 | 5 | 10 | 74 | szarża ×2.4 | 22 gold, 4 food | stajnie |
+| Żyrokoptery | 200 | 20 | 4 | 70 | 78 | lata, wybuch 40 px, dystans | 36 gold, 8 wood, 4 stone | stajnie, poziom 2 |
+| Czołgi parowe | 650 | 30 | 10 | 230 | 26 | wybuch 45 px, czarny proch, dystans | 70 gold, 20 wood, 30 stone | koszary, poziom 3 |
+
+Armia startowa: Górnicy 20, Strzelcy z rusznicami 8, Żelazne tarcze 10.
+Balans (20 bitew): vs orkowie 14, Światło 14, nieumarli 10, elfy 10, demony 4 → ~52%.
+
 ## Ulepszone jednostki (elita, build 21)
 
 Decyzja właściciela: ulepszenie odblokowuje **ulepszony budynek** (koszary / stajnie / świątynia — `upgrade_cost`
@@ -113,6 +133,7 @@ rasie (wspólny mnożnik dawał 2/20 orkom i 18/20 elfom):
 | nieumarli | ×1,37 | ×1,29 |
 | elfy | ×1,24 | ×1,18 |
 | demony | ×1,4 | ×1,35 |
+| krasnoludy | ×1,365 | ×1,31 |
 
 Uwaga do pomiarów: przy armiach o równym koszcie mała przewaga daje niemal pewną wygraną (prawo kwadratów), więc
 wynik skacze np. z 4/20 do 20/20 przy zmianie zdrowia o 3% — „x/20” mówi głównie, kto ma przewagę.

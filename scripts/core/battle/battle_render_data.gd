@@ -192,6 +192,8 @@ func _build_units(sim: BattleSim) -> void:
 				tint = -3.0
 			elif sim.poison_t[i] > 0.0:
 				tint = -2.0 if sim.on_fire[i] == 1 else -1.0
+			elif sim.shield_t[i] > 0.0:
+				tint = -4.0   # runic shield (gold)
 		b[p + 10] = tint
 		b[p + 11] = alpha
 		b[p + 12] = ox[i] - px[i]

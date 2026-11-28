@@ -1,0 +1,234 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant dwarf miner (Fortress dwarves, the cheapest unit). In battle units do not walk: the game hops the
+# sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: an iron-banded miner's helmet with a brass lantern instead of the candle, a leather jerkin over the tunic and a heavier double-headed steel pick.
+# Short and stocky (about 0.8x a human): a lower torso, short IK legs and a pelvis bone scaled wide (x, z) and
+# short (y), so the shoulders and hips widen together; the head keeps a big absolute scale.
+name: miner_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.04, 0.82, 0.05]}
+shadow: {rx: 11, ry: 4, alpha: 120}
+snap: [root, torso_rot]         # the idle bob in whole pixels (QA saw the inside boil without it)
+
+brief:
+  summary: a stocky dwarf miner - a round brown leather cap with a brass band and a lit candle on the front, a big braided ginger beard with brass rings, a sleeveless forest-green tunic over thick bare arms, a leather belt with a brass buckle, brown trousers and boots, an iron pickaxe on a wooden haft
+  head: a broad square-jawed head under a round leather cap; ginger hair showing at the temples and nape, bushy ginger brows over the eyes, a big round nose over a wide moustache and a long beard ending in two braids bound with brass rings; eyes only otherwise
+  must_keep: [big ginger braided beard, leather cap with candle, pickaxe, stocky build]
+  simplify: [no stitching or patches, the candle as a stub with one flame, the pick head as two tapered spikes]
+  decisions: no royal blue anywhere (the game recolours it); steel and iron ramps are neutral-warm grey with violet darks; the big nose is a deliberate exception to the minimal face (the dwarves' racial signature asked by the race brief), a single 2-3 px knob in its own part; the tunic is the race's forest green so the cheapest unit reads apart from the iron-armoured ones; the pick bone is world-aligned (hangs from the fist, keeps its own pitch) so the overhead swing stays in the body's plane
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
+  beard:  ["#3a1430", "#7a2c22", "#b84e1e", "#e2782a", "#f6a650", "#ffd890"]
+  forest: ["#28163a", "#1e4038", "#236640", "#33904a", "#5cb85a", "#a2e08a"]
+  pants:  ["#241428", "#3a2234", "#5a3a42", "#7a564c", "#9c7660"]
+  cap:    ["#24122a", "#4a2626", "#703c2c", "#98583a", "#c07e52", "#e0a874"]
+  iron:   ["#1e1426", "#362a36", "#524648", "#726664", "#9a8e88", "#c8beb4"]
+  wax:    ["#3a2036", "#8a6a5a", "#d8c4a0", "#f4e8c8", "#fffaf0"]
+  flame:  ["#ff8a2a", "#ffc23a", "#fff0a0"]
+
+materials:
+  skin: {ramp: skin, gamma: 0.75, finish: soft}
+  hair: {ramp: beard, finish: matte}
+  cloth: {ramp: forest, finish: matte}
+  pants: {ramp: pants, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  cap: {ramp: cap, finish: soft}
+  brass: {ramp: gold, finish: metal}
+  iron: {ramp: iron, finish: metal, edge_highlight: true}
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  wax: {ramp: wax, finish: soft}
+  flame: {ramp: flame, emissive: true, band: 1, outline: false, glow: {color: "#ffb030", mix: 0.4, radius: 1}}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  plume: {ramp: cap, finish: matte}     # the helmet kit's (no crest here)
+  slit: {ramp: iron, bands: [0, 0], outline: false}
+
+channels:           # defaults = the battle stance (attack keys fall back to them)
+  pick_pitch: -0.15  # the pick's lean from upright towards the front (world-aligned, see bones.pick); + forward/down
+  pick_splay: 0.25   # its lean out of the body, to the right side
+  lean: 0.08
+  head_pitch: -0.25
+  hand_L: [0.42, 0.1, 0.08]
+  hand_R: [0.42, 0.16, 0.2]
+  foot_L: [0.16, 0, 0.03]
+  foot_R: [0.16, 0, -0.02]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.5 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[1.32/sqrt(squash), 0.82*squash, 1.22/sqrt(squash)]"}
+  headbase:  {parent: pelvis, pos: [0, 0.66, 0.04], inherit_rot: false, inherit_scale: false, rot: "[lean*0.5, twist, roll]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.3}
+  pick:      {parent: root, at: wrist_R, rot: "[pick_pitch, twist*0.5, pick_splay]"}
+
+ik:
+  arm_L: {lengths: [0.25, 0.23]}
+  leg_L: {lengths: [0.22, 0.21]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 0.9, chin: 0.2, nose: 0, ears: 0}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.2, part: 0.0, locks: 0.6, length: 0.5, volume: 1}}
+  - {kit: helmet, as: cap, at: head, with: {size: 0.92, radius: 0.215, low: 0.16, brow: 0.31, opening: 0.36, visor: false, nasal: false, crest: 0, trim: true},
+     materials: {steel: cap, gold: brass}}
+
+parts:
+  torso:            # a barrel chest and a round belly
+    material: cloth
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.02], r: [0.2, 0.15, 0.17]}
+      - ellipsoid: {c: [0, 0.25, 0.03], r: [0.2, 0.17, 0.17]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.26, 0.16, 0.16]}
+  coat:             # the tunic's skirt
+    material: cloth
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.2, -0.02], r: [0.21, 0.24]}
+    cut:
+      - cone: {a: [0, -0.08, 0.2], b: [0, -0.34, 0.27], r: [0.05, 0.12]}
+  belt:
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.07, 0.02], b: [0, 0.15, 0.02], r: 0.215}
+  buckle:
+    material: brass
+    prims:
+      - extrude: {c: [0, 0.11, 0.235], depth: 0.04, profile: {rect: [0.05, 0.05], chamfer: 0.015}}
+  neck: {when: "0"}
+  arm_L:            # thick bare arms
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.1}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.095, 0.075]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.078, 0.065]}
+  bracer_L:         # a leather wrist wrap
+    material: leather
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.55}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.075, 0.07]}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.068}
+  leg_L:            # short thick legs
+    material: pants
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.11, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.075]}
+  boot_L:
+    material: leather
+    prims:
+      - cone: {a: [0, 0.10, 0], b: [0, -0.02, 0.0], r: [0.085, 0.08]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.085, 0.05, 0.12]}
+  # --- the face: brows, nose, moustache, beard ---
+  brow_L:           # a bushy brow over the eye
+    material: hair
+    space: head
+    prims:
+      - extrude: {c: [0.068, 0.17, 0.105], rot: [0, 0.6, -0.15], depth: 0.04, profile: {rect: [0.045, 0.022], round: 0.01}}
+  nose:             # the dwarves' big round nose: its own part so no blend swells it further
+    material: skin
+    space: head
+    prims:
+      - sphere: {c: [0, 0.085, 0.14], r: 0.04}
+  moustache:        # a wide moustache under the nose, its ends drooping into the beard
+    material: hair
+    space: head
+    prims:
+      - tube: {pts: [[-0.12, -0.02, 0.08], [-0.05, 0.06, 0.15], [0.05, 0.06, 0.15], [0.12, -0.02, 0.08]], r: 0.03}
+  beard:            # the big beard: a mass from the cheeks down over the chest
+    material: hair
+    space: head
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.06], r: [0.15, 0.07, 0.1]}
+      - cone: {a: [0, -0.01, 0.08], b: [0, -0.2, 0.12], r: [0.13, 0.08]}
+  braid_L:          # one of two braids hanging from the beard, bound with brass rings
+    material: hair
+    space: head
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0.045, -0.17, 0.12], [0.06, -0.27, 0.14], [0.05, -0.37, 0.12]], r: [0.04, 0.028]}
+  braid_ring_L:
+    material: brass
+    space: head
+    prims:
+      - cylinder: {a: [0.055, -0.245, 0.135], b: [0.056, -0.285, 0.137], r: 0.042}
+      - cylinder: {a: [0.05, -0.355, 0.122], b: [0.05, -0.385, 0.12], r: 0.034}
+  cap_peak:         # a short leather peak over the brow: it breaks the round of the cap
+    material: cap
+    space: head
+    prims:
+      - extrude: {c: [0, 0.275, 0.15], rot: [1.75, 0, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[-0.17, -0.04], [0.17, -0.04], [0.13, 0.05], [0, 0.08], [-0.13, 0.05]]}}
+  # --- the candle lamp on the cap's front ---
+  lamp:             # a brass holder plate on the front of the cap
+    material: brass
+    space: head
+    prims:
+      - extrude: {c: [0, 0.3, 0.17], rot: [-0.5, 0, 0], depth: 0.035, profile: {circle: 0.05}}
+  candle:
+    material: wax
+    space: head
+    prims:
+      - cylinder: {a: [0, 0.3, 0.2], b: [0, 0.4, 0.2], r: 0.028}
+  flame:
+    material: flame
+    space: head
+    min_cover: 1
+    prims:
+      - cone: {a: [0, 0.43, 0.2], b: [0, 0.5, 0.2], r: [0.026, 0.008]}
+  # --- the pickaxe ---
+  pick_haft:
+    material: wood
+    space: pick
+    priority: 2
+    prims:
+      - cylinder: {a: [0, -0.1, 0], b: [0, 0.6, 0], r: 0.03}
+  pick_head:        # two tapered iron spikes curving down from a socket at the haft's top
+    material: iron
+    space: pick
+    priority: 2
+    blend: 0.015
+    prims:
+      - cylinder: {a: [0, 0.54, 0], b: [0, 0.64, 0], r: 0.045}
+      - tube: {pts: [[0, 0.59, 0.02], [0, 0.62, 0.15], [0, 0.52, 0.28]], r: [0.045, 0.012]}
+      - tube: {pts: [[0, 0.59, -0.02], [0, 0.62, -0.13], [0, 0.54, -0.23]], r: [0.045, 0.014]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.02*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.25 - 0.04*sin(p - 0.5)"
+      hand_L: "[0.42, 0.1 + 0.015*sin(p - 0.6), 0.08]"
+      hand_R: "[0.42, 0.16 + 0.015*sin(p - 0.6), 0.2]"
+      pick_pitch: "-0.15 + 0.03*sin(p - 0.9)"
+      coat: "0.1*sin(p - 1.0)"
+  attack:           # a two-handed overhead pick swing: raise, hold high, swing down, bite, recover; `hit` on impact
+    loop: false
+    keys:
+      - {ms: 80, set: {hand_R: [0.3, 0.45, 0.16], hand_L: [0.2, 0.4, 0.2], pick_pitch: -0.9, twist: -0.15, head_pitch: -0.15}}
+      - {ms: 180, set: {hand_R: [0.24, 0.72, -0.04], hand_L: [0.12, 0.68, -0.02], pick_pitch: -1.95, pick_splay: 0.4, twist: -0.2,
+                        lean: -0.06, squash: 1.02, head_pitch: -0.2, foot_L: [0.16, 0, 0.1], foot_R: [0.16, 0, -0.07], coat: -0.3}}
+      - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.16, 0.6, 0.32], hand_L: [0.05, 0.58, 0.3], pick_pitch: 0.4, pick_splay: 0.2,
+                       twist: 0.1, lean: 0.2, squash: 0.97, head_pitch: -0.15, foot_L: [0.16, 0, 0.16], foot_R: [0.16, 0, -0.09], coat: 0.3}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.18, 0.32], hand_L: [0.0, 0.22, 0.28], pick_pitch: 1.9, pick_splay: 0.08,
+                                   twist: 0.15, lean: 0.3, bob: -0.05, squash: 0.92, head_pitch: -0.05, foot_L: [0.16, 0, 0.18], foot_R: [0.16, 0, -0.1], coat: 0.6}}
+      - {ms: 120, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.15, 0.3], hand_L: [0.02, 0.19, 0.27], pick_pitch: 1.95, pick_splay: 0.08,
+                        twist: 0.18, lean: 0.32, bob: -0.06, squash: 0.94, head_pitch: -0.05, foot_L: [0.16, 0, 0.18], foot_R: [0.16, 0, -0.1], coat: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.3], hand_L: [0.3, 0.14, 0.18], pick_pitch: 0.7, pick_splay: 0.18,
+                        twist: 0.08, lean: 0.22, bob: -0.03, foot_L: [0.16, 0, 0.1], foot_R: [0.16, 0, -0.05]}}
+      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.42, 0.17, 0.21], pick_pitch: -0.1, coat: -0.1}}
+
+timing: {attack: {hit: 310ms, total: 770ms}}
+
+review:   # only se is rendered (battle variant)
+  keep:
+    braided_beard: {parts: [beard, braid_L, braid_R, moustache], min_px: 30, dirs: [se]}
+    cap_candle: {parts: [cap, lamp, candle, flame], min_px: 25, dirs: [se]}
+    pickaxe: {parts: [pick_haft, pick_head], min_px: 15, dirs: [se]}

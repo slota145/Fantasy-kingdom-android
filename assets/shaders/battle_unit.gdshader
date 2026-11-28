@@ -69,8 +69,10 @@ void fragment() {
 		rgb = mix(rgb, vec3(0.55, 1.0, 0.35), 0.35);   // poisoned
 	} else if (v_data.b > -2.5) {
 		rgb = mix(rgb, vec3(1.0, 0.55, 0.15), 0.4);    // burning
-	} else {
+	} else if (v_data.b > -3.5) {
 		rgb = mix(rgb, vec3(1.0, 0.5, 0.85), 0.4);     // charmed
+	} else {
+		rgb = mix(rgb, vec3(1.0, 0.85, 0.35), 0.3);    // runic shield
 	}
 	vec4 outc = vec4(rgb, t.a);
 	// a thin team-coloured outline around soldiers (props and the gate have no team: COLOR.g < 0 marks them)

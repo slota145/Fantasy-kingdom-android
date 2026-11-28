@@ -1,0 +1,337 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant dwarf ram rider (Fortress, the dwarves' cavalry). A big unit: 96 px frame at the game's camera.scale.
+# The humanoid template is the dwarf rider (seated: its torso hangs from the ram's back bone, short stocky body,
+# a big braided ginger beard); the mountain ram is modelled here (shaggy wool body, neck, head with curled horns,
+# 4 IK legs, a stub tail). Only `se` is rendered (the game flips it) and there is no walk (the game hops it).
+# upgrade idea: the elite ram wears a riveted iron chamfron and brass horn caps, and the rider gets a horned helm with a red plume and a brass-rimmed shield.
+name: ram_rider_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96                        # big unit: physically bigger, same camera.scale (0.04)
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.05, 0.1]}
+shadow: {rx: 25, ry: 9, alpha: 120}
+
+brief:
+  summary: a dwarf ram rider - a big mountain ram with heavy curled tan horns and shaggy cream-grey wool under a red saddle cloth, ridden by a short broad dwarf in warm steel armour with brass trim, a braided ginger beard with brass rings and a one-handed war axe
+  head: "dwarf: a broad square face almost hidden by a warm-steel nasal helm with a brass trim; a big ginger beard from the cheeks to the belly, two braids with brass rings; bushy ginger brows over the eyes; eyes only (minimal face), the helm's nasal stands for the big nose. Ram: a long tapering grey-brown face, a pale muzzle, dark nose, small ears sticking out sideways, amber eyes, and two heavy ridged horns curling back, down and forward round the ears"
+  must_keep: [shaggy cream wool ram, curled horns, ginger braided beard, dwarf in steel and brass, axe]
+  simplify: [no reins or stirrups, wool as lumps on the body and a darker face and legs, the beard braids as two tubes with painted brass rings, the armour as one breastplate with brass bands]
+  decisions: "battle variant renders only `se`; DWARF race: neutral-warm steel and dark iron (no blue in any ramp), brass trim, red cloth, ginger beard, all darkest tones violet-plum, never black; the eye ink is a dark plum (not the template's blue ink); the rider is the humanoid template seated (torso parented to the ram's back), made stocky by a wider torso and thicker, shorter arms and legs, head 1.4x; a nasal helm (no horns: the ram's horns already carry the silhouette); the attack is a head-butt charge: the ram rears back, then drives forward with the head lowered horns first while the dwarf brings the axe down overhead, `hit` on the frame both land"
+
+remove: [animations.walk, use.sword, parts.coat, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet-plum, never black, never blue
+  wsteel:   ["#2a1c30", "#4a3c48", "#6e6262", "#968a82", "#c2b8aa", "#f0eadc"]   # warm steel
+  diron:    ["#22162a", "#36293a", "#4e404c", "#6a5c62", "#8a7c7c", "#aea098"]   # dark iron (boots, axe haft caps)
+  brass:    ["#3a1c18", "#74441c", "#ae7a2a", "#d8aa44", "#f0d47a", "#fff2c4"]
+  beard:    ["#3a1426", "#76301e", "#b4521e", "#de7c2a", "#f4a650", "#ffd08a"]   # ginger
+  redcloth: ["#36102a", "#641a30", "#9a2434", "#c83a3c", "#e86452", "#ff9a7a"]
+  wool:     ["#3a2c44", "#6a5c70", "#9a8e96", "#c6bcb4", "#e6ded0", "#fbf6ea"]   # cream-grey wool
+  rface:    ["#2a1e30", "#463844", "#665656", "#887668", "#a8967e", "#c8b89c"]   # the ram's face and legs
+  horn:     ["#3a2028", "#6a4634", "#9a744e", "#c6a26e", "#e4cc98", "#f8ecc8"]
+  hoof:     ["#1e1428", "#33263a", "#4c3c4e", "#665466"]
+  dink:     ["#24142a", "#3a2236"]
+  amber:    ["#5a2a08", "#cf8a1c", "#fde27a"]
+
+materials:
+  skin: {ramp: skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: redcloth, finish: matte}    # nothing royal blue: the template's cloth becomes the red tunic
+  steel: {ramp: wsteel, finish: metal}
+  iron: {ramp: diron, finish: metal}
+  gold: {ramp: brass, finish: metal}         # the helmet kit's trim
+  plume: {ramp: brass, finish: metal}        # the helmet kit's crest: a low brass ridge over the dome
+  slit: {ramp: wsteel, bands: [0, 0], outline: false}
+  brass: {ramp: brass, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  beard: {ramp: beard, finish: matte}
+  ink: {ramp: dink, emissive: true, band: 0, outline: false}
+  blanket: {ramp: redcloth, finish: matte}
+  wool: {ramp: wool, finish: matte}
+  rface: {ramp: rface, finish: soft}
+  horn: {ramp: horn, finish: soft, crease: true}
+  hoof: {ramp: hoof, finish: matte}
+  ram_eye: {ramp: amber, emissive: true, band: 2, outline: false}
+
+channels:
+  # the ram
+  ram_bob: 0         # body up/down
+  ram_pitch: 0       # body pitch (+: front down)
+  neck_pitch: 0.15   # + lowers the head
+  rhead_pitch: 0.1
+  tail_lift: 0.0
+  rfoot_L: [0.2, 0.0, 0.5]      # front hooves (root space)
+  rhfoot_L: [0.2, 0.0, -0.58]   # hind hooves
+  # the rider
+  hand_R: [0.2, 0.0, 0.3]       # on the ram's wool / the saddle horn
+  hand_L: [0.32, 0.16, 0.08]    # the axe hand
+  foot_L: [0.36, -0.2, 0.12]    # in the ram's space: the short legs round its flanks
+  axe_pitch: 0
+  lean: 0.06
+
+bones:
+  ram:        {parent: root, pos: "[0, 0.86 + ram_bob, 0]", rot: "[ram_pitch, 0, 0]", scale: 1.2}
+  ram_neck:   {parent: ram, pos: [0, 0.12, 0.42], rot: "[neck_pitch, 0, 0]"}
+  ram_head:   {parent: ram_neck, pos: [0, 0.2, 0.26], rot: "[rhead_pitch, 0, 0]", scale: 1.2}
+  ram_tail:   {parent: ram, pos: [0, 0.16, -0.6], rot: "[-tail_lift, 0, 0]"}
+  rshoulder_L: {parent: ram, pos: [0.17, -0.1, 0.36]}
+  rhip_L:     {parent: ram, pos: [0.17, -0.06, -0.42]}
+  rhoofb_L:   {parent: root, at: rhoof_L}
+  rhhoofb_L:  {parent: root, at: rhhoof_L}
+  # the rider sits on the ram's back and moves with it; a short stocky dwarf
+  torso_rot:  {parent: ram, pos: "[0, 0.36 + bob, -0.1]", rot: "[lean, twist, roll]", inherit_scale: false}
+  headbase:   {pos: [0, 0.6, 0.03]}
+  head:       {scale: 1.4}
+  shoulder_L: {pos: [0.31, 0.47, 0.0]}
+  hip_L:      {parent: pelvis, pos: [0.17, -0.02, 0.04]}
+
+ik:
+  arm_L:   {lengths: [0.25, 0.24]}
+  rleg_L:  {start: rshoulder_L, space: root, target: "rfoot_L + [0, 0.07, 0]", lengths: [0.3, 0.3],
+            pole: [0, 0, -1], pole_space: ram, joint: relbow_L, end: rhoof_L}
+  rhleg_L: {start: rhip_L, space: root, target: "rhfoot_L + [0, 0.07, 0]", lengths: [0.32, 0.3],
+            pole: [0, -0.2, -1], pole_space: ram, joint: rhock_L, end: rhhoof_L}
+  leg_L:   {space: ram, lengths: [0.27, 0.25], pole: [0.3, 0, 1.0]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.1, nose: 0, ears: 0}}
+  - {kit: helmet, as: helmet, at: head, with: {size: 0.95, crest: 0.05, nasal: true, trim: true, low: 0.1, brow: 0.245, opening: 0.3}}
+  - {kit: axe, as: axe, at: wrist_L, with: {length: 0.68, reach: 0.28, head: 0.36, pitch: axe_pitch, cheat: 0}}
+
+parts:
+  # ---------------- the rider ----------------
+  torso:            # a broad barrel chest: warm-steel breastplate with two brass bands
+    material: steel
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.02], r: [0.25, 0.15, 0.2]}
+      - ellipsoid: {c: [0, 0.25, 0.02], r: [0.26, 0.17, 0.19]}
+      - ellipsoid: {c: [0, 0.43, 0.0], r: [0.32, 0.15, 0.18]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.17, 0.34], width: 0.04}
+  belt:             # a wide leather belt with a big brass buckle
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.0, 0.02], b: [0, 0.09, 0.02], r: 0.255}
+    paint:
+      - material: brass
+        prims:
+          - box: {c: [0, 0.045, 0.28], half: [0.06, 0.05, 0.08]}
+  neck: {material: beard}
+  arm_L:            # thick red sleeves with steel bracers
+    material: cloth
+    blend: 0.03
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.09}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.1, 0.085]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.085, 0.075]}
+    paint:
+      - material: steel
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.12, 0.12]}
+  pauldron_L:       # round steel shoulder plate with a brass rim
+    material: steel
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.02, 0.02, 0], rot: [0, 0, -0.45], profile: {bezier: [[-0.17, 0], [0, 0.17], [0.17, 0], [0, 0.1]]}}
+    paint:
+      - material: brass
+        rings: {axis: y, at: [0.14], width: 0.04}
+  hand_L:
+    material: leather
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.065}
+  leg_L:            # short thick leather legs
+    material: leather
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.11, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.075]}
+  boot_L: {material: iron}
+  beard:            # the race's signature: a big ginger beard from the cheeks down over the chest
+    material: beard
+    space: head
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, -0.04, 0.1], r: [0.19, 0.1, 0.12]}
+      - cone: {a: [0, -0.05, 0.13], b: [0, -0.3, 0.17], r: [0.16, 0.07]}
+  moustache_L:      # a heavy moustache sweeping out past the cheeks
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.0, 0.035, 0.21], [0.1, 0.045, 0.21], [0.17, -0.03, 0.15]], r: [0.036, 0.024]}
+  braid_L:          # two braids hanging from the beard, each with brass rings
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.07, -0.18, 0.2], [0.08, -0.32, 0.22], [0.07, -0.46, 0.2]], r: [0.04, 0.03]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.3, -0.41], width: 0.035}
+  # ---------------- the ram ----------------
+  ram_body:         # a deep woolly barrel; lumps of wool break the outline
+    material: wool
+    space: ram
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.3], r: [0.32, 0.33, 0.32]}       # chest
+      - ellipsoid: {c: [0, 0.03, -0.06], r: [0.33, 0.32, 0.4]}     # barrel
+      - ellipsoid: {c: [0, 0.04, -0.44], r: [0.31, 0.3, 0.27]}     # rump
+      - sphere: {c: [0.26, -0.22, 0.2], r: 0.12}
+      - sphere: {c: [0.28, -0.24, -0.12], r: 0.12}
+      - sphere: {c: [0.25, -0.22, -0.42], r: 0.12}
+      - sphere: {c: [-0.26, -0.22, 0.2], r: 0.12}
+      - sphere: {c: [-0.28, -0.24, -0.12], r: 0.12}
+      - sphere: {c: [-0.25, -0.22, -0.42], r: 0.12}
+      - sphere: {c: [0.3, 0.1, -0.3], r: 0.11}
+      - sphere: {c: [-0.3, 0.1, -0.3], r: 0.11}
+      - sphere: {c: [0, 0.28, -0.52], r: 0.12}
+    paint:
+      - material: rface                                          # a few darker tufts in the wool
+        spots: {scale: 0.09, density: 0.12, seed: 4}
+  blanket:          # red saddle cloth with a brass hem under the rider
+    material: blanket
+    space: ram
+    prims:
+      - ellipsoid: {c: [0, 0.24, -0.1], r: [0.33, 0.1, 0.3]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.14}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.17], width: 0.04}
+  ram_neck:
+    material: wool
+    space: ram_neck
+    blend: 0.08
+    prims:
+      - cone: {a: [0, -0.04, -0.06], b: [0, 0.12, 0.22], r: [0.27, 0.19]}
+      - sphere: {c: [0, -0.16, 0.12], r: 0.14}                     # a shaggy dewlap
+  ram_head:         # a long tapering face, pale at the muzzle
+    material: rface
+    space: ram_head
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.14, 0.14, 0.15]}        # skull
+      - cone: {a: [0, 0.01, 0.08], b: [0, -0.08, 0.3], r: [0.1, 0.07]}   # face to muzzle
+    paint:
+      - material: wool
+        prims:
+          - sphere: {c: [0, -0.09, 0.34], r: 0.08}
+  ram_nose:
+    material: hoof
+    space: ram_head
+    prims:
+      - sphere: {c: [0, -0.06, 0.36], r: 0.035}
+  ram_forelock:     # a tuft of wool on the brow between the horns
+    material: wool
+    space: ram_head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.16, 0.0], r: [0.1, 0.07, 0.1]}
+  ram_ear_L:        # small ears sticking out sideways under the horn
+    material: rface
+    space: ram_head
+    prims:
+      - cone: {a: [0.11, 0.02, -0.04], b: [0.22, -0.03, -0.06], r: [0.04, 0.015]}
+  ram_eye_L:
+    material: ram_eye
+    space: ram_head
+    prims:
+      - extrude: {c: [0.105, 0.06, 0.1], rot: [0, 0.8, 0], depth: 0.04, profile: {rect: [0.026, 0.016], round: 0.008}}
+  horn_L:           # a heavy horn: from the crown back, down round the ear and forward again
+    material: horn
+    space: ram_head
+    priority: 2
+    prims:
+      - tube: {pts: [[0.07, 0.15, 0.02], [0.19, 0.24, -0.12], [0.3, 0.05, -0.27], [0.28, -0.2, -0.05], [0.21, -0.05, 0.13]], r: [0.075, 0.028]}
+    paint:
+      - material: rface                                          # ridges across the horn
+        stripes: {axis: y, period: 0.09, width: 0.03}
+  ram_tail:         # a short woolly stub
+    material: wool
+    space: ram_tail
+    prims:
+      - ellipsoid: {c: [0, -0.04, -0.06], r: [0.09, 0.12, 0.08], rot: [0.5, 0, 0]}
+  rleg_L:           # front leg: woolly at the top, a thin dark shank below
+    material: rface
+    blend: 0.04
+    prims:
+      - cone: {a: "@rshoulder_L", b: "@relbow_L", r: [0.12, 0.075]}
+      - cone: {a: "@relbow_L", b: "@rhoof_L", r: [0.07, 0.055]}
+  rhoof_L:
+    material: hoof
+    space: rhoofb_L
+    prims:
+      - cone: {a: [0, 0.05, 0.02], b: [0, -0.04, 0.04], r: [0.06, 0.075]}
+  rhleg_L:          # hind leg: a big thigh, the hock bent back
+    material: rface
+    blend: 0.05
+    prims:
+      - cone: {a: "@rhip_L", b: "@rhock_L", r: [0.14, 0.075]}
+      - cone: {a: "@rhock_L", b: "@rhhoof_L", r: [0.07, 0.055]}
+  rhhoof_L:
+    material: hoof
+    space: rhhoofb_L
+    prims:
+      - cone: {a: [0, 0.05, 0.02], b: [0, -0.04, 0.04], r: [0.06, 0.075]}
+
+animations:
+  idle:             # the ram breathes and nods; the dwarf rides the motion, axe ready
+    frames: 6
+    ms: 150
+    channels:
+      ram_bob: "0.02*sin(p)"
+      neck_pitch: "0.15 + 0.04*sin(p - 0.6)"
+      rhead_pitch: "0.1 - 0.03*sin(p - 0.6)"
+      tail_lift: "0.15*sin(p - 1.0)"
+      bob: "0.015*sin(p - 0.5)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.8)"
+      hand_R: "[0.2, 0.0 + 0.015*sin(p - 0.6), 0.3]"
+      hand_L: "[0.32, 0.16 + 0.02*sin(p - 0.6), 0.08]"
+      coat: 0
+  attack:           # the ram rears back, then charges horns first while the dwarf chops the axe down on the same target
+    loop: false
+    keys:
+      - {ms: 80, set: {}}
+      - ms: 150          # gather: weight back, head up, axe raised
+        set: {root: [0, 0, -0.06], ram_bob: -0.04, ram_pitch: -0.08, neck_pitch: -0.05, rhead_pitch: 0.0,
+              rfoot_L: [0.2, 0, 0.56], rhfoot_L: [0.2, 0, -0.52],
+              lean: -0.1, twist: 0.3, hand_L: [0.38, 0.56, -0.02], axe_pitch: -0.3, hand_R: [0.2, 0.02, 0.28], head_pitch: -0.08}
+      - ms: 170
+        event: windup
+        set: {root: [0, 0, -0.1], ram_bob: -0.02, ram_pitch: -0.16, neck_pitch: -0.15, rhead_pitch: -0.05, tail_lift: 0.2,
+              rfoot_L: [0.2, 0.12, 0.6], rhfoot_L: [0.2, 0, -0.5],
+              lean: -0.16, twist: 0.4, hand_L: [0.42, 0.7, -0.04], axe_pitch: -0.45, hand_R: [0.2, 0.04, 0.26], head_pitch: -0.12}
+      - ms: 60           # charge: the ram drops its head and drives forward, the axe comes over
+        set: {root: [0, 0, 0.16], ram_bob: 0.0, ram_pitch: 0.08, neck_pitch: 0.45, rhead_pitch: 0.3, tail_lift: 0.3,
+              rfoot_L: [0.2, 0.1, 0.72], rhfoot_L: [0.2, 0.02, -0.74],
+              lean: 0.2, twist: -0.1, hand_L: [0.4, 0.52, 0.26], axe_pitch: 0.25, hand_R: [0.22, 0.02, 0.28], head_pitch: 0.05}
+      - ms: 110
+        event: hit       # horns crash into the target as the axe lands
+        set: {root: [0, 0, 0.26], ram_bob: -0.03, ram_pitch: 0.1, neck_pitch: 0.65, rhead_pitch: 0.4, tail_lift: 0.25,
+              rfoot_L: [0.2, 0.0, 0.68], rhfoot_L: [0.2, 0, -0.8],
+              lean: 0.3, twist: -0.25, hand_L: [0.38, 0.45, 0.45], axe_pitch: 0.9, hand_R: [0.22, 0.0, 0.3], head_pitch: 0.1, squash: 0.97}
+      - ms: 120
+        set: {root: [0, 0, 0.2], ram_bob: -0.01, ram_pitch: 0.05, neck_pitch: 0.45, rhead_pitch: 0.25, tail_lift: 0.1,
+              rfoot_L: [0.2, 0, 0.64], rhfoot_L: [0.2, 0.05, -0.68],
+              lean: 0.2, twist: -0.15, hand_L: [0.38, 0.3, 0.4], axe_pitch: 0.75, hand_R: [0.2, 0.0, 0.3], head_pitch: 0.05}
+      - ms: 140
+        set: {root: [0, 0, 0.06], ram_pitch: 0.02, neck_pitch: 0.22, rhead_pitch: 0.12,
+              rfoot_L: [0.2, 0, 0.54], rhfoot_L: [0.2, 0, -0.6],
+              lean: 0.1, twist: -0.04, hand_L: [0.3, 0.14, 0.14], axe_pitch: 0.15}
+
+sockets:
+  hit: {bone: ram_head, offset: [0, 0.08, 0.3]}   # where the horns (and the axe) land
+
+timing: {attack: {hit: 460ms, total: 830ms}}
+
+review:
+  keep:
+    wool_ram: {parts: [ram_body, ram_neck], min_px: 250}
+    curled_horns: {parts: [horn_L, horn_R], min_px: 30}
+    ginger_beard: {parts: [beard, braid_L, braid_R, moustache_L, moustache_R], min_px: 25}
+    dwarf_steel: {parts: [torso, helmet, pauldron_L, pauldron_R], min_px: 40}
+    axe: {parts: [axe_head, axe_haft], min_px: 12}

@@ -1,0 +1,81 @@
+spritekiln: 1
+# upgrade of ironshield: gilded plate edges and a brass-faced tower shield whose rune burns brighter, a double-bitted axe and a crested horned helm with cheek plates.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the dwarf ironshield: everything (skeleton, clips, the `hit` event) comes from the base; this
+# spec only changes the gear. No `use:` here: repeating the base's kits would drop the base's overrides of them, so the
+# kits' parts are reshaped in `parts:` with plain numbers (the base's kit params: helm size 0.95 radius 0.215, shield
+# in the base's `shield_face` frame, axe length 0.62 reach 0.26 head 0.32).
+name: ironshield_elite_battle
+extends: ../ironshield_battle/ironshield_battle.yaml
+
+brief:
+  summary: the dwarf ironshield promoted to hearthguard - the same stocky plated body and auburn braided beard, gilded edges on the warm-steel plate, a red crest and steel cheek plates on the horned nasal helm, a tall brass-rimmed tower shield with a bronze face and a white-hot rune, a double-bitted steel axe
+  head: the base's horned nasal helm, now with a red crest from brow to nape and a steel cheek plate with a brass edge on each side over the beard; auburn brows, eyes only otherwise
+  must_keep: [tall tower shield with brass rim and burning rune, crested horned helm, auburn braided beard, gilded steel plate, double-bitted axe]
+  simplify: [the tower shield as one rounded rectangle plate, gilding as brass bands on the plate edges, the crest as one fin]
+  decisions: no royal blue (warm steel, brass, bronze, a red crest from the palette's cape ramp); the shield keeps the base's frame and pose (the kit's round disc is replaced by a rounded tall plate in the same frame); the rune uses the top tone of its ramp and a wider glow so it reads brighter than the base's
+
+ramps:
+  bronze: ["#241420", "#4a2a22", "#72442a", "#9a6634", "#c08a48", "#e8b870"]
+  rune:   ["#8a2a10", "#ff8a2a", "#ffc860", "#fff0b0", "#ffffff"]
+
+materials:
+  shieldface: {ramp: bronze, finish: metal, bands: [1, 3]}
+  rune: {ramp: rune, emissive: true, band: 3, outline: false, glow: {color: "#ffb040", mix: 0.55, radius: 1}}
+
+parts:
+  torso:            # gilded edges: the neck rim, a band above the belt and a ridge down the breastplate
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.59, 0.2], width: 0.05}
+      - material: brass
+        prims:
+          - box: {c: [0, 0.4, 0.2], half: [0.025, 0.2, 0.1]}
+  pauldron_L:
+    paint:
+      - material: brass
+        rings: {axis: y, at: [0.12], width: 0.07}
+  bracer_L:
+    material: brass
+  boot_L:
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.08], width: 0.04}
+  # --- the helm: a red crest and cheek plates (kit parts reshaped with the base's numbers) ---
+  helm_crest:
+    when: "1"
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 1.5708, 0], depth: 0.08, round: 0.012,
+                  profile: {bezier: [[-0.16, 0.3], [-0.2, 0.52], [0, 0.5], [0.22, 0.49], [0.285, 0.14],
+                                     [0.15, 0.28], [0, 0.33], [-0.12, 0.3]]}}
+  cheek_L:          # a steel cheek plate hanging from the helm's side over the beard
+    material: steel
+    space: helm
+    prims:
+      - box: {c: [0.175, 0.04, 0.07], half: [0.022, 0.085, 0.075], rot: [0.15, 0.45, 0], round: 0.015}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.03], width: 0.04}
+  # --- the tower shield: a tall rounded plate in the base's shield frame, bronze face, brass rim, white-hot rune ---
+  shield_round:
+    material: brass
+    prims:
+      - extrude: {c: [0, 0.02, 0], depth: 0.055, round: 0.012, profile: {rect: [0.28, 0.48], round: 0.07}}
+    paint:
+      - material: shieldface
+        prims:
+          - extrude: {c: [0, 0.02, 0], depth: 0.4, profile: {rect: [0.225, 0.425], round: 0.04}}
+      - material: rune      # the base's Tiwaz arrow, taller
+        prims:
+          - box: {c: [0, -0.05, 0], half: [0.04, 0.29, 0.3]}
+          - box: {c: [-0.085, 0.15, 0], half: [0.04, 0.125, 0.3], rot: [0, 0, -0.85]}
+          - box: {c: [0.085, 0.15, 0], half: [0.04, 0.125, 0.3], rot: [0, 0, 0.85]}
+  # --- the double-bitted axe: the kit's second bit switched on ---
+  axe_back:
+    when: "1"
+
+review:
+  keep:
+    rune_shield: {parts: [shield_round], min_px: 70, dirs: [se]}
+    horned_helm: {parts: [helm, helm_nasal, helm_crest, horn_L, horn_R, cheek_L, cheek_R], min_px: 45, dirs: [se]}
+    axe: {parts: [axe_head, axe_back, axe_haft], min_px: 18, dirs: [se]}

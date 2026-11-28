@@ -57,6 +57,10 @@ var k_poison_time: PackedFloat32Array = []  # ...for this many seconds
 var k_fire: PackedByteArray = []            # that damage over time is fire ("burn"), not poison (orange, not green)
 var k_charm_time: PackedFloat32Array = []   # succubi: an enemy within range fights for us this long...
 var k_charm_max_hp: PackedFloat32Array = [] # ...if its kind has at most this much health (no charming giants)
+var k_shield: PackedFloat32Array = []       # runesmiths: extra armour for allies around the target...
+var k_shield_time: PackedFloat32Array = []  # ...for this long...
+var k_shield_radius: PackedFloat32Array = [] # ...within this radius
+var k_smoke: PackedByteArray = []           # black powder: a puff of smoke at the muzzle
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -70,6 +74,8 @@ var poison_t: PackedFloat32Array = []     # seconds of poison left
 var poison_dps: PackedFloat32Array = []
 var on_fire: PackedByteArray = []         # the damage over time is fire (for the look)
 var charm_t: PackedFloat32Array = []      # seconds a charmed unit still fights for the other side
+var shield_t: PackedFloat32Array = []     # seconds of runic shield left...
+var shield_armor: PackedFloat32Array = [] # ...and how much armour it adds
 var orig_team: PackedByteArray = []       # its own side (survivors are counted by it)
 var orig_squad: PackedInt32Array = []
 var cooldown: PackedFloat32Array = []
@@ -194,6 +200,10 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_fire.append(1 if d.has("burn") else 0)
 	k_charm_time.append(float(d.get("charm_time", 0)))
 	k_charm_max_hp.append(float(d.get("charm_max_hp", 200)))
+	k_shield.append(float(d.get("shield", 0)))
+	k_shield_time.append(float(d.get("shield_time", 0)))
+	k_shield_radius.append(float(d.get("shield_radius", 60)))
+	k_smoke.append(1 if d.get("smoke", false) else 0)
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
@@ -237,6 +247,8 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	poison_dps.append(0.0)
 	on_fire.append(0)
 	charm_t.append(0.0)
+	shield_t.append(0.0)
+	shield_armor.append(0.0)
 	orig_team.append(unit_team)
 	orig_squad.append(-1)
 	cell_next.append(-1)
@@ -271,7 +283,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 	for k: int in composition:
 		if int(composition[k]) <= 0:
 			continue
-		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 or k_shield[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
 		lines[line].append(k)
 	var ids: PackedInt32Array = []
 	var cy := zone.get_center().y
@@ -559,11 +571,16 @@ func _update_units() -> void:
 			_damage(i, poison_dps[i] * TICK, true)
 			if alive[i] == 0:
 				continue
+		if shield_t[i] > 0.0:
+			shield_t[i] -= TICK
 		if charm_t[i] > 0.0:
 			charm_t[i] -= TICK
 			if charm_t[i] <= 0.0:
 				_uncharm(i)
 		cd[i] -= TICK
+		if k_shield[k] > 0.0 and st[i] != STATE_ATTACK:
+			_update_healer(i, centroid[team[i]], phase)   # walks to the wounded like a healer; its spell shields
+			continue
 		if k_charm_time[k] > 0.0 and st[i] != STATE_ATTACK:
 			_update_charmer(i, centroid[team[i]], phase)
 			continue
@@ -578,7 +595,10 @@ func _update_units() -> void:
 			if hd[i] == 0 and at[i] >= k_hit_time[k]:
 				hd[i] = 1
 				var j := tg[i]
-				if k_charm_time[k] > 0.0:
+				if k_shield[k] > 0.0:
+					if j >= 0 and alive[j] == 1:
+						_shield_around(i, j)
+				elif k_charm_time[k] > 0.0:
 					if j >= 0 and alive[j] == 1 and team[j] != team[i]:
 						_charm(i, j)
 				elif k_raise[k] >= 0:
@@ -844,6 +864,16 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	py[i] += stepv.y
 	facing_left[i] = 1 if stepv.x < 0.0 else 0
 	moving[i] = 1
+
+
+## The runesmith's spell: every ally around `target` gets the runic shield (extra armour for a while).
+func _shield_around(i: int, target_u: int) -> void:
+	var k := kind[i]
+	for u in _units_in_radius(Vector2(px[target_u], py[target_u]), k_shield_radius[k]):
+		if team[u] == team[i] and alive[u] == 1 and k_structure[kind[u]] == 0:
+			shield_t[u] = k_shield_time[k]
+			shield_armor[u] = maxf(shield_armor[u] if shield_t[u] > 0.0 else 0.0, k_shield[k])
+	fx_events.append({"spell": &"runes", "pos": Vector2(px[target_u], py[target_u]), "radius": k_shield_radius[k]})
 
 
 ## Succubi walk to the nearest enemy they can charm and cast at it (the "attack" clip, event `cast`).
@@ -1146,7 +1176,8 @@ func _poison(i: int, by_kind: int) -> void:
 func _damage(i: int, amount: float, pierce: bool = false) -> void:
 	if alive[i] == 0:
 		return
-	hp[i] -= amount if pierce else maxf(amount - k_armor[kind[i]], amount * 0.2)
+	var armour := k_armor[kind[i]] + (shield_armor[i] if shield_t[i] > 0.0 else 0.0)
+	hp[i] -= amount if pierce else maxf(amount - armour, amount * 0.2)
 	if not pierce:
 		flash_t[i] = 0.12
 	if hp[i] <= 0.0:
@@ -1179,6 +1210,8 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_target.append(to)
 	pr_kind.append(kind[from])
 	pr_team.append(team[from])
+	if k_smoke[kind[from]] == 1:
+		fx_events.append({"spell": &"smoke", "pos": Vector2(sx + (-14.0 if facing_left[from] == 1 else 14.0), sy - 4.0)})
 	proj_count += 1
 
 

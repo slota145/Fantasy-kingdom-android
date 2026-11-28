@@ -1,0 +1,145 @@
+spritekiln: 1
+# upgrade of gyrocopter: a twin-rotor gyrocopter with a gilded boiler, a second gunner seat with a brass swivel gun at the back and a rack of three bombs under the belly.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the dwarven gyrocopter (an original design): everything (rig, clips, the `release` event,
+# the `bomb` socket) comes from the base; this spec adds the gear.
+name: gyrocopter_elite_battle
+extends: ../gyrocopter_battle/gyrocopter_battle.yaml
+
+brief:
+  summary: the dwarven gyrocopter promoted to a war-gyro - the same riveted iron pod, pilot and tail, now with a second counter-turning rotor stacked over the first on a taller mast, a gilded boiler with brass bands, a second dwarf gunner behind the boiler at a brass swivel gun pointing aft-right, and a rack of three dark bombs under the belly (the middle one drops on `release`)
+  head: "the pilot as in the base; the gunner: a smaller head in the same leather cap and brass goggles, a ginger beard, seen over the boiler's shoulder"
+  must_keep: [twin rotors on top, round riveted pod with brass, gilded boiler, ginger-bearded pilot in goggles, gunner with a brass gun, three bombs under the belly, tail with propeller]
+  simplify: [the second rotor as a copy of the first (no gearbox), the gunner from the shoulders up, the swivel gun as a barrel on a post with a flared muzzle]
+  decisions: "no royal blue (warm iron, brass, gold, copper, red); the upper rotor turns the other way at the same speed (three blades: the 6-frame idle still loops); the middle bomb is the base's (it vanishes on `release` and reloads), the two outer bombs stay in the rack; the gunner sits on the right side behind the boiler so the se camera sees him"
+
+materials:
+  gild: {ramp: gold, finish: metal}
+
+channels:
+  gun_yaw: 0        # the swivel gun's turn
+
+bones:
+  rotor2: {parent: craft, pos: [0, 1.52, -0.22], rot: "[0, -rotor + 0.5236, 0]"}
+  gunner: {parent: craft, pos: [-0.4, 0.42, -0.5], rot: [-0.2, 0.3, 0], scale: 1.6}
+  gun:    {parent: craft, pos: [-0.56, 0.3, -0.62], rot: "[-0.15, -2.2 + gun_yaw, 0]"}
+
+parts:
+  boiler:                 # gilded, with brass bands
+    material: gild
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.3, 0.44, 0.58], width: 0.04}
+  mast:                   # taller, up through both rotors
+    prims:
+      - cylinder: {a: [0, 0.65, -0.24], b: [0, 1.52, -0.22], r: 0.045}
+  mast_collar:            # a brass gearbox collar between the two rotors
+    material: brass
+    space: craft
+    prims:
+      - cylinder: {a: [0, 1.28, -0.22], b: [0, 1.36, -0.22], r: 0.07, round: 0.02}
+  rotor2_hub:
+    material: brass
+    space: rotor2
+    prims:
+      - cylinder: {a: [0, -0.04, 0], b: [0, 0.05, 0], r: 0.07, round: 0.02}
+  rotor2:                 # the upper rotor: three slightly shorter blades with brass tips
+    material: wood
+    space: rotor2
+    prims:
+      - box: {c: [0, 0, 0.46], half: [0.065, 0.014, 0.42], rot: [0, 0, 0.12], round: 0.008}
+      - box: {c: [0.398, 0, -0.23], half: [0.065, 0.014, 0.42], rot: [0, 2.0944, 0.12], round: 0.008}
+      - box: {c: [-0.398, 0, -0.23], half: [0.065, 0.014, 0.42], rot: [0, 4.1888, 0.12], round: 0.008}
+    paint:
+      - material: brass
+        rings: {axis: y, at: [0.84], width: 0.12}
+  rotor2_blur:
+    material: blur
+    space: rotor2
+    line: false
+    floating: true
+    prims:
+      - box: {c: [0.23, -0.01, 0.398], half: [0.045, 0.01, 0.4], rot: [0, 0.5236, 0.12], round: 0.008}
+      - box: {c: [-0.46, -0.01, 0], half: [0.045, 0.01, 0.4], rot: [0, -1.5708, 0.12], round: 0.008}
+      - box: {c: [0.23, -0.01, -0.398], half: [0.045, 0.01, 0.4], rot: [0, 2.618, 0.12], round: 0.008}
+  # --- the gunner's seat behind the boiler ---
+  gunner_seat:            # an iron tub on the boom root with a brass rim
+    material: iron
+    space: craft
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [-0.4, 0.06, -0.5], r: [0.18, 0.15, 0.2]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.17], width: 0.05}
+  gunner_body:
+    material: red
+    space: craft
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [-0.4, 0.26, -0.5], r: [0.15, 0.11, 0.12]}
+  gunner_head:
+    material: skin
+    space: gunner
+    prims:
+      - ellipsoid: {c: [0, 0.07, 0.0], r: [0.1, 0.095, 0.1]}
+  gunner_cap:
+    material: cap
+    space: gunner
+    prims:
+      - ellipsoid: {c: [0, 0.11, -0.02], r: [0.11, 0.09, 0.11]}
+    cut:
+      - plane: {n: [0, -0.8, 0.6], at: -0.05}
+  gunner_goggles:
+    material: brass
+    space: gunner
+    prims:
+      - cylinder: {a: [0.04, 0.09, 0.07], b: [0.045, 0.09, 0.12], r: 0.04}
+      - cylinder: {a: [-0.04, 0.09, 0.07], b: [-0.045, 0.09, 0.12], r: 0.04}
+  gunner_beard:
+    material: beard
+    space: gunner
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.07], r: [0.1, 0.09, 0.07]}
+  gun_post:
+    material: darkiron
+    space: craft
+    prims:
+      - cylinder: {a: [-0.56, 0.12, -0.62], b: [-0.56, 0.3, -0.62], r: 0.03}
+  gun:                    # a brass swivel gun: a barrel with a flared muzzle on the post
+    material: brass
+    space: gun
+    priority: 2
+    blend: 0.015
+    prims:
+      - cylinder: {a: [0, 0, -0.1], b: [0, 0, 0.34], r: 0.04}
+      - cone: {a: [0, 0, 0.3], b: [0, 0, 0.4], r: [0.04, 0.06]}
+      - sphere: {c: [0, 0, -0.12], r: 0.05}
+  # --- the bomb rack: two more bombs fore and aft of the base's middle one ---
+  rack:
+    material: brass
+    space: craft
+    prims:
+      - box: {c: [0, -0.32, 0.1], half: [0.04, 0.03, 0.42], round: 0.01}
+  rack_bombs:
+    material: darkiron
+    space: craft
+    prims:
+      - sphere: {c: [0, -0.52, 0.46], r: 0.16}
+      - sphere: {c: [0, -0.52, -0.26], r: 0.16}
+    paint:
+      - material: red
+        stripes: {axis: y, at: [-0.52], width: 0.05}
+  rack_fuses:
+    material: brass
+    space: craft
+    prims:
+      - cylinder: {a: [0, -0.4, 0.46], b: [0, -0.32, 0.46], r: 0.05}
+      - cylinder: {a: [0, -0.4, -0.26], b: [0, -0.32, -0.26], r: 0.05}
+
+review:
+  keep:
+    rotor: {parts: [rotor, rotor_hub, rotor2, rotor2_hub], min_px: 80}
+    gunner: {parts: [gunner_head, gunner_cap, gunner_beard, gun], min_px: 12}
+    bomb: {parts: [rack_bombs, rack_fuses, bomb, bomb_fuse], min_px: 20}   # the middle bomb drops on `release`, the rack stays
