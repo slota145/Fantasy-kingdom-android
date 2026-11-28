@@ -3,7 +3,7 @@
 Dane: `data/units.json` (statystyki, koszty, wymagania), `data/races.json` (składy ras, armie startowe).
 Grafiki bitewne: `art/specs/characters/<unit>_battle/` → `assets/spritekiln/<unit>_battle/` (reguły w CLAUDE.md).
 
-Zdolności: **wskrzeszanie** (nekromanta: trupy → szkielety), **wybuch** (pocisk rani wrogów wokół celu), **leczenie** (leczy najbardziej rannego sojusznika w zasięgu), **szarża** (mnożnik pierwszego ciosu po rozpędzie),
+Zdolności: **regeneracja w lesie**, **trucizna** (obrażenia w czasie, przez pancerz), **wskrzeszanie** (nekromanta: trupy → szkielety), **wybuch** (pocisk rani wrogów wokół celu), **leczenie** (leczy najbardziej rannego sojusznika w zasięgu), **szarża** (mnożnik pierwszego ciosu po rozpędzie),
 **latanie** (przelatuje nad piechotą, rysowany na wierzchu, pętla machania skrzydłami), **regeneracja** (hp/s).
 Każda rasa ma 7 jednostek.
 
@@ -55,6 +55,23 @@ Armia startowa: Szkielety 24, Szkielety łucznicy 10, Zombie 10
 
 Lisz był za silny (20/20): wybuch 40 px / 60% → 30 px / 30%, obrażenia 18 → 14, co 2,5 s.
 
+## Elfy leśne (Puszcza)
+
+Atut rasy: las — driady i enty regenerują się między drzewami (bitwy w prowincjach leśnych im sprzyjają).
+Leśny smok zieje trującą chmurą: obrażenia w czasie, które ignorują pancerz (zatruci są lekko zieloni).
+
+| jednostka | hp | obrażenia | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---|---|---|
+| Driady | 56 | 7 | 6 | 46 | w lesie +3/s | 3 gold, 1 wood | — |
+| Elfi łucznicy | 55 | 12 | 300 | 42 | dystans | 8 gold, 2 wood | koszary |
+| Tancerze ostrzy | 115 | 15 | 6 | 46 | — | 9 gold, 2 food | koszary |
+| Druidzi | 55 | 0 | 170 | 38 | leczy 14 | 15 gold, 2 mana | świątynia |
+| Jeźdźcy na jeleniach | 180 | 18 | 10 | 84 | szarża ×2.3 | 21 gold, 4 food | stajnie |
+| Enty | 480 | 34 | 10 | 28 | regeneracja 2/s, w lesie +4/s | 45 gold, 25 wood | koszary, poziom 2 |
+| Leśne smoki | 330 | 22 | 110 | 74 | lata, chmura 45 px, trucizna 5/s × 4 s, dystans | 62 gold, 10 mana | świątynia, poziom 3 |
+
+Armia startowa: Driady 20, Elfi łucznicy 12, Tancerze ostrzy 10
+
 ## Balans ras (TYMCZASOWY)
 
 Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy AI, armie ~1200 złota,
@@ -64,6 +81,10 @@ Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy 
 |---|---:|---:|---:|---|
 | 17 | 4/20 | 12/30 | 10/30 | — |
 | 18 | 20/40 | 24/40 | 20/40 | rycerz hp 100 → 105, kapłan leczy 14 → 15, ork wojownik hp 125 → 115 |
+
+Elfy (build 19, otwarte pole; w lesie są silniejsze): elfy–Światło 32/40, elfy–orkowie 12/40, elfy–nieumarli 24/40.
+Pancerz odejmuje się od każdego ciosu, więc szybkie słabe ciosy przegrywają z pancernymi — tancerze i łucznicy elfów
+dostali mocniejsze, rzadsze ciosy (pierwsza wersja: 0/30 ze wszystkimi).
 
 **To balans tymczasowy** (decyzja właściciela): ulepszenia jednostek i unikalne cechy (perki) ras wszystko
 przetasują — wtedy liczymy od nowa tym samym narzędziem.

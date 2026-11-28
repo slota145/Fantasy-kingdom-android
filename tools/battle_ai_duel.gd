@@ -7,7 +7,7 @@ extends SceneTree
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
 	"orcs": {"goblin": 40, "orc_warrior": 40, "axe_thrower": 30, "wolf_rider": 12, "shaman": 6, "wyvern_rider": 6},
-	"elves": {"dryad": 40, "elf_archer": 30, "blade_dancer": 30, "stag_rider": 12, "druid": 6, "ent": 3},
+	"elves": {"dryad": 40, "elf_archer": 30, "blade_dancer": 30, "stag_rider": 12, "druid": 6, "ent": 4},
 	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
 }   # about 1200 gold each
 
