@@ -5,14 +5,14 @@ spritekiln: 1
 # only the look changes.
 name: gargoyle_elite_battle
 extends: ../gargoyle_battle/gargoyle_battle.yaml
-camera: {center: [0, 2.08, 0]}   # 4 px higher than the base: room for the wider wings raised in the attack (the pivot follows in the export)
+camera: {center: [0, 2.0, 0]}   # 2 px higher than the base: room for the wider wings raised in the attack (the pivot follows in the export)
 
 brief:
   summary: an elder gargoyle - the same hovering stone beast carved from glossy obsidian (near-black violet, never pure black), brass bands round its arms and horns, wider wings cracked through, and every crack burning bright molten yellow
   head: the base's broad beastly head in obsidian, glowing eyes only; a brass ring round each horn
   must_keep: [big cracked obsidian bat wings, horns with brass rings, bright molten cracks, heavy hunched obsidian body, brass arm bands, claws]
   simplify: [obsidian as one glossy dark-violet mass, the rivets left out (too small at 96 px), cracks as painted lines]
-  decisions: "same silhouette family as the gargoyle; obsidian is a dark violet ramp with a glossy finish so the light still models the shape (style: shadows violet, never black); wings 1.1x the base's (scale 0.9 -> 1.0); cracks a brighter molten-yellow ramp; no royal blue"
+  decisions: "same silhouette family as the gargoyle; obsidian is a dark violet ramp with a glossy finish so the light still models the shape (style: shadows violet, never black); wings 1.07x the base's (scale 0.9 -> 0.96, the most the 96 px frame takes in the attack); cracks a brighter molten-yellow ramp; no royal blue"
 
 ramps:
   obsidian:  ["#120a1c", "#1e142a", "#2e223e", "#443656", "#625276", "#8c7ca4"]
@@ -30,7 +30,7 @@ materials:
   brass: {ramp: brass, finish: metal}
 
 bones:
-  wing_L: {parent: wingbase, pos: [0.12, 0.02, 0.0], rot: "[0.2, wing_sweep, wing_flap]", scale: 1.0}
+  wing_L: {parent: wingbase, pos: [0.12, 0.02, 0.0], rot: "[0.2, wing_sweep, wing_flap]", scale: 0.96}
 
 parts:
   arm_L:            # the base's stone arm, a crack across the upper arm, brass bands round upper arm and forearm

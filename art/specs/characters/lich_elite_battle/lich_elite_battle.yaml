@@ -15,7 +15,7 @@ brief:
 materials:
   ghostfire: {ramp: glow, emissive: true, band: 2, outline: false}
   ghostfire_tip: {ramp: glow, emissive: true, band: 3, outline: false}
-  ghostskull: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.4, radius: 1}}
+  ghostskull: {ramp: glow, emissive: true, band: 3}
 
 parts:
   crown_spikes:     # the base crown's five points drawn out about twice as tall
@@ -37,13 +37,13 @@ parts:
     floating: true
     blend: 0.02
     prims:
-      - sphere: {c: "[0.46 + 0.25*coat, 0.86 + 2*hover, -0.04 - 0.2*coat]", r: 0.085}
-      - ellipsoid: {c: "[0.46 + 0.25*coat, 0.8 + 2*hover, 0.0 - 0.2*coat]", r: [0.055, 0.045, 0.06]}
+      - sphere: {c: "[0.54 + 0.25*coat, 0.92 + 2*hover, 0.0 - 0.2*coat]", r: 0.1}
+      - ellipsoid: {c: "[0.55 + 0.25*coat, 0.84 + 2*hover, 0.05 - 0.2*coat]", r: [0.06, 0.05, 0.065]}
     paint:
       - material: socket
         prims:
-          - sphere: {c: "[0.43 + 0.25*coat, 0.86 + 2*hover, 0.05 - 0.2*coat]", r: 0.028}
-          - sphere: {c: "[0.5 + 0.25*coat, 0.86 + 2*hover, 0.04 - 0.2*coat]", r: 0.028}
+          - sphere: {c: "[0.52 + 0.25*coat, 0.92 + 2*hover, 0.1 - 0.2*coat]", r: 0.034}
+          - sphere: {c: "[0.6 + 0.25*coat, 0.92 + 2*hover, 0.08 - 0.2*coat]", r: 0.034}
   fire_cape:        # tongues of green ghost-fire trailing down and back from the hem, behind the rags
     material: ghostfire
     space: hembase
