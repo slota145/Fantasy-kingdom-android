@@ -1,7 +1,7 @@
 # Godot 4
 .godot/
 .import/
-*.translation
+
 export_credentials.cfg
 .mono/
 data_*/
@@ -35,3 +35,7 @@ Thumbs.db
 *.swp
 .vscode/*
 !.vscode/extensions.json
+
+# SpriteKiln: renders and caches are regenerated; exported files live in the engine folder
+art/specs/**/.kilncache/
+art/specs/**/*_ref/

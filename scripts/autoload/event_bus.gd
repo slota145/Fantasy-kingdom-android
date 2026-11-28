@@ -5,3 +5,4 @@ extends Node
 signal turn_started(turn: int)
 signal turn_ended(turn: int)
 signal resources_changed(resources: Dictionary)
+signal locale_changed(locale: String)

@@ -1,0 +1,15 @@
+keys,en,pl
+GAME_TITLE,Fantasy Kingdom,Fantasy Kingdom
+LANG_SELECT_TITLE,Choose your language,Wybierz język
+LANG_NAME,English,Polski
+MENU_NEW_GAME,New game,Nowa gra
+MENU_LANGUAGE,Language: %s,Język: %s
+MENU_QUIT,Quit,Wyjdź
+MENU_BACK,Back to menu,Wróć do menu
+HUD_TURN,Turn %d,Tura %d
+HUD_END_TURN,End turn,Zakończ turę
+RES_GOLD,Gold,Złoto
+RES_WOOD,Wood,Drewno
+RES_STONE,Stone,Kamień
+RES_FOOD,Food,Żywność
+RES_MANA,Mana,Mana

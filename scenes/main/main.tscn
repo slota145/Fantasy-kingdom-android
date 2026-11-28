@@ -24,7 +24,7 @@ layout_mode = 2
 [node name="Title" type="Label" parent="UI/Root/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
-text = "Fantasy Kingdom"
+text = "GAME_TITLE"
 horizontal_alignment = 1
 
 [node name="InfoLabel" type="Label" parent="UI/Root/VBox"]
@@ -37,4 +37,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Zakończ turę"
+text = "HUD_END_TURN"
+
+[node name="BackButton" type="Button" parent="UI/Root/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MENU_BACK"

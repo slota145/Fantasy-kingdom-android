@@ -15,6 +15,7 @@ rekrutujesz jednostki i bohaterów, prowadzisz kampanie przeciw wrogim frakcjom.
 ## Założenia startowe (szkielet w kodzie)
 
 - Zasoby: złoto, drewno, kamień, żywność, mana (`GameState.RESOURCE_KEYS`).
+- Języki: **polski i angielski** — wybór przy pierwszym uruchomieniu, zmiana w menu głównym. ✅ zrobione
 - Przycisk „Zakończ turę” w placeholderowej scenie — model turowy jest roboczy.
 
 ## [DO USTALENIA]
@@ -24,5 +25,4 @@ rekrutujesz jednostki i bohaterów, prowadzisz kampanie przeciw wrogim frakcjom.
 - Frakcje i ich styl (ludzie, elfy, krasnoludy, nieumarli…?)
 - Kampania vs. pojedyncze scenariusze, AI przeciwnika, multiplayer?
 - Model biznesowy (płatna, free + reklamy, premium bez reklam?)
-- Język gry: PL, EN, oba (lokalizacja przez `TranslationServer` od początku jest tania)
 - Rozmiar sprite'a jednostki (32 / 48 / 64 px) i paleta

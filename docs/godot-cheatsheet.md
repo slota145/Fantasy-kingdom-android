@@ -12,7 +12,12 @@ godot --headless --path . --quit-after 60            # odpal główną scenę na
 godot --headless --path . --check-only -s res://path/script.gd   # sam parse skryptu
 godot --headless --path . --export-debug "Android" build/android/fk.apk   # wymaga templates + SDK, patrz android-build.md
 tools/check.sh                                       # wszystko powyżej naraz — uruchamiaj przed commitem
+# zrzut ekranu sceny (headless nie renderuje, więc przez Xvfb); ostatni argument = język (pl/en, opcjonalny)
+xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/screenshot.gd" -- res://scenes/ui/main_menu.tscn /tmp/shot.png pl
 ```
+
+Uwaga: przy *pierwszym* imporcie świeżego klonu bez plików `.translation` Godot wypisze „Cannot open file …translation”
+— uruchom import drugi raz (dlatego `.translation` są commitowane). `ERR_CANT_OPEN` przy zrzutach to brak audio w Xvfb — ignoruj.
 
 Szukaj w wyjściu `SCRIPT ERROR`, `Parse Error`, `ERROR:` — Godot często zwraca kod 0 mimo błędów.
 
@@ -41,7 +46,18 @@ Agenci nie mają edytora, więc piszą `.tscn` tekstowo:
 - Komunikacja między systemami przez `EventBus` (autoload) albo sygnały, nie przez sięganie po ścieżkach drzewa.
 - Dane balansu (jednostki, budynki, koszty) w `data/*.json` lub zasobach `.tres` (`class_name ... extends Resource`), nie w kodzie.
 
-Autoloady (`project.godot` → `[autoload]`): `GameState`, `EventBus`.
+Autoloady (`project.godot` → `[autoload]`, w tej kolejności): `EventBus`, `Settings`, `GameState`.
+Ścieżki scen trzymaj w `Scenes` (`scripts/core/scenes.gd`): `get_tree().change_scene_to_file(Scenes.MAIN_MENU)`.
+
+## Lokalizacja (PL + EN)
+
+- Źródło: `localization/translations.csv` — kolumny `keys,en,pl`. Godot importuje to do `translations.{en,pl}.translation`
+  (zarejestrowane w `project.godot` → `[internationalization]`, fallback `en`).
+- `Label.text`/`Button.text` równe kluczowi tłumaczą się automatycznie; w kodzie `tr("KEY")`, z formatem `tr("HUD_TURN") % n`.
+- Zmiana języka: `Settings.set_locale("pl")` → zapis do `user://settings.cfg` + sygnał `EventBus.locale_changed`.
+  Teksty ustawiane z kodu odśwież po tym sygnale (auto-tłumaczone węzły odświeżą się same).
+- Pierwsze uruchomienie (brak zapisanego języka) → `language_select.tscn`; podświetlony język urządzenia (`OS.get_locale_language()`).
+- Liczba mnoga po polsku (1 jednostka / 2 jednostki / 5 jednostek) — gdy będzie potrzebna, przejdź na pliki `.po` (`tr_n`), CSV tego nie obsługuje.
 
 ## Mobile / Android — rzeczy, o których łatwo zapomnieć
 

@@ -2,8 +2,11 @@
 
 > Źródło: dokumentacja projektu [LucasJRamos/spritekiln](https://github.com/LucasJRamos/spritekiln)
 > (README, `docs/agent/spec.md`, `docs/agent/workflow.md`, `docs/format.md`, `docs/engines/godot.md`),
-> przeczytana 2026-11-28, wersja **0.4.0** (alpha, MIT). Rzeczy oznaczone ⚠️ nie zostały zweryfikowane —
-> sprawdź `spritekiln <cmd> -h` zanim na nich polegasz.
+> przeczytana 2026-11-28, wersja **0.4.0** (alpha, MIT), zainstalowana i sprawdzona w tym repo.
+> Rzeczy oznaczone ⚠️ nie zostały zweryfikowane — sprawdź `spritekiln <cmd> -h`.
+> Pełna dokumentacja agentowa (wygenerowana przez `init`) leży w `.spritekiln/agent/*.md` — to jest źródło prawdy,
+> ta ściągawka to skrót. Skille Claude Code: `spritekiln`, `spritekiln-animation`, `spritekiln-splash-to-model`;
+> subagenci: `character-modeler`, `animator`, `pixel-art-director` (`.claude/`).
 
 ## Czym to jest
 
@@ -15,6 +18,9 @@ Robi: **postacie i propy** (jednostki, bohaterowie, budynki-jako-propy, przedmio
 Nie robi: tilesetów, map, UI, ikon. Do tego patrz sekcja „Inne źródła grafik” na końcu.
 
 ## Instalacja
+
+W tym kontenerze zainstalowane przez `uv tool install "spritekiln[mcp,fast]"` (renderer numba; `style preview` ≈ 14 s
+z kompilacją). Kontener cloud jest ulotny — w nowej sesji sprawdź `spritekiln --version` i w razie potrzeby zainstaluj ponownie.
 
 Wymaga Pythona ≥ 3.10. Zależności: numpy, Pillow, PyYAML.
 
@@ -29,29 +35,41 @@ spritekiln --version
 Aktualizacja: `spritekiln update` (w folderze gry), potem `spritekiln update --files`.
 Uwaga: nowa wersja może renderować inaczej (0.3 zmieniła cieniowanie) — po aktualizacji przerenderuj i porównaj.
 
-## Jednorazowy setup w tym repo
+## Setup w tym repo — ZROBIONY
 
-```bash
-spritekiln init --engine godot --ai claude
-```
+`spritekiln init --engine godot --ai claude` został już uruchomiony (2026-11-28). Nie uruchamiaj go ponownie;
+po aktualizacji SpriteKiln użyj `spritekiln update --files`.
 
-Tworzy: `spritekiln.toml`, specy w `art/specs/`, eksport do `assets/spritekiln/`, pusty
-`art/specs/.gdignore` (już jest w repo), wpis w `.gitignore`, konfigurację MCP (`.mcp.json`)
-oraz pliki instrukcji dla AI (**CLAUDE.md**, `.claude/skills`, `.claude/agents`, `AGENTS.md`, `.spritekiln/agent/`).
+`spritekiln.toml` (domyślne dla `spritekiln new`): specs `art/specs`, eksport `assets/spritekiln`,
+`view = "topdown"`, `size = 64`, `palette = "gothic"`, `camera = { pitch = 38, scale = 0.04 }`.
 
-⚠️ `init` może nadpisać/dopisać się do naszego `CLAUDE.md`. Przed uruchomieniem zrób commit,
-po uruchomieniu `git diff CLAUDE.md` i scal ręcznie — nasze zasady projektu muszą zostać.
+`init` utworzył:
+
+`spritekiln.toml`, konfigurację MCP (`.mcp.json`), pliki AI (`.claude/skills`, `.claude/agents`,
+`AGENTS.md`, `.spritekiln/agent/`) i **dopisał blok** `<!-- spritekiln:begin … end -->` na końcu `CLAUDE.md`
+(nasze zasady nad nim zostały nienaruszone; blok jest regenerowany przez `update`, nie edytuj go).
 
 ## Styl gry (ustal RAZ, trzymaj się go)
 
 Jeden widok i jedna kamera na całą grę (`camera.scale` i `pitch` wspólne dla wszystkich assetów).
 Dla tej gry: **topdown, 8 kierunków** (patrz `CLAUDE.md` → „Kierunek graficzny”).
 
+**Stan: styl NIE jest jeszcze zapisany.** Przed pierwszym assetem: wywiad z właścicielem wg `.spritekiln/agent/style.md`,
+potem zapis. Podgląd wszystkich opcji (outline / shading / lines / highlights / dither / light) jest w
+`docs/img/spritekiln-style-options.png` — pokaż go właścicielowi przy wywiadzie.
+
 ```bash
-spritekiln style                       # pokaż zapisany styl (przy pierwszym użyciu: zapytaj użytkownika o preferencje)
-spritekiln style set --height 48 --outline selective --view topdown
-spritekiln style preview [spec.yaml] [--field light]
+spritekiln style                       # pokaż zapisany styl
+spritekiln style set --view topdown --height 44 --size 64 --directions 8 --palette gothic   # propozycja z defaultów projektu
+spritekiln style preview [spec.yaml] [--field light] -o podglad.png
 ```
+
+Wszystkie pola `style set` (sprawdzone `-h`): `--view topdown|side`, `--height` (px postaci ludzkiej → camera.scale),
+`--size`, `--scale`, `--directions 8|4|2`, `--mirror yes|no`, `--palette`, `--colors "<nastrój>"`,
+`--outline selective|dark|colored|none`, `--outline-color`, `--shading soft|flat|toon`, `--lines depth|depth+normal|none`,
+`--highlights yes|no`, `--dither none|bayer2|bayer4`, `--light classic|top|dramatic|soft|flat`,
+`--proportions stylized|chibi|realistic`, `--face minimal|simple|detailed`, `--animation fluid|snappy`,
+`--snap yes|no`, `--references REF...`, `--notes`.
 
 ## Pętla pracy (najważniejsze!)
 
@@ -71,6 +89,9 @@ spritekiln review <spec> [--bg floor.png] [--against other.yaml] [--ref splash.p
 spritekiln render <spec> --export                             # pełny render + eksport do Godota
 spritekiln export <spec>                                      # sam eksport ostatniego renderu
 ```
+
+Flagi `render` (sprawdzone): `--anims`, `--dirs`, `-o/--out`, `--jobs`, `--force` (ignoruj cache), `--size`,
+`--godot [PROJECT]`, `--export`, `--draft`, `--bg IMAGE`, `--tint`, `--backend`.
 
 Inne: `--jobs 1` na słabej maszynie, `--backend numpy|numba|auto`, `spritekiln kits` (lista gotowych
 akcesoriów), `spritekiln palette ramp "#5d4f6c" --steps 6`, `spritekiln palette extract <img>`,

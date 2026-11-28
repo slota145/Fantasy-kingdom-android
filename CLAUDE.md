@@ -2,8 +2,8 @@
 
 Strategiczna gra fantasy 2D na **Androida** (później PC), silnik **Godot 4.7** (GDScript),
 grafiki postaci/propów z **SpriteKiln** (pixel art z modeli YAML).
-Właściciel pisze po polsku — odpowiadaj po polsku. Kod, nazwy i komentarze w kodzie po angielsku;
-teksty widoczne dla gracza po polsku (docelowo przez tłumaczenia).
+Właściciel pisze po polsku — odpowiadaj po polsku. Kod, nazwy i komentarze w kodzie po angielsku.
+Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwszym uruchomieniu (i zmienia w menu).
 
 ## Przeczytaj zanim zaczniesz
 
@@ -19,12 +19,14 @@ teksty widoczne dla gracza po polsku (docelowo przez tłumaczenia).
 ```
 project.godot, export_presets.cfg   konfiguracja Godota (Android / Linux / Windows)
 scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
+               start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn → main/main.tscn
   main/ ui/ world/ units/
 scripts/       skrypty współdzielone
-  autoload/    singletony: GameState (stan), EventBus (globalne sygnały)
+  autoload/    singletony: EventBus (globalne sygnały), Settings (ustawienia, język), GameState (stan)
   core/        czysta logika gry (RefCounted, bez węzłów) — testowalna
   ui/ world/ units/
 data/          dane balansu (JSON / .tres)
+localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commitowane)
 assets/        to, co trafia do gry: spritekiln/ (eksport SpriteKiln), ui/, fonts/, audio/
 art/specs/     źródła SpriteKiln (YAML) — .gdignore, Godot ich nie importuje, do buildu nie trafiają
 tests/         testy headless (run_tests.gd + test_*.gd)
@@ -38,6 +40,8 @@ addons/        pluginy Godota (np. addons/spritekiln/ — kopiuje się przy pier
 ```bash
 tools/check.sh                                          # import + testy + smoke run — PRZED KAŻDYM COMMITEM
 godot --headless --path . -s res://tests/run_tests.gd   # same testy
+xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/screenshot.gd" -- res://scenes/ui/main_menu.tscn /tmp/shot.png pl
+                                                        # zrzut ekranu sceny (obejrzyj PNG) — sprawdzaj UI wizualnie
 spritekiln validate <spec.yaml>                         # po każdej edycji specu
 spritekiln pose <spec.yaml> --dirs all                  # szybki podgląd (obejrzyj PNG narzędziem Read)
 spritekiln render <spec.yaml> --export                  # finalny render → assets/spritekiln/<name>/
@@ -51,23 +55,65 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
 3. **Logika oddzielona od widoku:** reguły gry w `scripts/core/` (testowalne), sceny tylko wyświetlają i przekazują input.
    Systemy rozmawiają przez sygnały / `EventBus`.
 4. **Dane, nie hardcode:** statystyki jednostek, koszty, budynki → `data/`.
-5. **Testy:** nowa logika w `scripts/core/` = nowy `tests/test_*.gd`. `tools/check.sh` musi przechodzić.
-6. **Grafika:**
+5. **Lokalizacja — każdy tekst widoczny dla gracza przez klucz tłumaczenia**, nigdy wpisany na sztywno:
+   - Dodaj wiersz do `localization/translations.csv` z **oboma** językami (`KLUCZ,English,Polski`) — test
+     `test_every_key_translated` pilnuje, żeby żadnej kolumny nie brakowało. Klucze `UPPER_SNAKE` z prefiksem obszaru (`MENU_`, `HUD_`, `RES_`, `UNIT_`…).
+   - W scenach: `text = "MENU_NEW_GAME"` (Label/Button tłumaczą się same). W kodzie: `tr("HUD_TURN") % turn`.
+   - Wyjątek: nazwy języków na ekranie wyboru (`auto_translate_mode = 2` = wyłączone).
+   - Polskie teksty bywają ~30% dłuższe — UI musi to mieścić. Po zmianie CSV uruchom import (`tools/check.sh`) i commituj `.translation`.
+6. **Testy:** nowa logika w `scripts/core/` = nowy `tests/test_*.gd`. `tools/check.sh` musi przechodzić.
+7. **Grafika:**
    - Postacie/jednostki/propy: SpriteKiln, jeden wspólny styl i kamera (topdown, 8 kierunków) dla całej gry.
    - Nie edytuj ręcznie wygenerowanych plików w `assets/spritekiln/` ani `out/` — zmieniaj YAML i renderuj ponownie.
    - Nie edytuj `assets/spritekiln/<name>/<name>.tscn` (nadpisywany) — rób sceny dziedziczące w `scenes/units/`.
    - Nie używaj assetów „showcase” SpriteKiln (all rights reserved). Przykłady CC0 są OK.
    - Generatory płatne (PixelLab MCP) — tylko po zgodzie właściciela.
-7. **Commituj** `.uid` i `.import` razem z plikami. Nie commituj `.godot/`, `build/`, APK, keystore'ów.
-8. Pracuj na wskazanym branchu, małe commity z opisem po angielsku.
+8. **Commituj** `.uid` i `.import` razem z plikami. Nie commituj `.godot/`, `build/`, APK, keystore'ów.
+9. Pracuj na wskazanym branchu, małe commity z opisem po angielsku.
 
 ## Kierunek graficzny (roboczy — potwierdzić z właścicielem)
 
 - Pixel art, filtr Nearest, snap do pikseli (ustawione w `project.godot`).
-- SpriteKiln: `view: topdown`, `directions: 8`, `mirror: true` dla symetrycznych postaci, rozmiar jednostki 48 px.
+- SpriteKiln: topdown 38°, 8 kierunków. **Styl nie jest jeszcze zapisany** (`spritekiln style` to pokaże) —
+  przed pierwszym assetem przeprowadź z właścicielem wywiad z `.spritekiln/agent/style.md`
+  (podgląd opcji: `docs/img/spritekiln-style-options.png`) i zapisz `spritekiln style set ...`.
+  Domyślne z `spritekiln.toml`: klatka 64 px, paleta `gothic`, `camera.scale` 0.04.
 
 ## Stan środowiska (cloud)
 
 - Godot 4.7.2 jest zainstalowany (`godot`). Brak export templates i Android SDK → APK tylko lokalnie (patrz `docs/android-build.md`).
-- SpriteKiln **nie jest jeszcze zainstalowany** — `pipx install "spritekiln[mcp]"`, potem jednorazowo
-  `spritekiln init --engine godot --ai claude` (uwaga: `init` modyfikuje ten plik — scal zmiany, zachowaj te zasady).
+- SpriteKiln 0.4.0: projekt już zainicjowany (`spritekiln.toml`, `.mcp.json`, `.claude/skills|agents`, `.spritekiln/agent/`).
+  Kontener cloud jest ulotny — jeśli `spritekiln` nie istnieje: `uv tool install "spritekiln[mcp,fast]"`
+  (albo `pipx install ...`). **Nie uruchamiaj ponownie `init`** — do odświeżenia plików AI służy `spritekiln update --files`.
+- Blok `spritekiln:begin…end` poniżej generuje SpriteKiln — nie edytuj go ręcznie.
+
+<!-- spritekiln:begin (generated from docs/agent by spritekiln; edit the sources, not this block) -->
+## SpriteKiln assets
+Sprites in this project are made with SpriteKiln: a YAML spec (skeleton, SDF primitives, materials, palette,
+animations) is rendered into animated 8-direction pixel art (atlas + JSON + normal/emissive maps).
+
+Read before working on an asset: `.spritekiln/agent/workflow.md` (commands and the working loop), `.spritekiln/agent/style.md` (the
+project's art style) and `.spritekiln/agent/spec.md` (the spec format). Then, as needed: `.spritekiln/agent/modeling.md`,
+`.spritekiln/agent/splash-to-model.md`, `.spritekiln/agent/animation.md`, `.spritekiln/agent/art-direction.md` and `.spritekiln/agent/recipe.md` (the modeler → art
+director → animator recipe).
+
+Rules that matter:
+- Art style first: run `spritekiln style` before the first asset of a session. If no style is recorded,
+  interview the user with the questions of `.spritekiln/agent/style.md` and record the answers before generating
+  anything. Follow the recorded style in every asset; change it only when the user explicitly asks.
+- Run `spritekiln validate <spec>` after every edit; problems come with file:line:column.
+- Iterate with `spritekiln pose <spec> --dirs all` (about 1 s per direction); `spritekiln render` only at the end.
+  After an edit to a model you have already seen whole, `--changes` shows only the directions that changed.
+- Tie each `must_keep` trait of the `brief` to its parts in `review.keep`: QA then says where it stops reading.
+- Judge a clip's motion on `spritekiln arcs <spec> --anim <clip>` before its contact sheet.
+- A character's head and hair are decided in its `brief.head` and judged up close with
+  `spritekiln pose <spec> --focus head --dirs all`: on a normal preview a face is a few pixels.
+- Never call something visual good without looking at the PNG. If you cannot see images, use the numbers of
+  `spritekiln review` (value, contrast, pixels per material, IoU) and `qa.json`.
+- Keep the camera pitch, light and `camera.scale` shared by every asset of the game.
+- Outputs under `out/` are generated: never edit them.
+- `spritekiln export <spec>` hands a render to the engine configured in `spritekiln.toml`.
+- With an MCP client, `spritekiln mcp` serves these operations as tools that return images and JSON.
+
+Claude Code: skills `spritekiln`, `spritekiln-splash-to-model`, `spritekiln-animation`; agents `character-modeler`, `animator`, `pixel-art-director` (see `recipe.md` for the order; send an art director's fixes to the agent that made the model or the clips, with SendMessage, instead of starting a new one).
+<!-- spritekiln:end -->

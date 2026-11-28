@@ -8,14 +8,15 @@ config_version=5
 config/name="Fantasy Kingdom"
 config/description="Fantasy strategy game for Android (PC later)."
 config/version="0.1.0"
-run/main_scene="res://scenes/main/main.tscn"
+run/main_scene="res://scenes/main/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
-GameState="*res://scripts/autoload/game_state.gd"
 EventBus="*res://scripts/autoload/event_bus.gd"
+Settings="*res://scripts/autoload/settings.gd"
+GameState="*res://scripts/autoload/game_state.gd"
 
 [display]
 
@@ -24,6 +25,11 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/translations.en.translation", "res://localization/translations.pl.translation")
+locale/fallback="en"
 
 [input_devices]
 
