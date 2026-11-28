@@ -16,11 +16,14 @@ void vertex() {
 	float flags = cu.w;
 	bool flip = mod(flags, 2.0) > 0.5;
 	float moving = mod(floor(flags / 2.0 + 0.01), 2.0);
+	float flying = mod(floor(flags / 4.0 + 0.01), 2.0);
 	v_data = COLOR;
 	// hop: the sprite bounces while walking (no walk cycle in battle); feet stay put at rest
-	float hop = moving * abs(sin(TIME * hop_speed + COLOR.g * 6.2831));
+	float hop = moving * abs(sin(TIME * hop_speed + COLOR.g * 6.2831)) * (1.0 - flying);
 	float above_feet = clamp(-VERTEX.y / 40.0, 0.0, 1.0);
 	VERTEX.y -= hop * hop_height * above_feet;
+	// flyers: a slow hover bob of the body (the ground shadow, near the feet, stays)
+	VERTEX.y -= flying * (1.0 + sin(TIME * 2.6 + COLOR.g * 6.2831)) * 1.5 * clamp(-VERTEX.y / 20.0, 0.0, 1.0);
 	VERTEX += cu.xy * (1.0 - interp);
 	vec2 uv = UV;
 	if (flip) {

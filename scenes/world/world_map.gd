@@ -268,7 +268,8 @@ func _faction_name(f: int) -> String:
 		return tr("FACTION_NEUTRAL")
 	if f == 0:
 		return tr("FACTION_YOU")
-	return tr("FACTION_NAME") % campaign.map.names[campaign.factions[f]["capital"]]
+	var race: Dictionary = GameData.table("races").get(campaign.factions[f]["race"], {})
+	return tr(race.get("faction_key", "FACTION_NAME")) % campaign.map.names[campaign.factions[f]["capital"]]
 
 
 func _refresh_panel() -> void:
@@ -360,14 +361,20 @@ func _owned_panel(p: int) -> void:
 		var cost := c.upgrade_cost(p)
 		var up := _add_button(tr("PROV_UPGRADE") % [c.level[p] + 1, _cost_text(cost)], func() -> void: _act(c.upgrade(0, p)))
 		up.disabled = not c.can_afford(0, cost)
-	if c.can_recruit(p):
-		for kind in ["knight", "archer"]:
-			var cost := c.recruit_cost(kind, Campaign.RECRUIT_BATCH)
-			var r := _add_button(tr("PROV_RECRUIT") % [Campaign.RECRUIT_BATCH, tr(GameData.unit(kind)["name_key"]), _cost_text(cost)],
+	_add_text(tr("PROV_RECRUIT_TITLE"), 19, Color(0.85, 0.9, 1.0))
+	for kind in c.roster(0):
+		var cost := c.recruit_cost(kind, Campaign.RECRUIT_BATCH)
+		var missing := c.recruit_missing(p, kind)
+		var unit_name := tr(GameData.unit(kind)["plural_key"])
+		if missing.is_empty():
+			var r := _add_button(tr("PROV_RECRUIT") % [Campaign.RECRUIT_BATCH, unit_name, _cost_text(cost)],
 					func() -> void: _act(c.recruit(0, p, kind)))
 			r.disabled = not c.can_afford(0, cost)
-	else:
-		_add_text(tr("PROV_NEED_BARRACKS"), 16, Color(0.75, 0.75, 0.8))
+		else:
+			var needs: PackedStringArray = []
+			for m in missing:
+				needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]) if m.begins_with("level:") else tr(GameData.building(m)["name_key"]))
+			_add_text(tr("PROV_RECRUIT_LOCKED") % [unit_name, ", ".join(needs)], 15, Color(0.7, 0.7, 0.78))
 
 
 func _act(ok: bool) -> void:

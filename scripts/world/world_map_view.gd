@@ -22,8 +22,7 @@ var _castle_tex: Texture2D
 var _castle_pivot: Vector2
 var _village_tex: Texture2D
 var _village_pivot: Vector2
-var _knight_tex: Texture2D
-var _knight_pivot: Vector2
+var _marker_frames: Dictionary = {}   # race -> [AtlasTexture, pivot] of its map marker unit
 var _label_settings := LabelSettings.new()
 var _plan: Node2D
 var _plan_points := PackedVector2Array()
@@ -76,9 +75,10 @@ func setup(c: Campaign) -> void:
 	var village := _frame(VILLAGE)
 	_village_tex = village[0]
 	_village_pivot = village[1]
-	var knight := _frame(KNIGHT)
-	_knight_tex = knight[0]
-	_knight_pivot = knight[1]
+	for race: String in GameData.table("races"):
+		var unit: String = GameData.table("races")[race].get("marker_unit", "knight")
+		var sheet: String = GameData.unit(unit).get("sheet", KNIGHT)
+		_marker_frames[race] = _frame(sheet if FileAccess.file_exists(sheet + ".json") else KNIGHT)
 
 
 func world_size() -> Vector2:
@@ -171,8 +171,9 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	root.add_child(base)
 	var s := Sprite2D.new()
 	s.centered = false
-	s.texture = _knight_tex
-	s.offset = -_knight_pivot
+	var frame: Array = _marker_frames.get(campaign.factions[a["faction"]]["race"], _marker_frames["light"])
+	s.texture = frame[0]
+	s.offset = -frame[1]
 	s.scale = Vector2(0.75, 0.75)
 	s.flip_h = a["faction"] != 0
 	root.add_child(s)

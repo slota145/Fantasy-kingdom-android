@@ -46,20 +46,22 @@ static func _economy(c: Campaign, f: int) -> void:
 	var capital: int = c.factions[f]["capital"]
 	if c.owner[capital] != f:
 		capital = owned[0]
-	# recruit while rich, alternating knights and archers
+	# recruit while rich: the best unit it can raise and afford, sometimes a cheaper one for numbers
 	var tries := 0
 	while tries < 4 and inc["food"] > 2.0 and float(c.factions[f]["res"]["gold"]) > 220.0:
 		tries += 1
-		var p := capital if c.can_recruit(capital) else -1
-		if p < 0:
-			for q in owned:
-				if c.can_recruit(q):
-					p = q
-					break
-		if p < 0:
+		var done := false
+		for p in [capital] + owned:
+			var options: Array[String] = []
+			for kind in c.roster(f):
+				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH)):
+					options.append(kind)
+			if options.is_empty():
+				continue
+			var kind: String = options[options.size() - 1] if c.rng.randf() < 0.6 else options[c.rng.randi() % options.size()]
+			done = c.recruit(f, p, kind)
 			break
-		var kind := "knight" if c.rng.randf() < 0.65 else "archer"
-		if not c.recruit(f, p, kind):
+		if not done:
 			break
 		inc = c.income(f)
 	# build one thing per turn
@@ -73,8 +75,11 @@ static func _economy(c: Campaign, f: int) -> void:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
 		if c.build_options(p).has(want) and c.build(f, p, want):
 			break
-		if not c.can_recruit(p) and c.rng.randf() < 0.15 and c.build(f, p, "barracks"):
+		if not (c.buildings[p] as Array).has("barracks") and c.rng.randf() < 0.15 and c.build(f, p, "barracks"):
 			break
+		for extra in ["stables", "temple"]:   # unlock better units now and then
+			if c.rng.randf() < 0.08 and c.build(f, p, extra):
+				break
 	if c.rng.randf() < 0.3:
 		c.upgrade(f, capital)
 

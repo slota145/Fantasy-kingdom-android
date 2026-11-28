@@ -33,6 +33,10 @@ var k_proj: PackedByteArray = []
 var k_proj_speed: PackedFloat32Array = []
 var k_hit_time: PackedFloat32Array = []
 var k_attack_len: PackedFloat32Array = []
+var k_heal: PackedFloat32Array = []      # healers restore this much to an ally instead of attacking
+var k_charge: PackedFloat32Array = []    # damage multiplier of the first blow after a run (1 = none)
+var k_fly: PackedByteArray = []          # flyers pass over ground units (no pushing between the two)
+var k_regen: PackedFloat32Array = []     # hp per second
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -54,6 +58,8 @@ var hit_done: PackedByteArray = []
 var facing_left: PackedByteArray = []
 var moving: PackedByteArray = []
 var target: PackedInt32Array = []
+var run_t: PackedFloat32Array = []       # seconds of uninterrupted movement (charge)
+var charged: PackedByteArray = []        # this attack started from a run
 
 # --- projectiles (arrows): straight line from start to end over `dur`, drawn with an arc ---
 var proj_count: int = 0
@@ -65,6 +71,7 @@ var pr_t: PackedFloat32Array = []
 var pr_dur: PackedFloat32Array = []
 var pr_dmg: PackedFloat32Array = []
 var pr_target: PackedInt32Array = []
+var pr_kind: PackedByteArray = []        # unit kind that threw it (arrow, axe...)
 
 # --- world ---
 var width: float = 2400.0
@@ -126,6 +133,10 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_proj_speed.append(float(d.get("projectile_speed", 300)))
 	k_hit_time.append(float(sheet.event_time.get(d.get("hit_event", "hit"), sheet.attack_length * 0.5)))
 	k_attack_len.append(sheet.attack_length)
+	k_heal.append(float(d.get("heal", 0)))
+	k_charge.append(float(d.get("charge", 1.0)))
+	k_fly.append(1 if d.get("fly", false) else 0)
+	k_regen.append(float(d.get("regen", 0)))
 	sheets.append(sheet)
 	return kind_names.size() - 1
 
@@ -154,6 +165,8 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	facing_left.append(1 if unit_team == 1 else 0)
 	moving.append(0)
 	target.append(-1)
+	run_t.append(0.0)
+	charged.append(0)
 	cell_next.append(-1)
 	alive_count[unit_team] += 1
 	return i
@@ -286,19 +299,28 @@ func _update_units() -> void:
 		if flash_t[i] > 0.0:
 			flash_t[i] -= TICK
 		var k := kind[i]
+		if k_regen[k] > 0.0:
+			hp[i] = minf(hp[i] + k_regen[k] * TICK, k_hp[k] * hp_mult[team[i]])
 		cd[i] -= TICK
+		if k_heal[k] > 0.0 and st[i] != STATE_ATTACK:
+			_update_healer(i, centroid[team[i]], phase)
+			continue
 		if st[i] == STATE_ATTACK:
 			at[i] += TICK
 			if hd[i] == 0 and at[i] >= k_hit_time[k]:
 				hd[i] = 1
 				var j := tg[i]
 				if j >= 0 and alive[j] == 1:
-					if k_proj[k] == 1:
+					if k_heal[k] > 0.0:
+						if team[j] == team[i]:
+							hp[j] = minf(hp[j] + k_heal[k], k_hp[kind[j]] * hp_mult[team[j]])
+							fx_events.append({"spell": &"heal", "pos": Vector2(x[j], y[j] - 16.0), "radius": 14.0})
+					elif k_proj[k] == 1:
 						_spawn_arrow(i, j)
 					else:
 						var reach := k_range[k] + k_radius[k] + k_radius[kind[j]] + 8.0
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
-							_damage(j, k_dmg[k])
+							_damage(j, k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0))
 			if at[i] >= k_attack_len[k]:
 				st[i] = STATE_MOVE
 			mv[i] = 0
@@ -325,6 +347,8 @@ func _update_units() -> void:
 					at[i] = 0.0
 					hd[i] = 0
 					cd[i] = k_cd[k] * rng.randf_range(0.9, 1.15)
+					charged[i] = 1 if run_t[i] >= 0.8 else 0
+				run_t[i] = 0.0
 				continue
 		elif n[1 - team[i]] == 0:
 			mv[i] = 0
@@ -341,6 +365,7 @@ func _update_units() -> void:
 		if absf(stepv.x) > 0.05:
 			fl[i] = 1 if stepv.x < 0.0 else 0
 		mv[i] = 1
+		run_t[i] += TICK
 	px = x
 	py = y
 	cooldown = cd
@@ -350,6 +375,66 @@ func _update_units() -> void:
 	hit_done = hd
 	facing_left = fl
 	moving = mv
+
+
+## Healers walk to the most wounded ally in reach and heal it (the "attack" clip, event `cast`);
+## with nobody to heal they stay with their army.
+func _update_healer(i: int, home: Vector2, phase: int) -> void:
+	var k := kind[i]
+	var j := target[i]
+	if j < 0 or alive[j] == 0 or team[j] != team[i] or hp[j] >= k_hp[kind[j]] * hp_mult[team[j]] * 0.95 \
+			or (i % RETARGET_EVERY) == phase:
+		j = _most_wounded_ally(i, k_range[k] * 2.5)
+		target[i] = j
+	var here := Vector2(px[i], py[i])
+	var goal := home
+	if j >= 0:
+		goal = Vector2(px[j], py[j])
+		var dist := here.distance_to(goal)
+		facing_left[i] = 1 if goal.x < here.x else 0
+		if dist <= k_range[k]:
+			moving[i] = 0
+			if cooldown[i] <= 0.0:
+				state[i] = STATE_ATTACK
+				anim_t[i] = 0.0
+				hit_done[i] = 0
+				cooldown[i] = k_cd[k] * rng.randf_range(0.9, 1.15)
+			return
+	var d := goal.distance_to(here)
+	if d < 40.0:
+		moving[i] = 0
+		return
+	var stepv := (goal - here) / d * minf(k_speed[k] * TICK, d)
+	px[i] += stepv.x
+	py[i] += stepv.y
+	facing_left[i] = 1 if stepv.x < 0.0 else 0
+	moving[i] = 1
+
+
+## The ally (not `i`) with the lowest share of health under 90 % within `max_dist`, or -1.
+func _most_wounded_ally(i: int, max_dist: float) -> int:
+	var t := team[i]
+	var from := Vector2(px[i], py[i])
+	var r := int(ceil(max_dist / CELL))
+	var cx := clampi(int(from.x / CELL), 0, grid_w - 1)
+	var cy := clampi(int(from.y / CELL), 0, grid_h - 1)
+	var best := -1
+	var best_share := 0.9
+	var max2 := max_dist * max_dist
+	for gy in range(maxi(cy - r, 0), mini(cy + r, grid_h - 1) + 1):
+		for gx in range(maxi(cx - r, 0), mini(cx + r, grid_w - 1) + 1):
+			var j := cell_head[gy * grid_w + gx]
+			while j >= 0:
+				if j != i and team[j] == t:
+					var share := hp[j] / (k_hp[kind[j]] * hp_mult[t])
+					if share < best_share:
+						var dx := px[j] - from.x
+						var dy := py[j] - from.y
+						if dx * dx + dy * dy <= max2:
+							best_share = share
+							best = j
+				j = cell_next[j]
+	return best
 
 
 ## Pushes overlapping units apart (each unit moves itself by half the overlap).
@@ -377,7 +462,7 @@ func _separate() -> void:
 					continue
 				var j := head[gy * grid_w + gx]
 				while j >= 0 and checks < MAX_PUSH_CHECKS:
-					if j != i:
+					if j != i and k_fly[kind[j]] == k_fly[kind[i]]:
 						checks += 1
 						var dx := x[i] - x[j]
 						var dy := y[i] - y[j]
@@ -483,6 +568,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_dur.append(maxf(dist / k_proj_speed[kind[from]], 0.15))
 	pr_dmg.append(k_dmg[kind[from]])
 	pr_target.append(to)
+	pr_kind.append(kind[from])
 	proj_count += 1
 
 
@@ -521,6 +607,8 @@ func _remove_projectile(i: int) -> void:
 	pr_dmg.resize(last)
 	pr_target[i] = pr_target[last]
 	pr_target.resize(last)
+	pr_kind[i] = pr_kind[last]
+	pr_kind.resize(last)
 	proj_count = last
 
 

@@ -29,10 +29,18 @@ static func unit(key: String) -> Dictionary:
 	return table("units").get(key, {})
 
 
-## Combat value of one soldier for auto-resolve: sqrt(hp × damage per second), ranged units a bit more.
+## Combat value of one soldier for auto-resolve: sqrt(hp × damage (or healing) per second), with bonuses
+## for ranged units, flyers and chargers, and the unit's own `power` factor (healers).
 static func unit_power(key: String) -> float:
 	var u := unit(key)
 	if u.is_empty():
 		return 0.0
-	var p := sqrt(float(u["hp"]) * float(u["damage"]) / float(u["cooldown"]))
-	return p * (1.3 if u.get("projectile", false) else 1.0)
+	var output := maxf(float(u["damage"]), float(u.get("heal", 0)))
+	var p := sqrt(float(u["hp"]) * output / float(u["cooldown"]))
+	if u.get("projectile", false):
+		p *= 1.3
+	if u.get("fly", false):
+		p *= 1.2
+	if float(u.get("charge", 1.0)) > 1.0:
+		p *= 1.15
+	return p * float(u.get("power", 1.0))

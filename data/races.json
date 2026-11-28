@@ -1,9 +1,64 @@
 {
-  "_comment": "Playable races. enabled = has units and can be chosen; the others are shown as coming soon. AI factions use enabled races (with their own colours) until more exist.",
-  "light":      {"name_key": "RACE_LIGHT",      "enabled": true,  "color": "#3f6fe0"},
-  "demons":     {"name_key": "RACE_DEMONS",     "enabled": false, "color": "#c4302b"},
-  "wood_elves": {"name_key": "RACE_WOOD_ELVES", "enabled": false, "color": "#2f9b4f"},
-  "dwarves":    {"name_key": "RACE_DWARVES",    "enabled": false, "color": "#c98a2b"},
-  "orcs":       {"name_key": "RACE_ORCS",       "enabled": false, "color": "#6b8f23"},
-  "undead":     {"name_key": "RACE_UNDEAD",     "enabled": false, "color": "#7a4fb0"}
+ "_comment": "Playable races. enabled = has units and can be chosen; units = recruitment list (cheapest first); start_army = what each faction starts with.",
+ "light": {
+  "name_key": "RACE_LIGHT",
+  "enabled": true,
+  "color": "#3f6fe0",
+  "units": [
+   "peasant",
+   "archer",
+   "knight",
+   "cavalry",
+   "priest",
+   "griffin_rider",
+   "angel"
+  ],
+  "start_army": {
+   "peasant": 20,
+   "archer": 10,
+   "knight": 10
+  },
+  "faction_key": "FACTION_NAME",
+  "marker_unit": "knight"
+ },
+ "demons": {
+  "name_key": "RACE_DEMONS",
+  "enabled": false,
+  "color": "#c4302b"
+ },
+ "wood_elves": {
+  "name_key": "RACE_WOOD_ELVES",
+  "enabled": false,
+  "color": "#2f9b4f"
+ },
+ "dwarves": {
+  "name_key": "RACE_DWARVES",
+  "enabled": false,
+  "color": "#c98a2b"
+ },
+ "orcs": {
+  "name_key": "RACE_ORCS",
+  "enabled": true,
+  "color": "#6b8f23",
+  "units": [
+   "goblin",
+   "orc_warrior",
+   "axe_thrower",
+   "shaman",
+   "wolf_rider",
+   "troll"
+  ],
+  "start_army": {
+   "goblin": 24,
+   "orc_warrior": 12,
+   "axe_thrower": 8
+  },
+  "faction_key": "FACTION_HORDE",
+  "marker_unit": "orc_warrior"
+ },
+ "undead": {
+  "name_key": "RACE_UNDEAD",
+  "enabled": false,
+  "color": "#7a4fb0"
+ }
 }
