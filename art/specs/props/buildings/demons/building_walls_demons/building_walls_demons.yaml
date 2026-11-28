@@ -1,0 +1,151 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): an obsidian spiked wall with a burning gate.
+name: building_walls_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.05, 0]}
+shadow: {rx: 40, ry: 10, alpha: 80}
+
+brief:
+  summary: a demon wall - a straight curtain of black-crimson obsidian with jagged spikes along the top and glowing lava cracks, two squat tapering towers crowned with curved bone horns at the ends, and in the middle a tall pointed gatehouse whose gate is a sheet of fire (molten orange-yellow with flames licking up); the owner's banner (team) above the gate
+  must_keep: [obsidian wall with spikes, burning gate, horned towers, team banner]
+  simplify: [no masonry, cracks are painted emissive lines, the fire is a few emissive cones]
+  decisions: one direction (s); a short straight wall seen from the front, turned a little so its depth shows, like the other wall cards; the towers and gate copy castle_demons (same ramps, horns and burning gate) so the wall reads as the capital's; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+
+bones:
+  site: {parent: root, scale: [0.94, 1.12, 0.94], rot: [0, 0.15, 0]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  horn:     {ramp: horn, finish: soft}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame:    {ramp: fire, emissive: true, band: 3, outline: false, glow: {color: "#ffa42a", mix: 0.45, radius: 1}}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false}
+  iron:     {ramp: obsidian, finish: metal}
+  flag:     {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the curtain wall
+  wall:
+    material: obsidian
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.42, 0], half: [1.4, 0.42, 0.2]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.72, 0.4, 0.2], half: [0.02, 0.2, 0.06], rot: [0, 0, 0.5]}
+          - box: {c: [-0.6, 0.2, 0.2], half: [0.015, 0.1, 0.06], rot: [0, 0, -0.6]}
+          - box: {c: [0.7, 0.44, 0.2], half: [0.02, 0.18, 0.06], rot: [0, 0, -0.4]}
+          - box: {c: [0.82, 0.22, 0.2], half: [0.015, 0.1, 0.06], rot: [0, 0, 0.5]}
+  wall_spikes:
+    material: obsidian
+    space: site
+    prims:
+      - cone: {a: [-0.98, 0.8, 0.1], b: [-0.98, 1.16, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [-0.72, 0.8, 0.1], b: [-0.72, 1.1, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [-0.46, 0.8, 0.1], b: [-0.46, 1.16, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [0.46, 0.8, 0.1], b: [0.46, 1.16, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [0.72, 0.8, 0.1], b: [0.72, 1.1, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [0.98, 0.8, 0.1], b: [0.98, 1.16, 0.18], r: [0.08, 0.01]}
+      - cone: {a: [-0.85, 0.8, -0.1], b: [-0.85, 1.04, -0.14], r: [0.07, 0.01]}
+      - cone: {a: [-0.59, 0.8, -0.1], b: [-0.59, 1.04, -0.14], r: [0.07, 0.01]}
+      - cone: {a: [0.59, 0.8, -0.1], b: [0.59, 1.04, -0.14], r: [0.07, 0.01]}
+      - cone: {a: [0.85, 0.8, -0.1], b: [0.85, 1.04, -0.14], r: [0.07, 0.01]}
+
+  # --- the end towers with horns
+  towers:
+    material: obsidian
+    space: site
+    prims:
+      - cone: {a: [-1.42, 0, 0.02], b: [-1.42, 1.25, 0.02], r: [0.34, 0.24]}
+      - cone: {a: [1.42, 0, 0.02], b: [1.42, 1.25, 0.02], r: [0.34, 0.24]}
+    paint:
+      - material: slit
+        prims:
+          - box: {c: [-1.42, 0.74, 0.32], half: [0.035, 0.1, 0.1]}
+          - box: {c: [1.42, 0.74, 0.32], half: [0.035, 0.1, 0.1]}
+      - material: crack
+        prims:
+          - box: {c: [-1.3, 0.3, 0.3], half: [0.015, 0.14, 0.08], rot: [0, 0, 0.4]}
+          - box: {c: [1.54, 0.36, 0.26], half: [0.015, 0.14, 0.08], rot: [0, 0, -0.4]}
+  tower_caps:
+    material: roof
+    space: site
+    prims:
+      - revolve: {c: [-1.42, 1.2, 0.02], profile: {polygon: [[-0.3, 0], [0.3, 0], [0.02, 0.56], [-0.02, 0.56]]}}
+      - revolve: {c: [1.42, 1.2, 0.02], profile: {polygon: [[-0.3, 0], [0.3, 0], [0.02, 0.56], [-0.02, 0.56]]}}
+  tower_horns:
+    material: horn
+    space: site
+    prims:
+      - tube: {pts: [[-1.24, 1.24, 0.04], [-0.98, 1.36, 0.08], [-1.04, 1.72, 0.06]], r: [0.09, 0.02]}
+      - tube: {pts: [[-1.6, 1.24, 0.04], [-1.86, 1.36, 0.08], [-1.8, 1.72, 0.06]], r: [0.09, 0.02]}
+      - tube: {pts: [[1.24, 1.24, 0.04], [0.98, 1.36, 0.08], [1.04, 1.72, 0.06]], r: [0.09, 0.02]}
+      - tube: {pts: [[1.6, 1.24, 0.04], [1.86, 1.36, 0.08], [1.8, 1.72, 0.06]], r: [0.09, 0.02]}
+
+  # --- the gatehouse with a gate of fire
+  gatehouse:
+    material: obsidian
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.62, 0.04], half: [0.38, 0.62, 0.28]}
+      - extrude: {c: [0, 1.24, 0.04], depth: 0.56, profile: {polygon: [[-0.38, 0], [0.38, 0], [0, 0.6]]}}
+    paint:
+      - material: lava
+        prims:
+          - extrude: {c: [0, 0, 0.32], depth: 0.1, profile: {polygon: [[-0.24, 0.0], [0.24, 0.0], [0.24, 0.56], [0, 0.82], [-0.24, 0.56]]}}
+      - material: slit
+        prims:
+          - box: {c: [0, 1.32, 0.3], half: [0.04, 0.1, 0.1]}
+  gate_fire:
+    material: flame
+    space: site
+    floating: true
+    prims:
+      - cone: {a: [-0.14, 0.4, 0.36], b: [-0.16, 0.72, 0.38], r: [0.08, 0.01]}
+      - cone: {a: [0.0, 0.46, 0.36], b: [0.02, 0.86, 0.38], r: [0.09, 0.01]}
+      - cone: {a: [0.14, 0.4, 0.36], b: [0.16, 0.7, 0.38], r: [0.08, 0.01]}
+  gate_horns:
+    material: horn
+    space: site
+    prims:
+      - tube: {pts: [[0.2, 1.4, 0.2], [0.5, 1.5, 0.24], [0.44, 1.84, 0.22]], r: [0.08, 0.02]}
+      - tube: {pts: [[-0.2, 1.4, 0.2], [-0.5, 1.5, 0.24], [-0.44, 1.84, 0.22]], r: [0.08, 0.02]}
+
+  # --- the owner's banner above the gate
+  flag_pole:
+    material: iron
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.8, 0.04], b: [0, 2.36, 0.04], r: 0.03}
+  banner:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0, 0, 0.04], rot: [0, 0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 2.36], [0.52, 2.36], [0.4, 2.2], [0.52, 2.04], [0.02, 2.04]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    spiked_wall: {parts: [wall, wall_spikes], min_px: 300}
+    burning_gate: {materials: [lava, flame], min_px: 40}
+    horned_towers: {parts: [towers, tower_horns], min_px: 150}
+    team_banner: {parts: [banner], min_px: 25}

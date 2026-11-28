@@ -1,0 +1,130 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a horned spire with a floating fire orb.
+name: building_mage_tower_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.6, 0]}
+shadow: {rx: 26, ry: 9, alpha: 90}
+
+brief:
+  summary: a demon mage tower - a tall square obsidian spire, turned so a corner faces the camera, tapering in stepped tiers with glowing slit windows and lava cracks, on a spiked base with a lava-lit door; near the top two huge pale bone horns curve up and inward like a cradle, and between their tips floats a big blazing fire orb
+  must_keep: [tall obsidian spire, two big bone horns, floating fire orb]
+  simplify: [no masonry, windows are emissive slits, the orb is a glowing sphere with a hot core]
+  decisions: one direction (s); obsidian, horn and fire ramps from castle_demons (the spire echoes the capital's central spire); a crimson roof band ties it to the other demon cards; mana reads as fire for this race (the orb is the brightest thing on the card); no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+
+bones:
+  tower: {parent: root, scale: 1.0, rot: [0, 0.785, 0]}      # a corner to the camera
+  orb:   {parent: root, pos: [0, 3.24, 0]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  horn:     {ramp: horn, finish: soft}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  orb:      {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ffa42a", mix: 0.5, radius: 2}}
+  orb_core: {ramp: fire, emissive: true, band: 4, outline: false}
+
+parts:
+  # --- base: a spiked obsidian plinth
+  base:
+    material: obsidian
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.12, 0], half: [0.56, 0.12, 0.56]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [0.56, 0.12, 0.2], half: [0.04, 0.02, 0.18], rot: [0.3, 0, 0]}
+  base_spikes:
+    material: obsidian
+    space: tower
+    prims:
+      - cone: {a: [0.5, 0.22, 0.5], b: [0.62, 0.55, 0.62], r: [0.07, 0.01]}
+      - cone: {a: [-0.5, 0.22, 0.5], b: [-0.62, 0.55, 0.62], r: [0.07, 0.01]}
+      - cone: {a: [0.5, 0.22, -0.5], b: [0.62, 0.55, -0.62], r: [0.07, 0.01]}
+      - cone: {a: [-0.5, 0.22, -0.5], b: [-0.62, 0.55, -0.62], r: [0.07, 0.01]}
+
+  # --- the spire: stepped tiers, slits and cracks
+  spire:
+    material: obsidian
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.8, 0], half: [0.4, 0.58, 0.4]}
+      - box: {c: [0, 1.7, 0], half: [0.32, 0.34, 0.32]}
+      - box: {c: [0, 2.28, 0], half: [0.25, 0.26, 0.25]}
+    paint:
+      - material: lava                       # the door, on the face to the right of the camera corner
+        prims:
+          - extrude: {c: [0, 0, 0.4], depth: 0.1, profile: {polygon: [[-0.13, 0.22], [0.13, 0.22], [0.13, 0.5], [0, 0.66], [-0.13, 0.5]]}}
+      - material: slit
+        prims:
+          - box: {c: [0.4, 0.95, 0], half: [0.08, 0.16, 0.05]}
+          - box: {c: [0, 1.72, 0.32], half: [0.05, 0.14, 0.08]}
+          - box: {c: [0.32, 1.72, 0], half: [0.08, 0.14, 0.05]}
+          - box: {c: [0, 2.3, 0.25], half: [0.04, 0.1, 0.08]}
+          - box: {c: [0.25, 2.3, 0], half: [0.08, 0.1, 0.04]}
+      - material: crack
+        prims:
+          - box: {c: [-0.14, 1.0, 0.4], half: [0.02, 0.24, 0.06], rot: [0, 0, 0.4]}
+          - box: {c: [0.4, 1.4, -0.16], half: [0.06, 0.18, 0.02], rot: [0.4, 0, 0]}
+          - box: {c: [0.12, 2.05, 0.32], half: [0.016, 0.12, 0.06], rot: [0, 0, -0.5]}
+  roof_bands:                                                  # crimson eaves on each tier
+    material: roof
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 1.42, 0], half: [0.46, 0.06, 0.46]}
+      - box: {c: [0, 2.06, 0], half: [0.37, 0.05, 0.37]}
+      - box: {c: [0, 2.58, 0], half: [0.29, 0.05, 0.29]}
+
+  # --- the horns: from the top tier, up and inward around the orb
+  horns:
+    material: horn
+    space: root
+    prims:
+      - tube: {pts: [[0.24, 2.36, 0.05], [0.92, 2.7, 0.1], [0.46, 3.56, 0.05]], r: [0.12, 0.025]}
+      - tube: {pts: [[-0.24, 2.36, 0.05], [-0.92, 2.7, 0.1], [-0.46, 3.56, 0.05]], r: [0.12, 0.025]}
+
+  # --- the floating fire orb
+  orb:
+    material: orb
+    space: orb
+    floating: true
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.32}
+    paint:
+      - material: orb_core
+        prims:
+          - sphere: {c: [-0.06, 0.06, 0.16], r: 0.19}
+  orb_flames:
+    material: orb
+    space: orb
+    floating: true
+    prims:
+      - cone: {a: [0, 0.22, 0], b: [0.02, 0.56, 0], r: [0.13, 0.01]}
+      - cone: {a: [0.18, 0.18, 0], b: [0.3, 0.42, 0], r: [0.08, 0.01]}
+      - cone: {a: [-0.18, 0.18, 0], b: [-0.28, 0.44, 0], r: [0.08, 0.01]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    spire: {parts: [spire, roof_bands], min_px: 300}
+    horns: {parts: [horns], min_px: 40}
+    fire_orb: {parts: [orb, orb_flames], min_px: 50}

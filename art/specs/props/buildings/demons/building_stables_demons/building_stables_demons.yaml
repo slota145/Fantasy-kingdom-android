@@ -1,0 +1,205 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a hellhound kennel with chains.
+name: building_stables_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.72, 0]}
+shadow: null                     # the yard is the ground
+
+brief:
+  summary: a demon stable - an ash yard with a long low obsidian kennel at the back, crimson roof, bone horns and a lava-lit arched den mouth; in front a big hellhound with crimson hide, a burning mane and tail tip, small horns and glowing eyes, chained by an iron chain to an obsidian post; a pile of bones and a lava trough
+  must_keep: [hellhound with a burning mane, chain to a post, crimson-roofed kennel with a glowing den]
+  simplify: [no fur, the mane and tail tip are emissive cones, the chain is a thin rod]
+  decisions: one direction (s); the kennel at the back and the beast in front so the mount reads first, like the other stables; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, crimson roofs and hot iron shared with the other demon cards; the hound gets its own crimson-brown hide ramp so it separates from the black obsidian; no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+  hound:    ["#2a0e26", "#521a2e", "#7e2a32", "#a8403a", "#cc6048", "#e88a64"]   # hellhound hide
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  kennel: {parent: site, pos: [-0.05, 0, -0.68]}
+  hound:  {parent: site, pos: [0.15, 0, 0.4], rot: [0, -0.3, 0], scale: 1.2}
+  post:   {parent: site, pos: [-0.78, 0, 0.36]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tile:     {ramp: cape, finish: matte, bands: [1, 2], line: false}
+  horn:     {ramp: horn, finish: soft}
+  iron:     {ramp: blade, finish: metal}
+  hide:     {ramp: hound, finish: soft}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame:    {ramp: fire, emissive: true, band: 3, outline: false, glow: {color: "#ffa42a", mix: 0.45, radius: 1}}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  eye:      {ramp: fire, emissive: true, band: 4, outline: false}
+
+parts:
+  # --- the yard
+  yard:
+    material: ground
+    space: site
+    prims:
+      - extrude: {c: [0, 0.03, 0], rot: [1.5708, 0, 0], depth: 0.06,
+                  profile: {polygon: [[-1.12, -0.3], [-0.96, -0.94], [0.4, -0.96], [1.1, -0.7], [1.14, 0.3], [0.9, 0.84], [-0.3, 0.88], [-1.08, 0.64]]}}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.4, 0.06, 0.7], half: [0.2, 0.04, 0.015], rot: [0, 0.4, 0]}
+          - box: {c: [0.9, 0.06, 0.4], half: [0.015, 0.04, 0.16], rot: [0, 0.5, 0]}
+
+  # --- the kennel: a long low obsidian den, crimson roof, horns, glowing mouth
+  kennel_body:
+    material: obsidian
+    space: kennel
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.36, 0], half: [0.82, 0.36, 0.28]}
+    paint:
+      - material: lava
+        prims:
+          - extrude: {c: [-0.42, 0, 0.28], depth: 0.08, profile: {polygon: [[-0.2, 0.02], [0.2, 0.02], [0.2, 0.24], [0.12, 0.36], [0, 0.4], [-0.12, 0.36], [-0.2, 0.24]]}}
+          - extrude: {c: [0.42, 0, 0.28], depth: 0.08, profile: {polygon: [[-0.2, 0.02], [0.2, 0.02], [0.2, 0.24], [0.12, 0.36], [0, 0.4], [-0.12, 0.36], [-0.2, 0.24]]}}
+  kennel_bars:
+    material: iron
+    space: kennel
+    min_cover: 1
+    prims:
+      - box: {c: [0.34, 0.2, 0.31], half: [0.018, 0.18, 0.018]}
+      - box: {c: [0.42, 0.2, 0.31], half: [0.018, 0.2, 0.018]}
+      - box: {c: [0.5, 0.2, 0.31], half: [0.018, 0.18, 0.018]}
+  kennel_roof:
+    material: roof
+    space: kennel
+    prims:
+      - extrude: {c: [0, 0.7, 0], rot: [0, 1.5708, 0], depth: 1.8,
+                  profile: {polygon: [[-0.34, -0.02], [0, 0.3], [0.34, -0.02], [0.26, -0.02], [0, 0.22], [-0.26, -0.02]]}}
+    paint:
+      - material: tile
+        stripes: {axis: y, period: 0.13, offset: 0.03, width: 0.04}
+  kennel_gable:
+    material: obsidian
+    space: kennel
+    prims:
+      - extrude: {c: [0.86, 0.7, 0], rot: [0, 1.5708, 0], depth: 0.05, profile: {polygon: [[-0.27, 0], [0.27, 0], [0, 0.24]]}}
+      - extrude: {c: [-0.86, 0.7, 0], rot: [0, 1.5708, 0], depth: 0.05, profile: {polygon: [[-0.27, 0], [0.27, 0], [0, 0.24]]}}
+  kennel_horns:
+    material: horn
+    space: kennel
+    prims:
+      - tube: {pts: [[0.9, 0.94, 0], [1.14, 1.0, 0.02], [1.1, 1.26, 0]], r: [0.065, 0.015]}
+      - tube: {pts: [[-0.9, 0.94, 0], [-1.14, 1.0, 0.02], [-1.1, 1.26, 0]], r: [0.065, 0.015]}
+
+  # --- the hellhound: crimson hide, burning mane, horns, glowing eyes (facing screen right)
+  hound_body:
+    material: hide
+    space: hound
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [-0.04, 0.42, 0], r: [0.3, 0.15, 0.14]}
+      - ellipsoid: {c: [0.22, 0.5, 0], r: [0.17, 0.21, 0.16]}               # deep chest
+      - cone: {a: [0.24, 0.36, 0.08], b: [0.26, 0.02, 0.09], r: [0.065, 0.045]}   # legs
+      - cone: {a: [0.24, 0.36, -0.08], b: [0.22, 0.02, -0.09], r: [0.065, 0.045]}
+      - cone: {a: [-0.24, 0.38, 0.08], b: [-0.3, 0.02, 0.09], r: [0.075, 0.045]}
+      - cone: {a: [-0.24, 0.38, -0.08], b: [-0.2, 0.02, -0.09], r: [0.075, 0.045]}
+      - cone: {a: [0.24, 0.6, 0], b: [0.36, 0.76, 0], r: [0.12, 0.1]}          # neck
+  hound_head:
+    material: hide
+    space: hound
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.4, 0.8, 0], r: 0.13}
+      - cone: {a: [0.46, 0.76, 0], b: [0.62, 0.72, 0], r: [0.075, 0.05]}       # snout
+    paint:
+      - material: eye
+        prims:
+          - sphere: {c: [0.5, 0.84, 0.08], r: 0.032}
+          - sphere: {c: [0.5, 0.84, -0.08], r: 0.032}
+  hound_ears:
+    material: hide
+    space: hound
+    prims:
+      - cone: {a: [0.36, 0.88, 0.07], b: [0.3, 1.04, 0.09], r: [0.05, 0.01]}
+      - cone: {a: [0.36, 0.88, -0.07], b: [0.3, 1.04, -0.09], r: [0.05, 0.01]}
+  hound_horns:
+    material: horn
+    space: hound
+    prims:
+      - tube: {pts: [[0.46, 0.88, 0.05], [0.44, 0.98, 0.08], [0.36, 1.0, 0.1]], r: [0.03, 0.008]}
+      - tube: {pts: [[0.46, 0.88, -0.05], [0.44, 0.98, -0.08], [0.36, 1.0, -0.1]], r: [0.03, 0.008]}
+  hound_mane:
+    material: flame
+    space: hound
+    prims:
+      - cone: {a: [0.28, 0.76, 0], b: [0.16, 0.96, 0.02], r: [0.07, 0.01]}
+      - cone: {a: [0.2, 0.64, 0], b: [0.06, 0.82, 0.02], r: [0.07, 0.01]}
+      - cone: {a: [0.06, 0.54, 0], b: [-0.08, 0.7, 0.02], r: [0.06, 0.01]}
+  hound_tail:
+    material: hide
+    space: hound
+    prims:
+      - tube: {pts: [[-0.3, 0.46, 0], [-0.5, 0.5, 0], [-0.52, 0.68, 0]], r: [0.045, 0.02]}
+  hound_tail_fire:
+    material: flame
+    space: hound
+    prims:
+      - cone: {a: [-0.52, 0.66, 0], b: [-0.52, 0.86, 0], r: [0.07, 0.01]}
+  collar:
+    material: iron
+    space: hound
+    prims:
+      - torus: {c: [0.32, 0.7, 0], R: 0.11, r: 0.028, rot: [0, 0, 0.9]}
+
+  # --- the chain post and the chain to the collar
+  post:
+    material: obsidian
+    space: post
+    prims:
+      - box: {c: [0, 0.3, 0], half: [0.07, 0.3, 0.07]}
+      - cone: {a: [0, 0.6, 0], b: [0, 0.76, 0], r: [0.07, 0.01]}
+  chain:
+    material: iron
+    space: site
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.72, 0.42, 0.38], [-0.3, 0.16, 0.6], [0.4, 0.8, 0.46]], r: 0.022}
+
+  # --- bones and a lava trough
+  bones:
+    material: horn
+    space: site
+    prims:
+      - cone: {a: [0.62, 0.05, 0.68], b: [0.92, 0.05, 0.6], r: [0.035, 0.03]}
+      - sphere: {c: [0.62, 0.06, 0.68], r: 0.05}
+      - sphere: {c: [0.92, 0.06, 0.6], r: 0.05}
+      - cone: {a: [0.74, 0.08, 0.5], b: [0.9, 0.08, 0.76], r: [0.03, 0.025]}
+  trough:
+    material: obsidian
+    space: site
+    prims:
+      - box: {c: [-0.5, 0.1, -0.12], half: [0.24, 0.1, 0.1]}
+    cut:
+      - box: {c: [-0.5, 0.2, -0.12], half: [0.19, 0.06, 0.06]}
+  trough_lava:
+    material: lava
+    space: site
+    prims:
+      - box: {c: [-0.5, 0.15, -0.12], half: [0.19, 0.02, 0.06]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    hellhound: {parts: [hound_body, hound_head, hound_ears, hound_mane, hound_tail], min_px: 150}
+    chain: {parts: [chain, post], min_px: 15}
+    kennel: {parts: [kennel_body, kennel_roof], min_px: 200}
