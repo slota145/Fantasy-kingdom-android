@@ -1,8 +1,8 @@
 {
- "build": 23,
+ "build": 24,
  "min_apk": 3,
  "notes": {
-  "pl": "Każda rasa ma własny zamek i wioskę na mapie (orkowie, nieumarli, elfy, demony, krasnoludy). Flagi na zamkach i wioskach mają kolor właściciela; prowincje niczyje mają szarą flagę.",
-  "en": "Every race has its own castle and village on the map (orcs, undead, elves, demons, dwarves). Flags on castles and villages show the owner's colour; unowned provinces fly a grey flag."
+  "pl": "Orkowie i nieumarli mają własne budynki w mieście (9 każdy).",
+  "en": "Orcs and undead have their own city buildings (9 each)."
  }
 }
