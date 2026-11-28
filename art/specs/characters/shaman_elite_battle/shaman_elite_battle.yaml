@@ -1,0 +1,59 @@
+spritekiln: 1
+# upgrade of shaman: great shaman - a big antler-and-skull headdress, a fur mantle, glowing green fetishes on the staff.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the shaman: skeleton, clips and the `cast` event come from the base; this spec only adds
+# the regalia.
+name: shaman_elite_battle
+extends: ../shaman_battle/shaman_battle.yaml
+camera: {center: [0, 1.14, 0]}   # headroom for the antlers in the cast (the head tips back)
+
+brief:
+  summary: an orc great shaman - the hunched old olive-green orc, the beast-skull headdress now crowned with a pair of big branching antlers, a thick shaggy fur mantle over both shoulders on top of the fur cloak, the gnarled staff with its glowing green orb and three glowing green fetishes hanging from its claw on cords
+  head: the beast skull on the crown with curled horns and feathers, two broad branching bone antlers rising out of it; bald, heavy jaw, small tusks, dark eyes
+  must_keep: [skull headdress, antlers, fur cloak, fur mantle, staff with the glowing green totem, green fetishes, hunched old posture]
+  simplify: [antlers as three-tine tubes, fetishes as small glowing beads on leather cords]
+  decisions: no royal blue (bone, fur, rust, green magic); antlers spread sideways and back so they stay inside the 64 px frame; fetishes are emissive like the orb so the staff reads as the magic source
+
+ramps:
+  antler: ["#3a2030", "#5e4040", "#8c6c58", "#b89a7a", "#dcc8a4", "#f6ecd2"]
+
+materials:
+  antler: {ramp: antler, finish: soft}
+  mantle: {ramp: fur, bands: [1, 5], finish: matte}
+
+parts:
+  antler_L:         # a branching antler rising out and back from the skull's side
+    material: antler
+    space: head
+    blend: 0.015
+    prims:
+      - tube: {pts: [[0.09, 0.33, -0.02], [0.25, 0.4, -0.04], [0.38, 0.47, -0.06], [0.47, 0.54, -0.06]], r: [0.034, 0.015]}
+      - tube: {pts: [[0.25, 0.4, -0.04], [0.37, 0.4, 0.0], [0.46, 0.42, 0.02]], r: [0.024, 0.013]}
+      - tube: {pts: [[0.35, 0.46, -0.06], [0.32, 0.52, -0.06], [0.31, 0.57, -0.07]], r: [0.022, 0.013]}
+  mantle:           # a thick fur mantle draped over both shoulders, on top of the cloak
+    material: mantle
+    space: pelvis
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.66, -0.01], b: [0, 0.47, -0.01], r: [0.15, 0.3]}
+      - ellipsoid: {c: [0, 0.58, -0.02], r: [0.28, 0.1, 0.2]}
+  fetish_cords:     # leather cords hanging from the staff's claw
+    material: leather
+    space: staff_top
+    prims:
+      - tube: {pts: [[0.07, 0.02, 0], [0.11, -0.06, 0.02], [0.12, -0.14, 0.03]], r: 0.021}
+      - tube: {pts: [[-0.07, 0.02, 0], [-0.11, -0.05, 0.02], [-0.12, -0.12, 0.03]], r: 0.021}
+      - tube: {pts: [[0.0, 0.02, 0.07], [0.03, -0.08, 0.1], [0.04, -0.17, 0.1]], r: 0.021}
+  fetishes:         # three glowing green charms at the cords' ends
+    material: magic
+    space: staff_top
+    prims:
+      - ellipsoid: {c: [0.12, -0.17, 0.03], r: [0.035, 0.045, 0.035]}
+      - ellipsoid: {c: [-0.12, -0.15, 0.03], r: [0.035, 0.045, 0.035]}
+      - sphere: {c: [0.04, -0.2, 0.1], r: 0.035}
+
+review:
+  keep:
+    antlers: {parts: [antler_L, antler_R], min_px: 12}
+    fur_mantle: {parts: [mantle], min_px: 20}
+    fetishes: {parts: [fetishes], min_px: 3}

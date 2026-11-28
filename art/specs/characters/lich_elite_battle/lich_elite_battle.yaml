@@ -1,0 +1,75 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of lich: lich lord: a taller spiked crown with a green gem, a second orbiting green skull and a ragged cape of green ghost-fire trailing from the robe's hem.
+# Elite (upgraded) battle variant: inherits the lich's skeleton, hover, parts, clips and the `release` event; only the look changes.
+name: lich_elite_battle
+extends: ../lich_battle/lich_battle.yaml
+
+brief:
+  summary: a lich lord of the Necropolis - the same floating crowned skull in plum and gold robes, now under a taller gold crown of long spikes with a big green gem, a small green ghost-skull circling at its left shoulder, and tongues of green ghost-fire trailing back from the ragged hem like a cape
+  head: the base's ivory skull with green eyes; the crown's five points twice as tall, the front gem bigger and glowing; no hair (minimal face)
+  must_keep: [crowned skull with green eyes, tall spiked crown with green gem, orbiting ghost skull, ghost-fire trailing from the hem, plum robe with gold trim, staff with green orb, levitating]
+  simplify: [the orbiting skull as a cranium and a jaw in emissive green with dark sockets, the fire cape as tapered flame tongues on the hem bone]
+  decisions: no royal blue (gold, plum, ivory and ghost-green); the ghost skull rides the existing `coat` and `hover` channels (two sines a quarter apart) so it circles in every clip without new keys; the fire tongues hang from the hem bone so they flutter with the rags
+
+materials:
+  ghostfire: {ramp: glow, emissive: true, band: 2, outline: false}
+  ghostfire_tip: {ramp: glow, emissive: true, band: 3, outline: false}
+  ghostskull: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.4, radius: 1}}
+
+parts:
+  crown_spikes:     # the base crown's five points drawn out about twice as tall
+    material: gold
+    space: head
+    blend: 0.015
+    prims:
+      - cone: {a: [0, 0.29, 0.09], b: [0, 0.46, 0.11], r: [0.032, 0.006]}
+      - cone: {a: [0.1, 0.295, 0.04], b: [0.125, 0.43, 0.05], r: [0.028, 0.006]}
+      - cone: {a: [-0.1, 0.295, 0.04], b: [-0.125, 0.43, 0.05], r: [0.028, 0.006]}
+      - cone: {a: [0.085, 0.285, -0.12], b: [0.105, 0.41, -0.14], r: [0.028, 0.006]}
+      - cone: {a: [-0.085, 0.285, -0.12], b: [-0.105, 0.41, -0.14], r: [0.028, 0.006]}
+  crown_gem:        # a bigger green gem in the front of the crown
+    prims:
+      - sphere: {c: [0, 0.29, 0.105], r: 0.034}
+  ghost_skull:      # a small green ghost-skull circling at the left shoulder
+    material: ghostskull
+    space: pelvis
+    floating: true
+    blend: 0.02
+    prims:
+      - sphere: {c: "[0.46 + 0.25*coat, 0.86 + 2*hover, -0.04 - 0.2*coat]", r: 0.085}
+      - ellipsoid: {c: "[0.46 + 0.25*coat, 0.8 + 2*hover, 0.0 - 0.2*coat]", r: [0.055, 0.045, 0.06]}
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: "[0.43 + 0.25*coat, 0.86 + 2*hover, 0.05 - 0.2*coat]", r: 0.028}
+          - sphere: {c: "[0.5 + 0.25*coat, 0.86 + 2*hover, 0.04 - 0.2*coat]", r: 0.028}
+  fire_cape:        # tongues of green ghost-fire trailing down and back from the hem, behind the rags
+    material: ghostfire
+    space: hembase
+    floating: true
+    blend: 0.03
+    prims:
+      - cone: {a: [0.24, -0.56, -0.04], b: [0.36, -0.98, -0.2], r: [0.075, 0.014]}
+      - cone: {a: [0.12, -0.56, -0.22], b: [0.2, -1.06, -0.36], r: [0.085, 0.014]}
+      - cone: {a: [-0.12, -0.56, -0.22], b: [-0.18, -1.08, -0.38], r: [0.085, 0.014]}
+      - cone: {a: [-0.25, -0.56, -0.02], b: [-0.36, -1.0, -0.18], r: [0.075, 0.014]}
+      - cone: {a: [0.0, -0.56, -0.26], b: [0.02, -0.98, -0.46], r: [0.08, 0.014]}
+  fire_cape_core:   # brighter hearts in the tongues
+    material: ghostfire_tip
+    space: hembase
+    floating: true
+    prims:
+      - cone: {a: [0.14, -0.62, -0.2], b: [0.19, -0.92, -0.3], r: [0.035, 0.01]}
+      - cone: {a: [-0.14, -0.62, -0.2], b: [-0.17, -0.94, -0.32], r: [0.035, 0.01]}
+
+review:
+  keep:
+    crowned_skull: {parts: [skull, jaw, crown, crown_spikes, eye_L, eye_R], min_px: 40}
+    crown_gem: {parts: [crown_gem], min_px: 2}
+    green_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    ghost_skull: {parts: [ghost_skull], min_px: 8}
+    fire_cape: {parts: [fire_cape, fire_cape_core], min_px: 15}
+    plum_robe: {materials: [robe], min_px: 150}
+    gold_trim: {materials: [gold], min_px: 20}
+    green_orb_staff: {parts: [staff_orb, staff_shaft, staff_claw], min_px: 14}

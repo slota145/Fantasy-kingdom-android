@@ -1,0 +1,89 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of zombie: plague brute: a bloated grey-green body bound in rusty chains, an iron manacle on each wrist and green ghost-fire leaking from the wounds.
+# Elite (upgraded) battle variant: inherits the zombie's skeleton, parts, clips and the `windup`/`hit` events; only the look changes.
+name: zombie_elite_battle
+extends: ../zombie_battle/zombie_battle.yaml
+
+brief:
+  summary: a plague brute of the Necropolis - the same hunched zombie, bloated wider with a swollen belly and sicker grey-green skin, a rusty chain wound diagonally round the chest and another as a belt, an iron manacle with a chain stub on each wrist, and wounds leaking green ghost-fire through the torn brown shirt
+  head: the zombie's heavy sunken head with lank ashen hair and glowing green eyes (minimal face), unchanged
+  must_keep: [grey-green skin, torn brown shirt, rusty chains, wrist manacles, green ghost-fire wounds, green eyes]
+  simplify: [chains as tubes banded light and dark for the links, wounds as glowing paint inside the shirt's holes]
+  decisions: no royal blue (rust and iron are low-saturation violet-greys); bulk from a wider pelvis-bone scale (1.34 x, 1.2 z) and a belly mass, so the clips work unchanged; the fists keep their size so the swipe reads the same
+
+ramps:   # this asset only
+  zskin:  ["#26183a", "#3a4050", "#52665a", "#72886c", "#98ac88", "#c2d0aa"]
+  chain:  ["#241830", "#463a50", "#6e5a5a", "#986e56", "#c08a5e", "#e0b488"]
+  iron:   ["#140e20", "#241c34", "#3a3050", "#564a6a", "#7c6e8e", "#aea2c0"]
+
+materials:
+  chain: {ramp: chain, finish: metal}
+  iron: {ramp: iron, finish: metal, bands: [1, 5]}
+
+bones:
+  pelvis: {parent: torso_rot, scale: "[1.34/sqrt(squash), squash, 1.2/sqrt(squash)]"}
+
+parts:
+  torso:            # the slumped chest, now with a swollen belly; wounds glow green inside the shirt's holes
+    material: shirt
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.06, 0.01], r: [0.165, 0.12, 0.13]}
+      - ellipsoid: {c: [0, 0.2, 0.06], r: [0.2, 0.17, 0.17]}          # the bloated belly
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.27, 0.16, 0.15]}
+      - ellipsoid: {c: [0, 0.55, -0.05], r: [0.16, 0.08, 0.09]}       # the hunch the head hangs from
+    paint:
+      - material: skin
+        prims:
+          - sphere: {c: [0.08, 0.3, 0.2], r: 0.1}
+          - sphere: {c: [-0.13, 0.14, 0.17], r: 0.09}
+          - sphere: {c: [0.15, 0.48, -0.13], r: 0.08}
+          - sphere: {c: [-0.18, 0.4, 0.06], r: 0.07}
+          - cone: {a: [0, 0.6, 0.12], b: [0, 0.44, 0.2], r: [0.09, 0.03]}   # the torn collar opening
+      - material: glow
+        prims:
+          - sphere: {c: [0.09, 0.29, 0.22], r: 0.045}
+          - sphere: {c: [-0.13, 0.13, 0.2], r: 0.04}
+          - sphere: {c: [0.16, 0.49, -0.13], r: 0.035}
+          - sphere: {c: [-0.2, 0.4, 0.08], r: 0.04}
+  wound_fire:       # a lick of ghost-fire rising out of the belly wound
+    material: glow
+    space: pelvis
+    floating: true
+    prims:
+      - cone: {a: [0.09, 0.3, 0.22], b: [0.12, 0.42, 0.27], r: [0.035, 0.008]}
+  chest_chain:      # a rusty chain wound diagonally round the chest, from the left shoulder to the right hip
+    material: chain
+    space: pelvis
+    priority: 1
+    prims:
+      - tube: {pts: [[0.31, 0.39, 0.0], [0.22, 0.36, 0.17], [0.0, 0.3, 0.245], [-0.22, 0.24, 0.17], [-0.3, 0.21, 0.0],
+                     [-0.22, 0.24, -0.17], [0.0, 0.3, -0.2], [0.22, 0.36, -0.17], [0.31, 0.39, 0.0]], r: 0.032}
+    paint:
+      - material: iron
+        stripes: {axis: x, at: [-0.24, -0.12, 0.0, 0.12, 0.24], width: 0.042}
+  belt:             # the rope belt is now a chain
+    material: chain
+    prims:
+      - cylinder: {a: [0, 0.07, 0.0], b: [0, 0.12, 0.0], r: 0.178}
+    paint:
+      - material: iron
+        stripes: {axis: x, at: [-0.15, -0.075, 0.0, 0.075, 0.15], width: 0.036}
+  manacle_L:        # an iron cuff round the wrist with a short dangling chain
+    material: iron
+    prims:
+      - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.62}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.92}, r: 0.085, round: 0.015}
+  manacle_chain_L:
+    material: chain
+    prims:
+      - tube: {pts: [{between: ["@elbow_L", "@wrist_L"], t: 0.8}, {at: wrist_L, off: [0, -0.1, -0.04]}, {at: wrist_L, off: [0, -0.18, 0.02]}], r: 0.026}
+
+review:
+  keep:
+    grey_green_skin: {materials: [skin], min_px: 100}
+    torn_shirt: {materials: [shirt], min_px: 70}
+    rusty_chains: {parts: [chest_chain, belt], min_px: 12}
+    manacles: {parts: [manacle_L, manacle_R], min_px: 6}
+    reaching_arm: {parts: [arm_L, hand_L, manacle_L], min_px: 15}
+    green_eyes: {parts: [eye_L, eye_R], min_px: 2}

@@ -32,20 +32,18 @@ parts:
     material: horn
     space: head
     prims:
-      - tube: {pts: [[0.08, 0.24, 0.05], [0.15, 0.38, 0.03], [0.18, 0.5, -0.08], [0.14, 0.52, -0.2], [0.1, 0.44, -0.26]], r: [0.055, 0.012]}
+      - tube: {pts: [[0.08, 0.24, 0.05], [0.13, 0.35, 0.03], [0.155, 0.43, -0.05], [0.14, 0.45, -0.13], [0.11, 0.4, -0.18]], r: [0.05, 0.012]}
   harness:          # two charcoal straps crossing the chest
     material: leather
+    space: pelvis
     prims:
-      - tube: {pts: [[0.17, 0.48, 0.1], [0.08, 0.33, 0.17], [-0.06, 0.18, 0.2], [-0.17, 0.04, 0.2]], r: 0.03}
-      - tube: {pts: [[-0.17, 0.48, 0.1], [-0.08, 0.33, 0.17], [0.06, 0.18, 0.2], [0.17, 0.04, 0.2]], r: 0.03}
+      - tube: {pts: [[0.17, 0.48, 0.1], [0.08, 0.33, 0.17], [-0.06, 0.18, 0.2], [-0.17, 0.04, 0.2]], r: 0.04}
+      - tube: {pts: [[-0.17, 0.48, 0.1], [-0.08, 0.33, 0.17], [0.06, 0.18, 0.2], [0.17, 0.04, 0.2]], r: 0.04}
   harness_ring:     # a brass ring where the straps cross
     material: steel
+    space: pelvis
     prims:
-      - cylinder: {a: [0, 0.26, 0.17], b: [0, 0.26, 0.22], r: 0.05}
-  belt_buckle:
-    material: steel
-    prims:
-      - cylinder: {a: [0, 0.015, 0.2], b: [0, 0.015, 0.25], r: 0.045}
+      - cylinder: {a: [0, 0.26, 0.17], b: [0, 0.26, 0.23], r: 0.06}
   spear_head:       # the brass crossbar
     material: steel
     space: spear_shaft
@@ -64,8 +62,8 @@ parts:
     material: steel
     space: spear_shaft
     prims:
-      - cylinder: {a: [0, 0.42, 0], b: [0, 0.46, 0], r: 0.03}
-      - cylinder: {a: [0, 0.22, 0], b: [0, 0.26, 0], r: 0.03}
+      - cylinder: {a: [0, 0.42, 0], b: [0, 0.46, 0], r: 0.035}
+      - cylinder: {a: [0, 0.22, 0], b: [0, 0.26, 0], r: 0.035}
 
 review:
   keep:

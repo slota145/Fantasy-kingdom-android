@@ -1,0 +1,60 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of skeleton: skeleton champion: a bronze-rimmed shield, a horned iron helmet and green glowing runes on the blade.
+# Elite (upgraded) battle variant: inherits the skeleton's skeleton, parts, clips and the `hit` event; only the look changes.
+name: skeleton_elite_battle
+extends: ../skeleton_battle/skeleton_battle.yaml
+
+brief:
+  summary: a skeleton champion of the Necropolis - the same ivory skeleton in plum rags, now under a horned black-iron helmet with a bronze band, a blackened sword with a green glowing rune line and a bronze-rimmed shield with a bronze boss
+  head: the bare skull of the base with its green eyes, the cranium capped by a round iron helmet (bronze band at the lip, above the eye sockets) and two pale horns curling up and out from its sides
+  must_keep: [ivory skull with green eyes, horned iron helmet, ribcage, plum rags, rune-lit blade, bronze-rimmed shield]
+  simplify: [runes as one glowing line down the blade's fuller, helmet a plain dome with a painted bronze band]
+  decisions: no royal blue (iron is violet-grey, low saturation); horns in a warm horn ramp so they part from the iron and the skull; the sword stays the kit's size so the attack clip frames unchanged
+
+ramps:   # this asset only
+  iron:   ["#140e20", "#241c34", "#3a3050", "#564a6a", "#7c6e8e", "#aea2c0"]
+  bronze: ["#2c1420", "#5c2e22", "#94562a", "#c98a3c", "#e8b860", "#fae2a0"]
+  horn:   ["#2a1626", "#5a3a3a", "#8e6a56", "#bc9c7a", "#e0caa0", "#f6ead0"]
+  shieldwood: ["#1e1028", "#3a1e3a", "#5a3048", "#7a4a52", "#9a6a62", "#bc9080"]
+
+materials:
+  steel: {ramp: iron, finish: metal}          # the blade, guard and pommel: blackened iron instead of rust
+  iron: {ramp: iron, finish: metal}
+  bronze: {ramp: bronze, finish: metal}
+  horn: {ramp: horn, finish: soft}
+  wood: {ramp: shieldwood, finish: matte}
+
+parts:
+  sword_blade:      # notches kept; a green rune line burns down the fuller
+    paint:
+      - material: glow
+        prims:
+          - box: {c: [0, 0.3, 0], half: [0.016, 0.15, 0.06]}
+  shield_round:     # the battered rim is now bronze
+    material: bronze
+  shield_boss:
+    material: bronze
+  helm:             # a round iron cap over the cranium, its lip above the eye sockets
+    material: iron
+    space: head
+    prims:
+      - revolve: {c: [0, 0.195, -0.035], profile: {bezier: [[0.15, 0], [0.152, 0.05], [0.13, 0.105], [0.065, 0.14], [0, 0.145],
+                                                             [-0.065, 0.14], [-0.13, 0.105], [-0.152, 0.05], [-0.15, 0], [0, 0]]}}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.21], width: 0.035}
+  horn_L:           # curling up and out from the helmet's side
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.13, 0.25, -0.03], [0.22, 0.29, -0.03], [0.27, 0.35, -0.06], [0.26, 0.42, -0.1]], r: [0.038, 0.012]}
+
+review:
+  keep:
+    skull_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    horned_helm: {parts: [helm, horn_L, horn_R], min_px: 20}
+    ribcage: {parts: [torso], min_px: 40}
+    plum_rags: {materials: [rags, sash], min_px: 20}
+    rusty_sword: {parts: [sword_blade], min_px: 8}
+    round_shield: {parts: [shield_round], min_px: 20}

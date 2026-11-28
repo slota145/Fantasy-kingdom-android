@@ -1,0 +1,84 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of horned_warrior: a full charcoal breastplate with brass spikes on both pauldrons, horns ringed in brass, molten cracks on the arms and a bigger cleaver whose whole blade glows.
+# Elite battle variant: inherits everything of the base (skeleton, clips, `hit` event, camera, size); only the look changes.
+name: horned_warrior_elite_battle
+extends: ../horned_warrior_battle/horned_warrior_battle.yaml
+
+brief:
+  summary: an elite horned warrior - the same broad crimson demon in a full charcoal breastplate with a brass trim, brass spikes on both pauldrons, brass rings on the big horns, glowing molten cracks round the arms and a bigger cleaver whose whole blade burns molten orange with a white-hot edge
+  head: the base's heavy bald head, glowing eyes only; two brass rings on each horn
+  must_keep: [crimson skin, big horns with brass rings, charcoal breastplate, spiked pauldrons, glowing cleaver, pointed tail]
+  simplify: [the cracks as glowing bands round the upper arms, the spikes as plain brass cones]
+  decisions: "same silhouette family as the horned warrior; the cleaver blade is 1.12x the base's and fully emissive so it reads as the upgrade at once; no royal blue"
+
+materials:
+  blade_fire: {ramp: fire, emissive: true, band: 2, glow: {color: "#ff8a1e", mix: 0.4, radius: 1}}
+  edge: {ramp: fire, emissive: true, band: 5, glow: {color: "#ffb52e", mix: 0.45, radius: 1}}
+  crack: {ramp: fire, emissive: true, band: 4, outline: false}
+
+parts:
+  breastplate:      # a full charcoal plate over chest and belly, a brass trim at its lower rim
+    material: armour
+    space: pelvis
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.44, 0.05], r: [0.3, 0.2, 0.205]}
+      - ellipsoid: {c: [0, 0.25, 0.05], r: [0.225, 0.16, 0.185]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.13, 0.5], width: 0.045}
+  horn_ring_L:      # two brass rings round each horn
+    material: brass
+    space: head
+    prims:
+      - torus: {c: [0.2, 0.225, -0.02], R: 0.058, r: 0.018, rot: [0, 0, 1.45]}
+      - torus: {c: [0.345, 0.32, -0.03], R: 0.045, r: 0.016, rot: [0, 0, 0.2]}
+  pauldron_spike_L: # three brass spikes on each pauldron
+    material: brass
+    space: shoulder_L
+    prims:
+      - cone: {a: [0.07, 0.12, 0], b: [0.2, 0.31, 0], r: [0.04, 0.004]}
+      - cone: {a: [0.06, 0.11, 0.08], b: [0.16, 0.26, 0.15], r: [0.03, 0.004]}
+      - cone: {a: [0.06, 0.11, -0.08], b: [0.16, 0.26, -0.15], r: [0.03, 0.004]}
+  arm_L:            # thick muscular arms, molten cracks round the upper arm
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.11}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.1, 0.075]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.08, 0.065]}
+    paint:
+      - material: crack
+        prims:
+          - cylinder: {a: {between: ["@shoulder_L", "@elbow_L"], t: 0.5}, b: {between: ["@shoulder_L", "@elbow_L"], t: 0.58}, r: 0.13}
+          - cylinder: {a: {between: ["@shoulder_L", "@elbow_L"], t: 0.8}, b: {between: ["@shoulder_L", "@elbow_L"], t: 0.88}, r: 0.13}
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.15}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.24}, r: 0.11}
+  cleaver_brass:
+    material: brass
+    space: blade
+    prims:
+      - sphere: {c: [0, -0.16, 0], r: 0.045}
+      - box: {c: [0, 0.17, 0.02], half: [0.05, 0.028, 0.1], round: 0.01}
+  cleaver_blade:    # 1.12x the base's blade, all molten
+    material: blade_fire
+    space: blade
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 0.055, round: 0.012,
+                  profile: {polygon: [[-0.06, 0.18], [0.19, 0.2], [0.225, 0.84], [0.135, 0.93], [-0.06, 0.93], [-0.035, 0.54]]}}
+  cleaver_edge:     # a white-hot edge along the front
+    material: edge
+    space: blade
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 0.065, round: 0.01,
+                  profile: {polygon: [[0.185, 0.21], [0.24, 0.21], [0.27, 0.84], [0.225, 0.88], [0.215, 0.84]]}}
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 120}
+    big_horns: {parts: [horn_L, horn_R, horn_ring_L, horn_ring_R], min_px: 12}
+    armour: {parts: [breastplate, pauldron_L, pauldron_R, pauldron_rim_L, pauldron_rim_R, pauldron_spike_L, pauldron_spike_R], min_px: 40}
+    cleaver: {parts: [cleaver_blade, cleaver_edge], min_px: 30}
+    glowing_edge: {parts: [cleaver_edge], min_px: 4}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 5}

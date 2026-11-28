@@ -1,0 +1,75 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of skeleton_archer: skeleton marksman: a longer black-iron recurve bow with bone tips, a tall hood with a torn bone-trimmed mantle and green ghost-fire on the arrowheads.
+# Elite (upgraded) battle variant: inherits the skeleton archer's skeleton, parts, clips and the `aim`/`release` events; only the look changes.
+name: skeleton_archer_elite_battle
+extends: ../skeleton_archer_battle/skeleton_archer_battle.yaml
+
+brief:
+  summary: a skeleton marksman of the Necropolis - the same ivory skeleton archer, now under a taller pointed plum hood over a torn plum mantle with a bone-white trim, a longer black-iron recurve bow with bone tips and arrows tipped with green ghost-fire
+  head: the bare skull with green eyes deep in a taller plum hood whose point leans back; no hair, no nose (minimal face)
+  must_keep: [tall plum hood, skull with green eyes, black-iron bow with bone tips, torn mantle, quiver]
+  simplify: [the mantle's tears as notches cut in its hem, the bone trim as one painted band, the ghost-fire as a green glowing arrowhead with a small flame]
+  decisions: no royal blue (the iron is violet-grey and barely saturated); the bow is 1.15 long instead of 1.05 and the drawn string follows its new tips; the mantle is the hood kit's own, in the hood's plum
+
+ramps:   # this asset only
+  iron:   ["#140e20", "#241c34", "#3a3050", "#564a6a", "#7c6e8e", "#aea2c0"]
+
+materials:
+  ironbow: {ramp: iron, finish: metal, bands: [2, 5]}
+  bonetrim: {ramp: bone, finish: soft, bands: [3, 5]}
+
+use:
+  - {kit: hood, as: hood, at: head, with: {size: 0.92, depth: 0.15, tip: 0.13, tilt: -0.35, mantle: true}}
+  - {kit: bow, as: bow, at: wrist_L, with: {length: 1.15, depth: 0.16, thick: 0.07, pitch: bow_pitch, roll: bow_roll}}
+
+parts:
+  hood:             # the base's ragged neck edge, restated (a re-declared kit resets its parts)
+    cut:
+      - plane: {n: [0, -0.3, 1], c: [0, 0, 0.045]}
+      - box: {c: [0.2, -0.13, 0.0], half: [0.03, 0.05, 0.1], rot: [0, 0, 0.3]}
+      - box: {c: [-0.2, -0.13, -0.05], half: [0.03, 0.05, 0.1], rot: [0, 0, -0.3]}
+      - box: {c: [0.08, -0.13, -0.2], half: [0.1, 0.05, 0.03], rot: [0.3, 0, 0]}
+      - box: {c: [-0.1, -0.12, -0.2], half: [0.03, 0.04, 0.1], rot: [0, 0.5, 0]}
+  bow_string: {when: "draw < 0.05"}   # restated from the base: the straight string only while undrawn
+  hood_mantle:      # a torn mantle over the shoulders: notches bitten out of the hem, a bone-white band along it
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.55}
+      - plane: {n: [0, 1, 0], at: 0.75}
+      - box: {c: [0.3, 0.52, 0.15], half: [0.035, 0.06, 0.2], rot: [0, 0, 0.35]}
+      - box: {c: [-0.3, 0.52, 0.1], half: [0.035, 0.06, 0.2], rot: [0, 0, -0.35]}
+      - box: {c: [0.12, 0.52, -0.3], half: [0.2, 0.06, 0.035], rot: [0.3, 0, 0.3]}
+      - box: {c: [-0.15, 0.52, -0.3], half: [0.2, 0.05, 0.035], rot: [0.3, 0, -0.3]}
+      - box: {c: [0.05, 0.52, 0.35], half: [0.035, 0.05, 0.2], rot: [0, 0, 0.2]}
+    paint:
+      - material: bonetrim
+        stripes: {axis: y, at: [0.585], width: 0.05}
+  bow_limbs:
+    material: ironbow
+  bow_tips:         # pale bone caps on the limb tips
+    material: bonetrim
+    space: bow_stave
+    prims:
+      - cone: {a: [-0.06, 0.56, 0], b: [-0.17, 0.6, 0], r: [0.032, 0.016]}
+      - cone: {a: [-0.06, -0.56, 0], b: [-0.17, -0.6, 0], r: [0.032, 0.016]}
+  string_pull:      # the drawn string from the longer bow's tips to the right fist
+    prims:
+      - cylinder: {a: {at: bow_stave, off: [-0.11, 0.52, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+      - cylinder: {a: {at: bow_stave, off: [-0.11, -0.52, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+  arrow_head:       # the arrowhead burns with green ghost-fire
+    material: glow
+  arrow_fire:       # a small flame licking back from the arrowhead
+    material: glow
+    when: "arrow > 0.5"
+    priority: 2
+    floating: true
+    prims:
+      - ellipsoid: {c: {between: ["@wrist_R", "@bow_stave"], t: 1.3}, r: [0.05, 0.05, 0.05]}
+
+review:
+  keep:
+    plum_hood: {parts: [hood], min_px: 25}
+    skull_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    bow: {parts: [bow_limbs, bow_riser, bow_tips], min_px: 14}
+    mantle: {parts: [hood_mantle], min_px: 20}
+    quiver: {parts: [quiver, fletch], min_px: 6}

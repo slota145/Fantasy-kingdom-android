@@ -1,0 +1,63 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of knight: paladin - gilded trim on the plate, a white-and-royal-blue tabard with a gold sun emblem,
+# a plume on the helm, a softly glowing sword edge.
+# Elite battle variant: inherits the skeleton, clips, `hit` event and timing of knight_battle; only the look changes.
+name: knight_elite_battle
+extends: ../knight_battle/knight_battle.yaml
+
+brief:
+  summary: the knight promoted to paladin - the same swing and red cape, now with gold pauldrons and gilded plate edges, a white tabard over the chest with a gold sun on it above the royal-blue skirt (recolours for the enemy team), a taller purple plume on the gold-trimmed helm, a royal-blue heater shield with a gold rim and sun boss, and a sword whose blade glows a soft holy gold-white
+  head: as the knight - open-face round helm with gold trim, blond fringe, eyes only; the purple crest is taller
+  must_keep: [red cape, purple plume, shield, glowing sword, gold pauldrons]
+  simplify: [the sun emblem as a gold disc, no rays at this size]
+  decisions: the knight's purple plume is kept (only taller) - a white one merged with the pale steel helm and the white tabard; the shield's wood field becomes royal-blue cloth so it also takes the team recolour
+
+
+ramps:
+  tabard: ["#3a2c60", "#8a86b8", "#c4c6e6", "#e6e8f8", "#f8f8ff", "#ffffff"]
+  holy: ["#4a3a6a", "#a89ac8", "#dcd8f0", "#fff6c8", "#fffbe8", "#ffffff"]
+
+materials:
+  tabard: {ramp: tabard, finish: matte}
+  holy: {ramp: holy, finish: metal, glow: {color: "#fff2b0", mix: 0.45, radius: 1}}
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0.18, trim: true, brow: 0.27, opening: 0.3}}
+  - {kit: shield, at: wrist_L, with: {shape: 0, width: 0.46, height: 0.56}, materials: {wood: cloth, steel: gold}}
+
+parts:
+  sword_blade: {material: holy}
+  torso:
+    paint:
+      - material: tabard          # the white tabard over the breastplate
+        prims:
+          - box: {c: [0, 0.32, 0.3], half: [0.15, 0.24, 0.3]}
+      - material: gold            # the gold sun on the chest
+        prims:
+          - sphere: {c: [0, 0.27, 0.16], r: 0.075}
+      - material: gold            # gilded collar edge
+        stripes: {axis: y, at: [0.58], width: 0.05}
+  coat:
+    paint:
+      - material: gold            # gold hem on the blue skirt
+        stripes: {axis: y, at: [-0.29], width: 0.05}
+  pauldron_L:       # a gold dome over each shoulder: the paladin's broader silhouette
+    material: gold
+    space: shoulder_L
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0.03, 0.04, 0], r: [0.12, 0.075, 0.12]}
+  arm_L:
+    paint:
+      - material: gold            # gilded cuff at the wrist
+        prims:
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.85}, r: 0.07}
+
+review:
+  keep:
+    red_cape: {parts: [cape], min_px: 30}
+    purple_plume: {parts: [helmet_crest], min_px: 10}
+    shield: {parts: [shield_heater, shield_boss], min_px: 20}   # hidden behind the turned body in attack frames 3-5, as in knight_battle
+    glowing_sword: {parts: [sword_blade], min_px: 6}
+    gold_pauldrons: {parts: [pauldron_L, pauldron_R], min_px: 10}

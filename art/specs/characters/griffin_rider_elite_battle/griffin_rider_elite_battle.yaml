@@ -1,0 +1,45 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of griffin_rider: griffin knight - golden armour plates on the griffin's chest and head, the rider in a
+# plumed helm with a royal-blue cape.
+# Elite battle variant: inherits the rig, clips, `windup`/`hit` events, timing, camera and 96 px frame of
+# griffin_rider_battle; only the look changes.
+name: griffin_rider_elite_battle
+extends: ../griffin_rider_battle/griffin_rider_battle.yaml
+
+brief:
+  summary: the griffin rider promoted to griffin knight - the same white-and-gold griffin and diving spear attack, now with a gold peytral plate over the griffin's breast and a gold crown plate on its eagle head, the rider in a purple-plumed helm and a short royal-blue cape streaming back over the griffin's back (recolours for the enemy team), a gold-headed spear
+  head: the eagle head wears a gold plate over the crown and the back of the head, the eye left free under its edge; the rider wears the knight's open helm with a purple crest
+  must_keep: [big feathered wings, eagle head with gold head plate, rider with spear and plume, blue cape, gold chest plate]
+  simplify: [the plates as smooth gold shells (no rivets or engraving), the cape short so it does not cover the blanket]
+  decisions: the cape streams back (cape_sway 0.6 at rest) because the unit always flies; the plates are separate parts (not paint) so an inner line draws their edge against the white feathers; the purple plume is the knight's, small (crest 0.12) so the wings stay the striking shape
+
+materials:
+  cape: {ramp: cloth, finish: matte, bands: [1, 4]}   # the knight's royal blue (team recolour), a little deeper
+
+channels:
+  cape_sway: 0.6
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0.12, trim: true, brow: 0.27, opening: 0.3}}
+  - {kit: cape, at: pelvis, with: {length: 0.5, width: 0.4, flare: 0.2, drape: 0.14, top: 0.6, collar: true, clasp: true}}
+
+parts:
+  peytral:          # gold breast plate over the eagle's chest
+    material: gold
+    space: gbody
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0.25], r: [0.30, 0.29, 0.345]}
+    cut:
+      - plane: {n: [0, 0, -1], at: -0.38}
+      - plane: {n: [0, -1, 0], at: 0.16}
+  ghead_plate:      # gold plate over the crown and the back of the eagle head; the eye stays free below it
+    material: gold
+    space: ghead
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0.0], r: [0.165, 0.16, 0.195]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.085}
+  spear_head: {material: gold}

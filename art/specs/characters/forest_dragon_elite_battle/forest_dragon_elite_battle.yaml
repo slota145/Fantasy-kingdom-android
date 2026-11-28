@@ -1,0 +1,71 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of forest_dragon: ancient forest dragon: bigger and darker moss-green with a thick moss mane and small flowering vines on the back ridge, branching antler horns, wings in full autumn red and gold, and a glowing amber spore cloud at its throat.
+# Elite battle variant: inherits skeleton, parts, clips, the `release` event and socket from the base; only the look changes.
+name: forest_dragon_elite_battle
+extends: ../forest_dragon_battle/forest_dragon_battle.yaml
+
+brief:
+  summary: the ancient forest dragon - the same slender flyer, a little bigger and a darker moss-green, a thick moss mane down the neck, pink flowers on the mossy back ridge, branching antler horns, wings turned autumn red with gold edges, and a cluster of glowing amber spores at the throat
+  head: as the forest dragon (slim skull, golden eyes, open jaw), the horns now branching antlers with two tines each
+  must_keep: [autumn red-and-gold leaf wings, mossy back ridge with flowers, moss mane, branching antler horns, golden eyes, glowing amber throat spores, slender dark-green body with long neck and tail]
+  simplify: [the mane as a thick moss tube on the back of the neck, flowers as 2 px pink dots, spores as a few emissive amber balls under the jaw]
+  decisions: no royal blue; body scale 1.3 -> 1.33 only (the raised wings of the inhale already reach the frame's top); the breath puff stays green (the game draws the travelling cloud); the `release` socket and timing are inherited unchanged
+
+ramps:
+  scale:    ["#1a1230", "#22362a", "#28562e", "#367a34", "#56a040", "#8ac860"]
+  belly:    ["#2a1a30", "#545a36", "#828c4a", "#b0b86a", "#d6dc96", "#f0f2c8"]
+  membrane: ["#3a0f2a", "#5e1230", "#8a1a2e", "#b42a2c", "#d4442c", "#ee7038"]
+  edge:     ["#3c1a10", "#8a4a12", "#cf8a1c", "#f2bd3a", "#fde27a", "#fff8cf"]
+  blossom:  ["#5a1e48", "#a8406e", "#e8709a", "#ffb0c8", "#fff0f4"]
+  spore:    ["#6a3410", "#e89a20", "#ffd050", "#fff4b0"]
+
+materials:
+  edge: {ramp: edge, finish: matte, two_sided: true}
+  blossom: {ramp: blossom, finish: matte}
+  spore: {ramp: spore, emissive: true, band: 2, outline: false, glow: {color: "#ffc040", mix: 0.4, radius: 1}}
+
+bones:
+  body: {scale: 1.33}
+
+parts:
+  mane:             # a thick moss mane down the back of the neck
+    material: moss
+    space: neck
+    blend: 0.05
+    prims:
+      - tube: {pts: [[0, 0.04, -0.14], [0, 0.30, -0.06], [0, 0.52, 0.12], [0, 0.64, 0.30]], r: [0.11, 0.07]}
+    paint:
+      - material: scale
+        spots: {scale: 0.05, density: 0.12, seed: 9}
+  ridgeflowers:     # small flowering vines on the back ridge
+    material: blossom
+    space: body
+    floating: true
+    min_cover: 1
+    prims:
+      - sphere: {c: [0.05, 0.29, 0.16], r: 0.035}
+      - sphere: {c: [-0.05, 0.29, -0.04], r: 0.035}
+      - sphere: {c: [0.05, 0.29, -0.26], r: 0.035}
+      - sphere: {c: [-0.04, 0.24, -0.42], r: 0.03}
+  horn_L:           # branching antler horns: the swept-back beam with two tines
+    prims:
+      - tube: {pts: [[0.05, 0.08, -0.02], [0.10, 0.18, -0.12], [0.12, 0.24, -0.28]], r: [0.042, 0.013]}
+      - tube: {pts: [[0.09, 0.15, -0.09], [0.15, 0.25, -0.06], [0.18, 0.32, -0.04]], r: [0.025, 0.01]}
+      - tube: {pts: [[0.11, 0.21, -0.19], [0.14, 0.31, -0.20], [0.14, 0.37, -0.18]], r: [0.022, 0.009]}
+  spores:           # a glowing amber spore cloud at the throat
+    material: spore
+    space: neck
+    floating: true
+    min_cover: 1
+    prims:
+      - sphere: {c: [0, 0.50, 0.40], r: 0.05}
+      - sphere: {c: [0.07, 0.40, 0.33], r: 0.04}
+      - sphere: {c: [-0.06, 0.58, 0.46], r: 0.035}
+      - sphere: {c: [0.05, 0.62, 0.50], r: 0.03}
+
+review:
+  keep:
+    leaf_wings: {parts: [wingin_L, wingin_R, wingout_L, wingout_R, wingarm_L, wingarm_R, wingfinger_L, wingfinger_R], min_px: 160}
+    mossy_ridge: {parts: [ridge, neckridge, tailridge, mane, ridgeflowers], min_px: 30}
+    throat_spores: {parts: [spores], min_px: 3}

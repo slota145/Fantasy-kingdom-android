@@ -1,0 +1,86 @@
+spritekiln: 1
+# upgrade of wolf_rider: warg rider - a bigger black warg in spiked iron armour, the rider in a horned helm.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the wolf rider: skeleton, clips and the `windup`/`hit` events come from the base; this
+# spec makes the wolf bigger and darker and adds the armour.
+name: wolf_rider_elite_battle
+extends: ../wolf_rider_battle/wolf_rider_battle.yaml
+
+brief:
+  summary: an orc warg rider - a bigger, near-black (charcoal-violet) warg with glowing red eyes, an iron chanfron over its brow and muzzle, a spiked iron collar round the neck and a spiked plate over the haunches, the crimson saddle blanket; the green orc rider in rust leather and the bone pauldron now wears a round iron helm with two big curved bone horns and carries the same iron spear
+  head: "orc: the square jaw and tusks under a round iron helm (open face) with two curved bone horns sweeping out and up; red eyes. Warg: the long snout under an iron chanfron plate, spikes on the brow, red glowing eyes"
+  must_keep: [black warg, wolf snout and fangs, bushy tail, spiked iron armour, green orc rider, horned helm, spear]
+  simplify: [armour as three plates (chanfron, collar, rump plate) with short spikes, no straps or rivets]
+  decisions: "no royal blue: the warg's black is a violet charcoal (hue past the blue band, low saturation), the iron a warm grey; the wolf bone scaled 1.15 -> 1.22 so the warg is bigger while the paw targets stay inside the 96 px frame; the warg's eyes turn red to match the horde's glowing eyes"
+
+ramps:
+  fur:       ["#160e1e", "#221628", "#302232", "#3e2e3e", "#4e3c4a", "#625058"]
+  fur_light: ["#160e1e", "#302232", "#443444", "#5a4854", "#725e66", "#8e787c"]
+  fur_dark:  ["#120a18", "#1a1022", "#24182c", "#302234", "#3e2e40", "#4c3a4a"]
+  warg_eye:  ["#3a0f1a", "#c8202c", "#ff5a3a"]
+
+materials:
+  wolf_eye: {ramp: warg_eye, emissive: true, band: 2, outline: false}
+  armour: {ramp: iron, finish: metal}
+  gold: {ramp: iron, finish: metal}
+  plume: {ramp: cape, finish: matte}
+
+bones:
+  wolf: {scale: 1.22}
+
+use:
+  - {kit: helmet, as: helm, at: head, with: {size: 0.85, radius: 0.19, low: 0.17, brow: 0.2, opening: 0.36, nasal: false, crest: 0, trim: false}}
+
+parts:
+  mohawk:           # under the helm only the topknot tail shows, hanging from the nape
+    prims:
+      - tube: {pts: [[0, 0.22, -0.14], [0, 0.2, -0.23], [0, 0.1, -0.25], [0, 0.0, -0.23]], r: [0.045, 0.022]}
+  horn_L:           # a curved bone horn sweeping out and up from the helm's side
+    material: bone
+    space: head
+    prims:
+      - tube: {pts: [[0.13, 0.25, -0.03], [0.25, 0.3, -0.04], [0.3, 0.42, -0.06], [0.27, 0.52, -0.08]], r: [0.04, 0.012]}
+  chanfron:         # an iron plate over the warg's brow and the top of its muzzle
+    material: armour
+    space: wolf_head
+    prims:
+      - ellipsoid: {c: [0, 0.07, 0.1], r: [0.12, 0.07, 0.2], rot: [0.12, 0, 0]}
+  chanfron_spike:   # a short spike on the brow
+    material: armour
+    space: wolf_head
+    prims:
+      - cone: {a: [0, 0.12, 0.02], b: [0, 0.25, -0.08], r: [0.045, 0.008]}
+  collar:           # a thick iron collar round the neck, studded with spikes
+    material: armour
+    space: wolf_neck
+    prims:
+      - torus: {c: [0, 0.06, 0.12], R: 0.2, r: 0.045, rot: [1.0, 0, 0]}
+  collar_spikes:
+    material: armour
+    space: wolf_neck
+    prims:
+      - cone: {a: [0, 0.24, 0.04], b: [0, 0.38, -0.02], r: [0.04, 0.008]}
+      - cone: {a: [0.15, 0.16, 0.08], b: [0.28, 0.25, 0.04], r: [0.04, 0.008]}
+      - cone: {a: [-0.15, 0.16, 0.08], b: [-0.28, 0.25, 0.04], r: [0.04, 0.008]}
+      - cone: {a: [0.2, 0.0, 0.14], b: [0.33, -0.02, 0.12], r: [0.04, 0.008]}
+      - cone: {a: [-0.2, 0.0, 0.14], b: [-0.33, -0.02, 0.12], r: [0.04, 0.008]}
+  rump_plate:       # an iron plate over the haunches behind the saddle, with a row of spikes
+    material: armour
+    space: wolf
+    prims:
+      - ellipsoid: {c: [0, 0.2, -0.52], r: [0.24, 0.12, 0.22]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.14}
+  rump_spikes:
+    material: armour
+    space: wolf
+    prims:
+      - cone: {a: [0, 0.3, -0.42], b: [0, 0.44, -0.48], r: [0.045, 0.008]}
+      - cone: {a: [0, 0.3, -0.6], b: [0, 0.42, -0.68], r: [0.045, 0.008]}
+      - cone: {a: [0.16, 0.24, -0.52], b: [0.27, 0.36, -0.56], r: [0.04, 0.008]}
+      - cone: {a: [-0.16, 0.24, -0.52], b: [-0.27, 0.36, -0.56], r: [0.04, 0.008]}
+
+review:
+  keep:
+    spiked_armour: {parts: [chanfron, collar, collar_spikes, rump_plate, rump_spikes], min_px: 20}
+    horned_helm: {parts: [helm, horn_L, horn_R], min_px: 10}

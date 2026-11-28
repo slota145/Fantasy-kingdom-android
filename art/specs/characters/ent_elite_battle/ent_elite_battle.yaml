@@ -1,0 +1,87 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of ent: elder ent: taller with a mossier, silver-grey bark, a fuller crown in blazing autumn orange and gold, glowing amber runes carved down the trunk and a flowering vine coiled round both arms.
+# Elite battle variant: inherits skeleton, parts, clips, the `hit` event and socket from the base; only the look changes.
+name: ent_elite_battle
+extends: ../ent_battle/ent_battle.yaml
+
+brief:
+  summary: the elder ent - the same walking tree, its bark aged to a mossy silver-grey, a fuller and taller crown blazing autumn orange with gold leaves, glowing amber runes carved down the front of the trunk, and a green vine with pink flowers coiled round both branch arms
+  head: as the ent (the face in the trunk top, heavy brow, glowing amber eyes); the crown above is fuller and autumn coloured, the nest kept
+  must_keep: [leafy crown in autumn colours, silver-grey bark trunk, branch arms with twig hands, flowering vines on the arms, glowing amber runes, glowing amber eyes, bird's nest]
+  simplify: [runes as a column of small emissive glyph bars, the coiled vine as painted green bands with a few pink flower dots]
+  decisions: no royal blue; "taller" is carried by a bigger crown (scale 1.2 -> 1.32) and a slightly taller trunk top rather than a body scale, because the overhead slam already reaches the frame's top; the eyes and runes share the amber emissive ramp
+
+ramps:
+  bark:    ["#2a1c36", "#463e56", "#6a6678", "#908c98", "#b6b2b8", "#dcd8d4"]
+  moss:    ["#28183a", "#34482e", "#4e7430", "#74a03a", "#a0c850"]
+  vine:    ["#1c1a3a", "#1f4a46", "#2c7440", "#4c9e3a", "#80c44c", "#bce47e"]
+  blaze:   ["#3a1428", "#7a2422", "#b03c1e", "#d8601e", "#ee8a28", "#f8b440"]
+  blossom: ["#5a1e48", "#a8406e", "#e8709a", "#ffb0c8", "#fff0f4"]
+
+materials:
+  leaves: {ramp: blaze, finish: matte}
+  redleaf: {ramp: cape, finish: matte}
+  goldleaf: {ramp: gold, finish: matte}
+  vine: {ramp: vine, finish: matte}
+  blossom: {ramp: blossom, finish: matte}
+  rune: {ramp: amber, emissive: true, band: 3, outline: false, line: false}
+
+bones:
+  crown: {scale: 1.32}
+
+parts:
+  torso:                             # silver-grey trunk, mossier, amber runes down the front
+    paint:
+      - material: grain
+        stripes: {axis: x, period: 0.15, width: 0.045}
+      - material: moss
+        spots: {scale: 0.18, density: 0.34, seed: 3}
+      - material: rune
+        prims:
+          - box: {c: [0, 0.78, 0.40], half: [0.045, 0.098, 0.08]}
+          - box: {c: [0.06, 0.66, 0.40], half: [0.075, 0.028, 0.08], rot: [0, 0, 0.6]}
+          - box: {c: [0, 0.52, 0.40], half: [0.090, 0.028, 0.08]}
+          - box: {c: [-0.02, 0.42, 0.40], half: [0.030, 0.084, 0.08]}
+          - box: {c: [0.04, 0.28, 0.40], half: [0.075, 0.028, 0.08], rot: [0, 0, -0.6]}
+          - box: {c: [0, 0.18, 0.40], half: [0.030, 0.070, 0.08]}
+  crown:
+    paint:
+      - material: redleaf
+        spots: {scale: 0.2, density: 0.35, seed: 21}
+      - material: goldleaf
+        spots: {scale: 0.12, density: 0.22, seed: 7}
+  crowntop:
+    paint:
+      - material: redleaf
+        spots: {scale: 0.2, density: 0.35, seed: 23}
+      - material: goldleaf
+        spots: {scale: 0.12, density: 0.24, seed: 11}
+  crownside_L:
+    paint:
+      - material: goldleaf
+        spots: {scale: 0.12, density: 0.22, seed: 5}
+  twigleaf_L: {material: goldleaf}
+  arm_L:                             # the branch wrapped in a coiled green vine
+    paint:
+      - material: moss
+        prims:
+          - sphere: {c: "@shoulder_L", r: 0.21}
+      - material: vine
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.55}, r: 0.19}
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.3}, r: 0.15}
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.8}, r: 0.12}
+  armflower_L:                       # pink flowers on the vine
+    material: blossom
+    min_cover: 1
+    prims:
+      - sphere: {c: {at: elbow_L, off: [0.10, 0.04, 0.10]}, r: 0.065}
+      - sphere: {c: {at: elbow_L, off: [-0.06, -0.10, 0.10]}, r: 0.06}
+      - sphere: {c: {at: shoulder_L, off: [0.12, -0.18, 0.12]}, r: 0.065}
+
+review:
+  keep:
+    leafy_crown: {parts: [crown, crowntop, crownside_L, crownside_R], min_px: 330}
+    amber_runes: {materials: [rune], min_px: 4}
+    flowering_vine: {parts: [armflower_L, armflower_R], min_px: 4}

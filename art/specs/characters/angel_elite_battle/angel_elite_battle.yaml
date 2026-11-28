@@ -1,0 +1,68 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of angel: archangel - bigger golden-tipped wings, a flaming sword, a golden crown-halo.
+# Elite battle variant: inherits the rig, clips, `hit` event, timing, camera and 96 px frame of angel_battle;
+# only the look changes.
+name: angel_elite_battle
+extends: ../angel_battle/angel_battle.yaml
+
+brief:
+  summary: the angel promoted to archangel - the same hovering slash, now with bigger wings whose primaries turn gold at the tips, a sword wreathed in tongues of fire around the white-hot blade, and a crown-halo (the golden ring with eight glowing points standing up from it); royal-blue sash and skirt kept (team recolour)
+  head: as the angel - long pale-blonde hair, eyes only; the halo above and behind the crown is now a crown of light (ring + points)
+  must_keep: [big white wings with gold tips, golden crown-halo, flaming sword, royal-blue skirt and sash, golden armour]
+  simplify: [the flames as one wavy emissive plate around the blade (no particles), the crown points as short cones]
+  decisions: the wings grow through the wing_L bone's scale (0.92 -> 0.97, as much as the raised wings of the windup allow in the 96 px frame) so the flap animation is unchanged; the gold tips are a `rings` paint on the primaries (distance from the wrist), so every feather tip is gold whatever the flap; the halo gets its own frame (`halo_frame`) so the crown points stand up from the tilted ring
+
+ramps:
+  primary_gold: ["#3c1a30", "#94542a", "#d89a38", "#f4c654", "#fde58a", "#fff8d8"]
+  fire: ["#b8261c", "#e8461c", "#ff7a2a", "#ffa63a"]
+
+materials:
+  primary_gold: {ramp: primary_gold, finish: matte, two_sided: true, bands: [2, 5]}
+  fire: {ramp: fire, emissive: true, band: 1, glow: {color: "#ff7a2a", mix: 0.45, radius: 1}}
+
+bones:
+  wing_L: {scale: 0.97}
+  halo_frame: {parent: head, pos: [0, 0.5, -0.1], rot: [-0.3, 0, 0]}
+
+parts:
+  wing_prim_L:
+    paint:
+      - material: primary_gold
+        rings: {axis: z, at: [0.72], width: 0.32}
+  wing_prim2_L:
+    paint:
+      - material: primary_gold
+        rings: {axis: z, at: [0.72], width: 0.32}
+  halo:             # the ring, a little wider, now in its own frame
+    space: halo_frame
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.185, r: 0.026}
+  halo_crown:       # eight points of light standing up from the ring: a crown-halo
+    material: halo
+    space: halo_frame
+    floating: true
+    min_cover: 1
+    prims:
+      - cone: {a: [0.185, 0, 0], b: [0.19, 0.11, 0], r: [0.03, 0.006]}
+      - cone: {a: [0.131, 0, 0.131], b: [0.134, 0.11, 0.134], r: [0.03, 0.006]}
+      - cone: {a: [0, 0, 0.185], b: [0, 0.11, 0.19], r: [0.03, 0.006]}
+      - cone: {a: [-0.131, 0, 0.131], b: [-0.134, 0.11, 0.134], r: [0.03, 0.006]}
+      - cone: {a: [-0.185, 0, 0], b: [-0.19, 0.11, 0], r: [0.03, 0.006]}
+      - cone: {a: [-0.131, 0, -0.131], b: [-0.134, 0.11, -0.134], r: [0.03, 0.006]}
+      - cone: {a: [0, 0, -0.185], b: [0, 0.11, -0.19], r: [0.03, 0.006]}
+      - cone: {a: [0.131, 0, -0.131], b: [0.134, 0.11, -0.134], r: [0.03, 0.006]}
+  blade_fire:       # tongues of fire licking up both edges of the blade, behind the flaming edge and the core
+    material: fire
+    space: sword_edge
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0, -0.01], depth: 0.04, round: 0.006,
+                  profile: {polygon: [[-0.05, 0.12], [-0.09, 0.22], [-0.06, 0.30], [-0.10, 0.42], [-0.06, 0.50], [-0.09, 0.62],
+                                      [-0.04, 0.70], [-0.05, 0.80], [0, 0.86], [0.05, 0.80], [0.04, 0.70], [0.09, 0.62], [0.06, 0.50],
+                                      [0.10, 0.42], [0.06, 0.30], [0.09, 0.22], [0.05, 0.12]]}}
+
+review:
+  keep:
+    golden_halo: {parts: [halo, halo_crown], min_px: 16}
+    glowing_sword: {parts: [sword_blade, blade_core, blade_fire], min_px: 14, dirs: [s, se, e, w, sw]}

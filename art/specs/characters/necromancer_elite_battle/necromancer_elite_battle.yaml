@@ -1,0 +1,66 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of necromancer: archnecromancer: a taller hood with a bone crown, a ribcage-shaped bone pauldron, and the staff skull wreathed in a ring of green ghost-fire
+# Elite (upgraded) battle variant: inherits the necromancer's skeleton, parts, clips and the `cast` event; only the look changes.
+name: necromancer_elite_battle
+extends: ../necromancer_battle/necromancer_battle.yaml
+
+brief:
+  summary: an archnecromancer of the Necropolis - the same plum-robed mage with ivory trim, now in a taller pointed hood ringed by a crown of bone spikes, a pauldron of ivory ribs curving over each shoulder, and the staff's skull wreathed in a ring of green ghost-fire with flame tongues
+  head: a deeper, taller plum hood whose point leans back, a circlet of ivory bone spikes round its brow, the face in shadow with two glowing green eyes (minimal face); no hair, no nose
+  must_keep: [skull staff wreathed in green ghost-fire, tall plum hood with bone crown, rib pauldrons, plum hooded robe, bone trim]
+  simplify: [the crown as a band and five tapered spikes, the pauldron as three rib arcs over a small dome, the fire ring as a torus with short flame tongues]
+  decisions: no royal blue (bone, plum and ghost-green only); the idle fire ring is smaller and fainter than the cast's burst ring so the `cast` flash still reads as the big moment; crown and ring live on the hood and staff_top bones so they follow the clips
+
+materials:
+  crownbone: {ramp: bone, finish: soft, bands: [2, 4]}
+  wreath: {ramp: ghost, emissive: true, band: 3, outline: false}
+
+use:
+  - {kit: hood, as: hood, at: head, with: {size: 0.95, depth: 0.45, tip: 0.32, tilt: -0.15}}
+
+bones:
+  crown: {parent: hood, rot: [-0.15, 0, 0]}   # the hood kit's tilt, so the circlet sits level on the cowl
+
+parts:
+  hood_crown:       # a bone circlet round the hood's brow with five spikes
+    material: crownbone
+    space: crown
+    prims:
+      - cylinder: {a: [0, 0.25, 0], b: [0, 0.31, 0], r: 0.225, shell: 0.035}
+      - cone: {a: [0, 0.29, 0.21], b: [0, 0.46, 0.23], r: [0.04, 0.008]}
+      - cone: {a: [0.16, 0.29, 0.14], b: [0.21, 0.42, 0.16], r: [0.035, 0.008]}
+      - cone: {a: [-0.16, 0.29, 0.14], b: [-0.21, 0.42, 0.16], r: [0.035, 0.008]}
+      - cone: {a: [0.22, 0.29, -0.05], b: [0.29, 0.4, -0.06], r: [0.035, 0.008]}
+      - cone: {a: [-0.22, 0.29, -0.05], b: [-0.29, 0.4, -0.06], r: [0.035, 0.008]}
+  pauldron_L:       # three ivory ribs arcing over the shoulder from a small dome, a spike on top
+    material: bone
+    space: shoulder_L
+    blend: 0.02
+    prims:
+      - revolve: {c: [0.04, 0.05, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.1, 0], [0, 0.1], [0.1, 0], [0, 0.05]]}}
+      - tube: {pts: [[-0.02, 0.02, 0.15], [0.0, 0.14, 0.08], [0.02, 0.17, -0.02], [0.0, 0.13, -0.12], [-0.02, 0.02, -0.16]], r: 0.032}
+      - tube: {pts: [[0.08, 0.0, 0.15], [0.1, 0.11, 0.08], [0.12, 0.14, -0.02], [0.1, 0.1, -0.12], [0.08, 0.0, -0.16]], r: 0.03}
+      - tube: {pts: [[0.17, -0.04, 0.13], [0.19, 0.06, 0.07], [0.21, 0.09, -0.02], [0.19, 0.05, -0.11], [0.17, -0.04, -0.14]], r: 0.028}
+      - tube: {pts: [[0.04, 0.14, 0], [0.09, 0.24, -0.01], [0.14, 0.31, -0.03]], r: [0.04, 0.012]}
+  staff_wreath:     # a ring of green ghost-fire round the skull, with flame tongues licking outwards
+    material: wreath
+    space: staff_top
+    floating: true
+    blend: 0.03
+    prims:
+      - torus: {c: [0, 0.13, 0], R: 0.19, r: 0.022, rot: [1.5708, 0, 0]}
+      - cone: {a: [0.13, 0.27, 0], b: [0.17, 0.36, 0], r: [0.03, 0.006]}
+      - cone: {a: [-0.13, 0.27, 0], b: [-0.18, 0.35, 0], r: [0.03, 0.006]}
+      - cone: {a: [0.19, 0.08, 0], b: [0.28, 0.06, 0], r: [0.028, 0.006]}
+      - cone: {a: [-0.19, 0.08, 0], b: [-0.28, 0.1, 0], r: [0.028, 0.006]}
+      - cone: {a: [0, 0.32, 0], b: [0, 0.42, 0], r: [0.03, 0.006]}
+
+review:
+  keep:
+    skull_staff: {parts: [staff_claw, staff_skull_eye_L, staff_skull_eye_R, staff_shaft], min_px: 14}
+    fire_wreath: {parts: [staff_wreath], min_px: 10}
+    bone_crown: {parts: [hood_crown], min_px: 6}
+    rib_pauldron: {parts: [pauldron_L, pauldron_R], min_px: 10}
+    plum_robe: {materials: [robe], min_px: 120}
+    bone_trim: {materials: [bone], min_px: 20}

@@ -1,0 +1,60 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of peasant: halberdier - a steel kettle helmet, a padded royal-blue gambeson with a white tabard
+# stripe, a halberd instead of the pitchfork.
+# Elite battle variant: inherits the skeleton, clips, `hit` event and timing of peasant_battle; only the look changes.
+name: peasant_elite_battle
+extends: ../peasant_battle/peasant_battle.yaml
+
+brief:
+  summary: the peasant promoted to halberdier - the same farmer's build and thrust, now in a padded royal-blue gambeson (full sleeves, recolours for the enemy team) with a white tabard stripe down the front, a steel kettle helmet with a gold band, and a halberd (axe blade, top spike, back hook) on the same long haft
+  head: a steel kettle helmet (wide down-turned brim) with a gold band instead of the straw hat; the brown fringe still shows under the brim; eyes only
+  must_keep: [halberd head, kettle helmet, blue gambeson with white stripe]
+  simplify: [quilting only as two faint bands, no rivets]
+  decisions: the halberd head reuses the pitchfork's frame (fork_shaft) so the thrust and `hit` are unchanged; the blade lies in the plane the tines spread in, so it shows broadside in se
+
+remove: [review.keep.pitchfork, review.keep.straw_hat, review.keep.blue_tunic]
+
+ramps:
+  tabard: ["#3a2c60", "#8a86b8", "#c4c6e6", "#e6e8f8", "#f8f8ff", "#ffffff"]
+
+materials:
+  gold: {ramp: gold, finish: metal}
+  tabard: {ramp: tabard, finish: matte}
+
+use:
+  - {kit: hat, as: hat, at: head, with: {brim: 0.235, crown: 0.14, droop: 0.05, tilt: -0.7, seat: 0.27},
+     materials: {leather: steel, cloth: gold}}
+
+parts:
+  arm_L: {paint: []}        # gambeson: full padded sleeves down to the wrist
+  torso:
+    paint:
+      - material: tabard     # a white stripe down the front of the chest
+        prims:
+          - box: {c: [0, 0.2, 0.3], half: [0.085, 0.4, 0.3]}
+  coat:
+    paint:
+      - material: tabard
+        prims:
+          - box: {c: [0, -0.1, 0.3], half: [0.085, 0.3, 0.3]}
+  belt: {material: leather}
+  fork_head:        # the halberd head: socket, top spike, axe blade on +x, back hook on -x
+    material: steel
+    space: fork_shaft
+    blend: 0.01
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0.70, 0], b: [0, 0.84, 0], r: 0.03}                    # socket with langets
+      - cone: {a: [0, 0.82, 0], b: [0, 1.13, 0], r: [0.028, 0.006]}              # top spike
+      - extrude: {c: [0, 0, 0], profile: {polygon: [[0.02, 0.74], [0.15, 0.69], [0.22, 0.79], [0.23, 0.91],
+                                                    [0.18, 0.99], [0.02, 0.95]], round: 0.005}, depth: 0.04}   # axe blade
+      - extrude: {c: [0, 0, 0], profile: {polygon: [[-0.02, 0.80], [-0.13, 0.86], [-0.02, 0.90]], round: 0.004}, depth: 0.04}  # back hook
+  fork_ferrule: {material: gold}
+
+review:
+  keep:
+    halberd: {parts: [fork_head, fork_shaft], min_px: 16}
+    kettle_helmet: {parts: [hat_crown, hat_brim], min_px: 30}
+    blue_gambeson: {parts: [torso, coat], min_px: 40}

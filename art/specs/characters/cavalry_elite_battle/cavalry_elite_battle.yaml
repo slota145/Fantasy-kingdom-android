@@ -1,0 +1,59 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of cavalry: horse guard - royal-blue horse barding with gold trim, a plumed helm, gilded rider armour.
+# Elite battle variant: inherits the rig, clips, `hit` event, timing, camera and 96 px frame of cavalry_battle;
+# only the look changes.
+name: cavalry_elite_battle
+extends: ../cavalry_battle/cavalry_battle.yaml
+
+brief:
+  summary: the cavalry promoted to horse guard - the same white charger and couched-lance charge, now under a deeper royal-blue barding with a broad gold hem and a gold band along the top (recolours for the enemy team), a gold chanfron on the horse's face with a purple plume at the poll, the rider with gold pauldrons and a taller purple crest, a gold vamplate on the lance
+  head: the knight's open-face helm with a taller purple crest; the horse's head wears a gold face plate and a small purple plume between the ears
+  must_keep: [white horse, blue barding with gold trim, rider with purple plume, lance, gold chanfron]
+  simplify: [the chanfron as paint on the horse's face (no new silhouette), no studs on the barding]
+  decisions: the barding keeps the base's `cloth` ramp, only its bands lowered so the blue reads deep royal and not pale under the top light; the horse's plume repeats the rider's purple so horse and rider read as one guard
+
+ramps:
+  horse_plume: ["#2a0e3a", "#5a1e78", "#9a38b8", "#d070e0", "#f2b0f4"]
+
+materials:
+  caparison: {ramp: cloth, finish: matte, bands: [1, 4]}
+  horse_plume: {ramp: horse_plume, finish: matte}
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0.18, trim: true, brow: 0.27, opening: 0.3}}
+
+parts:
+  caparison:
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.75], width: 0.08}      # broad gold hem
+      - material: gold
+        stripes: {axis: y, at: [1.3], width: 0.05}       # a gold band along the top, under the saddle
+  horse_head:
+    paint:
+      - material: gold          # chanfron: a gold plate down the front of the face
+        prims:
+          - cone: {a: [0, 0.12, 0.02], b: [0, -0.16, 0.34], r: [0.10, 0.07]}
+  horse_plume:      # a small purple plume between the horse's ears
+    material: horse_plume
+    space: hhead
+    blend: 0.02
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0, 0.1, -0.02], [0, 0.24, -0.04], [0, 0.32, -0.14]], r: [0.05, 0.02]}
+  pauldron_L:       # gilded rider armour: a gold dome over each shoulder
+    material: gold
+    space: shoulder_L
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0.03, 0.04, 0], r: [0.12, 0.075, 0.12]}
+  torso:
+    paint:
+      - material: gold          # gilded collar edge and waist band on the breastplate
+        stripes: {axis: y, at: [0.58, 0.12], width: 0.05}
+  lance_vamplate: {material: gold}
+
+review:
+  keep:
+    gold_chanfron: {parts: [horse_head], min_px: 10}
