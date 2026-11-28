@@ -258,13 +258,19 @@ func _wall(x0: float, side: float) -> void:
 				cells[i] = RAMPART
 			elif dx < 0.0 and dx > -90.0 and cells[i] == FOREST:
 				cells[i] = OPEN   # a cleared field in front of the wall
-	var y := 40.0
-	while y < height - 30.0:
-		if absf(y - gate_y) > GATE_HALF + 18.0:
+	# segments every WALL_SEG_STEP from the gate outwards (the gate sprite spans ±28 px, a tower drum ±12 px)
+	var top := 30.0
+	var bottom := height - 20.0
+	for dir: float in [-1.0, 1.0]:
+		var y := gate_y + dir * 44.0
+		var end := top + 26.0 if dir < 0.0 else bottom - 26.0
+		while (y - end) * dir <= WALL_SEG_STEP * 0.5:
 			_add_prop(x0, y, PROP_WALL)
-		y += WALL_SEG_STEP
-	_add_prop(x0, 24.0, PROP_TOWER)
-	_add_prop(x0, height - 16.0, PROP_TOWER)
+			y += dir * WALL_SEG_STEP
+		if (y - dir * WALL_SEG_STEP - end) * dir < -4.0:
+			_add_prop(x0, end, PROP_WALL)   # close the last gap at the tower
+	_add_prop(x0, top, PROP_TOWER)
+	_add_prop(x0, bottom, PROP_TOWER)
 
 
 ## The gate has fallen: its opening can be walked through.
