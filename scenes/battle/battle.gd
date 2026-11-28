@@ -46,7 +46,12 @@ var _speed_button: Button
 var _size_button: Button
 var _result_panel: PanelContainer
 var _result_label: Label
-var _bench_label: Label
+var _bench_panel: PanelContainer
+var _bench_grid: GridContainer
+var _bench_device: Label
+var _bench_status: Label
+var _bench_buttons: HBoxContainer
+var _bench_loading: bool = false
 var _ground: ColorRect
 
 # benchmark state
@@ -133,7 +138,7 @@ func _process(delta: float) -> void:
 	if sim == null:
 		return
 	_acc += delta * _speed
-	if _acc >= BattleSim.TICK:
+	if _acc >= BattleSim.TICK and not _bench_loading:
 		if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
 			# the worker is late: never block the main thread — screen, camera and buttons stay smooth,
 			# only the battle runs in slow motion until the step is ready
@@ -198,6 +203,8 @@ func _queue_cast(spell: StringName, world_pos: Vector2) -> void:
 # ------------------------------------------------------------------ input (touch first, mouse emulates touch)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if sim == null:
+		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		if t.pressed:
@@ -338,12 +345,7 @@ func _build_hud() -> void:
 	_result_panel.visible = false
 	_hud.add_child(_result_panel)
 
-	_bench_label = _label(20)
-	_bench_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 24)
-	_bench_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_bench_label.add_theme_constant_override("outline_size", 6)
-	_bench_label.visible = benchmark
-	_hud.add_child(_bench_label)
+	_build_bench_panel()
 
 
 func _label(size: int) -> Label:
@@ -401,6 +403,11 @@ func _next_bench_stage() -> void:
 	if _bench_stage >= BENCH_SIZES.size():
 		_finish_benchmark()
 		return
+	# show "preparing N units" first: spawning thousands of units takes a moment
+	_bench_loading = true
+	_bench_status.text = tr("BENCH_PREPARING") % BENCH_SIZES[_bench_stage]
+	await get_tree().process_frame
+	await get_tree().process_frame
 	start_battle(BENCH_SIZES[_bench_stage], 260.0)
 	_bench_t = 0.0
 	_bench_frames = 0
@@ -409,11 +416,12 @@ func _next_bench_stage() -> void:
 	_bench_work_sum = 0.0
 	_bench_work_max = 0.0
 	_bench_ticks = 0
-	_update_bench_label()
+	_bench_loading = false
+	_bench_status.text = tr("BENCH_RUNNING") % BENCH_SIZES[_bench_stage]
 
 
 func _bench_process(delta: float) -> void:
-	if _bench_stage < 0 or _bench_stage >= BENCH_SIZES.size():
+	if _bench_loading or _bench_stage < 0 or _bench_stage >= BENCH_SIZES.size():
 		return
 	_bench_t += delta
 	if _bench_t < BENCH_WARMUP:
@@ -434,28 +442,85 @@ func _bench_process(delta: float) -> void:
 			"tempo": _bench_ticks * BattleSim.TICK / maxf(_bench_time, 0.001),
 		}
 		_bench_rows.append(row)
+		_add_bench_row(row)
 		print("BENCH ", row)
-		# stop once it is no longer playable, or the worker cannot keep 20 ticks/s
+		# stop once it is no longer playable, or the battle cannot keep up with real time
 		if fps < PLAYABLE_FPS * 0.8 or row["tempo"] < 0.85:
 			_finish_benchmark()
 		else:
 			_next_bench_stage()
 
 
-func _update_bench_label() -> void:
-	var lines: PackedStringArray = [tr("BENCH_TITLE"), _device_line(), ""]
-	lines.append(tr("BENCH_HEADER"))
-	for r in _bench_rows:
-		lines.append("%5d   %5.0f   %6.1f   %6.1f   %6.1f   %4.0f%%" % [r["units"], r["fps"], r["worst_ms"], r["sim_ms"],
-				r["sim_max_ms"], r["tempo"] * 100.0])
-	if _bench_stage >= 0 and _bench_stage < BENCH_SIZES.size():
-		lines.append("")
-		lines.append(tr("BENCH_RUNNING") % BENCH_SIZES[_bench_stage])
-	_bench_label.text = "\n".join(lines)
+func _build_bench_panel() -> void:
+	_bench_panel = PanelContainer.new()
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.09, 0.07, 0.16, 0.85)
+	bg.set_corner_radius_all(10)
+	bg.set_content_margin_all(16)
+	_bench_panel.add_theme_stylebox_override("panel", bg)
+	_bench_panel.visible = benchmark
+	_hud.add_child(_bench_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	_bench_panel.add_child(vb)
+	var title := _label(24)
+	title.text = "BENCH_TITLE"
+	vb.add_child(title)
+	_bench_device = _label(16)
+	_bench_device.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_bench_device.text = _device_line()
+	vb.add_child(_bench_device)
+	_bench_grid = GridContainer.new()
+	_bench_grid.columns = 6
+	_bench_grid.add_theme_constant_override("h_separation", 22)
+	_bench_grid.add_theme_constant_override("v_separation", 2)
+	vb.add_child(_bench_grid)
+	for key in ["BENCH_COL_UNITS", "BENCH_COL_FPS", "BENCH_COL_WORST", "BENCH_COL_SIM", "BENCH_COL_SIM_MAX", "BENCH_COL_TEMPO"]:
+		var h := _label(16)
+		h.text = key
+		h.add_theme_color_override("font_color", Color(0.75, 0.8, 1.0))
+		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_bench_grid.add_child(h)
+	_bench_status = _label(18)
+	_bench_status.custom_minimum_size = Vector2(560, 0)
+	_bench_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(_bench_status)
+	_bench_buttons = HBoxContainer.new()
+	_bench_buttons.add_theme_constant_override("separation", 16)
+	_bench_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	_bench_buttons.add_child(_button("BENCH_REPEAT", _restart_benchmark))
+	_bench_buttons.add_child(_button("MENU_BACK", func() -> void: get_tree().change_scene_to_file(Scenes.MAIN_MENU)))
+	_bench_buttons.visible = false
+	vb.add_child(_bench_buttons)
+	_place_bench_panel(false)
+
+
+## While running: compact, top-left under the top bar. Finished: centred.
+func _place_bench_panel(centered: bool) -> void:
+	if centered:
+		_bench_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	else:
+		_bench_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
+		_bench_panel.position = Vector2(12, 92)
+
+
+func _add_bench_row(r: Dictionary) -> void:
+	var cells: PackedStringArray = ["%d" % r["units"], "%.0f" % r["fps"], "%.1f" % r["worst_ms"],
+			"%.1f" % r["sim_ms"], "%.1f" % r["sim_max_ms"], "%.0f%%" % (r["tempo"] * 100.0)]
+	var ok: bool = r["fps"] >= PLAYABLE_FPS and r["tempo"] >= 0.85
+	for c in cells:
+		var l := _label(18)
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.text = c
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if not ok:
+			l.add_theme_color_override("font_color", Color(1.0, 0.6, 0.5))
+		_bench_grid.add_child(l)
 
 
 func _finish_benchmark() -> void:
 	_bench_stage = BENCH_SIZES.size()
+	_bench_loading = false
 	var smooth := 0
 	var playable := 0
 	for r in _bench_rows:
@@ -463,19 +528,47 @@ func _finish_benchmark() -> void:
 			smooth = r["units"]
 		if r["fps"] >= PLAYABLE_FPS and r["tempo"] >= 0.85:
 			playable = r["units"]
-	_update_bench_label()
-	_bench_label.text += "\n\n" + tr("BENCH_DONE") % [smooth, playable]
-	var f := FileAccess.open("user://benchmark.txt", FileAccess.WRITE)
-	if f:
-		f.store_string(_bench_label.text + "\n")
-		_bench_label.text += "\n" + tr("BENCH_SAVED") % ProjectSettings.globalize_path("user://benchmark.txt")
-	print("BENCH_DONE smooth=%d playable=%d" % [smooth, playable])
+	# end the last battle instead of leaving thousands of units frozen on screen
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-	sim.winner = 2   # freeze the last stage
+	if view != null:
+		view.queue_free()
+		view = null
+	sim = null
+	_allies_label.text = ""
+	_enemies_label.text = ""
+	_perf_label.text = ""
+	_mana_bar.visible = false
+	_bench_status.text = tr("BENCH_DONE") % [smooth, playable]
+	var report: PackedStringArray = [_device_line(), "units fps worst_ms sim_ms sim_max_ms tempo"]
+	for r in _bench_rows:
+		report.append("%d %.0f %.1f %.1f %.1f %.2f" % [r["units"], r["fps"], r["worst_ms"], r["sim_ms"], r["sim_max_ms"], r["tempo"]])
+	report.append("smooth=%d playable=%d" % [smooth, playable])
+	var f := FileAccess.open("user://benchmark.txt", FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(report) + "\n")
+		f.close()
+		_bench_status.text += "\n" + tr("BENCH_SAVED") % ProjectSettings.globalize_path("user://benchmark.txt")
+	_bench_buttons.visible = true
+	_place_bench_panel(true)
+	print("BENCH_DONE smooth=%d playable=%d" % [smooth, playable])
 	if OS.get_cmdline_user_args().has("--quit-after-bench"):
 		get_tree().quit()
+
+
+func _restart_benchmark() -> void:
+	_bench_rows.clear()
+	for i in range(_bench_grid.get_child_count() - 1, 5, -1):   # keep the 6 header cells
+		var c := _bench_grid.get_child(i)
+		_bench_grid.remove_child(c)
+		c.queue_free()
+	_bench_buttons.visible = false
+	_mana_bar.visible = true
+	_bench_status.text = ""
+	_place_bench_panel(false)
+	_bench_stage = -1
+	_next_bench_stage()
 
 
 func _device_line() -> String:
