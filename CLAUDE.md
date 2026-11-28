@@ -94,8 +94,9 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
 
 ## Stan środowiska (cloud)
 
-- Godot 4.7.2 jest zainstalowany (`godot`). Export templates i Android SDK trzeba doinstalować w każdej nowej sesji
-  (kontener jest ulotny) — gotowe komendy w `docs/android-build.md`.
+- Skrypt startowy środowiska (Default) instaluje: Godot 4.7.2, SpriteKiln, export templates, Android SDK
+  (`/opt/android-sdk`) i ustawia ścieżki edytora → `godot --headless --path . --export-debug "Android" ...` działa od razu.
+  Jeśli czegoś brakuje (np. inne środowisko) — ręczne komendy w `docs/android-build.md`.
 - SpriteKiln 0.4.0: projekt już zainicjowany (`spritekiln.toml`, `.mcp.json`, `.claude/skills|agents`, `.spritekiln/agent/`).
   Kontener cloud jest ulotny — jeśli `spritekiln` nie istnieje: `uv tool install "spritekiln[mcp,fast]"`
   (albo `pipx install ...`). **Nie uruchamiaj ponownie `init`** — do odświeżenia plików AI służy `spritekiln update --files`.

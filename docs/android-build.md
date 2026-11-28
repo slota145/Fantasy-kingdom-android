@@ -1,7 +1,7 @@
 # Budowanie na Androida
 
-Stan na 2026-11-28: APK buduje się w kontenerze cloud po doinstalowaniu narzędzi (~2 GB, kilka minut).
-Kontener jest ulotny, więc w nowej sesji powtórz poniższe kroki. `export_presets.cfg` jest gotowy
+Stan na 2026-11-28: APK buduje się w kontenerze cloud. Skrypt startowy środowiska „Default” instaluje wszystko
+automatycznie przy starcie nowej sesji (~2 min). Poniższe kroki są na wypadek innego środowiska / ręcznej naprawy. `export_presets.cfg` jest gotowy
 (presety: Android, Linux, Windows Desktop).
 
 ## Szybki setup w kontenerze cloud (sprawdzony)
