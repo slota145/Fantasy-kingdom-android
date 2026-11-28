@@ -1,8 +1,8 @@
 {
- "build": 13,
+ "build": 14,
  "min_apk": 3,
  "notes": {
-  "pl": "Mądrzejsza AI w bitwach! Piechota maszeruje linią, łucznicy trzymają dystans i cofają się przed piechotą, jazda i latający uderzają na łuczników i kapłanów, czary trafiają w największe skupiska. Słabsza armia czeka na ataki. Poziom zależy od trudności kampanii. Nowy przycisk Auto — AI dowodzi też Twoimi oddziałami. Poprawka: oddział na rozkaz Stój zawsze oddaje wrogowi, który go bije.",
-  "en": "Smarter battle AI! Infantry marches in line, archers keep their distance and step back from melee, riders and flyers strike archers and priests, spells hit the biggest crowds. A weaker army waits for the attack. Its level follows the campaign difficulty. New Auto button — the AI can lead your squads too. Fix: a squad on Hold always hits back at an enemy attacking it."
+  "pl": "Teren na polu bitwy! Las (spowalnia, zatrzymuje część strzał), wzgórza (mocniejsze ciosy, łucznicy strzelają dalej), rzeki z brodami (przejście tylko brodem), skały i bajora — zależnie od prowincji. Nowe grafiki drzew, skał i krzaków. AI zajmuje wzgórza i chowa łuczników w lesie.",
+  "en": "Battlefield terrain! Woods (slow, stop some arrows), hills (harder blows, archers shoot further), rivers with fords (cross only at a ford), rocks and pools — depending on the province. New trees, rocks and bushes. The AI takes hills and hides archers in woods."
  }
 }
