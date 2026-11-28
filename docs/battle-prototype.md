@@ -69,6 +69,27 @@ Budżet wątku symulacji to 50 ms/tick (20 Hz). Koszt rośnie liniowo: ~9 ms na 
 Telefon ze średniej półki ma rdzeń ok. 2–3× wolniejszy → **szacunkowo 1500–2500 jednostek** zanim symulacja
 przestanie nadążać. Renderowanie na GPU telefonu — do zmierzenia (APK z benchmarkiem).
 
+## Wyniki na telefonie (Samsung Galaxy S25 Ultra, SM-S938B, Snapdragon 8 Elite, Adreno 830, 120 Hz)
+
+| jednostki | FPS | symulacja ms/tick (śr. / maks.) |
+|---:|---:|---:|
+| 200 | 120 | 8.8 / 13.1 |
+| 800 | 120 | 20.7 / 30.7 |
+| 1600 | 120 | 26.4 / 40.7 |
+| 2400 | 120 | 29.6 / 36.5 |
+| 3200 | 120 | 30.9 / 41.4 |
+| ~4900 | 20 | 50.7 (ponad budżet 50 ms) |
+
+Wnioski:
+- **GPU nie jest ograniczeniem** — 120 FPS (limit ekranu) do 3200 jednostek.
+- **Ograniczeniem jest CPU (symulacja).** Sufit na flagowcu: ~3200–4000 jednostek.
+- Przy małych bitwach symulacja jest relatywnie wolna (8.8 ms przy 200 jedn. vs 1.4 ms na PC) — najpewniej Android
+  trzyma lekko obciążony wątek na energooszczędnym rdzeniu z niskim taktowaniem; nie przeszkadza (budżet 50 ms).
+- Telefony ze średniej półki mają CPU ok. 2–3× wolniejsze → szacunkowo **1000–1500 jednostek**.
+- **Poprawione po teście:** gdy symulacja nie nadążała, główny wątek na nią czekał i cały obraz spadał do 20 FPS.
+  Teraz główny wątek nigdy nie czeka — ekran, kamera i UI zostają płynne, a zwalnia tylko bitwa
+  (benchmark mierzy to kolumną „tempo”: 100% = bitwa w czasie rzeczywistym).
+
 ## Następne kroki (jeśli sufit na telefonie będzie za niski)
 
 1. **GDExtension (C++) dla `BattleSim`** — gorące pętle 10–50× szybsze i łatwe wielowątkowanie; największy zysk.

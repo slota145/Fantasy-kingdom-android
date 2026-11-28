@@ -58,7 +58,6 @@ var _bench_worst: float = 0.0
 var _bench_work_sum: float = 0.0
 var _bench_work_max: float = 0.0
 var _bench_ticks: int = 0
-var _bench_stalls: int = 0
 var _bench_rows: Array[Dictionary] = []
 
 
@@ -135,30 +134,33 @@ func _process(delta: float) -> void:
 		return
 	_acc += delta * _speed
 	if _acc >= BattleSim.TICK:
-		if _task >= 0:
-			if not WorkerThreadPool.is_task_completed(_task):
-				_bench_stalls += 1
-			WorkerThreadPool.wait_for_task_completion(_task)   # the sim sets the pace: slow-mo, never skip
-			_task = -1
-			view.upload(data)
-			view.add_effects(_fx_out)
-			_fx_out = []
-			_refresh_hud()
-			if benchmark and _bench_t >= BENCH_WARMUP:
-				_bench_ticks += 1
-				_bench_work_sum += _work_ms
-				_bench_work_max = maxf(_bench_work_max, _work_ms)
-		_acc = minf(_acc - BattleSim.TICK, BattleSim.TICK)
-		if not sim.is_over():
-			_task = WorkerThreadPool.add_task(_work, false, "battle step")
-		elif not benchmark and not _result_panel.visible:
-			_show_result()
+		if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+			# the worker is late: never block the main thread — screen, camera and buttons stay smooth,
+			# only the battle runs in slow motion until the step is ready
+			_acc = BattleSim.TICK
+		else:
+			if _task >= 0:
+				WorkerThreadPool.wait_for_task_completion(_task)   # already finished: returns at once
+				_task = -1
+				view.upload(data)
+				view.add_effects(_fx_out)
+				_fx_out = []
+				_refresh_hud()
+				if benchmark and _bench_t >= BENCH_WARMUP:
+					_bench_ticks += 1
+					_bench_work_sum += _work_ms
+					_bench_work_max = maxf(_bench_work_max, _work_ms)
+			_acc = minf(_acc - BattleSim.TICK, BattleSim.TICK)
+			if not sim.is_over():
+				_task = WorkerThreadPool.add_task(_work, false, "battle step")
+			elif not benchmark and not _result_panel.visible:
+				_show_result()
 	view.set_interp(clampf(_acc / BattleSim.TICK, 0.0, 1.0))
 	if benchmark:
 		_bench_process(delta)
 
 
-## Worker thread: casts, one step, render buffers. Touches only sim/data (the main thread waits for it).
+## Worker thread: casts, one step, render buffers. Touches only sim/data (the main thread never reads them while it runs).
 func _work() -> void:
 	var t0 := Time.get_ticks_usec()
 	_mutex.lock()
@@ -407,7 +409,6 @@ func _next_bench_stage() -> void:
 	_bench_work_sum = 0.0
 	_bench_work_max = 0.0
 	_bench_ticks = 0
-	_bench_stalls = 0
 	_update_bench_label()
 
 
@@ -416,7 +417,6 @@ func _bench_process(delta: float) -> void:
 		return
 	_bench_t += delta
 	if _bench_t < BENCH_WARMUP:
-		_bench_stalls = 0
 		return
 	_bench_frames += 1
 	_bench_time += delta
@@ -430,12 +430,13 @@ func _bench_process(delta: float) -> void:
 			"worst_ms": _bench_worst * 1000.0,
 			"sim_ms": _bench_work_sum / maxi(_bench_ticks, 1),
 			"sim_max_ms": _bench_work_max,
-			"stalls": _bench_stalls,
+			# share of real time the battle keeps up with (1.0 = 20 ticks/s; lower = slow motion)
+			"tempo": _bench_ticks * BattleSim.TICK / maxf(_bench_time, 0.001),
 		}
 		_bench_rows.append(row)
 		print("BENCH ", row)
 		# stop once it is no longer playable, or the worker cannot keep 20 ticks/s
-		if fps < PLAYABLE_FPS * 0.8 or row["sim_ms"] > BattleSim.TICK * 1000.0 * 1.5:
+		if fps < PLAYABLE_FPS * 0.8 or row["tempo"] < 0.85:
 			_finish_benchmark()
 		else:
 			_next_bench_stage()
@@ -445,7 +446,8 @@ func _update_bench_label() -> void:
 	var lines: PackedStringArray = [tr("BENCH_TITLE"), _device_line(), ""]
 	lines.append(tr("BENCH_HEADER"))
 	for r in _bench_rows:
-		lines.append("%5d   %5.0f   %6.1f   %6.1f   %6.1f" % [r["units"], r["fps"], r["worst_ms"], r["sim_ms"], r["sim_max_ms"]])
+		lines.append("%5d   %5.0f   %6.1f   %6.1f   %6.1f   %4.0f%%" % [r["units"], r["fps"], r["worst_ms"], r["sim_ms"],
+				r["sim_max_ms"], r["tempo"] * 100.0])
 	if _bench_stage >= 0 and _bench_stage < BENCH_SIZES.size():
 		lines.append("")
 		lines.append(tr("BENCH_RUNNING") % BENCH_SIZES[_bench_stage])
@@ -457,9 +459,9 @@ func _finish_benchmark() -> void:
 	var smooth := 0
 	var playable := 0
 	for r in _bench_rows:
-		if r["fps"] >= SMOOTH_FPS:
+		if r["fps"] >= SMOOTH_FPS and r["tempo"] >= 0.97:
 			smooth = r["units"]
-		if r["fps"] >= PLAYABLE_FPS:
+		if r["fps"] >= PLAYABLE_FPS and r["tempo"] >= 0.85:
 			playable = r["units"]
 	_update_bench_label()
 	_bench_label.text += "\n\n" + tr("BENCH_DONE") % [smooth, playable]

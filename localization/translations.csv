@@ -29,7 +29,7 @@ BATTLE_DEFEAT,Defeat,Porażka
 BATTLE_DRAW,Draw,Remis
 BATTLE_RESTART,Fight again,Walcz ponownie
 BENCH_TITLE,Performance test,Test wydajności
-BENCH_HEADER,"units    FPS   worst ms   sim ms   sim max","jedn.    FPS   najg. ms   sym. ms  sym. max"
+BENCH_HEADER,"units    FPS   worst ms   sim ms   sim max   tempo","jedn.    FPS   najg. ms   sym. ms  sym. max   tempo"
 BENCH_RUNNING,Testing %d units…,Testuję %d jednostek…
-BENCH_DONE,"Smooth (50+ FPS) up to %d units, playable (30+ FPS) up to %d","Płynnie (50+ FPS) do %d jednostek, grywalnie (30+ FPS) do %d"
+BENCH_DONE,"Smooth (50+ FPS, full tempo) up to %d units, playable (30+ FPS, 85%%+ tempo) up to %d","Płynnie (50+ FPS, pełne tempo) do %d jednostek, grywalnie (30+ FPS, tempo 85%%+) do %d"
 BENCH_SAVED,Saved to %s,Zapisano w %s
