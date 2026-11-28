@@ -11,7 +11,7 @@ brief:
   head: as the angel - long pale-blonde hair, eyes only; the halo above and behind the crown is now a crown of light (ring + points)
   must_keep: [big white wings with gold tips, golden crown-halo, flaming sword, royal-blue skirt and sash, golden armour]
   simplify: [the flames as one wavy emissive plate around the blade (no particles), the crown points as short cones]
-  decisions: the wings grow through the wing_L bone's scale (0.92 -> 0.97, as much as the raised wings of the windup allow in the 96 px frame) so the flap animation is unchanged; the gold tips are a `rings` paint on the primaries (distance from the wrist), so every feather tip is gold whatever the flap; the halo gets its own frame (`halo_frame`) so the crown points stand up from the tilted ring
+  decisions: the wings grow through the wing_L bone's scale (0.92 -> 1.0 when spread; back to about 0.9 when raised high, so the windup stays inside the 96 px frame) so the flap animation is unchanged; the gold tips are a `rings` paint on the primaries (distance from the wrist), so every feather tip is gold whatever the flap; the halo gets its own frame (`halo_frame`) so the crown points stand up from the tilted ring
 
 ramps:
   primary_gold: ["#3c1a30", "#94542a", "#d89a38", "#f4c654", "#fde58a", "#fff8d8"]
@@ -22,7 +22,7 @@ materials:
   fire: {ramp: fire, emissive: true, band: 1, glow: {color: "#ff7a2a", mix: 0.45, radius: 1}}
 
 bones:
-  wing_L: {scale: 0.97}
+  wing_L: {scale: "1.0 - 0.25*clamp(flap - 0.45, 0, 1)"}   # bigger when spread, base size at the top of the beat (frame headroom)
   halo_frame: {parent: head, pos: [0, 0.5, -0.1], rot: [-0.3, 0, 0]}
 
 parts:
