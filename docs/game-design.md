@@ -111,6 +111,8 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   jednostki, opinia, bunt (prowincja wraca do wolnych ziem), poziom, darmowy budynek, czasowe mnożniki dochodu
   (prowincji lub całej frakcji — widoczne w panelu prowincji). Kwoty rosną z turą (+6%/turę, do ×3).
   Nowe wydarzenie = wpis w JSON + teksty `EVT_<KLUCZ>_TITLE/_TEXT` i przyciski w `translations.csv`.
+- **AI bitewna** (build 13): dowódca wg trudności kampanii, przycisk „Auto” dla gracza — opis i pomiary w
+  `docs/battle-prototype.md`.
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]

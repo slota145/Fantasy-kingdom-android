@@ -393,3 +393,5 @@ EVT_BANDITS_TITLE,Bandits,Bandyci
 EVT_BANDITS_TEXT,"Bandits roam the roads of {province}, robbing merchants and farmers.","Bandyci grasują na drogach prowincji {province}, łupiąc kupców i rolników."
 EVT_BANDITS_GUARD,Hire guards,Najmij straż
 EVT_BANDITS_IGNORE,Ignore them,Zignoruj ich
+BATTLE_AUTO_OFF,Auto: off,Auto: wył.
+BATTLE_AUTO_ON,Auto: on,Auto: wł.

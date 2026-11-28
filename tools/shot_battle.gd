@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle screenshots: deployment, a split squad, and the clash of the lines.
-## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units]
+## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -31,9 +31,14 @@ func _run() -> void:
 	scene._split_selected()
 	await _shot(out + "_split.png")
 	scene._start_fight()
+	scene._set_auto(args.has("--auto"))   # both armies led by the battle AI
 	scene._speed = 4.0
+	scene._fit_camera(true)
+	for i in 250:
+		await process_frame
+	await _shot(out + "_overview.png", 5)
 	scene._camera.zoom = Vector2(1.2, 1.2)
-	for i in 700:
+	for i in 450:
 		await process_frame
 	scene._camera.position = Vector2(scene.sim.width * 0.5, scene.sim.height * 0.5)
 	await _shot(out + "_clash.png", 5)
