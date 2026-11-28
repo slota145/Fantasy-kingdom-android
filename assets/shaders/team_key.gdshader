@@ -13,6 +13,12 @@ vec3 rgb2hsv(vec3 c) {
 	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
 }
 
+varying vec4 modulate;   // in fragment() COLOR already includes the texture, so keep the plain modulate here
+
+void vertex() {
+	modulate = COLOR;
+}
+
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	vec3 hsv = rgb2hsv(tex.rgb);
@@ -23,5 +29,5 @@ void fragment() {
 		c = mix(c, vec3(1.0), clamp((v - 1.0) * 0.9, 0.0, 0.45));
 		tex.rgb = c;
 	}
-	COLOR = tex * COLOR;
+	COLOR = tex * modulate;
 }
