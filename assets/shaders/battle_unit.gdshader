@@ -63,7 +63,15 @@ void fragment() {
 			rgb = hsv2rgb(hsv);
 		}
 	}
-	rgb = v_data.b >= 0.0 ? mix(rgb, vec3(1.0), v_data.b * 0.8) : mix(rgb, vec3(0.55, 1.0, 0.35), 0.35);   // flash / poison
+	if (v_data.b >= 0.0) {
+		rgb = mix(rgb, vec3(1.0), v_data.b * 0.8);   // hit flash
+	} else if (v_data.b > -1.5) {
+		rgb = mix(rgb, vec3(0.55, 1.0, 0.35), 0.35);   // poisoned
+	} else if (v_data.b > -2.5) {
+		rgb = mix(rgb, vec3(1.0, 0.55, 0.15), 0.4);    // burning
+	} else {
+		rgb = mix(rgb, vec3(1.0, 0.5, 0.85), 0.4);     // charmed
+	}
 	vec4 outc = vec4(rgb, t.a);
 	// a thin team-coloured outline around soldiers (props and the gate have no team: COLOR.g < 0 marks them)
 	if (t.a < 0.5 && v_data.g >= 0.0) {

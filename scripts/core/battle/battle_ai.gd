@@ -75,7 +75,7 @@ func _behind_walls() -> bool:
 
 ## One soldier's fighting value (like the campaign's auto-resolve).
 func _unit_power(k: int) -> float:
-	var p := sqrt(sim.k_hp[k] * maxf(maxf(sim.k_dmg[k], sim.k_heal[k]), 14.0 if sim.k_raise[k] >= 0 else 0.0) / sim.k_cd[k])
+	var p := sqrt(sim.k_hp[k] * maxf(maxf(sim.k_dmg[k], sim.k_heal[k]), 14.0 if sim.k_raise[k] >= 0 or sim.k_charm_time[k] > 0.0 else 0.0) / sim.k_cd[k])
 	if sim.k_proj[k] == 1:
 		p *= 1.3
 	if sim.k_fly[k] == 1:
@@ -84,7 +84,7 @@ func _unit_power(k: int) -> float:
 
 
 func _role_of_kind(k: int) -> int:
-	if sim.k_heal[k] > 0.0 or sim.k_raise[k] >= 0:
+	if sim.k_heal[k] > 0.0 or sim.k_raise[k] >= 0 or sim.k_charm_time[k] > 0.0:
 		return ROLE_HEALER   # healers and necromancers follow the army by themselves
 	if sim.k_proj[k] == 1:
 		return ROLE_RANGED
@@ -243,7 +243,7 @@ func _flank(s: int, enemies: Array[int]) -> void:
 		var best := INF
 		for e in enemies:
 			var k := sim.sq_kind[e]
-			if sim.k_proj[k] == 0 and sim.k_heal[k] <= 0.0 and sim.k_raise[k] < 0:
+			if sim.k_proj[k] == 0 and sim.k_heal[k] <= 0.0 and sim.k_raise[k] < 0 and sim.k_charm_time[k] <= 0.0:
 				continue
 			var d := _c[s].distance_to(_c[e])
 			if d < reach and d < best:

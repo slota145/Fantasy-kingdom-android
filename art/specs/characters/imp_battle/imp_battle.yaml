@@ -1,0 +1,197 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant imp (demons, "Abyss of X", the cheapest unit). In battle units do not walk: the game hops the
+# sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: a bigger imp with longer curled horns, wider wings, a brass-banded fork whose prongs glow molten orange and a charcoal leather harness.
+# About 0.75x a human: the body is scaled through the pelvis bone (0.66) and shorter IK limbs (as the goblin);
+# the head keeps a big absolute scale, so it reads oversized.
+name: imp_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.06, 0.78, 0]}
+shadow: {rx: 8, ry: 3, alpha: 120}
+
+brief:
+  summary: a small, mischievous crimson imp of the demon horde - bright scarlet skin, an oversized round head with two little ivory horns, tiny charcoal bat wings on the back (they do not fly), a long pointed tail with a spade tip, a charcoal loincloth, and a small three-pronged fork with brass prongs
+  head: a big round bald head with a short pointed chin and small pointed ears; two little ivory horns curving up and back from the brow (they break the circle in every direction); glowing yellow-orange eyes only (minimal face), no nose, no mouth
+  must_keep: [crimson skin, little horns, tiny bat wings, pointed tail, three-pronged fork]
+  simplify: [no claws or teeth, wings as one small membrane each with a charcoal arm, loincloth as two flaps, the fork as a plain shaft with three prongs on a crossbar]
+  decisions: "DEMON race look shared by the demon units: crimson skin (own ramp), charcoal-violet leather and membranes, brass metal, ivory horns, emissive yellow-orange eyes; no royal blue anywhere (the game recolours it to the enemy team); body scaled through the pelvis bone like the goblin, head scale 1.25 so it reads big and cute-menacing; a slight forward hunch; the attack is a quick one-handed jab with the fork (`hit` when the prongs land)"
+
+remove: [animations.walk, use.sword, use.hair, parts.coat]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black or blue
+  demon_skin: ["#3a0f2e", "#741a3a", "#b8283c", "#e4453e", "#f87a5a", "#ffb48e"]
+  charcoal:   ["#1c1024", "#2e1e36", "#44304c", "#5c4664", "#7a6282", "#9c86a2"]
+  brass:      ["#3a1a20", "#6e3a1e", "#a8682a", "#d49a3e", "#f2cc6a", "#fff0b0"]
+  horn:       ["#2e1830", "#5a3a40", "#8e6e5e", "#c4a884", "#ecdcb6", "#fffaea"]
+  demon_eye:  ["#5a1a10", "#ff8a1e", "#ffd040", "#fff4a0"]
+
+materials:
+  skin: {ramp: demon_skin, gamma: 0.8, finish: soft}
+  cloth: {ramp: charcoal, finish: matte}       # anything the template still calls cloth: charcoal, never blue
+  loin: {ramp: charcoal, finish: matte}
+  leather: {ramp: charcoal, finish: soft}
+  wing: {ramp: charcoal, finish: matte, two_sided: true}
+  horn: {ramp: horn, finish: soft}
+  steel: {ramp: brass, finish: metal}          # the fork's prongs
+  wood: {ramp: charcoal, finish: matte, bands: [2, 5]}   # the fork's shaft: dark iron-wood
+  eye: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+  ink: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the hunched battle stance (attack keys fall back to them)
+  fork_pitch: 0.12   # the fork's lean from upright towards the front (world-aligned, see bones.spear): 1.57 = level
+  fork_splay: 0.15   # its lean out of the body, to the right side
+  tail: 0            # tail sway (-1..1)
+  wing: 0            # wing flutter (+: spread wider and up)
+  lean: 0.18
+  head_pitch: -0.2
+  hand_L: [0.22, 0.06, 0.12]
+  hand_R: [0.32, 0.08, 0.24]
+  foot_L: [0.12, 0, 0.04]
+  foot_R: [0.12, 0, -0.02]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.52 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[0.66/sqrt(squash), 0.66*squash, 0.66/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.25}
+  # the fork hangs from the fist but keeps its own orientation: upright at rest, level in the jab
+  spear:     {parent: wrist_R, inherit_rot: false, pos: [0, 0, 0], rot: "[fork_pitch, twist*0.2, fork_splay]"}
+  wing_L:    {parent: pelvis, pos: [0.09, 0.5, -0.14], inherit_scale: false, scale: 0.85, rot: "[0.1 - 0.15*wing, -0.4 + 0.2*wing, 0.3 + 0.3*wing]"}
+  tailbase:  {parent: pelvis, pos: [0, 0.02, -0.15], rot: "[0, 0.5*tail, 0]"}
+
+ik:
+  arm_L: {lengths: [0.22, 0.21]}
+  leg_L: {lengths: [0.26, 0.25], target: "foot_L + [0, 0.05, -0.02]"}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.05, jaw: 0.2, chin: 0.7, nose: 0, ears: 1.6}}
+  - {kit: spear, as: spear, at: wrist_R, with: {length: 0.78, butt: 0.2, head: 0.16, width: 0.08, cheat: 0}}
+
+parts:
+  torso:            # a small chest over a round pot belly, all crimson skin
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, 0.06, 0.03], r: [0.2, 0.17, 0.19]}
+      - ellipsoid: {c: [0, 0.27, 0.02], r: [0.18, 0.16, 0.15]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.24, 0.14, 0.14]}
+  belt:
+    material: leather
+    prims:
+      - cylinder: {a: [0, -0.02, 0.02], b: [0, 0.05, 0.02], r: 0.215}
+  loin_front:       # a charcoal front flap with a notched hem
+    material: loin
+    space: coatbase
+    prims:
+      - extrude: {c: [0, -0.13, 0.21], rot: [-0.15, 0, 0], depth: 0.08, round: 0.015,
+                  profile: {polygon: [[-0.13, 0.12], [0.13, 0.12], [0.11, -0.1], [0, -0.19], [-0.11, -0.1]]}}
+  loin_back:
+    material: loin
+    space: coatbase
+    prims:
+      - extrude: {c: [0, -0.13, -0.18], rot: [0.15, 0, 0], depth: 0.08, round: 0.015,
+                  profile: {polygon: [[-0.15, 0.12], [0.15, 0.12], [0.13, -0.12], [0, -0.2], [-0.13, -0.12]]}}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.5, 0], b: [0, 0.72, 0.03], r: [0.08, 0.075]}
+  horn_L:           # a little ivory horn curving up and back from the brow
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.08, 0.24, 0.05], [0.13, 0.36, 0.02], [0.13, 0.43, -0.08]], r: [0.045, 0.01]}
+  eye_L:            # a little bigger than the template's: the imp's eyes are its face
+    material: eye
+    prims:
+      - extrude: {c: [0.062, 0.14, 0.105], rot: [0, 0.45, 0], depth: 0.05, profile: {rect: [0.026, 0.04], round: 0.008}}
+  wingarm_L:        # the wing's leading edge: a short charcoal arm with a hooked tip
+    material: wing
+    space: wing_L
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.2, 0.24, 0], [0.46, 0.3, 0]], r: [0.05, 0.022]}
+  wingskin_L:       # a tiny bat-wing membrane, scalloped
+    material: wing
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.12, 0.04, 0], th: 0.04, scallop: [2, 3, 4], scallop_depth: 0.6,
+                   ring: [[0, 0.02, 0], [0.2, 0.22, 0], [0.46, 0.3, 0], [0.4, -0.02, 0], [0.22, -0.12, 0], [0.02, -0.1, 0]]}
+  tail:             # a long thin tail curling out behind to the right (it shows beside the body in se), spade tip
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.14, -0.16], [-0.2, -0.04, -0.34], [-0.32, 0.16, -0.36]], r: [0.045, 0.02]}
+  tail_tip:
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [-0.33, 0.2, -0.36], rot: [0, -0.6, 0.35], depth: 0.07, round: 0.015,
+                  profile: {polygon: [[0, 0.08], [0.055, -0.01], [0.015, -0.03], [0, -0.05], [-0.015, -0.03], [-0.055, -0.01]]}}
+  arm_L:            # thin bare arms
+    material: skin
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.06}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.05, 0.04]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.04, 0.035]}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.035], r: 0.05}
+  leg_L:            # short bare legs, knees bent
+    material: skin
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.065, 0.05]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.05, 0.04]}
+  boot_L:           # bare clawed feet
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, -0.01, 0.05], r: [0.055, 0.035, 0.09]}
+  spear_head:       # the fork: a brass crossbar with three prongs instead of the spear's leaf
+    material: steel
+    space: spear_shaft
+    blend: 0.01
+    prims:
+      - cylinder: {a: [-0.075, 0.62, 0], b: [0.075, 0.62, 0], r: 0.022}
+      - cone: {a: [0, 0.6, 0], b: [0, 0.8, 0], r: [0.022, 0.008]}
+      - cone: {a: [0.07, 0.62, 0], b: [0.08, 0.76, 0], r: [0.02, 0.007]}
+      - cone: {a: [-0.07, 0.62, 0], b: [-0.08, 0.76, 0], r: [0.02, 0.007]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 140
+    channels:
+      bob: "0.02*sin(p)"
+      squash: "1 + 0.02*sin(p)"
+      head_pitch: "-0.2 - 0.05*sin(p - 0.5)"
+      hand_L: "[0.22, 0.06 + 0.015*sin(p - 0.6), 0.12]"
+      hand_R: "[0.32, 0.08 + 0.015*sin(p - 0.6), 0.24]"
+      fork_pitch: "0.12 + 0.04*sin(p - 0.8)"
+      tail: "0.4*sin(p - 1.0)"
+      wing: "0.4*sin(p - 0.4)"
+  attack:           # a quick jabbing stab: cock back, thrust, hold, recover; `hit` when the prongs land
+    loop: false
+    keys:
+      - {ms: 80, set: {fork_pitch: 0.8, hand_R: [0.30, 0.14, 0.04], hand_L: [0.2, 0.14, 0.18], twist: -0.25, squash: 0.97, head_pitch: -0.25, tail: 0.1, wing: 0.3}}
+      - {ms: 140, set: {fork_pitch: 1.4, hand_R: [0.28, 0.2, -0.14], hand_L: [0.18, 0.22, 0.24], twist: -0.5, lean: 0.1,
+                        bob: -0.03, squash: 0.93, head_pitch: -0.3, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.08], tail: 0.9, wing: 0.6}}
+      - {ms: 50, set: {root: [0, 0, 0.04], fork_pitch: 1.5, hand_R: [0.16, 0.22, 0.38], hand_L: [0.24, 0.1, 0.0], twist: 0.3, lean: 0.32,
+                       squash: 1.05, head_pitch: -0.35, foot_L: [0.12, 0, 0.2], foot_R: [0.12, 0, -0.12], tail: 0.3, wing: -0.2}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.07], fork_pitch: 1.5, hand_R: [0.1, 0.22, 0.44], hand_L: [0.26, 0.08, -0.04], twist: 0.45,
+                                   lean: 0.38, squash: 1.03, head_pitch: -0.38, foot_L: [0.12, 0, 0.22], foot_R: [0.12, 0, -0.14], tail: 0.7, wing: -0.3}}
+      - {ms: 100, set: {root: [0, 0, 0.06], fork_pitch: 1.45, hand_R: [0.12, 0.2, 0.4], hand_L: [0.26, 0.08, -0.02], twist: 0.38,
+                        lean: 0.34, squash: 1.0, head_pitch: -0.34, foot_L: [0.12, 0, 0.22], foot_R: [0.12, 0, -0.14], tail: 0.5, wing: 0.1}}
+      - {ms: 110, set: {root: [0, 0, 0.05], fork_pitch: 0.8, hand_R: [0.26, 0.12, 0.32], twist: 0.12, lean: 0.26, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.06], tail: 0.1, wing: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.02], fork_pitch: 0.25, hand_R: [0.31, 0.09, 0.26], twist: 0.02, tail: -0.1}}
+
+timing: {attack: {hit: 270ms, total: 690ms}}
+
+sockets:
+  hit: {bone: spear_shaft, offset: [0, 0.72, 0]}   # between the prongs: where the jab lands
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 100}
+    little_horns: {parts: [horn_L, horn_R], min_px: 4}
+    bat_wings: {parts: [wingskin_L, wingskin_R, wingarm_L, wingarm_R], min_px: 6}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 5}
+    fork: {parts: [spear_shaft, spear_head], min_px: 10}

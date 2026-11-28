@@ -1,0 +1,191 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant fire hurler (demons, "Abyss of X", the ranged unit). In battle units do not walk: the game hops the
+# sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: taller swept-back horns with brass rings, a burning flame crest along the scalp, molten cracks glowing down the forearms and a fireball in each hand.
+name: fire_hurler_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.04, 1.0, 0]}
+
+brief:
+  summary: a lean crimson demon who hurls balls of fire - bright scarlet skin, two curved ivory horns, a charcoal loincloth and a crossed charcoal harness with a brass buckle, brass bands on the wrists, hands glowing molten orange, a pointed tail; in the attack a small fireball forms in the right hand and is thrown overhand
+  head: a lean bald head with a pointed chin and pointed ears, two curved ivory horns sweeping out, up and back from the temples (they break the circle from every side); glowing yellow-orange eyes only (minimal face), no nose, no mouth
+  must_keep: [crimson skin, curved horns, glowing hands, charcoal loincloth and harness, pointed tail]
+  simplify: [no claws or teeth, harness as painted straps, the fireball as one emissive ball with a hot core, no flames on the body]
+  decisions: "DEMON race look shared by the demon units (same ramps as the imp: crimson skin, charcoal-violet leather, brass, ivory horns, molten fire, yellow-orange eyes); no royal blue anywhere (the game recolours it to the enemy team); lean through a narrower pelvis-bone scale (0.92 x, 0.9 z) and thin limbs; the hands are an emissive fire material so they glow at 64 px; the fireball shows only from the wind-up to the throw and is gone on `release` (the game draws the flying fireball from the `throw` socket)"
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black or blue
+  demon_skin: ["#3a0f2e", "#741a3a", "#b8283c", "#e4453e", "#f87a5a", "#ffb48e"]
+  charcoal:   ["#1c1024", "#2e1e36", "#44304c", "#5c4664", "#7a6282", "#9c86a2"]
+  brass:      ["#3a1a20", "#6e3a1e", "#a8682a", "#d49a3e", "#f2cc6a", "#fff0b0"]
+  horn:       ["#2e1830", "#5a3a40", "#8e6e5e", "#c4a884", "#ecdcb6", "#fffaea"]
+  fire:       ["#6a1a20", "#c8381c", "#f07a1e", "#ffb52e", "#ffe070", "#fff8c0"]
+  demon_eye:  ["#5a1a10", "#ff8a1e", "#ffd040", "#fff4a0"]
+
+materials:
+  skin: {ramp: demon_skin, gamma: 0.8, finish: soft}
+  cloth: {ramp: charcoal, finish: matte}       # anything the template still calls cloth: charcoal, never blue
+  loin: {ramp: charcoal, finish: matte}
+  harness: {ramp: charcoal, bands: [1, 4], finish: soft}
+  leather: {ramp: charcoal, finish: soft}
+  brass: {ramp: brass, finish: metal}
+  horn: {ramp: horn, finish: soft}
+  hand_fire: {ramp: fire, emissive: true, band: 3, glow: {color: "#ff8a1e", mix: 0.45, radius: 1}}
+  fireball: {ramp: fire, emissive: true, band: 2, glow: {color: "#ffb52e", mix: 0.55, radius: 1}}
+  fire_core: {ramp: fire, emissive: true, band: 5, outline: false}
+  eye: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+  ink: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+
+channels:
+  held: 0           # > 0.5: a fireball burns in the right hand (from the wind-up to the throw)
+  ball: 1           # size of the fireball (grows in the wind-up)
+  tail: 0           # tail sway (-1..1)
+  lean: 0.08
+  hand_L: [0.33, 0.08, 0.1]
+  hand_R: [0.36, 0.14, 0.08]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.84 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[0.92/sqrt(squash), squash, 0.9/sqrt(squash)]"}
+  tailbase:  {parent: pelvis, pos: [0, 0.02, -0.13], rot: "[0, 0.5*tail, 0]"}
+
+ik:
+  arm_L: {lengths: [0.29, 0.27]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.4, chin: 0.85, nose: 0, ears: 2}}
+
+parts:
+  torso:            # a lean, wiry chest; a crossed charcoal harness painted on it
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.17, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.15, 0.16, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.24, 0.15, 0.14]}
+    paint:
+      - material: harness
+        prims:
+          - box: {c: [0, 0.36, 0], half: [0.05, 0.4, 0.3], rot: [0, 0, 0.7]}
+          - box: {c: [0, 0.36, 0], half: [0.05, 0.4, 0.3], rot: [0, 0, -0.7]}
+  buckle:           # a brass disc where the harness straps cross
+    material: brass
+    space: pelvis
+    prims:
+      - cylinder: {a: [0, 0.36, 0.08], b: [0, 0.36, 0.145], r: 0.045}
+  coat:             # the loincloth: a short charcoal skirt cut open at the front
+    material: loin
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.15, -0.03], r: [0.18, 0.2]}
+    cut:
+      - cone: {a: [0, -0.04, 0.2], b: [0, -0.26, 0.26], r: [0.04, 0.1]}
+  belt:
+    material: harness
+    prims:
+      - cylinder: {a: [0, 0.07, 0], b: [0, 0.14, 0], r: 0.185}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.54, 0], b: [0, 0.7, 0.02], r: [0.07, 0.065]}
+  horn_L:           # a curved ivory horn sweeping out, up and back from the temple
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.09, 0.22, 0.02], [0.22, 0.28, 0.0], [0.26, 0.42, -0.08], [0.2, 0.52, -0.16]], r: [0.045, 0.01]}
+  eye_L:
+    material: eye
+    prims:
+      - extrude: {c: [0.062, 0.155, 0.095], rot: [0, 0.45, 0], depth: 0.05, profile: {rect: [0.024, 0.036], round: 0.008}}
+  arm_L:            # thin bare arms with a brass band at the wrist
+    material: skin
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.08}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.07, 0.055]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.055, 0.05]}
+    paint:
+      - material: brass
+        prims:
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.68}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: 0.09}
+  hand_L:           # glowing molten hands
+    material: hand_fire
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.058}
+  leg_L:            # bare crimson legs
+    material: skin
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.085, 0.065]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.065, 0.05]}
+  boot_L:           # bare clawed feet
+    material: skin
+    prims:
+      - cone: {a: [0, 0.08, 0], b: [0, -0.02, 0.0], r: [0.055, 0.055]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.06, 0.04, 0.1]}
+  tail:             # a long thin tail curling out behind to the right (it shows beside the body in se), spade tip
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.3, -0.12], [-0.22, -0.4, -0.3], [-0.36, -0.22, -0.36]], r: [0.05, 0.022]}
+  tail_tip:
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [-0.38, -0.17, -0.36], rot: [0, -0.6, 0.6], depth: 0.07, round: 0.015,
+                  profile: {polygon: [[0, 0.09], [0.06, -0.01], [0.015, -0.035], [0, -0.06], [-0.015, -0.035], [-0.06, -0.01]]}}
+  fireball:         # the fireball in the right fist: an orange ball with a hot yellow core
+    material: fireball
+    space: wrist_R
+    when: "held > 0.5"
+    prims:
+      - sphere: {c: "[0, 0, 0.07 + 0.02*ball]", r: "0.05 + 0.04*ball"}
+  fireball_core:
+    material: fire_core
+    space: wrist_R
+    when: "held > 0.5"
+    prims:
+      - sphere: {c: "[0, 0, 0.1 + 0.03*ball]", r: "0.025 + 0.025*ball"}
+
+sockets:
+  throw: {bone: wrist_R, offset: [0, 0, 0.1]}    # the fist: where the game spawns the flying fireball on `release`
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.33, 0.08 + 0.02*sin(p - 0.6), 0.1]"
+      hand_R: "[0.36, 0.14 + 0.02*sin(p - 0.6), 0.08]"
+      tail: "0.4*sin(p - 1.0)"
+      coat: "0.15*sin(p - 1.0)"
+  attack:           # overhand throw: a fireball kindles in the right hand, wind-up behind the head, whip forward, `release`
+    loop: false
+    keys:
+      - {ms: 90, set: {held: 1, ball: 0.2, hand_R: [0.36, 0.3, 0.2], hand_L: [0.3, 0.16, 0.14]}}
+      - {ms: 110, set: {held: 1, ball: 0.6, twist: -0.3, lean: 0.02, squash: 0.98, hand_R: [0.34, 0.55, -0.08], hand_L: [0.3, 0.32, 0.25], head_yaw: 0.15,
+                        foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.06], coat: -0.2, tail: -0.3}}
+      - {ms: 170, set: {held: 1, ball: 1, twist: -0.55, lean: -0.08, bob: -0.03, squash: 0.95, hand_R: [0.26, 0.84, -0.3], hand_L: [0.32, 0.42, 0.35], head_yaw: 0.3,
+                        head_pitch: -0.08, foot_L: [0.14, 0, 0.15], foot_R: [0.14, 0, -0.08], coat: -0.35, tail: -0.5}}
+      - {ms: 50, set: {held: 1, ball: 1, root: [0, 0, 0.05], twist: 0.1, lean: 0.15, squash: 1.04, hand_R: [0.16, 0.94, 0.12], hand_L: [0.3, 0.25, 0.2], head_yaw: 0.1,
+                       foot_L: [0.14, 0, 0.18], foot_R: [0.14, 0, -0.1], coat: 0.2, tail: 0.1}}
+      - {ms: 60, event: release, set: {held: 0, root: [0, 0, 0.09], twist: 0.4, lean: 0.28, squash: 1.02, hand_R: [0.08, 0.62, 0.45], hand_L: [0.3, 0.08, -0.08],
+                                       foot_L: [0.14, 0, 0.2], foot_R: [0.14, 0, -0.1], coat: 0.6, tail: 0.5}}
+      - {ms: 100, set: {held: 0, root: [0, 0, 0.1], twist: 0.55, lean: 0.32, squash: 0.98, hand_R: [-0.08, 0.3, 0.4], hand_L: [0.32, 0.06, -0.1],
+                        foot_L: [0.14, 0, 0.2], foot_R: [0.14, 0, -0.1], coat: 0.4, tail: 0.6}}
+      - {ms: 120, set: {held: 0, root: [0, 0, 0.05], twist: 0.22, lean: 0.16, hand_R: [0.2, 0.14, 0.26], hand_L: [0.33, 0.07, 0.04],
+                        foot_L: [0.13, 0, 0.12], foot_R: [0.13, 0, -0.04], coat: 0.1, tail: 0.3}}
+      - {ms: 120, set: {held: 0, lean: 0.08, hand_R: [0.36, 0.14, 0.08], coat: -0.05}}
+
+timing: {attack: {release: 420ms, total: 820ms}}
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 120}
+    curved_horns: {parts: [horn_L, horn_R], min_px: 6}
+    glowing_hands: {materials: [hand_fire], min_px: 3}
+    loincloth_harness: {materials: [loin, harness], min_px: 15}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 5}

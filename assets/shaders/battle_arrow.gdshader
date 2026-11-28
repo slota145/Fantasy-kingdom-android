@@ -15,7 +15,14 @@ void vertex() {
 void fragment() {
 	vec2 p = floor(vec2(UV.x * 24.0, UV.y * 12.0)) + 0.5;   // pixels
 	vec4 c = vec4(0.0);
-	if (v_kind > 3.5) {
+	if (v_kind > 4.5) {
+		// fireball: a yellow core in orange flames with a red trail
+		vec2 q = p - vec2(16.0, 6.0);
+		float r2 = dot(q, q);
+		if (r2 < 26.0) { c = vec4(1.0, 0.45, 0.1, 0.95); }
+		if (r2 < 10.0) { c = vec4(1.0, 0.85, 0.3, 1.0); }
+		if (c.a == 0.0 && p.x < 13.0 && p.x > 3.0 && abs(p.y - 6.0) < (p.x - 3.0) * 0.3) { c = vec4(0.9, 0.25, 0.1, 0.6); }
+	} else if (v_kind > 3.5) {
 		// breath: a puffy green poison cloud
 		vec2 q = p - vec2(13.0, 6.0);
 		float r = length(q * vec2(0.8, 1.2));

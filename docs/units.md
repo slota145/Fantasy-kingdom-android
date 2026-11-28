@@ -3,7 +3,8 @@
 Dane: `data/units.json` (statystyki, koszty, wymagania), `data/races.json` (składy ras, armie startowe).
 Grafiki bitewne: `art/specs/characters/<unit>_battle/` → `assets/spritekiln/<unit>_battle/` (reguły w CLAUDE.md).
 
-Zdolności: **regeneracja w lesie**, **trucizna** (obrażenia w czasie, przez pancerz), **wskrzeszanie** (nekromanta: trupy → szkielety), **wybuch** (pocisk rani wrogów wokół celu), **leczenie** (leczy najbardziej rannego sojusznika w zasięgu), **szarża** (mnożnik pierwszego ciosu po rozpędzie),
+Zdolności: **podpalanie** (jak trucizna, ogniem; także w zwarciu), **ciosy wokół** (zwarcie z `splash`),
+**urok** (wróg walczy dla ciebie przez kilka sekund), **regeneracja w lesie**, **trucizna** (obrażenia w czasie, przez pancerz), **wskrzeszanie** (nekromanta: trupy → szkielety), **wybuch** (pocisk rani wrogów wokół celu), **leczenie** (leczy najbardziej rannego sojusznika w zasięgu), **szarża** (mnożnik pierwszego ciosu po rozpędzie),
 **latanie** (przelatuje nad piechotą, rysowany na wierzchu, pętla machania skrzydłami), **regeneracja** (hp/s).
 Każda rasa ma 7 jednostek.
 
@@ -72,6 +73,24 @@ Leśny smok zieje trującą chmurą: obrażenia w czasie, które ignorują pance
 
 Armia startowa: Driady 20, Elfi łucznicy 12, Tancerze ostrzy 10
 
+## Demony (Otchłań)
+
+Atut rasy: ogień — miotacze, ogary i władcy otchłani podpalają (obrażenia w czasie przez pancerz, pomarańczowy
+odcień); władca otchłani trafia też wszystkich wokół celu. Sukkuby oczarowują wrogiego żołnierza (do 200 hp)
+na 6 s — walczy po stronie demonów (różowy odcień), potem wraca; po bitwie liczy się do swojej armii.
+
+| jednostka | hp | obrażenia | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---|---|---|
+| Chochliki | 40 | 6 | 6 | 52 | — | 2 gold, 1 food | — |
+| Miotacze ognia | 62 | 9 | 200 | 40 | podpala 3/s × 3 s, dystans | 8 gold, 1 wood, 1 mana | koszary |
+| Rogaci wojownicy | 118 | 15 | 6 | 40 | — | 9 gold, 2 food | koszary |
+| Sukkuby | 60 | 0 | 160 | 40 | urok 6 s (cele ≤ 200 hp) | 18 gold, 3 mana | świątynia |
+| Ogary piekielne | 150 | 15 | 8 | 88 | szarża ×1.8, podpala 3/s × 2 s | 18 gold, 3 food | stajnie |
+| Gargulce | 270 | 20 | 10 | 72 | lata | 34 gold, 8 stone, 1 mana | stajnie, poziom 2 |
+| Władcy otchłani | 480 | 34 | 12 | 34 | podpala 4/s × 3 s, ciosy wokół 45 px | 62 gold, 10 mana | świątynia, poziom 3 |
+
+Armia startowa: Chochliki 24, Miotacze ognia 10, Rogaci wojownicy 10
+
 ## Balans ras (TYMCZASOWY)
 
 Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy AI, armie ~1200 złota,
@@ -81,6 +100,19 @@ Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy 
 |---|---:|---:|---:|---|
 | 17 | 4/20 | 12/30 | 10/30 | — |
 | 18 | 20/40 | 24/40 | 20/40 | rycerz hp 100 → 105, kapłan leczy 14 → 15, ork wojownik hp 125 → 115 |
+
+Build 20 — wszystkie pary (30 bitew, wygrane rasy w wierszu; Ś–O, Ś–N, N–O z builda 18, 40 bitew):
+
+| | Światło | Orkowie | Nieumarli | Elfy | Demony | średnio |
+|---|---:|---:|---:|---:|---:|---:|
+| Światło | — | 50% | 60% | 33% | 27% | ~42% |
+| Orkowie | 50% | — | 50% | 67% | 27% | ~48% |
+| Nieumarli | 40% | 50% | — | 73% | 67% | ~57% |
+| Elfy | 67% | 33% | 27% | — | 67% | ~48% |
+| Demony | 73% | 73% | 33% | 33% | — | ~53% |
+
+Zmiany w buildzie 20: chochlik 40 hp / 6, ogar 150 hp / 15, rogaty wojownik 118 hp, tancerz ostrzy 14 obrażeń,
+elfi łucznik 11 obrażeń. Do poprawy później: Światło najsłabsze, nieumarli najsilniejsi.
 
 Elfy (build 19, otwarte pole; w lesie są silniejsze): elfy–Światło 32/40, elfy–orkowie 12/40, elfy–nieumarli 24/40.
 Pancerz odejmuje się od każdego ciosu, więc szybkie słabe ciosy przegrywają z pancernymi — tancerze i łucznicy elfów

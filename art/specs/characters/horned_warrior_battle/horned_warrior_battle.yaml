@@ -1,0 +1,226 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant horned warrior (demons, "Abyss of X", the main infantry). In battle units do not walk: the game hops
+# the sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: a full charcoal breastplate with brass spikes on both pauldrons, horns ringed in brass, molten cracks on the arms and a bigger cleaver whose whole blade glows.
+# Human height, but broader: the pelvis bone is scaled wider (x, z) and the limbs are thicker (as the orc warrior).
+name: horned_warrior_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.1, 1.0, 0.1]}  # headroom for the cleaver raised over the head
+shadow: {rx: 13, ry: 4.5, alpha: 120}
+
+brief:
+  summary: a broad, muscular crimson demon warrior - bright scarlet skin, two big curved ivory horns, charcoal pauldrons with brass rims on both shoulders, a wide charcoal belt with a brass buckle, a charcoal plated kilt with a brass hem, charcoal bracers and greaves, a pointed tail, and a heavy charcoal cleaver whose edge glows molten orange
+  head: a heavy square-jawed bald head with pointed ears; two big curved ivory horns sweeping out from the temples, up and forward like a bull's (they break the circle from every side); glowing yellow-orange eyes only (minimal face), no nose, no mouth
+  must_keep: [crimson skin, big curved horns, charcoal and brass armour, cleaver with glowing edge, pointed tail]
+  simplify: [no rivets or straps, the kilt as one plated skirt with a painted brass hem, the cleaver as one broad blade with a glowing edge strip, a brass guard and pommel]
+  decisions: "DEMON race look shared by the demon units (same ramps as the imp and the fire hurler: crimson skin, charcoal-violet armour, brass, ivory horns, molten fire, yellow-orange eyes); no royal blue anywhere (the game recolours it to the enemy team); width from a wider pelvis-bone scale (1.3 x, 1.15 z) like the orc warrior; the cleaver bone is world-aligned (it hangs from the fist but keeps its own pitch) so the overhead cleave stays in the body's plane; both hands on the grip in the cleave; the glowing edge is an emissive part so it reads as fire at 64 px"
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black or blue
+  demon_skin: ["#3a0f2e", "#741a3a", "#b8283c", "#e4453e", "#f87a5a", "#ffb48e"]
+  charcoal:   ["#1c1024", "#2e1e36", "#44304c", "#5c4664", "#7a6282", "#9c86a2"]
+  brass:      ["#3a1a20", "#6e3a1e", "#a8682a", "#d49a3e", "#f2cc6a", "#fff0b0"]
+  horn:       ["#2e1830", "#5a3a40", "#8e6e5e", "#c4a884", "#ecdcb6", "#fffaea"]
+  fire:       ["#6a1a20", "#c8381c", "#f07a1e", "#ffb52e", "#ffe070", "#fff8c0"]
+  demon_eye:  ["#5a1a10", "#ff8a1e", "#ffd040", "#fff4a0"]
+
+materials:
+  skin: {ramp: demon_skin, gamma: 0.8, finish: soft}
+  cloth: {ramp: charcoal, finish: matte}       # anything the template still calls cloth: charcoal, never blue
+  armour: {ramp: charcoal, finish: metal, crease: true, edge_highlight: true}
+  kilt: {ramp: charcoal, finish: matte}
+  leather: {ramp: charcoal, bands: [1, 4], finish: soft}
+  brass: {ramp: brass, finish: metal}
+  horn: {ramp: horn, finish: soft}
+  edge: {ramp: fire, emissive: true, band: 3, glow: {color: "#ff8a1e", mix: 0.45, radius: 1}}
+  eye: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+  ink: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the battle stance (attack keys fall back to them)
+  cl_pitch: 2.5     # the cleaver's lean from upright towards the front (world-aligned, see bones.cleaver); + forward/down
+  cl_splay: -0.3    # its lean out of the body, to the right side
+  cl_roll: -0.8      # turn of the blade about the grip: 0 edge to the front (the cleave), + broad face more to the camera in se
+  tail: 0           # tail sway (-1..1)
+  lean: 0.1
+  head_pitch: -0.12
+  hand_L: [0.42, 0.04, 0.06]
+  hand_R: [0.36, 0.04, 0.2]
+  foot_L: [0.17, 0, 0.04]
+  foot_R: [0.17, 0, -0.02]
+
+bones:
+  pelvis:    {parent: torso_rot, scale: "[1.3/sqrt(squash), squash, 1.15/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.2}
+  # the cleaver hangs from the fist but keeps its own orientation, so the cleave stays in the body's plane
+  cleaver:   {parent: root, at: wrist_R, rot: "[cl_pitch, twist*0.5, cl_splay]"}
+  blade:     {parent: cleaver, rot: "[0, cl_roll, 0]"}
+  tailbase:  {parent: pelvis, pos: [0, 0.02, -0.15], rot: "[0, 0.5*tail, 0]"}
+
+ik:
+  arm_L: {lengths: [0.3, 0.29]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.12, jaw: 1, chin: 0.35, nose: 0, ears: 1.8}}
+
+parts:
+  torso:            # a barrel chest and big trapezius over a thick waist, bare crimson skin
+    material: skin
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.01], r: [0.19, 0.14, 0.15]}
+      - ellipsoid: {c: [0, 0.26, 0.02], r: [0.18, 0.17, 0.15]}
+      - ellipsoid: {c: [0, 0.45, 0.03], r: [0.26, 0.17, 0.17]}
+      - ellipsoid: {c: [0, 0.58, -0.04], r: [0.17, 0.08, 0.1]}       # the trapezius hump the head sits in
+  coat:             # the kilt: a short charcoal plated skirt, open at the front, a brass hem
+    material: kilt
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.2, -0.03], r: [0.19, 0.22]}
+    cut:
+      - cone: {a: [0, -0.06, 0.2], b: [0, -0.3, 0.26], r: [0.05, 0.12]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.17], width: 0.05}
+  belt:             # a wide charcoal war belt
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.06, 0.01], b: [0, 0.17, 0.01], r: 0.215}
+  buckle:           # a brass plate on the belt
+    material: brass
+    space: pelvis
+    prims:
+      - extrude: {c: [0, 0.115, 0.215], depth: 0.04, round: 0.01, profile: {rect: [0.055, 0.06], chamfer: 0.02}}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.52, 0.0], b: [0, 0.68, 0.03], r: [0.1, 0.09]}
+  horn_L:           # a big curved ivory horn: out from the temple, up, and forward at the tip like a bull's
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.1, 0.2, 0.0], [0.3, 0.24, -0.04], [0.36, 0.38, -0.02], [0.31, 0.47, 0.08]], r: [0.06, 0.012]}
+  eye_L:
+    material: eye
+    prims:
+      - extrude: {c: [0.068, 0.145, 0.105], rot: [0, 0.45, 0], depth: 0.05, profile: {rect: [0.024, 0.032], round: 0.008}}
+  pauldron_L:       # a charcoal plate on each shoulder, a dome tipped outwards
+    material: armour
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.16, 0], [0, 0.14], [0.16, 0], [0, 0.065]]}}
+  pauldron_rim_L:   # its brass rim
+    material: brass
+    space: shoulder_L
+    prims:
+      - torus: {c: [0.03, 0.04, 0], R: 0.15, r: 0.022, rot: [0, 0, -0.55]}
+  arm_L:            # thick muscular arms
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.11}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.1, 0.075]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.08, 0.065]}
+  bracer_L:         # a charcoal bracer with a brass band at the wrist
+    material: armour
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.4}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.085, 0.075]}
+    paint:
+      - material: brass
+        prims:
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.92}, r: 0.06}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.07}
+  leg_L:            # thick bare crimson legs
+    material: skin
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.12, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.07]}
+  boot_L:           # charcoal greaves and hooves-like boots
+    material: armour
+    prims:
+      - cone: {a: [0, 0.2, 0.01], b: [0, -0.02, 0.0], r: [0.085, 0.08]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.08, 0.05, 0.12]}
+  tail:             # a thick tail hanging behind to the ground, the spade tip flicking out to the right (it shows in se)
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.45, -0.12], [-0.12, -0.8, -0.24], [-0.3, -0.72, -0.28]], r: [0.06, 0.025]}
+  tail_tip:
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [-0.32, -0.68, -0.28], rot: [0, -0.5, 0.8], depth: 0.05, round: 0.015,
+                  profile: {polygon: [[0, 0.1], [0.055, -0.03], [0.015, -0.01], [0, -0.04], [-0.015, -0.01], [-0.055, -0.03]]}}
+  # --- the cleaver: grip and pommel in the fist, a brass guard, a broad charcoal blade with a glowing edge (+z) ---
+  cleaver_grip:
+    material: leather
+    space: blade
+    prims:
+      - cylinder: {a: [0, -0.14, 0], b: [0, 0.16, 0], r: 0.03}
+  cleaver_brass:
+    material: brass
+    space: blade
+    prims:
+      - sphere: {c: [0, -0.16, 0], r: 0.04}
+      - box: {c: [0, 0.17, 0.02], half: [0.045, 0.025, 0.08], round: 0.01}
+  cleaver_blade:
+    material: armour
+    space: blade
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 0.05, round: 0.012,
+                  profile: {polygon: [[-0.05, 0.18], [0.17, 0.2], [0.2, 0.76], [0.12, 0.84], [-0.05, 0.84], [-0.03, 0.5]]}}
+  cleaver_edge:     # the molten edge along the front of the blade
+    material: edge
+    space: blade
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 0.06, round: 0.01,
+                  profile: {polygon: [[0.165, 0.21], [0.215, 0.21], [0.245, 0.76], [0.2, 0.8], [0.19, 0.76]]}}
+
+sockets:
+  hit: {bone: blade, offset: [0, 0.6, 0.2]}       # the middle of the glowing edge: where the blow lands
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.12 - 0.04*sin(p - 0.5)"
+      hand_L: "[0.42, 0.04 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.36, 0.04 + 0.02*sin(p - 0.6), 0.2]"
+      cl_pitch: "2.5 + 0.03*sin(p - 0.9)"
+      tail: "0.35*sin(p - 1.0)"
+      coat: "0.12*sin(p - 1.0)"
+  attack:           # a heavy two-handed overhead cleave: raise, hold high, cleave down, follow through, recover; `hit` on impact
+    loop: false
+    keys:
+      - {ms: 90, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], cl_pitch: -0.4, cl_roll: -0.6, twist: -0.15, head_pitch: -0.2, tail: -0.2}}
+      - {ms: 200, set: {hand_R: [0.14, 0.64, -0.08], hand_L: [0.04, 0.6, -0.04], cl_pitch: -1.3, cl_roll: 1.1, cl_splay: 0.15, twist: -0.2,
+                        lean: -0.06, squash: 1.02, head_pitch: -0.28, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.08], coat: -0.3, tail: -0.5}}
+      - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.12, 0.66, 0.36], hand_L: [0.02, 0.64, 0.34], cl_pitch: 0.9, cl_roll: -0.3, cl_splay: 0.1,
+                       twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3, tail: 0.1}}
+      - {ms: 100, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.16, 0.3], hand_L: [0.0, 0.2, 0.28], cl_pitch: 2.4, cl_roll: 0, cl_splay: 0.1,
+                                    twist: 0.15, lean: 0.3, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6, tail: 0.25}}
+      - {ms: 130, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.12, 0.28], hand_L: [0.02, 0.16, 0.26], cl_pitch: 2.45, cl_roll: 0, cl_splay: 0.1,
+                        twist: 0.18, lean: 0.32, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3, tail: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], cl_pitch: 0.8, cl_roll: -0.4, cl_splay: 0.0,
+                        twist: 0.08, lean: 0.25, bob: -0.03, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.06], tail: 0.3}}
+      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], cl_pitch: 1.8, cl_roll: -0.7, cl_splay: -0.2, coat: -0.1}}
+
+timing: {attack: {hit: 340ms, total: 820ms}}
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 150}
+    big_horns: {parts: [horn_L, horn_R], min_px: 10}
+    armour: {parts: [pauldron_L, pauldron_R, pauldron_rim_L, pauldron_rim_R, belt, buckle], min_px: 20}
+    cleaver: {parts: [cleaver_blade, cleaver_edge], min_px: 25}
+    glowing_edge: {parts: [cleaver_edge], min_px: 4}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 5}

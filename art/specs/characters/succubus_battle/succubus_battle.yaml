@@ -1,0 +1,209 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant succubus, the demon enchantress of the Abyss (support caster: her charm turns an enemy to her
+# side). A sorceress, fully clothed, family-friendly. Only `se` is rendered; the game flips it for left/right.
+# upgrade idea: a taller archenchantress with a brass circlet set with a glowing pink gem, a longer layered robe with violet-and-gold embroidery, and her bat wings half-spread behind her.
+name: succubus_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.0, 0]}
+
+brief:
+  summary: a demon enchantress (a sorceress, not sexualised) - crimson skin, a long flowing dark-crimson robe to the feet with a violet front panel and sash, brass trim at the hem and the rim of a high standing collar, long sleeves, small curved ivory horns, long dark-plum hair, small bat wings folded on her back (she does not fly), a pointed tail with a spade tip
+  head: long dark-plum hair falling down the back and in two locks to the collarbone, a side-parted fringe; small ivory horns curving back out of the hair; a soft narrow jaw and a pointed chin; glowing yellow-orange eyes only (minimal face), no nose, no mouth
+  must_keep: [long dark-crimson robe, violet panel and sash, high collar, small horns, folded bat wings, pointed tail, long plum hair, pink charm spark]
+  simplify: [no jewellery, no embroidery beyond the brass hem and collar rim, violet sleeve ends, wings as one membrane each with a top spar and claw, the spell as one heart plate and a ring]
+  decisions: "battle variant renders only `se`; DEMON unit, no royal blue: the template's blue `cloth` (legs) and `ink` are remapped (robe ramp, glowing eye ramp); every violet is magenta-violet (hue > 0.75) so the game's team recolour leaves her alone; the race's crimson is her skin, the robe is a darker wine crimson so face and hands stand out; the charm spell is pink-violet (emissive, its own ramp); the cast: she raises her left palm to her lips, breathes in, blows - a glowing heart leaves the palm (`cast`) and drifts forward in a widening ring"
+
+remove: [animations.walk, use.sword, parts.coat]
+
+ramps:   # this asset only; bright, shadows violet-magenta, never black, never royal blue
+  demon_skin: ["#3a0f2a", "#7a1a34", "#b02c3a", "#dc4a48", "#f47a62", "#ffb08c"]
+  wine:       ["#1e0a22", "#360e2c", "#521430", "#721c38", "#942a42", "#b44050"]
+  violet:     ["#1e0c2c", "#3a1650", "#5a2474", "#7c3894", "#9c52b0", "#c07ccc"]
+  brass:      ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  plum_hair:  ["#1a0a20", "#2e1436", "#46204c", "#5e3064", "#7a447c", "#9a5c96"]
+  horn:       ["#2e1a2e", "#5a3a44", "#8e6e66", "#c2a68a", "#e8d8b8", "#fbf1dc"]
+  wingskin:   ["#2a0c26", "#5a1430", "#8a2238", "#b4343e", "#d4504c", "#ec7660"]
+  eye_glow:   ["#7a2a10", "#f08a20", "#ffd040", "#fff4a0"]
+  charm:      ["#4a1048", "#9a2a8a", "#e050b8", "#ff8ad6", "#ffc4ec", "#fff0fa"]
+
+materials:
+  skin: {ramp: demon_skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: wine, finish: matte}          # the template's legs (under the robe); never its blue
+  robe: {ramp: wine, finish: matte, crease: true}
+  violet: {ramp: violet, finish: matte}
+  brass: {ramp: brass, finish: metal}
+  leather: {ramp: wine, finish: soft}         # her slippers
+  hair: {ramp: plum_hair, finish: matte}
+  horn: {ramp: horn, finish: soft}
+  wing: {ramp: wingskin, finish: matte, two_sided: true}
+  ink: {ramp: eye_glow, emissive: true, band: 2, outline: false}
+  charm: {ramp: charm, emissive: true, band: 3, glow: {color: "#ff70d0", mix: 0.5, radius: 1}}
+  charm_core: {ramp: charm, emissive: true, band: 5}
+
+channels:
+  hand_L: [0.1, 0.22, 0.24]
+  hand_R: [0.1, 0.22, 0.24]
+  tail_sway: 0      # tail swing about the vertical
+  tail_lift: 0      # + raises the tail tip
+  wing_fold: 0      # + opens the folded wings a little
+  charm: 0          # > 0: the heart spell shows, at this size
+  charm_fly: 0      # how far the heart has left the palm (forward)
+  ring: 0           # > 0: a ring of charm widening around the heart
+
+bones:
+  wingbase_L: {parent: pelvis, pos: [0.08, 0.48, -0.17], rot: "[0.1, 0.55 - 0.3*wing_fold, 0.2 + 0.25*wing_fold]"}
+  tailbase:   {parent: pelvis, pos: [0, 0.02, -0.16], rot: "[-tail_lift, tail_sway, 0]"}
+  charmb:     {parent: torso_rot, at: wrist_L, rot: [0, 0, 0], scale: "max(charm, 0.05)"}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.1, chin: 0.8, nose: 0, ears: 0}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.3, part: 0.35, locks: 1.7, length: 2, volume: 0.95}}
+
+parts:
+  torso:            # the robe's bodice, a violet panel down the front
+    material: robe
+    paint:
+      - material: violet
+        prims:
+          - box: {c: [0, 0.3, 0.2], half: [0.08, 0.35, 0.2]}
+  robe_skirt:       # long and flowing, to the feet; violet front panel, brass hem
+    material: robe
+    space: coatbase
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.78, -0.06], r: [0.2, 0.29]}
+    paint:
+      - material: violet
+        prims:
+          - box: {c: [0, -0.4, 0.3], half: [0.09, 0.5, 0.2]}
+      - material: brass
+        stripes: {axis: y, at: [-0.74], width: 0.055}
+  belt: {material: violet}            # the sash
+  sash_tail:        # the sash's ends hanging at the left hip
+    material: violet
+    space: coatbase
+    prims:
+      - tube: {pts: [[0.16, 0.12, 0.1], [0.2, -0.05, 0.12], [0.21, -0.32, 0.1]], r: [0.04, 0.03]}
+  collar:           # a high standing collar flaring behind the neck, brass rim
+    material: violet
+    space: pelvis
+    prims:
+      - cone: {a: [0, 0.54, -0.01], b: [0, 0.9, -0.08], r: [0.14, 0.26], shell: 0.045}
+    cut:
+      - plane: {n: [0, 0, 1], at: 0.02}
+      - plane: {n: [0, 1, 0], at: 0.9}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.86], width: 0.06}
+  arm_L:            # long wine sleeves
+    material: robe
+  sleeve_L:         # the sleeve flares at the wrist
+    material: robe
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.82}, r: [0.065, 0.088]}
+    paint:
+      - material: violet
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.74}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.9}, r: [0.15, 0.15]}
+  horn_L:           # small ivory horns curving back out of the hair
+    material: horn
+    space: head
+    priority: 2
+    prims:
+      - tube: {pts: [[0.08, 0.21, 0.06], [0.13, 0.3, 0.03], [0.15, 0.33, -0.06], [0.12, 0.3, -0.13]], r: [0.034, 0.009]}
+  wing_L:           # a small bat wing folded on the back: a spar up to a claw, the membrane hanging in scallops
+    material: wing
+    space: wingbase_L
+    prims:
+      - membrane: {hub: [0.16, 0.04, -0.05], th: 0.03, scallop: [3, 4], scallop_depth: 0.3,
+                   ring: [[0, 0, 0], [0.12, 0.44, -0.05], [0.24, 0.3, -0.08], [0.3, 0.02, -0.08],
+                          [0.24, -0.3, -0.06], [0.06, -0.16, -0.03]]}
+  wingspar_L:
+    material: skin
+    space: wingbase_L
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.07, 0.26, -0.03], [0.12, 0.46, -0.05], [0.25, 0.3, -0.08]], r: [0.04, 0.02]}
+  wingclaw_L:
+    material: horn
+    space: wingbase_L
+    prims:
+      - cone: {a: [0.12, 0.44, -0.05], b: [0.1, 0.55, -0.04], r: [0.026, 0.007]}
+  tail:             # a pointed demon tail out from under the robe, curling up at the end
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.04, -0.3, -0.3], [0.2, -0.62, -0.3], [0.32, -0.52, -0.08]], r: [0.04, 0.022]}
+  tail_tip:         # the spade
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [0.31, -0.5, -0.06], rot: [-0.9, 0.9, 0], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[0, 0.11], [0.07, -0.01], [0.02, -0.03], [0, -0.06], [-0.02, -0.03], [-0.07, -0.01]]}}
+  charm_heart:      # the spell: a glowing heart leaving the palm
+    material: charm
+    space: charmb
+    when: "charm > 0"
+    floating: true
+    priority: 2
+    prims:
+      - extrude: {c: "[0, 0.1 + 0.3*charm_fly, 0.12 + charm_fly]", rot: [-0.5, -0.78, 0], depth: 0.04, round: 0.01,
+                  profile: {bezier: [[0, -0.1], [0.06, -0.04], [0.09, 0.02], [0.11, 0.08], [0.05, 0.08], [0.02, 0.08],
+                                     [0, 0.04], [-0.02, 0.08], [-0.05, 0.08], [-0.11, 0.08], [-0.09, 0.02], [-0.06, -0.04]]}}
+  charm_core:
+    material: charm_core
+    space: charmb
+    when: "charm > 0"
+    floating: true
+    priority: 3
+    prims:
+      - sphere: {c: "[0, 0.12 + 0.3*charm_fly, 0.13 + charm_fly]", r: 0.03}
+  charm_ring:       # a ring of charm widening around the heart
+    material: charm
+    space: charmb
+    when: "ring > 0"
+    floating: true
+    prims:
+      - torus: {c: "[0, 0.1 + 0.3*charm_fly, 0.12 + charm_fly]", R: "0.1 + 0.1*ring", r: 0.018, rot: [1.07, -0.78, 0]}
+
+animations:
+  idle:             # a calm sorceress: breathing, the robe and tail sway, the wings stir
+    channels:
+      hand_L: "[0.1, 0.22 + 0.02*sin(p - 0.6), 0.24]"
+      hand_R: "[0.1, 0.22 + 0.02*sin(p - 0.6), 0.24]"
+      tail_sway: "0.25*sin(p - 1.2)"
+      tail_lift: "0.08*sin(p - 0.8)"
+      wing_fold: "0.15 + 0.12*sin(p - 0.4)"
+      coat: "0.12*sin(p - 1.0)"
+  attack:           # raise the palm to the lips, breathe in, blow: the heart leaves the palm (`cast`), drifts, fades
+    loop: false
+    keys:
+      - {ms: 100, set: {}}
+      - {ms: 150, set: {hand_L: [0.12, 0.5, 0.26], lean: 0.0, head_pitch: 0.05, wing_fold: 0.2, tail_sway: 0.2, coat: -0.1}}
+      - {ms: 150, set: {hand_L: [0.1, 0.6, 0.24], lean: -0.08, squash: 1.03, bob: 0.01, head_pitch: -0.05, wing_fold: 0.35,
+                        tail_sway: 0.3, tail_lift: 0.1, coat: -0.2, charm: 0.9}}
+      - {ms: 80, event: cast, set: {hand_L: [0.16, 0.56, 0.38], lean: 0.14, squash: 0.98, head_pitch: 0.12, wing_fold: 0.5,
+                                    tail_sway: 0.4, tail_lift: 0.2, coat: 0.25, charm: 1.4, charm_fly: 0.05}}
+      - {ms: 100, set: {hand_L: [0.18, 0.52, 0.4], lean: 0.12, head_pitch: 0.1, wing_fold: 0.4, tail_sway: 0.45, tail_lift: 0.15,
+                        coat: 0.3, charm: 1.6, charm_fly: 0.15, ring: 0.3}}
+      - {ms: 100, set: {hand_L: [0.2, 0.46, 0.38], lean: 0.08, head_pitch: 0.06, wing_fold: 0.3, tail_sway: 0.35, tail_lift: 0.1,
+                        coat: 0.2, charm: 1.65, charm_fly: 0.2, ring: 0.9}}
+      - {ms: 110, set: {hand_L: [0.24, 0.28, 0.24], lean: 0.03, wing_fold: 0.2, tail_sway: 0.2, coat: 0.05}}
+      - {ms: 100, set: {hand_L: [0.26, 0.14, 0.16], wing_fold: 0.15, tail_sway: 0.1}}
+
+sockets:
+  cast: {bone: charmb, offset: [0, 0.12, 0.14]}   # the heart leaving her palm
+
+timing: {attack: {cast: 400ms, total: 890ms}}
+
+review:
+  keep:
+    crimson_robe: {parts: [robe_skirt, torso], min_px: 120}
+    violet_panel: {materials: [violet], min_px: 20}
+    high_collar: {parts: [collar], min_px: 6}
+    horns: {parts: [horn_L, horn_R], min_px: 4}
+    folded_wings: {parts: [wing_L, wing_R, wingspar_L, wingspar_R], min_px: 12}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 6}
+    plum_hair: {materials: [hair], min_px: 40}

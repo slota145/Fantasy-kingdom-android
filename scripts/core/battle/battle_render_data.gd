@@ -167,8 +167,14 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 7] = py[i] + kind_offset_y[k]
 		b[p + 8] = float(sim.team[i])
 		b[p + 9] = float((i * 37) % 100) / 100.0 if sim.k_structure[k] == 0 else -1.0
-		# hit flash (white), or a sickly green tint while poisoned (negative)
-		b[p + 10] = clampf(sim.flash_t[i] * 8.0, 0.0, 1.0) if sim.poison_t[i] <= 0.0 or sim.flash_t[i] > 0.0 else -1.0
+		# hit flash (white); negative = a tint: -1 poisoned (green), -2 burning (orange), -3 charmed (pink)
+		var tint := clampf(sim.flash_t[i] * 8.0, 0.0, 1.0)
+		if sim.flash_t[i] <= 0.0:
+			if sim.charm_t[i] > 0.0:
+				tint = -3.0
+			elif sim.poison_t[i] > 0.0:
+				tint = -2.0 if sim.on_fire[i] == 1 else -1.0
+		b[p + 10] = tint
 		b[p + 11] = alpha
 		b[p + 12] = ox[i] - px[i]
 		b[p + 13] = oy[i] - py[i]

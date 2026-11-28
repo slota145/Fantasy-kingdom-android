@@ -447,3 +447,28 @@ UNIT_FOREST_DRAGON_DESC,Breathes poison clouds that keep eating the enemies' hea
 FACTION_FOREST,Forest of %s,Puszcza %s
 ABILITY_REGEN_FOREST,heals in a forest (+%.0f hp/s),leczy się w lesie (+%.0f zdrowia/s)
 ABILITY_POISON,poison (%.0f hp/s for %.0f s),trucizna (%.0f zdrowia/s przez %.0f s)
+UNIT_IMP,Imp,Chochlik
+UNIT_IMP_PLURAL,Imps,Chochliki
+UNIT_IMP_DESC,"Small, quick and cheap devils with forks.","Małe, szybkie i tanie diabełki z widełkami."
+UNIT_FIRE_HURLER,Fire hurler,Miotacz ognia
+UNIT_FIRE_HURLER_PLURAL,Fire hurlers,Miotacze ognia
+UNIT_FIRE_HURLER_DESC,Throw fireballs that set enemies on fire.,"Rzucają kulami ognia, które podpalają wrogów."
+UNIT_HORNED_WARRIOR,Horned warrior,Rogaty wojownik
+UNIT_HORNED_WARRIOR_PLURAL,Horned warriors,Rogaci wojownicy
+UNIT_HORNED_WARRIOR_DESC,Muscular demons with heavy cleavers.,Muskularne demony z ciężkimi tasakami.
+UNIT_SUCCUBUS,Succubus,Sukkubus
+UNIT_SUCCUBUS_PLURAL,Succubi,Sukkuby
+UNIT_SUCCUBUS_DESC,Charm an enemy soldier to fight for you for a few seconds.,"Oczarowują wrogiego żołnierza, który przez kilka sekund walczy dla ciebie."
+UNIT_HELLHOUND,Hellhound,Ogar piekielny
+UNIT_HELLHOUND_PLURAL,Hellhounds,Ogary piekielne
+UNIT_HELLHOUND_DESC,Very fast hounds whose bites burn.,"Bardzo szybkie psy, których ugryzienia parzą."
+UNIT_GARGOYLE,Gargoyle,Gargulec
+UNIT_GARGOYLE_PLURAL,Gargoyles,Gargulce
+UNIT_GARGOYLE_DESC,"Flying stone demons, very hard to break. Cost stone.","Latające kamienne demony, bardzo trudne do rozbicia. Kosztują kamień."
+UNIT_ABYSS_LORD,Abyss lord,Władca otchłani
+UNIT_ABYSS_LORD_PLURAL,Abyss lords,Władcy otchłani
+UNIT_ABYSS_LORD_DESC,Giant fire demons; every blow burns all around.,Olbrzymie demony ognia; każdy cios pali wszystko wokół.
+FACTION_ABYSS,Abyss of %s,Otchłań %s
+ABILITY_BURN,sets on fire (%.0f hp/s for %.0f s),podpala (%.0f zdrowia/s przez %.0f s)
+ABILITY_CHARM,charms an enemy for %.0f s,oczarowuje wroga na %.0f s
+ABILITY_CLEAVE,blows hit all around (radius %d),ciosy trafiają wszystkich wokół (promień %d)

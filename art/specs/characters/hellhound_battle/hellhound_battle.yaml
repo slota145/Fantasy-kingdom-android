@@ -1,0 +1,276 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant hellhound (Abyss demons, fast melee beast). A four-legged rig of its own (the dire wolf of
+# wolf_rider_battle, without the rider, made lower and longer); only `se` is rendered, the game flips it.
+# upgrade idea: a bigger two-headed hellhound with a brass-plated harness, the back flames grown into a roaring blaze and molten cracks glowing along its flanks.
+name: hellhound_battle
+kind: character
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 64
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.040, center: [0, 0.62, 0.05]}
+shadow: {rx: 17, ry: 6, alpha: 120}
+
+brief:
+  summary: a big charcoal-black hellhound of the Abyss - long and low, deep chest, lean belly, a ridge of orange-yellow flames along its spine from the nape to the hips, glowing yellow-orange eyes, small curved ivory horns, a spiked brass collar, a thin whip tail ending in a flame
+  head: a long wedge-shaped wolfish head with a heavy muzzle and a separate lower jaw (red mouth, ivory fangs), small ivory horns curving back over the skull instead of ears, glowing yellow-orange eyes only (minimal face)
+  must_keep: [charcoal hound body, flame ridge on the back, glowing eyes, spiked brass collar, horns]
+  simplify: [no fur texture, no claws beyond the paw shape, flames as a row of tapered emissive tongues (yellow base, orange tips), collar as one ring plus five spikes]
+  decisions: "battle variant renders only `se`; DEMON unit, so no royal blue: the fur is a charcoal ramp whose darks go violet (never pure black) and whose light tones are a warm grey-mauve so the shape reads on a dark battlefield; the race's crimson shows in the open mouth; horns added (the race's mark) in place of ears; the flames flicker with the idle (a phase channel), the tail tip is a small flame too; attack is a lunge: crouch back on the haunches, spring forward with the jaw gaping, snap shut on the target (`hit`)"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  char_fur:   ["#160c22", "#24182e", "#33263e", "#463850", "#5e4c62", "#7c6678"]
+  char_dark:  ["#140c20", "#20162c", "#2e2238", "#3e3046", "#524254"]
+  fire:       ["#6a1420", "#c0301c", "#ee6420", "#ff9a30", "#ffd050", "#fff2a0"]
+  brass:      ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  ivory:      ["#3a2436", "#7a5a5a", "#b89a84", "#e2cfb0", "#fbf1dc"]
+  maw:        ["#3a0f2a", "#6e1430", "#a81e34", "#d8323c"]
+  hound_nose: ["#140c20", "#241a30", "#3a2c44", "#56445e"]
+  eye_glow:   ["#7a2a10", "#f08a20", "#ffd040", "#fff4a0"]
+
+materials:
+  fur: {ramp: char_fur, finish: matte, gamma: 0.85}
+  fur_dark: {ramp: char_dark, finish: matte}
+  brass: {ramp: brass, finish: metal}
+  ivory: {ramp: ivory, finish: soft}
+  mouth: {ramp: maw, bands: [1, 3], line: false}
+  nose: {ramp: hound_nose, finish: glossy}
+  flame: {ramp: fire, emissive: true, band: 2, glow: {color: "#ff7a20", mix: 0.35, radius: 1}}
+  flame_core: {ramp: fire, emissive: true, band: 4}
+  eye: {ramp: eye_glow, emissive: true, band: 2, outline: false, glow: {color: "#ffb030", mix: 0.5, radius: 1}}
+
+channels:
+  root: [0, 0, 0]
+  hbob: 0            # body up/down
+  hpitch: 0          # body pitch (+: front down)
+  neck_pitch: 0.06   # + lowers the head
+  head_pitch: -0.14
+  jaw: 0.15          # lower jaw opening (radians)
+  tail_lift: 0.0     # + raises the tail
+  tail_sway: 0
+  flick: 0           # flame flicker phase (radians)
+  blaze: 1           # flame height factor
+  wfoot_L: [0.17, 0.0, 0.40]    # front paws (root space)
+  whfoot_L: [0.17, 0.0, -0.50]  # hind paws
+
+bones:
+  hound:      {parent: root, pos: "[0, 0.58 + hbob, 0]", rot: "[hpitch, 0, 0]", scale: 0.85}
+  hneck:      {parent: hound, pos: [0, 0.12, 0.55], rot: "[neck_pitch, 0, 0]"}
+  hhead:      {parent: hneck, pos: [0, 0.2, 0.34], rot: "[head_pitch, 0, 0]", scale: 1.25}
+  hjaw:       {parent: hhead, pos: [0, -0.05, 0.08], rot: "[jaw, 0, 0]"}
+  htail:      {parent: hound, pos: [0, 0.14, -0.74], rot: "[-tail_lift, tail_sway, 0]"}
+  wshoulder_L: {parent: hound, pos: [0.15, -0.08, 0.42]}
+  whip_L:     {parent: hound, pos: [0.15, -0.02, -0.52]}
+  wpawb_L:    {parent: root, at: wpaw_L}
+  whpawb_L:   {parent: root, at: whpaw_L}
+
+ik:
+  wleg_L:  {start: wshoulder_L, space: root, target: "wfoot_L + [0, 0.06, 0]", lengths: [0.28, 0.27],
+            pole: [0, 0, -1], pole_space: hound, joint: welbow_L, end: wpaw_L}
+  whleg_L: {start: whip_L, space: root, target: "whfoot_L + [0, 0.06, 0]", lengths: [0.3, 0.29],
+            pole: [0, -0.2, -1], pole_space: hound, joint: whock_L, end: whpaw_L}
+
+parts:
+  body:
+    material: fur
+    space: hound
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 0.06, 0.40], r: [0.25, 0.30, 0.32]}     # deep chest
+      - ellipsoid: {c: [0, 0.06, -0.08], r: [0.2, 0.21, 0.44]}     # lean barrel
+      - ellipsoid: {c: [0, 0.06, -0.52], r: [0.23, 0.24, 0.26]}    # haunches
+    paint:
+      - material: fur_dark                                         # darker saddle along the spine
+        prims:
+          - ellipsoid: {c: [0, 0.32, -0.1], r: [0.16, 0.12, 0.7]}
+  neck:
+    material: fur
+    space: hneck
+    blend: 0.08
+    prims:
+      - cone: {a: [0, -0.04, -0.05], b: [0, 0.14, 0.28], r: [0.24, 0.16]}
+  collar:            # a brass ring round the neck
+    material: brass
+    space: hneck
+    prims:
+      - torus: {c: [0, 0.04, 0.08], R: 0.21, r: 0.055, rot: [1.05, 0, 0]}
+  collar_spike_L:    # spikes standing out of the collar (top, upper side, side)
+    material: brass
+    space: hneck
+    priority: 2
+    prims:
+      - cone: {a: [0.14, 0.13, 0.06], b: [0.27, 0.27, 0.02], r: [0.05, 0.008]}
+      - cone: {a: [0.21, -0.01, 0.1], b: [0.37, -0.03, 0.08], r: [0.05, 0.008]}
+  collar_spike:
+    material: brass
+    space: hneck
+    priority: 2
+    prims:
+      - cone: {a: [0, 0.21, 0.02], b: [0, 0.38, -0.04], r: [0.05, 0.008]}
+  head:
+    material: fur
+    space: hhead
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0], r: [0.15, 0.13, 0.16]}        # skull
+      - ellipsoid: {c: [0, -0.02, 0.07], r: [0.14, 0.1, 0.12]}     # cheeks
+      - cone: {a: [0, 0.0, 0.12], b: [0, -0.02, 0.36], r: [0.095, 0.065]}   # heavy muzzle
+  brow_L:            # a dark brow ridge over the eye
+    material: fur_dark
+    space: hhead
+    prims:
+      - cone: {a: [0.03, 0.12, 0.13], b: [0.11, 0.1, 0.1], r: [0.035, 0.025]}
+  nose:
+    material: nose
+    space: hhead
+    prims:
+      - sphere: {c: [0, 0.0, 0.4], r: 0.045}
+  jaw:
+    material: fur_dark
+    space: hjaw
+    blend: 0.03
+    prims:
+      - cone: {a: [0, -0.01, 0.0], b: [0, -0.03, 0.27], r: [0.08, 0.045]}
+  mouth:             # the red inside, seen when the jaw opens
+    material: mouth
+    space: hhead
+    prims:
+      - ellipsoid: {c: [0, -0.07, 0.2], r: [0.065, 0.04, 0.13]}
+  fang_L:
+    material: ivory
+    space: hhead
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.045, -0.04, 0.31], b: [0.05, -0.12, 0.315], r: [0.022, 0.007]}
+  lfang_L:
+    material: ivory
+    space: hjaw
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.04, -0.01, 0.24], b: [0.045, 0.06, 0.235], r: [0.02, 0.007]}
+  horn_L:            # small curved ivory horns sweeping back over the skull
+    material: ivory
+    space: hhead
+    priority: 2
+    prims:
+      - tube: {pts: [[0.08, 0.1, 0.02], [0.14, 0.18, -0.06], [0.14, 0.17, -0.18], [0.08, 0.1, -0.24]], r: [0.04, 0.01]}
+  eye_L:
+    material: eye
+    space: hhead
+    prims:
+      - extrude: {c: [0.085, 0.06, 0.13], rot: [0, 0.6, 0], depth: 0.04, profile: {rect: [0.036, 0.024], round: 0.008}}
+  flames:            # the ridge of fire along the spine: tongues leaning back, yellow at the root, orange tips
+    material: flame
+    space: hound
+    floating: true
+    blend: 0.03
+    prims:
+      - tube: {pts: [[0, 0.3, 0.46], [0, 0.42, 0.42], "[0.02*sin(flick), 0.3 + 0.4*blaze + 0.03*sin(flick), 0.34]"], r: [0.09, 0.014]}
+      - tube: {pts: [[0, 0.28, 0.24], [0, 0.42, 0.2], "[0.03*sin(flick + 2), 0.28 + 0.46*blaze + 0.04*sin(flick + 2), 0.1]"], r: [0.1, 0.014]}
+      - tube: {pts: [[0, 0.25, 0.02], [0, 0.4, -0.02], "[0.03*sin(flick + 4), 0.25 + 0.48*blaze + 0.04*sin(flick + 4), -0.12]"], r: [0.1, 0.014]}
+      - tube: {pts: [[0, 0.25, -0.2], [0, 0.38, -0.24], "[0.03*sin(flick + 1), 0.25 + 0.42*blaze + 0.04*sin(flick + 1), -0.34]"], r: [0.095, 0.014]}
+      - tube: {pts: [[0, 0.27, -0.42], [0, 0.36, -0.46], "[0.02*sin(flick + 3), 0.27 + 0.34*blaze + 0.03*sin(flick + 3), -0.56]"], r: [0.085, 0.014]}
+    paint:
+      - material: flame_core
+        prims:
+          - box: {c: [0, 0.3, -0.05], half: [0.3, 0.1, 0.7]}
+  neck_flames:       # the ridge goes on up the nape to the collar
+    material: flame
+    space: hneck
+    floating: true
+    prims:
+      - tube: {pts: [[0, 0.12, -0.04], [0, 0.24, -0.06], "[0.02*sin(flick + 5), 0.12 + 0.36*blaze + 0.03*sin(flick + 5), -0.16]"], r: [0.085, 0.012]}
+    paint:
+      - material: flame_core
+        prims:
+          - box: {c: [0, 0.13, -0.05], half: [0.3, 0.08, 0.3]}
+  tail:              # a thin whip tail
+    material: fur_dark
+    space: htail
+    prims:
+      - tube: {pts: [[0, 0, 0.05], [0, 0.1, -0.25], [0, 0.02, -0.45], [0, 0.14, -0.6]], r: [0.06, 0.025]}
+  tail_flame:        # the tail ends in a little flame
+    material: flame
+    space: htail
+    floating: true
+    prims:
+      - tube: {pts: [[0, 0.12, -0.58], [0, 0.22, -0.66], "[0.02*sin(flick + 2), 0.3 + 0.04*sin(flick + 2), -0.72]"], r: [0.06, 0.01]}
+    paint:
+      - material: flame_core
+        prims:
+          - sphere: {c: [0, 0.14, -0.6], r: 0.07}
+  wleg_L:            # front leg: heavy forearm into the chest
+    material: fur
+    blend: 0.05
+    prims:
+      - cone: {a: "@wshoulder_L", b: "@welbow_L", r: [0.13, 0.085]}
+      - cone: {a: "@welbow_L", b: "@wpaw_L", r: [0.08, 0.065]}
+  wpaw_L:
+    material: fur_dark
+    space: wpawb_L
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.04], r: [0.07, 0.045, 0.095]}
+  whleg_L:           # hind leg: a big thigh, the hock bent back
+    material: fur
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: {between: ["@whip_L", "@whock_L"], t: 0.35}, r: [0.12, 0.17, 0.27], align: ["@whip_L", "@whock_L"]}
+      - cone: {a: "@whip_L", b: "@whock_L", r: [0.13, 0.065]}
+      - cone: {a: "@whock_L", b: "@whpaw_L", r: [0.07, 0.06]}
+  whpaw_L:
+    material: fur_dark
+    space: whpawb_L
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.04], r: [0.068, 0.045, 0.095]}
+
+animations:
+  idle:              # breathing, the flames flicker, the tail swishes (frame 0 is what shows while it runs)
+    frames: 6
+    ms: 130
+    channels:
+      hbob: "0.02*sin(p)"
+      neck_pitch: "0.06 + 0.04*sin(p - 0.6)"
+      head_pitch: "-0.14 - 0.03*sin(p - 0.6)"
+      jaw: "0.15 + 0.05*sin(p)"
+      tail_lift: "0.08*sin(p - 1.0)"
+      tail_sway: "0.3*sin(p - 1.2)"
+      flick: p
+      blaze: "1 + 0.08*sin(2*p)"
+  attack:            # crouch on the haunches, spring forward, the bite snaps shut on the target
+    loop: false
+    keys:
+      - {ms: 80, set: {flick: 0}}
+      - ms: 130
+        set: {root: [0, 0, -0.05], hbob: -0.06, hpitch: -0.08, neck_pitch: -0.25, head_pitch: -0.02, jaw: 0.08, flick: 1.2, blaze: 0.9,
+              tail_lift: -0.1, wfoot_L: [0.17, 0, 0.44], whfoot_L: [0.17, 0, -0.46]}
+      - ms: 170
+        set: {root: [0, 0, -0.08], hbob: -0.1, hpitch: -0.12, neck_pitch: -0.32, head_pitch: 0.00, jaw: 0.12, flick: 2.4, blaze: 0.85,
+              tail_lift: -0.15, wfoot_L: [0.17, 0.06, 0.46], whfoot_L: [0.17, 0, -0.42]}
+      - ms: 60             # spring: stretched forward, jaw gaping, the flames blown back
+        set: {root: [0, 0, 0.14], hbob: 0.05, hpitch: 0.08, neck_pitch: -0.12, head_pitch: -0.5, jaw: 1.0, flick: 3.6, blaze: 1.2,
+              tail_lift: 0.35, wfoot_L: [0.17, 0.12, 0.58], whfoot_L: [0.17, 0.02, -0.66]}
+      - ms: 110
+        event: hit         # the jaws snap shut on the target
+        set: {root: [0, 0, 0.22], hbob: 0.0, hpitch: 0.1, neck_pitch: 0.15, head_pitch: -0.12, jaw: 0.08, flick: 4.8, blaze: 1.25,
+              tail_lift: 0.4, wfoot_L: [0.17, 0.02, 0.5], whfoot_L: [0.17, 0, -0.68]}
+      - ms: 120
+        set: {root: [0, 0, 0.17], hbob: -0.03, hpitch: 0.06, neck_pitch: 0.12, head_pitch: -0.12, jaw: 0.25, flick: 6.0, blaze: 1.1,
+              tail_lift: 0.25, wfoot_L: [0.17, 0, 0.54], whfoot_L: [0.17, 0.05, -0.58]}
+      - ms: 140
+        set: {root: [0, 0, 0.05], hbob: 0.0, hpitch: 0.02, neck_pitch: 0.06, jaw: 0.15, flick: 7.2, tail_lift: 0.08,
+              wfoot_L: [0.17, 0, 0.44], whfoot_L: [0.17, 0, -0.52]}
+
+sockets:
+  hit: {bone: hjaw, offset: [0, 0, 0.28]}   # where the bite lands
+
+timing: {attack: {hit: 440ms, total: 810ms}}
+
+review:
+  keep:
+    hound_body: {parts: [body, neck, head], min_px: 150}
+    flame_ridge: {parts: [flames, neck_flames], min_px: 25}
+    glowing_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    brass_collar: {parts: [collar, collar_spike, collar_spike_L, collar_spike_R], min_px: 10}
+    horns: {parts: [horn_L, horn_R], min_px: 4}
