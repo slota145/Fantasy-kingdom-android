@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 22 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 25 (2026-11-28).
 
-## Stan gry (build 22, main = PR #19)
+## Stan gry (build 25, main = PR #23)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -14,10 +14,15 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
 - **6 ras × 7 jednostek + 7 ulepszonych** (`data/units.json`, `data/races.json`, opis `docs/units.md`): Królestwo
   Światła, orkowie, nieumarli (wskrzeszanie), elfy leśne (regeneracja w lesie, trucizna), demony (ogień, urok,
   ciosy wokół), krasnoludy (runiczna osłona, proch, czołg parowy).
+- **Wygląd ras** (build 23–25): każda rasa ma własny zamek i wioskę na mapie (`races.json` → `castle` / `village`,
+  `KilnFrames.town_base`) i 9 własnych budynków w mieście (`building_<key>_<rasa>`, `KilnFrames.building_base(key, race)`;
+  Światło = `building_<key>`). Flagi malowane rampą `team` (magenta) przemalowuje `assets/shaders/team_key.gdshader`
+  na kolor właściciela (neutralne: szare); sprawdzanie `tools/scan_team_key.py`. Briefy: `docs/art-briefs/town-map.md`,
+  `building-race.md`. Specy: `art/specs/props/towns/`, `art/specs/props/buildings/<rasa>/`.
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 67 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 68 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -50,8 +55,8 @@ armia testowa w `scenes/battle/battle.gd`, armia w `tools/battle_ai_duel.gd`), t
 pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo kwadratów) — szukaj progu i bierz
 środek. Mnożniki elity: `tools/elite_mult.py` (hp/obrażenia z bazy × mnożnik rasy, pancerz +1).
 
-**Zrzuty:** `tools/shot_battle.gd -- /tmp/b 400 [--auto] [--terrain forest] [--siege]`, `tools/shot_city.gd`,
-`tools/screenshot.gd ... --campaign [--event KEY]`. Zawsze obejrzyj PNG.
+**Zrzuty:** `tools/shot_battle.gd -- /tmp/b 400 [--auto] [--terrain forest] [--siege]`, `tools/shot_city.gd -- /tmp/c [rasa]`,
+`tools/screenshot.gd ... --campaign [--event KEY] [--no-fog] [--ai 5] [--capital N]` (N = frakcja, kamera na jej stolicy). Zawsze obejrzyj PNG.
 
 ## Uwagi techniczne (łatwo się potknąć)
 - Godot 4.7: tablice Packed* są współdzielone przez referencję (kopiuj `.duplicate()`); `Array.shuffle()` nie jest
@@ -63,10 +68,9 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 
 ## Następne kroki (plan właściciela — `docs/game-design.md`, sekcja „Plan”)
-1. **Wygląd ras na mapie:** zamek i wioska dla każdej z 6 ras (dziś wszyscy mają `castle_map` / `village_map`;
-   rysuje je `scripts/world/world_map_view.gd`, rasę zna `campaign.factions[owner].race`). Dodać np. klucze
-   `castle` / `village` w `data/races.json` i specy w `art/specs/props/towns/`. Potem **budynki w mieście per rasa**
-   (dziś `building_<key>`; np. `building_<key>_<rasa>` z fallbackiem w `KilnFrames.building_base`).
+1. ~~Wygląd ras na mapie i w mieście~~ — zrobione (build 23–25). Ewentualne poprawki po uwagach właściciela
+   (zgłoszone słabsze: kamieniołom orków, żywopłot elfów słabo widoczny na zielonej mapie, zamek nieumarłych
+   podobny kształtem do zamku Światła).
 2. **Większe, ozdobione prowincje** (drzewa, góry, wydmy, rzeki wzdłuż granic) — MultiMesh na mapie, zmierzyć FPS.
 3. **Żegluga** — port/stocznia, przeprawy przez morze. **[DO USTALENIA]**: okręty jako jednostki czy przeprawa z
    portu, zasięg, bitwy morskie — zapytaj ankietą.
@@ -76,6 +80,6 @@ Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), bohaterowie
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Zaczynamy od kroku 1 planu:
-> własny wygląd zamków i wiosek każdej rasy na mapie (potem budynki w mieście). Zaproponuj, jak to zrobić, i
-> zadaj mi pytania w ankiecie, jeśli trzeba.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Zaczynamy od kroku 2 planu:
+> większe, ozdobione prowincje (drzewa, góry, wydmy, rzeki). Zaproponuj, jak to zrobić, i zadaj mi pytania
+> w ankiecie, jeśli trzeba.

@@ -1,0 +1,242 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the barracks - a stone hall with a turf roof, a shield and crossed axes over the door.
+name: building_barracks_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.1, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a dwarven barracks - a long, low hall of dressed grey stone on a rock plinth, its gable end to the camera under a thick green turf roof with a brown earth edge; a heavy bronze door under a lintel of golden runes, and over it a round bronze shield with two crossed steel axes; a weapon rack of axes and a war hammer on the left, the owner's banner (team) on a bronze pole on the right
+  must_keep: [stone hall with turf roof, shield and crossed axes over the door, bronze door with golden runes, weapon rack, team banner]
+  simplify: [no stone texture, runes are painted gold ticks, windows are forge-lit slits]
+  decisions: one direction (s); the hall is turned a little so one long side shows; ramps copied from castle_dwarves / village_dwarves (rock, ashlar, bronze, forge) plus a violet-grey iron for blades; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  hall:  {parent: site, pos: [0.0, 0, -0.25], rot: [0, 0.3, 0]}
+  rack:  {parent: site, pos: [-0.95, 0, 0.45], rot: [0, 0.35, 0]}
+  flag:  {parent: site, pos: [0.92, 0, 0.42]}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]   # warm grey-brown (castle_dwarves)
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]   # dressed stone
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+  smoke:  ["#3a3450", "#6a6480", "#9c98ae", "#c8c6d4", "#eceaf2"]
+  iron:   ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  earth:  {ramp: leather, finish: matte}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  rune:   {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  iron:   {ramp: steel, finish: metal, edge_highlight: true}   # bright dwarven steel blades
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false}
+  moss:   {ramp: pine, finish: matte, bands: [2, 4]}
+  smoke:  {ramp: smoke, finish: matte, bands: [2, 4], line: false}
+  flag:   {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- the hall: stone walls on a rock plinth, gable end towards the camera (ridge along z)
+  hall_body:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.38, 0], half: [0.58, 0.38, 0.66]}
+      - extrude: {c: [0, 0.76, 0], depth: 1.32, profile: {polygon: [[-0.58, 0], [0.58, 0], [0, 0.4]]}}
+    paint:
+      - material: rock
+        prims:
+          - box: {c: [0, 0.06, 0], half: [0.7, 0.1, 0.8]}
+        edge: true
+      - material: glow                       # forge-lit slit windows along the side
+        prims:
+          - box: {c: [0.62, 0.46, -0.3], half: [0.1, 0.1, 0.04]}
+          - box: {c: [0.62, 0.46, 0.15], half: [0.1, 0.1, 0.04]}
+          - box: {c: [-0.62, 0.46, -0.1], half: [0.1, 0.1, 0.04]}
+  hall_roof:
+    material: earth
+    space: hall
+    prims:
+      - extrude: {c: [0, 0.76, -0.08], depth: 1.34,
+                  profile: {polygon: [[-0.72, -0.08], [0, 0.5], [0.72, -0.08], [0.6, -0.08], [0, 0.4], [-0.6, -0.08]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.4, 0], half: [1, 0.6, 1]}
+        edge: true
+      - material: moss                       # darker tufts in the turf
+        spots: {scale: 0.2, density: 0.22, seed: 5}
+
+  # --- a stone chimney at the back with forge glow and smoke
+  chimney:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.3, 1.1, -0.45], half: [0.1, 0.3, 0.1]}
+      - box: {c: [-0.3, 1.42, -0.45], half: [0.13, 0.04, 0.13]}
+  chimney_glow:
+    material: glow
+    space: hall
+    prims:
+      - box: {c: [-0.3, 1.46, -0.45], half: [0.08, 0.015, 0.08]}
+  smoke:
+    material: smoke
+    space: hall
+    floating: true
+    blend: 0.05
+    prims:
+      - sphere: {c: [-0.28, 1.62, -0.45], r: 0.1}
+      - sphere: {c: [-0.16, 1.8, -0.48], r: 0.12}
+
+  # --- the crow-stepped stone gable front, rising above the turf
+  gable_front:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [0, 0, 0.66], depth: 0.12,
+                  profile: {polygon: [[-0.7, 0], [0.7, 0], [0.7, 0.84], [0.52, 0.84], [0.52, 0.98], [0.34, 0.98], [0.34, 1.12],
+                                      [0.16, 1.12], [0.16, 1.28], [-0.16, 1.28], [-0.16, 1.12], [-0.34, 1.12], [-0.34, 0.98],
+                                      [-0.52, 0.98], [-0.52, 0.84], [-0.7, 0.84]]}}
+    paint:
+      - material: rock
+        prims:
+          - box: {c: [0, 0.06, 0.7], half: [0.8, 0.1, 0.2]}
+        edge: true
+      - material: bronze
+        stripes: {axis: y, at: [0.8], width: 0.04}
+
+  # --- the door: bronze, round-topped, in a stone frame with a rune lintel
+  door_frame:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.27, 0.3, 0.74], half: [0.06, 0.3, 0.05]}
+      - box: {c: [0.27, 0.3, 0.74], half: [0.06, 0.3, 0.05]}
+      - box: {c: [0, 0.64, 0.75], half: [0.36, 0.07, 0.06]}
+      - box: {c: [0, 0.02, 0.82], half: [0.38, 0.02, 0.1]}
+    paint:
+      - material: rune
+        prims:
+          - box: {c: [-0.2, 0.64, 0.82], half: [0.03, 0.035, 0.04]}
+          - box: {c: [-0.07, 0.64, 0.82], half: [0.03, 0.035, 0.04]}
+          - box: {c: [0.07, 0.64, 0.82], half: [0.03, 0.035, 0.04]}
+          - box: {c: [0.2, 0.64, 0.82], half: [0.03, 0.035, 0.04]}
+  door:
+    material: bronze
+    space: hall
+    prims:
+      - box: {c: [0, 0.28, 0.725], half: [0.21, 0.28, 0.02]}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.14, 0.4], width: 0.035}
+      - material: wood
+        stripes: {axis: x, at: [0], width: 0.035}
+
+  # --- over the door: a round bronze shield with a gold boss and two crossed axes behind it
+  door_axes_hafts:
+    material: wood
+    space: hall
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.3, 0.8, 0.76], b: [0.26, 1.2, 0.76], r: 0.028}
+      - cylinder: {a: [0.3, 0.8, 0.76], b: [-0.26, 1.2, 0.76], r: 0.028}
+  door_axes_heads:
+    material: iron
+    space: hall
+    prims:
+      - extrude: {c: [0.26, 1.18, 0.76], rot: [0, 0, -0.6], depth: 0.04,
+                  profile: {polygon: [[-0.02, -0.05], [0.14, -0.15], [0.19, 0.0], [0.14, 0.15], [-0.02, 0.05]]}}
+      - extrude: {c: [-0.26, 1.18, 0.76], rot: [0, 0, 0.6], depth: 0.04,
+                  profile: {polygon: [[0.02, -0.05], [-0.14, -0.15], [-0.19, 0.0], [-0.14, 0.15], [0.02, 0.05]]}}
+  door_shield:
+    material: bronze
+    space: hall
+    prims:
+      - cylinder: {a: [0, 0.98, 0.76], b: [0, 0.98, 0.81], r: 0.2, round: 0.015}
+    paint:
+      - material: gold
+        rings: {axis: z, at: [0.17], width: 0.04}
+  door_boss:
+    material: gold
+    space: hall
+    prims:
+      - sphere: {c: [0, 0.98, 0.81], r: 0.055}
+
+  # --- weapon rack: a timber frame with two axes and a war hammer
+  rack_frame:
+    material: wood
+    space: rack
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.3, 0.26, 0], half: [0.04, 0.26, 0.04]}
+      - box: {c: [0.3, 0.26, 0], half: [0.04, 0.26, 0.04]}
+      - box: {c: [0, 0.46, 0], half: [0.38, 0.035, 0.045]}
+      - box: {c: [0, 0.03, 0.1], half: [0.38, 0.03, 0.12]}
+  rack_hafts:
+    material: wood
+    space: rack
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.16, 0.04, 0.16], b: [-0.16, 0.8, -0.04], r: 0.026}
+      - cylinder: {a: [0.0, 0.04, 0.16], b: [0.0, 0.72, -0.04], r: 0.026}
+      - cylinder: {a: [0.16, 0.04, 0.16], b: [0.16, 0.8, -0.04], r: 0.026}
+  rack_heads:
+    material: iron
+    space: rack
+    min_cover: 1
+    prims:
+      - extrude: {c: [-0.24, 0.7, -0.02], depth: 0.05,
+                  profile: {polygon: [[0.08, 0.07], [-0.06, 0.15], [-0.12, 0.0], [-0.06, -0.15], [0.08, -0.07]]}}
+      - box: {c: [0.0, 0.72, -0.04], half: [0.1, 0.06, 0.06], round: 0.01}
+      - extrude: {c: [0.24, 0.7, -0.02], depth: 0.05,
+                  profile: {polygon: [[-0.08, 0.07], [0.06, 0.15], [0.12, 0.0], [0.06, -0.15], [-0.08, -0.07]]}}
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0.0, 0.72, 0.03], half: [0.03, 0.07, 0.05]}
+
+  # --- the owner's banner on a bronze pole
+  flag_pole:
+    material: bronze
+    space: flag
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.5, 0], r: 0.035}
+      - cylinder: {a: [-0.04, 1.4, 0.02], b: [0.38, 1.4, 0.02], r: 0.025}
+      - box: {c: [0, 0.04, 0], half: [0.12, 0.04, 0.12]}
+  flag_tip:
+    material: gold
+    space: flag
+    prims:
+      - cone: {a: [0, 1.5, 0], b: [0, 1.64, 0], r: [0.05, 0.01]}
+  banner:
+    material: flag
+    space: flag
+    prims:
+      - extrude: {c: [0, 0, 0.04], depth: 0.04,
+                  profile: {polygon: [[0.03, 1.38], [0.36, 1.38], [0.36, 0.92], [0.195, 0.82], [0.03, 0.92]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone_hall: {parts: [hall_body, gable_front], min_px: 300}
+    turf_roof: {materials: [turf], min_px: 150}
+    shield_axes: {parts: [door_shield, door_boss, door_axes_heads], min_px: 25}
+    weapon_rack: {parts: [rack_frame, rack_hafts, rack_heads], min_px: 25}
+    team_banner: {parts: [banner], min_px: 20}

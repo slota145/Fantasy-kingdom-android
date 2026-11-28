@@ -85,7 +85,7 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 
 Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
 1. ~~Krasnoludy~~ — zrobione (build 22).
-2. **Wygląd ras na mapie i w mieście:** każda rasa własny zamek i wioska na mapie (12 znaczników), potem własne
+2. ~~**Wygląd ras na mapie i w mieście**~~ — zrobione (build 23–25): każda rasa własny zamek i wioska na mapie (12 znaczników), potem własne
    grafiki budynków w mieście (6 × 9).
 3. **Większe, ozdobione prowincje:** ozdoby zależne od terenu (drzewa, szczyty gór, wydmy, trzciny) jako jeden
    MultiMesh sortowany po y, rzeki wzdłuż granic (najpierw ozdoba, później może koszt ruchu). Zmierzyć wydajność.

@@ -1,0 +1,172 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the stables - a ram pen cut into the rock with a saddled war ram.
+name: building_stables_dwarves
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.74, 0]}
+shadow: {rx: 42, ry: 13, alpha: 75}
+
+brief:
+  summary: dwarven stables - a big grey-brown rock outcrop with a green turf top, a wide arched stall door cut into it and framed in pale dressed stone with a bronze keystone; in front a paddock of stone posts and timber rails, a hay trough, and a big saddled war ram (cream fleece, huge dark curled horns, bronze-studded red saddle) standing in it
+  must_keep: [war ram with big curled horns and a saddle, arched stall in the rock, paddock fence]
+  simplify: [no fleece or rock texture, the saddle is one blanket and a seat, the stall is dark inside]
+  decisions: one direction (s); the ram is much bigger than the farm goat and saddled, so the card says mounts, not food; its horns are big spirals so they read at card size; rock, ashlar and bronze ramps copied from castle_dwarves, the fleece from the farm's goat; no team colour; a static prop with a 1-frame idle
+
+bones:
+  site:    {parent: root, scale: 1.25}
+  rock:    {parent: site, pos: [-0.15, 0, -0.5], rot: [0, 0.15, 0]}
+  pen:     {parent: site, pos: [0.0, 0, 0.28]}
+  ram:     {parent: site, pos: [0.5, 0, 0.3], rot: [0, -0.55, 0], scale: 1.85}
+  trough:  {parent: site, pos: [-0.6, 0, 0.3], rot: [0, 0.3, 0], scale: 1.2}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  fleece: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hornr:  ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]   # tan ram horn
+  hay:    ["#3c2216", "#7a5220", "#b8862e", "#e0b84a", "#f6dc7a", "#fff4b8"]
+
+materials:
+  rock:   {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  fleece: {ramp: fleece, finish: matte, bands: [1, 5]}
+  horn:   {ramp: hornr, finish: soft, bands: [1, 4], crease: true}
+  face:   {ramp: rock, finish: soft, bands: [1, 3]}
+  saddle: {ramp: cape, finish: soft}
+  hay:    {ramp: hay, finish: matte}
+  dark:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the rock outcrop with turf on top and the arched stall cut into it
+  outcrop:
+    material: rock
+    space: rock
+    blend: {mode: chamfer, k: 0.04}
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.6,
+                  profile: {polygon: [[-0.95, 0], [0.95, 0], [0.9, 0.5], [0.6, 0.86], [0.2, 1.0], [-0.3, 0.94], [-0.72, 0.72], [-0.94, 0.4]]}}
+      - extrude: {c: [-0.2, 0, -0.36], rot: [0, 0.2, 0], depth: 0.4,
+                  profile: {polygon: [[-0.7, 0], [0.8, 0], [0.62, 0.7], [0.2, 1.12], [-0.3, 1.0], [-0.62, 0.6]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.3, -0.2], half: [1.2, 0.42, 0.8]}
+        edge: true
+      - material: dark                         # the open stall, dark inside
+        prims:
+          - extrude: {c: [0.1, 0, 0.3], depth: 0.12, profile: {polygon: [[-0.32, 0], [0.32, 0], [0.32, 0.42], [0.2, 0.58], [0, 0.64], [-0.2, 0.58], [-0.32, 0.42]]}}
+  stall_arch:
+    material: stone
+    space: rock
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [0.1, 0, 0.33], depth: 0.1,
+                  profile: {polygon: [[-0.44, 0], [-0.32, 0], [-0.32, 0.42], [-0.2, 0.58], [0, 0.64], [0.2, 0.58], [0.32, 0.42], [0.32, 0],
+                                      [0.44, 0], [0.44, 0.48], [0.28, 0.7], [0, 0.78], [-0.28, 0.7], [-0.44, 0.48]]}}
+  keystone:
+    material: bronze
+    space: rock
+    prims:
+      - extrude: {c: [0.1, 0, 0.39], depth: 0.06, profile: {polygon: [[-0.08, 0.62], [0.08, 0.62], [0.1, 0.82], [-0.1, 0.82]]}}
+
+  # --- the paddock: stone posts and two timber rails in front
+  fence_posts:
+    material: stone
+    space: pen
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-1.0, 0.15, 0.0], half: [0.06, 0.15, 0.06]}
+      - box: {c: [-0.5, 0.15, 0.3], half: [0.06, 0.15, 0.06]}
+      - box: {c: [0.1, 0.15, 0.56], half: [0.06, 0.15, 0.06]}
+      - box: {c: [0.7, 0.15, 0.5], half: [0.06, 0.15, 0.06]}
+      - box: {c: [1.05, 0.15, 0.0], half: [0.06, 0.15, 0.06]}
+  fence_rails:
+    material: wood
+    space: pen
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-1.0, 0.24, 0.0], b: [-0.5, 0.24, 0.3], r: 0.028}
+      - cylinder: {a: [-0.5, 0.24, 0.3], b: [0.1, 0.24, 0.56], r: 0.028}
+      - cylinder: {a: [0.1, 0.24, 0.56], b: [0.7, 0.24, 0.5], r: 0.028}
+      - cylinder: {a: [0.7, 0.24, 0.5], b: [1.05, 0.24, 0.0], r: 0.028}
+      - cylinder: {a: [-1.0, 0.1, 0.0], b: [-0.5, 0.1, 0.3], r: 0.028}
+      - cylinder: {a: [-0.5, 0.1, 0.3], b: [0.1, 0.1, 0.56], r: 0.028}
+      - cylinder: {a: [0.1, 0.1, 0.56], b: [0.7, 0.1, 0.5], r: 0.028}
+      - cylinder: {a: [0.7, 0.1, 0.5], b: [1.05, 0.1, 0.0], r: 0.028}
+
+  # --- a hay trough
+  trough:
+    material: wood
+    space: trough
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.08, 0], half: [0.2, 0.08, 0.09]}
+  trough_hay:
+    material: hay
+    space: trough
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.16, 0], r: [0.18, 0.06, 0.08]}
+
+  # --- the war ram: fleece body, short legs, head with big curled horns, a red saddle
+  ram_body:
+    material: fleece
+    space: ram
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.32, 0], r: [0.24, 0.14, 0.14]}
+      - cylinder: {a: [0.15, 0.0, 0.07], b: [0.15, 0.26, 0.07], r: 0.035}
+      - cylinder: {a: [0.15, 0.0, -0.07], b: [0.15, 0.26, -0.07], r: 0.035}
+      - cylinder: {a: [-0.15, 0.0, 0.07], b: [-0.15, 0.26, 0.07], r: 0.035}
+      - cylinder: {a: [-0.15, 0.0, -0.07], b: [-0.15, 0.26, -0.07], r: 0.035}
+      - cone: {a: [0.18, 0.38, 0], b: [0.27, 0.46, 0], r: [0.08, 0.07]}
+  ram_head:
+    material: face
+    space: ram
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0.32, 0.46, 0], r: [0.1, 0.07, 0.07], rot: [0, 0, -0.55]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.34, 0.5, 0.06], r: 0.02}
+          - sphere: {c: [0.34, 0.5, -0.06], r: 0.02}
+  ram_horns:
+    material: horn
+    space: ram
+    prims:
+      - tube: {pts: [[0.3, 0.52, 0.05], [0.22, 0.64, 0.12], [0.12, 0.54, 0.16], [0.18, 0.42, 0.16], [0.26, 0.48, 0.14]], r: [0.045, 0.018]}
+      - tube: {pts: [[0.3, 0.52, -0.05], [0.22, 0.64, -0.12], [0.12, 0.54, -0.16], [0.18, 0.42, -0.16], [0.26, 0.48, -0.14]], r: [0.045, 0.018]}
+  ram_saddle:
+    material: saddle
+    space: ram
+    blend: 0.01
+    prims:
+      - box: {c: [-0.02, 0.44, 0], half: [0.1, 0.02, 0.15], round: 0.01}
+      - box: {c: [-0.02, 0.48, 0], half: [0.07, 0.03, 0.07], round: 0.02}
+    paint:
+      - material: bronze
+        stripes: {axis: x, at: [-0.1, 0.06], width: 0.03}
+  ram_tail:
+    material: fleece
+    space: ram
+    prims:
+      - cone: {a: [-0.22, 0.38, 0], b: [-0.29, 0.3, 0], r: [0.04, 0.02]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    war_ram: {parts: [ram_body, ram_head, ram_horns, ram_saddle], min_px: 80}
+    ram_horns: {parts: [ram_horns], min_px: 12}
+    rock_stall: {parts: [outcrop, stall_arch], min_px: 400}
+    paddock: {parts: [fence_posts, fence_rails], min_px: 40}
