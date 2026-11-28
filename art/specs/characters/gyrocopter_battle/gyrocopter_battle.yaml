@@ -1,0 +1,328 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant dwarven gyrocopter (Fortress dwarves, flying bomber). A rig of its own (no humanoid template):
+# the craft bone hovers above the ground, the root and its ground shadow stay on the ground. Frame 96 at the shared
+# density (0.04); only `se` is rendered, the game flips it. `idle` is a seamless rotor-spin + bob loop that the
+# game also plays while it flies (no hop for flyers).
+# upgrade idea: a twin-rotor gyrocopter with a gilded boiler, a second gunner seat with a brass swivel gun at the back and a rack of three bombs under the belly.
+name: gyrocopter_battle
+kind: character
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.040, center: [0, 1.2, -0.1]}
+shadow: {rx: 20, ry: 7, alpha: 110}
+
+brief:
+  summary: a small one-dwarf flying machine - a round riveted warm-iron pod with brass bands and rivets, an open cockpit with a brass rim, a brass boiler behind the pilot carrying the rotor mast, a big three-bladed wooden rotor with brass tips on top, an iron tail boom with a red fin and a small two-bladed tail propeller, two iron landing skids, a round dark-iron bomb with a red band hanging in a cradle under the belly, white steam puffing from a copper exhaust pipe
+  head: "dwarf pilot: a brown leather aviator cap with ear flaps, big round brass goggles with amber lenses over the eyes (the lenses are the eyes: minimal face), a bulbous nose under them, a big ginger beard with a moustache and two braids ending in brass rings, hanging over the cockpit rim"
+  must_keep: [big rotor on top, round riveted pod with brass, ginger-bearded pilot in goggles, tail with propeller, bomb under the belly]
+  simplify: [no gears or dials, rivets as a paint grid, blades as flat plates, the spinning blur as pale ghost blades behind each blade, pilot shown from the chest up]
+  decisions: "ORIGINAL design (a kettle-pod with a boiler-mast, not any existing game's machine); battle variant renders only `se`; DWARF unit, so no royal blue: the iron is a warm grey with violet shadows, the steam a violet-grey white; hover is the `craft` bone raised about 0.6 over the skids, the root and the shadow stay on the ground; the rotor turns 20 degrees a frame (three blades: a 120 degree period, so the 6-frame idle loops seamlessly) with pale ghost blades trailing each blade as the motion blur; the tail propeller turns 90 degrees a frame (two blades); attack = the nose dips, the bomb lets go (`release`, the bomb vanishes: the game draws the falling one), the lightened craft bobs up, then a new bomb rises back into the cradle from the belly"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:    ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  darkiron: ["#1e1426", "#2e2436", "#433848", "#5a4e5c", "#7a6c78", "#9a8c96"]
+  brass:   ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  copper:  ["#2e1428", "#5e2a2a", "#94462e", "#c46a3c", "#e6955a", "#fcc690"]
+  beard:   ["#3a1420", "#6e2a1e", "#a8481e", "#d06a28", "#ec9444", "#fbc070"]
+  lens:    ["#3a2436", "#84708a", "#cfc6d4", "#f6f2f4", "#ffffff"]
+  cap:     ["#22121e", "#3a1e24", "#58302c", "#784632", "#9a603c"]
+  steam:   ["#4a3e52", "#7a7084", "#a8a0b0", "#d4d0dc", "#f4f2f8"]
+  blur:    ["#5a4a52", "#8a7a74", "#b8a898", "#d8ccbc"]
+
+materials:
+  iron: {ramp: iron, finish: metal, crease: true}
+  darkiron: {ramp: darkiron, finish: metal}
+  brass: {ramp: brass, finish: metal}
+  copper: {ramp: copper, finish: metal}
+  wood: {ramp: wood, finish: matte}
+  red: {ramp: cape, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  skin: {ramp: skin, finish: soft}
+  beard: {ramp: beard, finish: matte}
+  lens: {ramp: lens, finish: glossy, outline: false}
+  cap: {ramp: cap, finish: soft}
+  darkleather: {ramp: cap, finish: soft, bands: [1, 3]}
+  steam: {ramp: steam, finish: matte, bands: [2, 4]}
+  blur: {ramp: blur, finish: matte, bands: [1, 3], line: false}
+
+channels:
+  root: [0, 0, 0]
+  hover: 0          # extra height of the craft (world units; the shadow stays on the ground)
+  cpitch: 0         # craft pitch (+: nose down)
+  croll: 0          # craft roll
+  rotor: 0          # main rotor angle (radians)
+  tprop: 0          # tail propeller angle (radians)
+  bomb: 1           # > 0.5: the bomb hangs in the cradle
+  bomb_y: 0         # bomb offset up into the belly (the reload)
+  puff: 0           # steam phase 0..1 (loops)
+  head_pitch: 0
+  arm_reach: 0      # the pilot's hands push the levers forward
+
+bones:
+  craft:   {parent: root, pos: "[0, 1.08 + hover, 0]", rot: "[cpitch, 0, croll]"}
+  rotor:   {parent: craft, pos: [0, 1.16, -0.22], rot: "[0, rotor + 1.0472, 0]"}
+  tprop:   {parent: craft, pos: [-0.075, 0.27, -1.26], rot: "[tprop, 0, 0]"}
+  head:    {parent: craft, pos: [0, 0.55, 0.2], rot: "[head_pitch - 0.2, 0, 0]", scale: 1.5}
+  bombb:   {parent: craft, pos: "[0, -0.56 + bomb_y, 0.1]"}
+  exhaust: {parent: craft, pos: [-0.16, 0.66, -0.42]}
+
+parts:
+  # ---------------- the craft ----------------
+  pod:                    # the round riveted iron pod
+    material: iron
+    space: craft
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0, 0, 0.04], r: [0.37, 0.32, 0.54]}
+      - ellipsoid: {c: [0, -0.04, -0.4], r: [0.22, 0.2, 0.22]}       # tapering into the boom
+    cut:
+      - ellipsoid: {c: [0, 0.34, 0.2], r: [0.25, 0.18, 0.25]}       # the open cockpit
+    paint:
+      - material: brass
+        stripes: {axis: z, at: [-0.18, 0.36], width: 0.06}
+      - material: brass
+        grid: {axes: [z, y], spacing: [0.18, 0.16], r: 0.024, offset: [0.03, 0.02]}
+  nose:                   # iron nose cap with a brass lamp
+    material: darkiron
+    space: craft
+    prims:
+      - ellipsoid: {c: [0, -0.05, 0.54], r: [0.24, 0.2, 0.1]}
+  lamp:
+    material: brass
+    space: craft
+    prims:
+      - cylinder: {a: [0, -0.02, 0.58], b: [0, -0.02, 0.68], r: 0.075, round: 0.015}
+  lamp_glass:
+    material: lens
+    space: craft
+    prims:
+      - cylinder: {a: [0, -0.02, 0.66], b: [0, -0.02, 0.7], r: 0.055}
+  rim:                    # brass rim of the cockpit
+    material: brass
+    space: craft
+    prims:
+      - torus: {c: [0, 0.27, 0.2], R: 0.235, r: 0.04, rot: [0.12, 0, 0]}
+  boiler:                 # brass boiler behind the pilot, carrying the mast
+    material: brass
+    space: craft
+    blend: 0.03
+    prims:
+      - cylinder: {a: [0, 0.2, -0.26], b: [0, 0.6, -0.26], r: 0.17, round: 0.03}
+      - sphere: {c: [0, 0.6, -0.26], r: 0.16}
+    paint:
+      - material: copper
+        stripes: {axis: y, at: [0.34, 0.5], width: 0.04}
+  mast:
+    material: darkiron
+    space: craft
+    prims:
+      - cylinder: {a: [0, 0.65, -0.24], b: [0, 1.16, -0.22], r: 0.045}
+  pipe:                   # copper exhaust pipe, out and up at the back
+    material: copper
+    space: craft
+    prims:
+      - tube: {pts: [[-0.1, 0.42, -0.36], [-0.2, 0.46, -0.44], [-0.16, 0.66, -0.42]], r: 0.04}
+  boom:                   # the tail boom
+    material: iron
+    space: craft
+    prims:
+      - cone: {a: [0, 0.0, -0.5], b: [0, 0.22, -1.3], r: [0.12, 0.05]}
+    paint:
+      - material: brass
+        stripes: {axis: z, at: [-0.8, -1.08], width: 0.04}
+  fin:                    # red tail fin
+    material: red
+    space: craft
+    prims:
+      - extrude: {c: [0, 0.3, -1.22], rot: [0, 1.5708, 0], depth: 0.05, round: 0.012,
+                  profile: {polygon: [[-0.14, -0.12], [0.1, -0.1], [0.04, 0.24], [-0.16, 0.26]]}}
+  prop_hub:
+    material: brass
+    space: tprop
+    prims:
+      - cylinder: {a: [0.03, 0, 0], b: [-0.05, 0, 0], r: 0.04}
+  prop:                   # two-bladed tail propeller
+    material: wood
+    space: tprop
+    prims:
+      - box: {c: [-0.025, 0, 0], half: [0.02, 0.25, 0.05], round: 0.012}
+  rotor_hub:
+    material: brass
+    space: rotor
+    prims:
+      - cylinder: {a: [0, -0.04, 0], b: [0, 0.05, 0], r: 0.075, round: 0.02}
+  rotor:                  # three wooden blades with brass tips
+    material: wood
+    space: rotor
+    prims:
+      - box: {c: [0, 0, 0.51], half: [0.07, 0.014, 0.47], rot: [0, 0, 0.12], round: 0.008}
+      - box: {c: [0.442, 0, -0.255], half: [0.07, 0.014, 0.47], rot: [0, 2.0944, 0.12], round: 0.008}
+      - box: {c: [-0.442, 0, -0.255], half: [0.07, 0.014, 0.47], rot: [0, 4.1888, 0.12], round: 0.008}
+    paint:
+      - material: brass
+        rings: {axis: y, at: [0.94], width: 0.12}
+  rotor_blur:             # pale ghost blades trailing each blade by 30 degrees: the motion blur of the spin
+    material: blur
+    space: rotor
+    line: false
+    prims:
+      - box: {c: [-0.255, -0.01, 0.442], half: [0.05, 0.01, 0.45], rot: [0, -0.5236, 0.12], round: 0.008}
+      - box: {c: [0.51, -0.01, 0], half: [0.05, 0.01, 0.45], rot: [0, 1.5708, 0.12], round: 0.008}
+      - box: {c: [-0.255, -0.01, -0.442], half: [0.05, 0.01, 0.45], rot: [0, 3.6652, 0.12], round: 0.008}
+  skid_L:
+    material: darkiron
+    space: craft
+    prims:
+      - tube: {pts: [[0.32, -0.62, -0.42], [0.32, -0.62, 0.38], [0.32, -0.48, 0.56]], r: 0.034}
+      - cone: {a: [0.18, -0.22, 0.22], b: [0.32, -0.62, 0.25], r: [0.032, 0.026]}
+      - cone: {a: [0.18, -0.22, -0.2], b: [0.32, -0.62, -0.24], r: [0.032, 0.026]}
+  cradle:                 # brass clamp under the belly
+    material: brass
+    space: craft
+    prims:
+      - torus: {c: [0, -0.34, 0.1], R: 0.12, r: 0.03}
+  bomb:
+    material: darkiron
+    space: bombb
+    when: "bomb > 0.5"
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.19}
+    paint:
+      - material: red
+        stripes: {axis: y, at: [0.0], width: 0.05}
+  bomb_fuse:
+    material: brass
+    space: bombb
+    when: "bomb > 0.5"
+    prims:
+      - cylinder: {a: [0, 0.12, 0], b: [0, 0.24, 0], r: 0.06}
+  steam:                  # two puffs rising from the exhaust, each grows and fades over the loop
+    material: steam
+    space: exhaust
+    floating: true
+    prims:
+      - sphere: {c: "[-0.03*puff, 0.08 + 0.4*puff, -0.12*puff]", r: "0.035 + 0.07*sin(pi*puff)"}
+      - sphere: {c: "[-0.03*((puff + 0.5) - floor(puff + 0.5)), 0.08 + 0.4*((puff + 0.5) - floor(puff + 0.5)), -0.12*((puff + 0.5) - floor(puff + 0.5))]",
+                 r: "0.035 + 0.07*sin(pi*((puff + 0.5) - floor(puff + 0.5)))"}
+  # ---------------- the pilot ----------------
+  pilot:                  # deep red jacket, chest and broad shoulders out of the cockpit
+    material: red
+    space: craft
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0, 0.34, 0.18], r: [0.2, 0.16, 0.15]}
+      - ellipsoid: {c: [0, 0.44, 0.17], r: [0.23, 0.08, 0.13]}
+  arm_L:
+    material: red
+    space: craft
+    blend: 0.03
+    prims:
+      - cone: {a: [0.2, 0.44, 0.16], b: [0.24, 0.3, "0.3 + 0.06*arm_reach"], r: [0.07, 0.06]}
+      - cone: {a: [0.24, 0.3, "0.3 + 0.06*arm_reach"], b: [0.15, 0.32, "0.42 + 0.06*arm_reach"], r: [0.06, 0.05]}
+  hand_L:
+    material: skin
+    space: craft
+    prims:
+      - sphere: {c: [0.15, 0.32, "0.44 + 0.06*arm_reach"], r: 0.05}
+  lever_L:
+    material: darkiron
+    space: craft
+    prims:
+      - cylinder: {a: [0.13, 0.2, 0.36], b: [0.15, 0.3, "0.44 + 0.06*arm_reach"], r: 0.018}
+  head:
+    material: skin
+    space: head
+    blend: 0.035
+    prims:
+      - ellipsoid: {c: [0, 0.165, -0.02], r: [0.14, 0.13, 0.14]}
+      - ellipsoid: {c: [0, 0.1, 0.04], r: [0.11, 0.1, 0.095]}
+  nose:                   # the big dwarf nose under the goggles
+    material: skin
+    space: head
+    line: false
+    prims:
+      - sphere: {c: [0, 0.088, 0.14], r: 0.042}
+  cap:                    # dark leather aviator cap, open over the face, ear flaps down the cheeks
+    material: cap
+    space: head
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.2, -0.03], r: [0.152, 0.13, 0.155]}
+      - ellipsoid: {c: [0.135, 0.1, -0.02], r: [0.04, 0.085, 0.065]}
+      - ellipsoid: {c: [-0.135, 0.1, -0.02], r: [0.04, 0.085, 0.065]}
+    cut:
+      - plane: {n: [0, -0.8, 0.6], at: -0.065}
+  goggle_L:               # big round brass goggles on the brow: their pale lenses are the eyes
+    material: brass
+    space: head
+    prims:
+      - cylinder: {a: [0.062, 0.15, 0.1], b: [0.066, 0.152, 0.175], r: 0.062, round: 0.012}
+  goggle_strap:
+    material: darkleather
+    space: head
+    prims:
+      - torus: {c: [0, 0.16, -0.015], R: 0.15, r: 0.02, rot: [0.08, 0, 0]}
+  lens_L:
+    material: lens
+    space: head
+    prims:
+      - cylinder: {a: [0.066, 0.152, 0.165], b: [0.067, 0.152, 0.185], r: 0.046}
+  beard:                  # the big ginger beard and moustache
+    material: beard
+    space: head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.02, 0.08], r: [0.15, 0.12, 0.09]}
+      - ellipsoid: {c: [0, -0.1, 0.09], r: [0.115, 0.11, 0.075]}
+  moustache:
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.0, 0.06, 0.16], [0.09, 0.07, 0.15], [0.15, 0.03, 0.1]], r: [0.032, 0.02]}
+      - tube: {pts: [[0.0, 0.06, 0.16], [-0.09, 0.07, 0.15], [-0.15, 0.03, 0.1]], r: [0.032, 0.02]}
+  braid_L:                # braids with brass rings, over the cockpit rim
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.06, -0.12, 0.12], [0.07, -0.22, 0.15], [0.06, -0.32, 0.15]], r: [0.032, 0.022]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.27], width: 0.04}
+
+sockets:
+  bomb: {bone: bombb}     # where the game spawns the falling bomb on `release`
+
+animations:
+  idle:              # rotor spin + bob loop (the rotor's three blades repeat every 120 degrees: 20 degrees a frame)
+    frames: 6
+    ms: 100
+    channels:
+      rotor: "p/3"
+      tprop: "1.5*p"
+      hover: "0.04*sin(p)"
+      cpitch: "0.025*sin(p - 1.0)"
+      croll: "0.02*sin(p - 2.0)"
+      puff: "t"
+      head_pitch: "-0.04*sin(p - 1.5)"
+  attack:            # dip the nose over the target -> the bomb lets go (`release`) -> the lightened craft bobs up -> reload
+    loop: false
+    keys:
+      - {ms: 90,  set: {rotor: 0.35, tprop: 1.57, cpitch: 0.08, hover: -0.02, puff: 0.15, arm_reach: 0.5}}
+      - {ms: 130, set: {rotor: 0.7, tprop: 3.14, cpitch: 0.3, hover: -0.06, root: [0, 0, 0.06], puff: 0.3, arm_reach: 1, head_pitch: 0.12}}
+      - {ms: 80, event: release, set: {rotor: 1.05, tprop: 4.71, cpitch: 0.2, hover: 0.04, root: [0, 0, 0.08], bomb: 0, puff: 0.45, arm_reach: 0.6, head_pitch: 0.15}}
+      - {ms: 110, set: {rotor: 1.4, tprop: 6.28, cpitch: -0.06, hover: 0.12, root: [0, 0, 0.04], bomb: 0, puff: 0.6, croll: 0.04, head_pitch: 0.0}}
+      - {ms: 120, set: {rotor: 1.75, tprop: 7.85, cpitch: -0.07, hover: 0.06, root: [0, 0, 0.02], bomb: 1, bomb_y: 0.2, puff: 0.75, croll: 0.02}}
+      - {ms: 110, set: {rotor: 2.1, tprop: 9.42, cpitch: -0.02, hover: 0.02, bomb: 1, bomb_y: 0.08, puff: 0.9}}
+      - {ms: 100, set: {rotor: 2.45, tprop: 10.99, cpitch: 0.0, hover: 0.0, bomb: 1, puff: 1.0}}
+
+timing: {attack: {release: 220ms, total: 740ms}}
+
+review:
+  keep:
+    rotor: {parts: [rotor, rotor_hub], min_px: 60}
+    pod_brass: {parts: [pod, boiler, rim], min_px: 250}
+    pilot: {parts: [head, cap, beard, braid_L, braid_R, goggle_L, goggle_R, lens_L, lens_R], min_px: 40}
+    tail_prop: {parts: [boom, fin, prop], min_px: 25}
+    bomb: {parts: [bomb, bomb_fuse], min_px: 12}
