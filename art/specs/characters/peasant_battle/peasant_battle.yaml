@@ -1,0 +1,106 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant peasant militia (mass real-time battle). In battle units do not walk: the game hops the
+# sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+name: peasant_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.0, 0]}
+
+brief:
+  summary: the cheapest militia of the Kingdom of Light - a farmer in a royal-blue tunic (the knight's cloth, so it recolours for the enemy team) with rolled-up sleeves, a rope belt, brown trousers, a straw hat, and a long wooden pitchfork with three iron tines
+  head: a wide straw hat with a brown band, tipped back; messy brown hair sticking out under the brim (thick fringe, locks at the temples); eyes only (minimal face), no nose
+  must_keep: [pitchfork with three tines, straw hat, blue tunic]
+  simplify: [no patches or stitching, the rope belt as one band, bare forearms instead of cuffs]
+  decisions: battle variant renders only `se` (the game flips it); the tines are the palette's steel kept thick enough to stay three separate prongs at 64 px; the hair is a darker brown than the straw so the hat reads apart from the head
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only: bright, shadows going violet like the palette's, never black
+  straw:    ["#3a2034", "#7a4a30", "#b07e34", "#d8a840", "#f0cc68", "#fbe8a8"]
+  trousers: ["#24183a", "#4a2e3a", "#6e4434", "#946040", "#b88456"]
+  brownhair: ["#2a1428", "#4e2624", "#7a4026", "#a8622e", "#cc8a44"]
+
+materials:
+  cloth: {ramp: cloth}
+  steel: {ramp: steel, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  straw: {ramp: straw, finish: matte}
+  trousers: {ramp: trousers, finish: matte}
+  hair: {ramp: brownhair}
+
+channels:
+  fork_pitch: 0.05  # lean of the pitchfork in the torso's frame: 0 upright, ~1.5 level and pointing forward
+  fork_yaw: 0       # turn of the pitchfork about the vertical (cancels the torso's twist in the thrust)
+  fork_splay: 0.30  # sideways lean of the pitchfork (+ tips the tines out to the right)
+  fork_roll: 0      # turn of the pitchfork about its shaft: which way the tines spread
+
+bones:
+  # the pitchfork follows the right fist but takes its angle from the torso (not the forearm), so a key can
+  # level it for the thrust whatever the arm does
+  fork: {parent: torso_rot, at: wrist_R, pos: [0, 0, 0], rot: "[fork_pitch, fork_yaw, fork_splay]"}
+
+use:
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.85, part: -0.35, locks: 1.0, length: 0.4, volume: 1.25}}
+  - {kit: hat, as: hat, at: head, with: {brim: 0.29, crown: 0.13, droop: 0.04, tilt: -0.65, seat: 0.27},
+     materials: {leather: straw, cloth: leather}}
+  - {kit: spear, as: fork, at: wrist_R, with: {length: 1.05, butt: 0.55, head: 0.26, roll: fork_roll}}
+
+parts:
+  leg_L: {material: trousers}
+  arm_L:            # blue sleeve rolled up to the elbow: bare forearm
+    paint:
+      - material: skin
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.15}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
+  belt: {material: leather}
+  coat:             # a short tunic skirt to mid-thigh (the template's coat reaches the knee)
+    prims:
+      - cone: {a: [0, 0.05, -0.01], b: [0, -0.22, -0.03], r: [0.20, 0.235]}
+    cut:
+      - cone: {a: [0, -0.12, 0.20], b: [0, -0.35, 0.28], r: [0.04, 0.10]}
+  fork_head:        # the pitchfork's head instead of the spear's leaf: a curved bar and three iron tines
+    material: steel
+    space: fork_shaft
+    blend: 0.015
+    priority: 2
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0.73, 0], b: [0, 0.81, 0], r: 0.03}                     # socket on the haft
+      - tube: {pts: [[-0.11, 0.86, 0], [0, 0.76, 0], [0.11, 0.86, 0]], r: 0.022}  # the curved crossbar
+      - cone: {a: [0, 0.79, 0], b: [0, 1.05, 0], r: [0.022, 0.01]}
+      - cone: {a: [0.11, 0.85, 0], b: [0.12, 1.07, 0], r: [0.022, 0.01]}
+      - cone: {a: [-0.11, 0.85, 0], b: [-0.12, 1.07, 0], r: [0.022, 0.01]}
+
+animations:
+  idle:
+    channels:
+      fork_pitch: "-0.2 + 0.03*sin(p - 0.6)"
+      head_pitch: "-0.015*sin(p - 0.5)"   # the wide straw brim boils with the template's nod
+  attack:           # pitchfork thrust: draw back -> lunge forward -> recover; `hit` when the tines land
+    loop: false
+    keys:
+      - {ms: 80, set: {fork_pitch: 1.1, fork_yaw: 0.1, hand_R: [0.20, 0.16, 0.08], hand_L: [-0.04, 0.24, 0.30], twist: -0.1, head_yaw: 0.1}}
+      - {ms: 130, set: {fork_pitch: 1.5, fork_yaw: 0.2, hand_R: [0.18, 0.18, -0.08], hand_L: [-0.06, 0.22, 0.20], twist: -0.2, lean: -0.04,
+                        squash: 0.96, bob: -0.02, root: [0, 0, -0.03], head_yaw: 0.2, foot_L: [0.14, 0, 0.14], foot_R: [0.14, 0, -0.08], coat: -0.3}}
+      - {ms: 150, set: {fork_pitch: 1.6, fork_yaw: 0.24, hand_R: [0.18, 0.18, -0.14], hand_L: [-0.07, 0.20, 0.14], twist: -0.24, lean: -0.06,
+                                       squash: 0.94, bob: -0.04, root: [0, 0, -0.05], head_yaw: 0.24, foot_L: [0.14, 0, 0.16], foot_R: [0.14, 0, -0.10], coat: -0.4}}
+      - {ms: 50, set: {fork_pitch: 1.3, fork_yaw: 0.3, hand_R: [0.12, 0.26, 0.30], hand_L: [-0.08, 0.28, 0.52], twist: -0.3, lean: 0.22,
+                       squash: 1.04, root: [0, 0, 0.12], head_yaw: 0.3, foot_L: [0.14, 0, 0.26], foot_R: [0.14, 0, -0.14], coat: 0.5}}
+      - {ms: 90, event: hit, set: {fork_pitch: 1.22, fork_yaw: 0.32, hand_R: [0.10, 0.26, 0.38], hand_L: [-0.08, 0.28, 0.58], twist: -0.32, lean: 0.28,
+                                   squash: 1.02, root: [0, 0, 0.20], head_yaw: 0.32, foot_L: [0.14, 0, 0.28], foot_R: [0.14, 0, -0.14], coat: 0.7}}
+      - {ms: 120, set: {fork_pitch: 1.26, fork_yaw: 0.3, hand_R: [0.11, 0.25, 0.34], hand_L: [-0.08, 0.27, 0.54], twist: -0.3, lean: 0.24,
+                        root: [0, 0, 0.18], head_yaw: 0.28, foot_L: [0.14, 0, 0.26], foot_R: [0.14, 0, -0.12], coat: 0.4}}
+      - {ms: 130, set: {fork_pitch: 0.7, fork_yaw: 0.12, hand_R: [0.22, 0.14, 0.20], hand_L: [0.12, 0.16, 0.26], twist: -0.12, lean: 0.12,
+                        root: [0, 0, 0.06], head_yaw: 0.1, foot_L: [0.13, 0, 0.12], foot_R: [0.13, 0, -0.04], coat: 0.1}}
+      - {ms: 110, set: {fork_pitch: -0.15, hand_R: [0.30, 0.12, 0.17], hand_L: [0.32, 0.07, 0.08], root: [0, 0, 0.01], coat: -0.05}}
+
+timing: {attack: {hit: 410ms, total: 860ms}}
+
+review:
+  keep:
+    pitchfork: {parts: [fork_head, fork_shaft], min_px: 14}
+    straw_hat: {parts: [hat_crown, hat_brim], min_px: 30}
+    blue_tunic: {parts: [torso, coat], min_px: 40}

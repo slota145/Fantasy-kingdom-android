@@ -6,7 +6,6 @@ extends RefCounted
 const RESOURCES: PackedStringArray = ["gold", "wood", "stone", "food", "mana"]
 const MAX_LEVEL := 3
 const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
-const START_ARMY := {"knight": 20, "archer": 10}
 const RECRUIT_BATCH := 10
 const MOVE_POINTS := 3
 const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1}   # the court and its lands
@@ -48,7 +47,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	var capitals := c._pick_capitals(ai_count + 1)
 	var quick := c.has_modifier("quick_start")
 	for i in capitals.size():
-		var race: String = cfg.get("race", "light") if i == 0 else "light"
+		var race: String = cfg.get("race", "light") if i == 0 else c._ai_race(i)
 		var color: String = GameData.table("races").get(race, {}).get("color", "#3f6fe0") if i == 0 else AI_COLORS[i - 1]
 		var res := {"gold": 300, "wood": 120, "stone": 100, "food": 120, "mana": 20}
 		if quick:
@@ -61,12 +60,23 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		c.level[cap] = 2
 		c.buildings[cap] = ["barracks", "farm"]
 		c.garrison[cap] = 0
-		var army := START_ARMY.duplicate()
+		var army: Dictionary = (GameData.table("races")[race].get("start_army", {"knight": 20}) as Dictionary).duplicate()
 		if quick:
 			for k: String in army:
 				army[k] *= 2
 		c._add_army(i, cap, army)
 	return c
+
+
+## AI races: every playable race takes turns, starting with the one the player did not pick.
+func _ai_race(i: int) -> String:
+	var races: Array[String] = []
+	for k: String in GameData.table("races"):
+		if GameData.table("races")[k]["enabled"]:
+			races.append(k)
+	var player_race: String = config.get("race", "light")
+	races.sort_custom(func(a: String, b: String) -> bool: return a != player_race and b == player_race)
+	return races[(i - 1) % races.size()]
 
 
 ## Capitals far apart: the first on a big landmass, each next one the province farthest (in steps) from the others.
@@ -240,13 +250,37 @@ func recruit_cost(kind: String, count: int) -> Dictionary:
 	return out
 
 
-func can_recruit(p: int) -> bool:
-	return (buildings[p] as Array).has("barracks")
+## Unit types faction f can raise (its race's list, cheapest first).
+func roster(f: int) -> Array[String]:
+	var out: Array[String] = []
+	for k: String in GameData.table("races").get(factions[f]["race"], {}).get("units", []):
+		out.append(k)
+	return out
+
+
+## What province p still lacks to raise `kind`: [missing building keys..., "level:N"]; empty = can recruit.
+func recruit_missing(p: int, kind: String) -> Array[String]:
+	var out: Array[String] = []
+	var req: Dictionary = GameData.unit(kind).get("requires", {})
+	for b: String in req.get("buildings", []):
+		if not (buildings[p] as Array).has(b):
+			out.append(b)
+	if level[p] < int(req.get("level", 1)):
+		out.append("level:%d" % int(req.get("level", 1)))
+	return out
+
+
+func can_recruit(p: int, kind: String = "") -> bool:
+	if owner[p] < 0:
+		return false
+	if kind == "":
+		return roster(owner[p]).any(func(k: String) -> bool: return recruit_missing(p, k).is_empty())
+	return roster(owner[p]).has(kind) and recruit_missing(p, kind).is_empty()
 
 
 func recruit(f: int, p: int, kind: String, count: int = RECRUIT_BATCH) -> bool:
 	var cost := recruit_cost(kind, count)
-	if owner[p] != f or not can_recruit(p) or not can_afford(f, cost):
+	if owner[p] != f or not can_recruit(p, kind) or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
 	var a := army_of(f, p)
@@ -298,10 +332,17 @@ func defenders(p: int, f: int) -> Dictionary:
 				units[k] = int(units.get(k, 0)) + int(a["units"][k])
 	if units.is_empty():
 		if owner[p] == -1:
-			units = {"knight": garrison[p]} if garrison[p] > 0 else {}
+			units = garrison_units(garrison[p])
 		elif owner[p] != f:
 			units = {"knight": 4 * level[p]}   # militia
 	return units
+
+
+## Free lands are held by militia: peasants and archers worth `strength` knights.
+static func garrison_units(strength: int) -> Dictionary:
+	if strength <= 0:
+		return {}
+	return {"peasant": int(ceil(strength * 1.5)), "archer": int(ceil(strength * 0.5))}
 
 
 func defense_bonus(p: int) -> float:
@@ -473,7 +514,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 		var others := armies_in(target).filter(func(o: Dictionary) -> bool: return o["faction"] != f)
 		if others.is_empty():
 			if owner[target] == -1:
-				garrison[target] = int(r["defender_left"].get("knight", 0))
+				garrison[target] = int(round(AutoBattle.power(r["defender_left"]) / GameData.unit_power("knight")))
 		else:
 			(others[0] as Dictionary)["units"] = r["defender_left"]
 	_update_alive()

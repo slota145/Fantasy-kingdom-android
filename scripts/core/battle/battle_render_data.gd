@@ -6,7 +6,9 @@ extends RefCounted
 ## shaders, so the CPU touches the buffers only once per tick.
 ##
 ## Unit instance (16 floats): transform 2D (8) | color: team, hop phase, hit flash, alpha |
-## custom: prev_x - x, prev_y - y, atlas cell, flags (1 = flip, 2 = moving)
+## custom: prev_x - x, prev_y - y, atlas cell, flags (1 = flip, 2 = moving, 4 = flying)
+## All frames sit in equal atlas cells with every unit's ground point (pivot) at the same spot, so 64 px and
+## 96 px units share one quad; flyers are sorted after (above) ground units and loop their idle (wing flaps).
 
 const FLOATS := 16
 
@@ -16,6 +18,11 @@ var kind_attack: Array[PackedInt32Array] = [] # global atlas cells of each kind'
 var kind_attack_ends: Array[PackedFloat32Array] = []
 var kind_offset_x: PackedFloat32Array = []    # pivot correction relative to the shared quad
 var kind_offset_y: PackedFloat32Array = []
+var kind_fly: PackedByteArray = []
+var kind_axe: PackedByteArray = []   # spinning axe instead of an arrow
+var kind_idle_cells: Array[PackedInt32Array] = []
+var kind_idle_ends: Array[PackedFloat32Array] = []
+var kind_idle_len: PackedFloat32Array = []
 
 var unit_buffer: PackedFloat32Array = []
 var unit_visible: int = 0
@@ -37,8 +44,23 @@ func setup(sheets: Array[BattleSheet], row_offsets: PackedInt32Array, atlas_colu
 			cells.append(_global(s, c, row_offsets[k]))
 		kind_attack.append(cells)
 		kind_attack_ends.append(s.attack_ends)
-		kind_offset_x.append(ref_pivot.x - s.pivot.x)
-		kind_offset_y.append(ref_pivot.y - s.pivot.y)
+		kind_offset_x.append(0.0)   # the atlas already aligns every frame on the shared pivot
+		kind_offset_y.append(0.0)
+		var idle_cells: PackedInt32Array = []
+		for c in s.idle_frames:
+			idle_cells.append(_global(s, c, row_offsets[k]))
+		kind_idle_cells.append(idle_cells)
+		kind_idle_ends.append(s.idle_ends)
+		kind_idle_len.append(s.idle_length)
+	kind_fly.resize(sheets.size())
+
+
+func set_flyers(fly: PackedByteArray) -> void:
+	kind_fly = fly
+
+
+func set_axes(axe: PackedByteArray) -> void:
+	kind_axe = axe
 
 
 func _global(s: BattleSheet, cell: int, row_offset: int) -> int:
@@ -54,17 +76,18 @@ func _build_units(sim: BattleSim) -> void:
 	var n := sim.count
 	# counting sort by y (integer rows), dead and fading units included, fully faded ones skipped
 	var h := int(sim.height) + 2
-	if _bucket.size() != h + 1:
-		_bucket.resize(h + 1)
+	var span := h * 2   # flyers use keys h..2h-1: drawn after every ground unit
+	if _bucket.size() != span + 1:
+		_bucket.resize(span + 1)
 	_bucket.fill(0)
 	var bucket := _bucket
 	var visible := 0
 	for i in n:
 		if sim.alive[i] == 0 and sim.death_t[i] >= BattleSim.DEATH_FADE:
 			continue
-		bucket[clampi(int(sim.py[i]), 0, h - 1) + 1] += 1
+		bucket[_key(sim, i, h) + 1] += 1
 		visible += 1
-	for y in h:
+	for y in span:
 		bucket[y + 1] += bucket[y]
 	if _order.size() < visible:
 		_order.resize(visible)
@@ -72,7 +95,7 @@ func _build_units(sim: BattleSim) -> void:
 	for i in n:
 		if sim.alive[i] == 0 and sim.death_t[i] >= BattleSim.DEATH_FADE:
 			continue
-		var y := clampi(int(sim.py[i]), 0, h - 1)
+		var y := _key(sim, i, h)
 		order[bucket[y]] = i
 		bucket[y] += 1
 	_order = order
@@ -90,6 +113,14 @@ func _build_units(sim: BattleSim) -> void:
 		var k := sim.kind[i]
 		var p := o * FLOATS
 		var cell := kind_idle[k]
+		var fly := kind_fly[k] == 1
+		if fly and not kind_idle_cells[k].is_empty():
+			var ends := kind_idle_ends[k]
+			var t := fmod(sim.time + float((i * 37) % 100) / 100.0 * kind_idle_len[k], kind_idle_len[k])
+			var f := 0
+			while f < ends.size() - 1 and t >= ends[f]:
+				f += 1
+			cell = kind_idle_cells[k][f]
 		if sim.state[i] == BattleSim.STATE_ATTACK and sim.alive[i] == 1:
 			var ends := kind_attack_ends[k]
 			var t := sim.anim_t[i]
@@ -115,9 +146,13 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 12] = ox[i] - px[i]
 		b[p + 13] = oy[i] - py[i]
 		b[p + 14] = float(cell)
-		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i])
+		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i] + (4 if fly else 0))
 	unit_buffer = b
 	unit_visible = visible
+
+
+func _key(sim: BattleSim, i: int, h: int) -> int:
+	return clampi(int(sim.py[i]), 0, h - 1) + (h if kind_fly[sim.kind[i]] == 1 else 0)
 
 
 ## Arrow instance: rotated transform at the current point of its arc, custom = offset to the previous point.
@@ -133,6 +168,9 @@ func _build_arrows(sim: BattleSim) -> void:
 		var dir := (ahead - cur).normalized()
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
+		var axe := kind_axe.size() > sim.pr_kind[i] and kind_axe[sim.pr_kind[i]] == 1
+		if axe:
+			dir = dir.rotated(sim.pr_t[i] * 18.0)   # it spins
 		var p := i * FLOATS
 		b[p] = dir.x
 		b[p + 1] = -dir.y
@@ -148,7 +186,7 @@ func _build_arrows(sim: BattleSim) -> void:
 		b[p + 11] = 1.0
 		b[p + 12] = prv.x - cur.x
 		b[p + 13] = prv.y - cur.y
-		b[p + 14] = 0.0
+		b[p + 14] = 1.0 if axe else 0.0
 		b[p + 15] = 0.0
 	arrow_buffer = b
 	arrow_visible = n

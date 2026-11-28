@@ -114,3 +114,22 @@ func test_path_turns_split_long_marches() -> String:
 	army["mp"] = 3
 	var turns := c.path_turns(army, PackedInt32Array([army["province"], army["province"], army["province"], army["province"]]))
 	return "" if turns[0] == 0 and turns[turns.size() - 1] >= 1 else "4+ steps cannot all fit in one turn: %s" % turns
+
+
+func test_races_and_recruit_requirements() -> String:
+	var c := _game(31)
+	if c.factions[0]["race"] != "light" or not c.factions.any(func(f: Dictionary) -> bool: return f["race"] == "orcs"):
+		return "player should be Light and at least one AI should be orcs"
+	var cap: int = c.player()["capital"]
+	c.player()["res"]["gold"] = 9999.0
+	c.player()["res"]["food"] = 9999.0
+	c.player()["res"]["wood"] = 9999.0
+	c.player()["res"]["mana"] = 9999.0
+	if c.recruit(0, cap, "cavalry"):
+		return "cavalry needs stables"
+	if c.recruit(0, cap, "goblin"):
+		return "the Light cannot recruit goblins"
+	if not c.recruit(0, cap, "peasant"):
+		return "peasants need nothing"
+	c.buildings[cap].append("stables")
+	return "" if c.recruit(0, cap, "cavalry") else "with stables cavalry should be recruitable"

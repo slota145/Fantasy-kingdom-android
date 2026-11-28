@@ -1,0 +1,227 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant cavalry (mass real-time battle prototype): the fairytale knight seated on a white horse.
+# Only `se` is rendered (the game flips it for left/right) and there is no walk: the game hops the sprite.
+# BIG unit: frame 96 with the project's camera.scale (physically bigger, not zoomed).
+name: cavalry_battle
+extends: ../knight/knight.yaml
+size: 96
+directions: [se]
+camera: {center: [0.3, 1.63, 0]}
+shadow: {rx: 24, ry: 9, alpha: 120}
+
+brief:
+  summary: a mounted knight of the Kingdom of Light - a white horse under a royal-blue caparison with a gold hem, the rider in the knight's blue-silver armour with the purple-plumed helm, a heater shield on the rein arm and a long lance
+  head: the knight's open-face round helm with a gold trim and a purple plume crest, blond fringe under the brow; eyes only (minimal face), no nose. The horse's head is a tapered muzzle with two pointed ears, a pale gold forelock and mane, a 1 px dark eye
+  must_keep: [white horse, blue caparison, rider with purple plume, lance]
+  simplify: [no reins, bridle or stirrups, no saddle beyond a leather cantle, hooves as plain dark caps, mane and tail as single tubes, no red cape (it would hide the horse's rump)]
+  decisions: the rider is the knight's model re-parented to a `saddle` frame on the horse; the knight's red cape is dropped so the blue caparison and white rump read; the lance replaces the sword (cavalry reads by its lance); the caparison uses the knight's royal-blue `cloth` ramp so the enemy team recolours it; horse coat and mane are spec ramps (white with violet shadows, pale gold); rearing pivots on the hind hooves (`rear`)
+
+remove: [animations.walk, use.sword, use.cape]
+
+ramps:   # this asset only: bright, violet shadows, never black
+  horse: ["#2c2650", "#5c5888", "#9896c2", "#c8cae6", "#eceef8", "#ffffff"]
+  mane:  ["#3a2030", "#7a5434", "#b8904a", "#e4c47a", "#f8e8b4", "#fffbe6"]
+  hoof:  ["#1e1a3a", "#3a3460", "#5e5888", "#8884aa"]
+
+materials:
+  horse: {ramp: horse, finish: soft}
+  mane: {ramp: mane, finish: matte}
+  hoof: {ramp: hoof, finish: matte}
+  caparison: {ramp: cloth, finish: matte}
+
+channels:
+  rear: 0                  # horse rearing (radians, the front rises about the hind hooves)
+  hbob: 0                  # horse body bob (world units)
+  hnod: 0                  # neck pitch (+ lowers the head)
+  hhead: 0                 # head pitch at the poll
+  tail: 0                  # tail swish (radians about the vertical)
+  fhoof_L: [0.2, 0.1, 0.6]     # front hoof target, in the horse frame
+  hhoof_L: [0.24, 0.12, -0.7]    # hind hoof target, on the ground (root frame)
+  foot_L: [0.54, 1.12, 0.22]   # rider's foot, in the horse frame (hanging at the flank)
+  hand_L: [0.16, 0.22, 0.34]   # rein hand
+  hand_R: [0.30, 0.20, 0.18]   # lance hand
+  lance_pitch: -0.75           # lance elevation about the grip (negative: the point rises)
+  lance_yaw: -0.45            # lance turned out from the horse's neck
+
+bones:
+  horse_pivot: {parent: root, pos: [0, 0, -0.7], rot: "[-rear, 0, 0]"}
+  horse:       {parent: horse_pivot, pos: "[0, hbob, 0.7]"}   # unscaled: the rider hangs from it
+  hb:          {parent: horse, scale: 1.2}                     # the horse's own frame: a big fairytale charger
+  hneck:       {parent: hb, pos: [0, 1.18, 0.62], rot: "[hnod, 0, 0]"}
+  hhead:       {parent: hneck, pos: [0, 0.48, 0.26], rot: "[hhead, 0, 0]"}
+  htail:       {parent: hb, pos: [0, 1.22, -0.78], rot: "[0, tail, 0]"}
+  fshoulder_L: {parent: hb, pos: [0.17, 1.0, 0.56]}
+  hhip_L:      {parent: hb, pos: [0.17, 1.02, -0.56]}
+  saddle:      {parent: horse, pos: [0, 1.82, -0.07]}
+  # the knight rides: its pelvis on the saddle, its legs in the horse's frame
+  torso_rot:   {parent: saddle, pos: "[0, bob, 0]"}
+  hip_L:       {parent: pelvis, pos: [0.2, -0.02, 0.0]}
+  legyaw:      {parent: horse}
+  footyaw:     {parent: horse}
+  lance:       {parent: torso_rot, pos: "hand_R*[-1, 1, 1]", rot: "[lance_pitch, -lance_yaw, 0]"}   # the grip in the right fist, the shaft along +z
+
+ik:
+  leg_L: {space: horse, target: "foot_L", pole: [1.0, 0, 0.7]}
+  fleg_L: {start: fshoulder_L, space: hb, target: fhoof_L, lengths: [0.6, 0.55],
+           pole: [0, 0, 1], pole_space: hb, joint: fknee_L, end: fankle_L}
+  hleg_L: {start: hhip_L, space: root, target: hhoof_L, lengths: [0.62, 0.55],
+           pole: [0, 0, -1], pole_space: hb, joint: hknee_L, end: hankle_L}
+
+parts:
+  leg_L: {material: steel}     # armoured legs: they part from the blue caparison
+  horse_body:
+    material: horse
+    space: hb
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 1.02, 0], r: [0.29, 0.29, 0.6]}
+      - ellipsoid: {c: [0, 1.06, 0.46], r: [0.26, 0.3, 0.27]}    # chest
+      - ellipsoid: {c: [0, 1.08, -0.46], r: [0.29, 0.29, 0.3]}   # rump
+  horse_neck:
+    material: horse
+    space: hneck
+    blend: 0.08
+    prims:
+      - cone: {a: [0, -0.02, -0.04], b: [0, 0.46, 0.24], r: [0.2, 0.12]}
+  horse_head:
+    material: horse
+    space: hhead
+    blend: 0.05
+    prims:
+      - cone: {a: [0, 0.04, -0.02], b: [0, -0.18, 0.3], r: [0.12, 0.08]}
+  horse_ear_L:
+    material: horse
+    space: hhead
+    prims:
+      - cone: {a: [0.06, 0.1, -0.04], b: [0.08, 0.23, -0.07], r: [0.035, 0.01]}
+  horse_eye_L:
+    material: ink
+    space: hhead
+    prims:
+      - sphere: {c: [0.1, 0.03, 0.06], r: 0.025}
+  horse_mane:
+    material: mane
+    space: hneck
+    prims:
+      - tube: {pts: [[0, 0.56, 0.18], [0, 0.42, 0.06], [0, 0.18, -0.12], [0, 0.0, -0.2]], r: [0.06, 0.08]}
+  horse_forelock:
+    material: mane
+    space: hhead
+    prims:
+      - tube: {pts: [[0, 0.12, -0.02], [0, 0.1, 0.08], [0, 0.03, 0.13]], r: [0.05, 0.025]}
+  horse_tail:
+    material: mane
+    space: htail
+    prims:
+      - tube: {pts: [[0, 0, 0.05], [0, 0.04, -0.2], [0, -0.3, -0.3], [0, -0.62, -0.22]], r: [0.08, 0.05]}
+  fleg_L:
+    material: horse
+    blend: 0.05
+    prims:
+      - cone: {a: "@fshoulder_L", b: "@fknee_L", r: [0.13, 0.08]}
+      - cone: {a: "@fknee_L", b: "@fankle_L", r: [0.075, 0.06]}
+  hleg_L:
+    material: horse
+    blend: 0.05
+    prims:
+      - cone: {a: "@hhip_L", b: "@hknee_L", r: [0.17, 0.085]}
+      - cone: {a: "@hknee_L", b: "@hankle_L", r: [0.075, 0.06]}
+  fhoof_L:
+    material: hoof
+    space: fankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.12], r: 0.078, round: 0.02}
+  hhoof_L:
+    material: hoof
+    space: hankle_L
+    prims:
+      - cylinder: {a: [0, 0, -0.01], b: [0, 0, 0.12], r: 0.078, round: 0.02}
+  caparison:        # a blue cloth draped over the barrel and rump, hanging to the knees, a gold hem
+    material: caparison
+    space: hb
+    prims:
+      - ellipsoid: {c: [0, 1.02, -0.08], r: [0.34, 0.34, 0.74], elongate: [0, 0.1, 0], shell: 0.04}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.72}
+      - plane: {n: [0, 0, 1], at: 0.6}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.77], width: 0.05}
+  lance_shaft:
+    material: wood
+    space: lance
+    priority: 2
+    prims:
+      - cylinder: {a: [0, 0, -0.55], b: [0, 0, 1.55], r: 0.03}
+  lance_head:
+    material: steel
+    space: lance
+    priority: 2
+    prims:
+      - cone: {a: [0, 0, 1.5], b: [0, 0, 1.88], r: [0.07, 0.008]}
+  lance_vamplate:   # the cone guard in front of the fist
+    material: steel
+    space: lance
+    prims:
+      - cone: {a: [0, 0, 0.07], b: [0, 0, 0.3], r: [0.095, 0.035]}
+  lance_pennon:     # a royal-blue pennon under the point (recoloured for the enemy team)
+    material: caparison
+    space: lance
+    priority: 2
+    min_cover: 1
+    prims:
+      - tri: {a: [0, 0.0, 1.48], b: [0, 0.0, 1.16], c: [0, -0.22, 1.12], th: 0.02}
+  cantle:           # the back of the saddle behind the rider
+    material: leather
+    space: saddle
+    prims:
+      - extrude: {c: [0, -0.04, -0.2], rot: [-0.3, 0, 0], depth: 0.06, round: 0.02, profile: {rect: [0.17, 0.07], round: 0.04}}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.02*sin(p)"
+      hbob: "0.02*sin(p - 0.4)"
+      squash: "1 + 0.012*sin(p)"
+      hnod: "0.06*sin(p - 1.0)"
+      tail: "0.25*sin(p - 1.6)"
+      head_pitch: "-0.03*sin(p - 0.5)"
+      hand_L: "[0.16, 0.22 + 0.015*sin(p - 0.6), 0.34]"
+      hand_R: "[0.30, 0.20 + 0.015*sin(p - 0.6), 0.18]"
+      coat: 0
+  attack:           # the horse half-rears while the rider draws the lance back, then lands and drives the couched lance home
+    loop: false
+    keys:
+      - {ms: 80, set: {rear: 0.06, hnod: -0.1, lance_pitch: -0.85, hand_R: [0.30, 0.24, 0.12], tail: 0.1}}
+      - {ms: 150, set: {rear: 0.17, hnod: -0.28, hhead: 0.1, tail: 0.35, lean: -0.08, twist: -0.1, head_pitch: -0.05,
+                        hand_R: [0.34, 0.30, -0.10], lance_pitch: -0.7, lance_yaw: -0.6,
+                        fhoof_L: [0.2, 0.45, 0.78], hhoof_L: [0.24, 0.12, -0.62]}}
+      - {ms: 130, set: {rear: 0.24, hnod: -0.34, hhead: 0.14, tail: 0.5, lean: -0.1, twist: -0.14, head_pitch: -0.06, squash: 0.97,
+                                       hand_R: [0.36, 0.32, -0.18], lance_pitch: -0.62, lance_yaw: -0.62,
+                                       fhoof_L: [0.2, 0.6, 0.76], hhoof_L: [0.24, 0.12, -0.6]}}
+      - {ms: 60, set: {root: [0, 0, 0.1], rear: 0.08, hnod: 0.05, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03,
+                       hand_R: [0.22, 0.30, 0.34], lance_pitch: -0.15, lance_yaw: -0.25,
+                       fhoof_L: [0.2, 0.3, 0.9]}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.12], rear: 0, hnod: 0.12, hhead: -0.05, tail: 0.1, lean: 0.26, twist: 0.25, squash: 1.02,
+                                   hand_R: [0.16, 0.30, 0.52], lance_pitch: 0.14, lance_yaw: -0.1,
+                                   fhoof_L: [0.2, 0.1, 0.72]}}
+      - {ms: 110, set: {root: [0, 0, 0.11], hnod: 0.08, tail: -0.15, lean: 0.2, twist: 0.2,
+                        hand_R: [0.18, 0.28, 0.46], lance_pitch: 0.06, lance_yaw: -0.14}}
+      - {ms: 120, set: {root: [0, 0, 0.08], hnod: 0.02, tail: -0.2, lean: 0.08, twist: 0.08,
+                        hand_R: [0.26, 0.22, 0.28], lance_pitch: -0.45, lance_yaw: -0.38}}
+      - {ms: 100, set: {root: [0, 0, 0.02], tail: -0.05, hand_R: [0.29, 0.21, 0.2], lance_pitch: -0.68, lance_yaw: -0.43}}
+
+sockets:
+  lance_tip: {bone: lance, offset: [0, 0, 1.8]}   # where the thrust lands
+
+timing: {attack: {hit: 420ms, total: 840ms}}
+
+review:
+  keep:
+    white_horse: {materials: [horse], min_px: 200, dirs: [s, se, e, w, sw]}
+    blue_caparison: {parts: [caparison], min_px: 150}
+    purple_plume: {parts: [helmet_crest], min_px: 6}
+    lance: {parts: [lance_shaft, lance_head], min_px: 12}

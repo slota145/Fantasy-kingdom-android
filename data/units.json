@@ -1,48 +1,380 @@
 {
-  "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed in px/s, cooldown in s. sheet = SpriteKiln export (png + json) without extension; hit_event = the clip event when damage lands / the arrow leaves. cost = per soldier, upkeep = per soldier per turn.",
-  "knight": {
-    "name_key": "UNIT_KNIGHT",
-    "sheet": "res://assets/spritekiln/knight_battle/knight_battle",
-    "hp": 100,
-    "damage": 14,
-    "armor": 4,
-    "range": 6,
-    "radius": 11,
-    "speed": 42,
-    "cooldown": 1.1,
-    "hit_event": "hit",
-    "projectile": false,
-    "cost": {
-      "gold": 8,
-      "food": 2
-    },
-    "upkeep": {
-      "gold": 0.2,
-      "food": 0.2
-    },
-    "plural_key": "UNIT_KNIGHT_PLURAL"
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight.",
+ "peasant": {
+  "name_key": "UNIT_PEASANT",
+  "plural_key": "UNIT_PEASANT_PLURAL",
+  "sheet": "res://assets/spritekiln/peasant_battle/peasant_battle",
+  "race": "light",
+  "hp": 45,
+  "damage": 6,
+  "armor": 0,
+  "range": 6,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 3,
+   "food": 1
   },
-  "archer": {
-    "name_key": "UNIT_ARCHER",
-    "sheet": "res://assets/spritekiln/archer_battle/archer_battle",
-    "hp": 60,
-    "damage": 9,
-    "armor": 0,
-    "range": 260,
-    "radius": 10,
-    "speed": 40,
-    "cooldown": 1.6,
-    "hit_event": "release",
-    "projectile": true,
-    "projectile_speed": 340,
-    "cost": {
-      "gold": 7,
-      "wood": 2
-    },
-    "upkeep": {
-      "gold": 0.2,
-      "food": 0.15
-    },
-    "plural_key": "UNIT_ARCHER_PLURAL"
+  "upkeep": {
+   "gold": 0.05,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
   }
+ },
+ "archer": {
+  "name_key": "UNIT_ARCHER",
+  "plural_key": "UNIT_ARCHER_PLURAL",
+  "sheet": "res://assets/spritekiln/archer_battle/archer_battle",
+  "race": "light",
+  "hp": 60,
+  "damage": 9,
+  "armor": 0,
+  "range": 260,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "cost": {
+   "gold": 7,
+   "wood": 2
+  },
+  "upkeep": {
+   "gold": 0.2,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "missile": "arrow"
+ },
+ "knight": {
+  "name_key": "UNIT_KNIGHT",
+  "plural_key": "UNIT_KNIGHT_PLURAL",
+  "sheet": "res://assets/spritekiln/knight_battle/knight_battle",
+  "race": "light",
+  "hp": 100,
+  "damage": 14,
+  "armor": 4,
+  "range": 6,
+  "radius": 11,
+  "speed": 42,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 8,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.2,
+   "food": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "cavalry": {
+  "name_key": "UNIT_CAVALRY",
+  "plural_key": "UNIT_CAVALRY_PLURAL",
+  "sheet": "res://assets/spritekiln/cavalry_battle/cavalry_battle",
+  "race": "light",
+  "hp": 170,
+  "damage": 18,
+  "armor": 5,
+  "range": 10,
+  "radius": 17,
+  "speed": 78,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "charge": 2.5,
+  "cost": {
+   "gold": 22,
+   "food": 4
+  },
+  "upkeep": {
+   "gold": 0.5,
+   "food": 0.4
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  }
+ },
+ "priest": {
+  "name_key": "UNIT_PRIEST",
+  "plural_key": "UNIT_PRIEST_PLURAL",
+  "sheet": "res://assets/spritekiln/priest_battle/priest_battle",
+  "race": "light",
+  "hp": 55,
+  "damage": 0,
+  "heal": 14,
+  "armor": 0,
+  "range": 170,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "cost": {
+   "gold": 15,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.4,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "power": 1.4
+ },
+ "griffin_rider": {
+  "name_key": "UNIT_GRIFFIN_RIDER",
+  "plural_key": "UNIT_GRIFFIN_RIDER_PLURAL",
+  "sheet": "res://assets/spritekiln/griffin_rider_battle/griffin_rider_battle",
+  "race": "light",
+  "hp": 210,
+  "damage": 22,
+  "armor": 3,
+  "range": 10,
+  "radius": 18,
+  "speed": 86,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 1.8,
+  "cost": {
+   "gold": 35,
+   "food": 4,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "food": 0.4
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 2
+  }
+ },
+ "angel": {
+  "name_key": "UNIT_ANGEL",
+  "plural_key": "UNIT_ANGEL_PLURAL",
+  "sheet": "res://assets/spritekiln/angel_battle/angel_battle",
+  "race": "light",
+  "hp": 300,
+  "damage": 32,
+  "armor": 6,
+  "range": 10,
+  "radius": 18,
+  "speed": 70,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "fly": true,
+  "cost": {
+   "gold": 60,
+   "mana": 10
+  },
+  "upkeep": {
+   "gold": 1.0,
+   "mana": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3
+  }
+ },
+ "goblin": {
+  "name_key": "UNIT_GOBLIN",
+  "plural_key": "UNIT_GOBLIN_PLURAL",
+  "sheet": "res://assets/spritekiln/goblin_battle/goblin_battle",
+  "race": "orcs",
+  "hp": 35,
+  "damage": 5,
+  "armor": 0,
+  "range": 6,
+  "radius": 9,
+  "speed": 50,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 2,
+   "food": 1
+  },
+  "upkeep": {
+   "gold": 0.05,
+   "food": 0.1
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
+  }
+ },
+ "orc_warrior": {
+  "name_key": "UNIT_ORC_WARRIOR",
+  "plural_key": "UNIT_ORC_WARRIOR_PLURAL",
+  "sheet": "res://assets/spritekiln/orc_warrior_battle/orc_warrior_battle",
+  "race": "orcs",
+  "hp": 125,
+  "damage": 15,
+  "armor": 3,
+  "range": 6,
+  "radius": 12,
+  "speed": 40,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 9,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.2,
+   "food": 0.25
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "axe_thrower": {
+  "name_key": "UNIT_AXE_THROWER",
+  "plural_key": "UNIT_AXE_THROWER_PLURAL",
+  "sheet": "res://assets/spritekiln/axe_thrower_battle/axe_thrower_battle",
+  "race": "orcs",
+  "hp": 70,
+  "damage": 11,
+  "armor": 1,
+  "range": 190,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 300,
+  "cost": {
+   "gold": 8,
+   "wood": 2
+  },
+  "upkeep": {
+   "gold": 0.2,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "missile": "axe"
+ },
+ "shaman": {
+  "name_key": "UNIT_SHAMAN",
+  "plural_key": "UNIT_SHAMAN_PLURAL",
+  "sheet": "res://assets/spritekiln/shaman_battle/shaman_battle",
+  "race": "orcs",
+  "hp": 60,
+  "damage": 0,
+  "heal": 12,
+  "armor": 0,
+  "range": 160,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "cost": {
+   "gold": 14,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.4,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "power": 1.4
+ },
+ "wolf_rider": {
+  "name_key": "UNIT_WOLF_RIDER",
+  "plural_key": "UNIT_WOLF_RIDER_PLURAL",
+  "sheet": "res://assets/spritekiln/wolf_rider_battle/wolf_rider_battle",
+  "race": "orcs",
+  "hp": 160,
+  "damage": 17,
+  "armor": 2,
+  "range": 10,
+  "radius": 17,
+  "speed": 85,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "charge": 2.2,
+  "cost": {
+   "gold": 20,
+   "food": 5
+  },
+  "upkeep": {
+   "gold": 0.5,
+   "food": 0.5
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  }
+ },
+ "troll": {
+  "name_key": "UNIT_TROLL",
+  "plural_key": "UNIT_TROLL_PLURAL",
+  "sheet": "res://assets/spritekiln/troll_battle/troll_battle",
+  "race": "orcs",
+  "hp": 420,
+  "damage": 38,
+  "armor": 6,
+  "range": 10,
+  "radius": 20,
+  "speed": 32,
+  "cooldown": 1.6,
+  "hit_event": "hit",
+  "regen": 3,
+  "cost": {
+   "gold": 55,
+   "food": 8
+  },
+  "upkeep": {
+   "gold": 1.0,
+   "food": 0.8
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 3
+  }
+ }
 }

@@ -128,7 +128,6 @@ PROV_BUILDINGS,"Buildings (%d/%d): %s","Budynki (%d/%d): %s"
 PROV_BUILD,Build %s (%s),Zbuduj: %s (%s)
 PROV_UPGRADE,Upgrade to level %d (%s),Ulepsz do poziomu %d (%s)
 PROV_RECRUIT,Recruit %d × %s (%s),Rekrutuj %d × %s (%s)
-PROV_NEED_BARRACKS,Build barracks here to recruit.,"Zbuduj tu koszary, żeby rekrutować."
 PROV_NOBODY,nobody,nikt
 TURN_BEGINS,Turn %d begins.,Zaczyna się tura %d.
 EVENT_LOST_PROVINCE,%s took %s from you!,%s zdobyło %s!
@@ -168,3 +167,31 @@ EVENT_ARMY_WAITING,Your army reached the border of %s and awaits orders.,Twoja a
 EVENT_DECIDE,Decide,Zdecyduj
 UNIT_KNIGHT_PLURAL,Knights,Rycerze
 UNIT_ARCHER_PLURAL,Archers,Łucznicy
+UNIT_PEASANT,Peasant,Chłop
+UNIT_PEASANT_PLURAL,Peasants,Chłopi
+UNIT_CAVALRY,Cavalry,Kawalerzysta
+UNIT_CAVALRY_PLURAL,Cavalry,Kawaleria
+UNIT_PRIEST,Priest,Kapłan
+UNIT_PRIEST_PLURAL,Priests,Kapłani
+UNIT_GRIFFIN_RIDER,Griffin rider,Jeździec gryfa
+UNIT_GRIFFIN_RIDER_PLURAL,Griffin riders,Jeźdźcy gryfów
+UNIT_ANGEL,Angel,Anioł
+UNIT_ANGEL_PLURAL,Angels,Anioły
+UNIT_GOBLIN,Goblin,Goblin
+UNIT_GOBLIN_PLURAL,Goblins,Gobliny
+UNIT_ORC_WARRIOR,Orc warrior,Ork wojownik
+UNIT_ORC_WARRIOR_PLURAL,Orc warriors,Orkowie wojownicy
+UNIT_AXE_THROWER,Axe thrower,Miotacz toporów
+UNIT_AXE_THROWER_PLURAL,Axe throwers,Miotacze toporów
+UNIT_SHAMAN,Shaman,Szaman
+UNIT_SHAMAN_PLURAL,Shamans,Szamani
+UNIT_WOLF_RIDER,Wolf rider,Wilczy jeździec
+UNIT_WOLF_RIDER_PLURAL,Wolf riders,Wilczy jeźdźcy
+UNIT_TROLL,Troll,Troll
+UNIT_TROLL_PLURAL,Trolls,Trolle
+BUILD_STABLES,Stables,Stajnie
+BUILD_TEMPLE,Temple,Świątynia
+PROV_RECRUIT_TITLE,Recruit:,Rekrutacja:
+PROV_RECRUIT_LOCKED,"%s — needs: %s","%s — wymaga: %s"
+REQ_LEVEL,province level %d,poziom prowincji %d
+FACTION_HORDE,Horde of %s,Horda %s

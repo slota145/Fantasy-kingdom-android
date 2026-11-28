@@ -1,10 +1,108 @@
 {
-  "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains.",
-  "farm":        {"name_key": "BUILD_FARM",        "cost": {"gold": 60, "wood": 30},               "yield": {"food": 6},  "terrain_bonus": ["plains", "swamp"]},
-  "sawmill":     {"name_key": "BUILD_SAWMILL",     "cost": {"gold": 50},                            "yield": {"wood": 6},  "terrain_bonus": ["forest"]},
-  "quarry":      {"name_key": "BUILD_QUARRY",      "cost": {"gold": 60, "wood": 20},               "yield": {"stone": 5}, "terrain_bonus": ["hills", "mountains"]},
-  "market":      {"name_key": "BUILD_MARKET",      "cost": {"gold": 80, "wood": 30, "stone": 20},  "yield": {"gold": 10}, "terrain_bonus": ["desert"]},
-  "mage_tower":  {"name_key": "BUILD_MAGE_TOWER",  "cost": {"gold": 120, "stone": 40},              "yield": {"mana": 4},  "terrain_bonus": ["swamp", "snow"]},
-  "barracks":    {"name_key": "BUILD_BARRACKS",    "cost": {"gold": 100, "wood": 40, "stone": 20}, "yield": {},           "recruit": true},
-  "walls":       {"name_key": "BUILD_WALLS",       "cost": {"gold": 120, "stone": 60},              "yield": {},           "defense": 0.3}
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains.",
+ "farm": {
+  "name_key": "BUILD_FARM",
+  "cost": {
+   "gold": 60,
+   "wood": 30
+  },
+  "yield": {
+   "food": 6
+  },
+  "terrain_bonus": [
+   "plains",
+   "swamp"
+  ]
+ },
+ "sawmill": {
+  "name_key": "BUILD_SAWMILL",
+  "cost": {
+   "gold": 50
+  },
+  "yield": {
+   "wood": 6
+  },
+  "terrain_bonus": [
+   "forest"
+  ]
+ },
+ "quarry": {
+  "name_key": "BUILD_QUARRY",
+  "cost": {
+   "gold": 60,
+   "wood": 20
+  },
+  "yield": {
+   "stone": 5
+  },
+  "terrain_bonus": [
+   "hills",
+   "mountains"
+  ]
+ },
+ "market": {
+  "name_key": "BUILD_MARKET",
+  "cost": {
+   "gold": 80,
+   "wood": 30,
+   "stone": 20
+  },
+  "yield": {
+   "gold": 10
+  },
+  "terrain_bonus": [
+   "desert"
+  ]
+ },
+ "mage_tower": {
+  "name_key": "BUILD_MAGE_TOWER",
+  "cost": {
+   "gold": 120,
+   "stone": 40
+  },
+  "yield": {
+   "mana": 4
+  },
+  "terrain_bonus": [
+   "swamp",
+   "snow"
+  ]
+ },
+ "barracks": {
+  "name_key": "BUILD_BARRACKS",
+  "cost": {
+   "gold": 100,
+   "wood": 40,
+   "stone": 20
+  },
+  "yield": {},
+  "recruit": true
+ },
+ "walls": {
+  "name_key": "BUILD_WALLS",
+  "cost": {
+   "gold": 120,
+   "stone": 60
+  },
+  "yield": {},
+  "defense": 0.3
+ },
+ "stables": {
+  "name_key": "BUILD_STABLES",
+  "cost": {
+   "gold": 120,
+   "wood": 60
+  },
+  "yield": {}
+ },
+ "temple": {
+  "name_key": "BUILD_TEMPLE",
+  "cost": {
+   "gold": 140,
+   "stone": 60
+  },
+  "yield": {
+   "mana": 2
+  }
+ }
 }

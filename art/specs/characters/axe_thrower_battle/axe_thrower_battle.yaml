@@ -1,0 +1,167 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant orc axe thrower (mass real-time battle). In battle units do not walk: the game hops the
+# sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+name: axe_thrower_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.0, 0]}
+
+brief:
+  summary: a lean orc axe thrower - green skin with red war paint stripes on the arms, tusks, black mohawk, open rust-leather vest, a leather bandolier across the chest carrying small iron throwing axes, a throwing axe in the right hand
+  head: a broad square orc jaw with two bone tusks jutting up from the lower jaw, pointed ears, a black-violet mohawk crest running front to back with a short tail at the nape; eyes only (minimal face), no nose
+  must_keep: [green skin, tusks, bandolier with throwing axes, throwing axe in the hand]
+  simplify: [no stitching or buckles, axes on the bandolier as small iron heads with stub hafts, war paint as stripes on the arms only]
+  decisions: battle variant renders only `se` (the game flips it); orcs carry NO royal blue (the game recolours saturated blue to crimson for the enemy team), so every ramp here keeps its dark tones violet-purple (hue past the blue band) or low in saturation; the axe leaves the hand on `release` and the game draws the flying axe
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only; dark tones lean purple (hue > 0.72) so the battle shader never takes them for team blue
+  orc_skin: ["#2a1838", "#2c4a3c", "#3f7a3a", "#64a63e", "#96cc58", "#d0ec90"]
+  iron:     ["#231a30", "#3c3450", "#5c5670", "#837e96", "#b0acc0", "#e4e2ee"]
+  bone:     ["#3a2030", "#6e4a4a", "#a8866e", "#d6bf98", "#f2e6c4", "#fffaea"]
+  mohawk:   ["#1e1226", "#33203a", "#4c3050", "#6a4868", "#8e6a88"]
+  rust:     ["#2e1426", "#64242a", "#9a3e2c", "#c8683a", "#e89a5a", "#f8c88a"]
+  orc_ink:  ["#26102a", "#3a1838"]
+
+materials:
+  skin: {ramp: orc_skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: rust, finish: soft}           # anything the template still calls cloth: rust leather, never blue
+  vest: {ramp: leather, finish: soft}
+  leather: {ramp: leather, finish: soft}
+  kilt: {ramp: rust, bands: [1, 3], finish: soft}
+  trousers: {ramp: mohawk, bands: [1, 4], finish: matte}   # dark violet-grey breeches: the legs part from the kilt
+  steel: {ramp: iron, finish: metal}
+  iron: {ramp: iron, finish: metal}
+  bone: {ramp: bone, finish: soft}
+  hair: {ramp: mohawk, finish: matte}
+  paint: {ramp: cape, finish: matte}          # the knight's red as war paint
+  ink: {ramp: orc_ink, emissive: true, band: 0, outline: false}
+
+channels:
+  held: 1           # > 0.5: the throwing axe is in the right hand (0 from the release on)
+  axe_pitch: 0      # extra lean of the axe at the wrist
+
+bones:
+  torso_rot: {pos: "[0, 0.82 + bob, 0]"}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.12, jaw: 0.9, chin: 0.25, nose: 0, ears: 2}}
+  - {kit: axe, as: axe, at: wrist_R, with: {length: 0.36, reach: 0.15, head: 0.22, pitch: axe_pitch}, materials: {steel: iron}}
+
+parts:
+  torso:            # lean: narrower chest than the knight; bare green under an open vest
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.17, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.16, 0.16, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.24, 0.15, 0.14]}
+    paint:
+      - material: vest        # the vest everywhere but a V open down the chest
+        prims:
+          - box: {c: [0, 0.3, 0], half: [0.4, 0.4, 0.4]}
+      - material: skin
+        prims:
+          - extrude: {c: [0, 0.35, 0.2], depth: 0.2, profile: {polygon: [[-0.19, 0.32], [0.19, 0.32], [0.03, -0.22], [-0.03, -0.22]]}}
+  coat:             # a short rust kilt, open at the front
+    material: kilt
+    prims:
+      - cone: {a: [0, 0.05, -0.01], b: [0, -0.2, -0.03], r: [0.19, 0.22]}
+  leg_L: {material: trousers}
+  arm_L:            # bare green arms, a leather bracer, two red war-paint stripes on the upper arm
+    material: skin
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.09}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.085, 0.065]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.065, 0.055]}
+    paint:
+      - material: paint
+        prims:
+          - cylinder: {a: {between: ["@shoulder_L", "@elbow_L"], t: 0.45}, b: {between: ["@shoulder_L", "@elbow_L"], t: 0.72}, r: 0.12}
+      - material: leather
+        prims:
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.45}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: 0.09}
+  tusk_L:           # a bone tusk from the lower jaw, jutting up and out past the lip
+    material: bone
+    space: head
+    prims:
+      - cone: {a: [0.055, 0.02, 0.1], b: [0.09, 0.09, 0.16], r: [0.036, 0.016]}
+  mohawk:           # a flat crest of stiff hair over the crown, front to back
+    material: hair
+    space: head
+    prims:
+      - extrude: {c: [0, 0.2, -0.02], rot: [0, 1.5708, 0], depth: 0.075, round: 0.02,
+                  profile: {polygon: [[-0.06, 0.04], [-0.07, 0.15], [0.0, 0.22], [0.12, 0.2], [0.21, 0.1], [0.22, -0.04], [0.12, -0.06], [0, 0.0]]}}
+  mohawk_tail:      # a short tail from the crest down the nape
+    material: hair
+    space: head
+    prims:
+      - tube: {pts: [[0, 0.22, -0.17], [0, 0.1, -0.25], [0, -0.04, -0.22]], r: [0.045, 0.02]}
+  bandolier:        # a leather strap from the left shoulder across the chest to the right hip, and back
+    material: leather
+    space: pelvis
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0.2, 0.62, 0.02], [0.02, 0.4, 0.2], [-0.2, 0.08, 0.17]], r: 0.032}
+      - tube: {pts: [[0.2, 0.62, 0.02], [0.02, 0.4, -0.2], [-0.2, 0.08, -0.15]], r: 0.032}
+  belt_axes:        # small iron throwing-axe heads hung on the bandolier, blades out
+    material: iron
+    space: pelvis
+    prims:
+      - extrude: {c: [0.1, 0.47, 0.18], rot: [-0.6, 0, 0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[-0.02, -0.03], [0.07, -0.06], [0.08, 0.06], [-0.02, 0.03]]}}
+      - extrude: {c: [-0.06, 0.29, 0.21], rot: [-0.4, 0, 0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[-0.02, -0.03], [0.07, -0.06], [0.08, 0.06], [-0.02, 0.03]]}}
+  belt_hafts:       # their stub hafts, hanging down along the strap
+    material: wood
+    space: pelvis
+    prims:
+      - cylinder: {a: [0.09, 0.47, 0.19], b: [0.03, 0.3, 0.2], r: 0.018}
+      - cylinder: {a: [-0.07, 0.29, 0.22], b: [-0.13, 0.13, 0.2], r: 0.018}
+  eye_L:            # a bit further out than the template's: the orc's broad cheeks would bury it
+    prims:
+      - extrude: {c: [0.08, 0.135, 0.11], rot: [0, 0.6, 0], depth: 0.06, profile: {rect: [0.024, 0.04], round: 0.008}}
+  axe_haft: {when: "held > 0.5"}
+  axe_head: {when: "held > 0.5"}
+
+sockets:
+  throw: {bone: wrist_R, offset: [0, 0, 0.06]}    # the fist: where the game spawns the flying axe on `release`
+
+animations:
+  idle:
+    channels:
+      lean: 0.06
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.33, 0.06 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.42, 0.16 + 0.02*sin(p - 0.6), -0.02]"
+      axe_pitch: "0.05 + 0.06*sin(p - 0.9)"
+      coat: "0.15*sin(p - 1.0)"
+  attack:           # overhand throw: wind-up behind the head -> whip forward -> `release` (axe gone) -> follow-through
+    loop: false
+    keys:
+      - {ms: 90, set: {lean: 0.06, hand_R: [0.40, 0.24, 0.02], hand_L: [0.33, 0.10, 0.10], axe_pitch: -0.1}}
+      - {ms: 110, set: {twist: -0.30, lean: 0.0, squash: 0.98, hand_R: [0.34, 0.55, -0.10], hand_L: [0.30, 0.30, 0.25], head_yaw: 0.15,
+                        axe_pitch: -0.3, foot_L: [0.14, 0, 0.12], foot_R: [0.14, 0, -0.06], coat: -0.2}}
+      - {ms: 170, set: {twist: -0.55, lean: -0.08, bob: -0.03, squash: 0.95, hand_R: [0.26, 0.86, -0.32], hand_L: [0.32, 0.40, 0.35], head_yaw: 0.3,
+                        head_pitch: -0.08, axe_pitch: -0.7, foot_L: [0.14, 0, 0.15], foot_R: [0.14, 0, -0.08], coat: -0.35}}
+      - {ms: 50, set: {root: [0, 0, 0.05], twist: 0.10, lean: 0.15, squash: 1.04, hand_R: [0.16, 0.95, 0.10], hand_L: [0.30, 0.25, 0.20], head_yaw: 0.1,
+                       axe_pitch: -0.2, foot_L: [0.14, 0, 0.18], foot_R: [0.14, 0, -0.10], coat: 0.2}}
+      - {ms: 60, event: release, set: {held: 0, root: [0, 0, 0.09], twist: 0.40, lean: 0.28, squash: 1.02, hand_R: [0.08, 0.62, 0.45], hand_L: [0.30, 0.08, -0.08],
+                                       foot_L: [0.14, 0, 0.20], foot_R: [0.14, 0, -0.10], coat: 0.6}}
+      - {ms: 100, set: {held: 0, root: [0, 0, 0.10], twist: 0.55, lean: 0.32, squash: 0.98, hand_R: [-0.08, 0.30, 0.40], hand_L: [0.32, 0.06, -0.10],
+                        foot_L: [0.14, 0, 0.20], foot_R: [0.14, 0, -0.10], coat: 0.4}}
+      - {ms: 120, set: {held: 0, root: [0, 0, 0.05], twist: 0.22, lean: 0.16, hand_R: [0.18, 0.14, 0.28], hand_L: [0.33, 0.06, 0.0],
+                        foot_L: [0.13, 0, 0.12], foot_R: [0.13, 0, -0.04], coat: 0.1}}
+      - {ms: 120, set: {held: 0, lean: 0.06, hand_R: [0.40, 0.14, 0.02], coat: -0.05}}
+
+timing: {attack: {release: 420ms, total: 820ms}}
+
+review:
+  # the throwing axe in the hand is a must_keep of idle only: it leaves the hand on `release`, so it has no keep entry
+  keep:
+    green_skin: {materials: [skin], min_px: 60}
+    tusks: {parts: [tusk_L, tusk_R], min_px: 2, dirs: [s, se, sw, e, w]}
+    bandolier_axes: {parts: [bandolier, belt_axes, belt_hafts], min_px: 8, dirs: [s, se, sw]}

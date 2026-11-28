@@ -1,0 +1,220 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant troll (orc side, elite, big unit). In battle units do not walk: the game hops the sprite
+# procedurally and flips it horizontally for left/right, so only `se` is rendered. Frame 96 with the shared
+# camera.scale 0.04: the troll is physically about 1.6-1.8x a human, not zoomed.
+name: troll_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.04, 0]}
+shadow: {rx: 26, ry: 9, alpha: 120}
+
+brief:
+  summary: a hulking stone-skinned troll of the orc horde - grey-green hide, hunched back with a hump, long arms whose fists hang at the knees, short bowed legs with big bare feet, a ragged leather loincloth on a rope belt, red war paint on the shoulders, a huge tree-trunk club bound with dark iron bands
+  head: a small bald head sunk low in front of the hump; a heavy brow ridge over small glowing yellow eyes, a big underbite jaw with two bone tusks pointing up, long pointed ears; eyes only (minimal face), no nose or mouth
+  must_keep: [huge banded club, tusks, hunched back, long arms, grey-green skin]
+  simplify: [no fingers or toes, no warts or skin texture, iron bands as paint and a few studs, war paint as stripes]
+  decisions: battle variant renders only `se`; the skin is a desaturated grey-green with violet shadows (not blue, so the team recolour leaves it alone); iron is a warm dark grey ramp of its own (the palette's steel is blue); eyes glow with the palette's gold as the accent; the club rests head-down on the ground at the right foot in the idle, so frame 0 (shown while hopping) reads as troll + club
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only; darkest tones violet (hue > 0.72) so nothing reads as royal blue
+  troll:  ["#2a1a36", "#403650", "#505a50", "#69785c", "#8a9c74", "#b2c290"]
+  iron:   ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  bone:   ["#3a2436", "#7a5a5a", "#b89a84", "#e2cfb0", "#fbf1dc"]
+  mane:   ["#2a1420", "#4a1e2a", "#7a2e2a", "#a8483a", "#cc6e4a"]
+  paint:  ["#3a0f2a", "#6e1430", "#a81e34", "#c83038", "#e04a42"]
+
+materials:
+  skin: {ramp: troll, finish: matte, gamma: 0.9}
+  leather: {ramp: leather, finish: soft}
+  wood: {ramp: wood, finish: matte}
+  iron: {ramp: iron, finish: metal}
+  bone: {ramp: bone, finish: soft}
+  warpaint: {ramp: paint, finish: matte}
+  mane: {ramp: mane, finish: matte}
+  eyes: {ramp: gold, emissive: true, band: 4, outline: false}
+
+channels:
+  lean: 0.32                 # the hunch: the whole upper body pitched forward
+  hand_L: [0.62, -0.74, 0.36]
+  hand_R: [0.7, -0.46, 0.29]
+  foot_L: [0.32, 0, 0.05]
+  club_tilt: 0.95
+  club_roll: -0.5            # club about the fist's z: leans it out to the troll's right
+            # club about the fist's x: ~2.3 points it down and forward to rest on the ground
+
+bones:
+  torso_rot: {pos: "[0, 1.34 + bob, 0]"}
+  pelvis:    {scale: "[1.2/sqrt(squash), 1.2*squash, 1.2/sqrt(squash)]"}   # the whole trunk 1.2x a stocky base
+  headbase:  {pos: [0, 1.08, 0.44], rot: "[lean*0.1 - 0.05, twist, roll]"}   # the face looks ahead, not down the hunch
+  head:      {scale: 1.9}
+  shoulder_L: {pos: [0.50, 0.76, 0.02]}
+  hip_L:      {pos: [0.22, -0.04, 0.0]}
+  club:       {parent: wrist_R, pos: [0, 0, 0.11], rot: "[club_tilt, 0, club_roll]", scale: 1.15}
+
+ik:
+  arm_L: {lengths: [0.72, 0.70], pole: [0.4, 0.0, -1.0]}
+  leg_L: {lengths: [0.72, 0.68], target: "foot_L + [0, 0.14, -0.02]", pole: [0.45, 0, 1.0]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 1.8}}
+
+parts:
+  torso:
+    material: skin
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 0.12, 0.05], r: [0.40, 0.32, 0.38]}      # belly
+      - ellipsoid: {c: [0, 0.50, 0.03], r: [0.50, 0.34, 0.40]}      # chest
+      - ellipsoid: {c: [0, 0.74, -0.16], r: [0.42, 0.30, 0.32]}     # hump
+      - ellipsoid: {c: [0, 0.80, 0.08], r: [0.30, 0.14, 0.22]}      # trapezius rolling into the neck
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.78, 0.12], b: [0, 1.06, 0.40], r: [0.18, 0.14]}
+  brow:                              # heavy ridge over the eyes
+    material: skin
+    space: head
+    prims:
+      - ellipsoid: {c: [0, 0.165, 0.085], r: [0.135, 0.045, 0.07], rot: [-0.25, 0, 0]}
+  jaw:                               # the underbite: a big lower jaw pushed forward under the face
+    material: skin
+    space: head
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.08], r: [0.15, 0.075, 0.11]}
+  mane:                              # a ragged dark-rust crest from the brow over the crown to the nape
+    material: mane
+    space: head
+    blend: 0.015
+    prims:
+      - tube: {pts: [[0, 0.24, 0.07], [0, 0.33, 0.06], [0, 0.36, -0.02]], r: [0.03, 0.05]}
+      - tube: {pts: [[0, 0.3, 0.0], [0, 0.38, -0.08], [0, 0.32, -0.16]], r: [0.05, 0.04]}
+      - tube: {pts: [[0, 0.26, -0.12], [0, 0.26, -0.22], [0, 0.14, -0.24]], r: [0.04, 0.02]}
+      - cone: {a: [0, 0.34, 0.02], b: [0, 0.43, 0.0], r: [0.035, 0.01]}
+      - cone: {a: [0, 0.34, -0.08], b: [0, 0.44, -0.12], r: [0.035, 0.01]}
+      - cone: {a: [0, 0.3, -0.16], b: [0, 0.37, -0.24], r: [0.03, 0.01]}
+  tusk_L:
+    material: bone
+    space: head
+    prims:
+      - tube: {pts: [[0.1, 0.05, 0.15], [0.15, 0.15, 0.22], [0.13, 0.25, 0.2]], r: [0.045, 0.016]}
+  eye_L:
+    material: eyes
+    space: head
+    prims:
+      - extrude: {c: [0.062, 0.12, 0.112], rot: [0, 0.6, 0], depth: 0.04, profile: {rect: [0.02, 0.022], round: 0.008}}
+  arm_L:
+    material: skin
+    blend: 0.05
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.25}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.23, 0.17]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.2, 0.145]}
+      - ellipsoid: {align: ["@elbow_L", "@wrist_L"], c: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, r: [0.2, 0.2, 0.24]}
+    paint:
+      - material: warpaint           # two red war-paint bands round the upper arm
+        prims:
+          - cylinder: {a: {between: ["@shoulder_L", "@elbow_L"], t: 0.38}, b: {between: ["@shoulder_L", "@elbow_L"], t: 0.48}, r: 0.3}
+          - cylinder: {a: {between: ["@shoulder_L", "@elbow_L"], t: 0.6}, b: {between: ["@shoulder_L", "@elbow_L"], t: 0.7}, r: 0.3}
+      - material: leather            # a leather wrap on the forearm
+        prims:
+          - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.65}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: 0.24}
+  hand_L:
+    material: skin
+    space: wrist_L
+    prims:
+      - sphere: {c: [0, 0, 0.1], r: 0.17}
+  leg_L:
+    material: skin
+    blend: 0.05
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.28, 0.2]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.2, 0.155]}
+  boot_L:                            # a big bare foot
+    material: skin
+    space: sole_L
+    blend: 0.05
+    prims:
+      - cone: {a: [0, 0.14, 0], b: [0, 0.0, 0.0], r: [0.155, 0.155]}
+      - ellipsoid: {c: [0, -0.05, 0.12], r: [0.18, 0.085, 0.26]}
+  belt:                              # rope belt over the hips
+    material: leather
+    prims:
+      - ellipsoid: {c: [0, 0.0, 0.05], r: [0.41, 0.06, 0.40]}
+  coat:                              # the loincloth: a ragged front flap and a longer back flap
+    material: leather
+    blend: 0.02
+    prims:
+      - extrude: {c: [0, -0.20, 0.40], rot: [-0.12, 0, 0], depth: 0.04,
+                  profile: {polygon: [[-0.19, 0.2], [0.19, 0.2], [0.16, -0.18], [0.07, -0.13], [0, -0.24], [-0.08, -0.14], [-0.17, -0.2]]}}
+      - extrude: {c: [0, -0.22, -0.34], rot: [0.12, 0, 0], depth: 0.04,
+                  profile: {polygon: [[-0.24, 0.22], [0.24, 0.22], [0.2, -0.22], [0.08, -0.16], [0, -0.28], [-0.1, -0.18], [-0.21, -0.24]]}}
+    cut: []
+  club:                              # a tree-trunk club: thin grip in the fist, swelling to a knobbly head
+    material: wood
+    space: club
+    blend: 0.05
+    prims:
+      - cone: {a: [0, -0.15, 0], b: [0, 0.80, 0], r: [0.06, 0.15]}
+      - sphere: {c: [0, 0.84, 0], r: 0.165}
+      - sphere: {c: [0.075, 0.72, 0.055], r: 0.09}       # knots
+      - sphere: {c: [-0.065, 0.58, -0.045], r: 0.075}
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.50, 0.73], width: 0.06}
+  club_studs:                        # iron studs on the head
+    material: iron
+    space: club
+    prims:
+      - cone: {a: [0, 0.88, 0.11], b: [0, 0.93, 0.22], r: [0.04, 0.012]}
+      - cone: {a: [0.11, 0.86, 0], b: [0.22, 0.9, 0], r: [0.04, 0.012]}
+      - cone: {a: [-0.11, 0.86, 0], b: [-0.22, 0.9, 0], r: [0.04, 0.012]}
+      - cone: {a: [0, 0.95, 0], b: [0, 1.06, 0], r: [0.04, 0.012]}
+
+sockets:
+  hit: {bone: club, offset: [0, 0.84, 0]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 160
+    channels:
+      bob: "0.035*sin(p)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "-0.05*sin(p - 0.5)"
+      hand_L: "[0.62, -0.74 + 0.03*sin(p - 0.6), 0.36]"
+      hand_R: "[0.7, -0.46 + 0.02*sin(p - 0.6), 0.29]"
+      coat: "0.12*sin(p - 1.0)"
+  attack:           # heavy two-handed overhead smash: lift -> held windup over the head -> slam -> recover; `hit` on the slam
+    loop: false
+    keys:
+      - {ms: 70, set: {hand_R: [0.66, -0.36, 0.36], club_tilt: 0.7, club_roll: -0.3}}
+      - {ms: 130, set: {hand_R: [0.26, 0.62, 0.42], hand_L: [0.06, 0.55, 0.44], club_tilt: 2.2, club_roll: 0,
+                        lean: 0.15, squash: 0.97, bob: -0.02, head_pitch: -0.08}}
+      - {ms: 170, set: {hand_R: [0.144, 1.08, -0.36], hand_L: [0, 1.01, -0.36], club_tilt: 3.8, club_roll: 0,
+                                       lean: -0.06, squash: 0.94, bob: -0.06, head_pitch: -0.18,
+                                       foot_L: [0.324, 0, 0.192], foot_R: [0.324, 0, -0.12]}}
+      - {ms: 50, set: {root: [0, 0, 0.072], hand_R: [0.14, 1.1, 0.6], hand_L: [0, 1.03, 0.6], club_tilt: -0.3, club_roll: 0,
+                       lean: 0.2, squash: 1.05, head_pitch: -0.05,
+                       foot_L: [0.324, 0, 0.24], foot_R: [0.324, 0, -0.12]}}
+      - {ms: 110, event: hit, set: {root: [0, 0, 0.168], hand_R: [0.144, 0.024, 0.804], hand_L: [0, -0.024, 0.744], club_tilt: 0.9, club_roll: 0,
+                                    lean: 0.62, squash: 0.92, bob: -0.10, head_pitch: 0.05,
+                                    foot_L: [0.324, 0, 0.264], foot_R: [0.324, 0, -0.12]}}
+      - {ms: 130, set: {root: [0, 0, 0.168], hand_R: [0.156, 0, 0.792], hand_L: [0.012, -0.048, 0.732], club_tilt: 0.95, club_roll: 0,
+                        lean: 0.58, squash: 0.96, bob: -0.07, head_pitch: 0.02,
+                        foot_L: [0.324, 0, 0.264], foot_R: [0.324, 0, -0.12]}}
+      - {ms: 120, set: {root: [0, 0, 0.084], hand_R: [0.48, -0.3, 0.6], hand_L: [0.36, -0.54, 0.54], club_tilt: 0.6, club_roll: -0.2,
+                        lean: 0.45, foot_L: [0.324, 0, 0.144], foot_R: [0.324, 0, -0.036]}}
+      - {ms: 100, set: {root: [0, 0, 0.024], hand_R: [0.66, -0.42, 0.336], club_tilt: 0.9, club_roll: -0.45}}
+
+timing: {attack: {hit: 420ms, total: 880ms}}
+
+review:
+  keep:
+    club: {parts: [club, club_studs], min_px: 40}
+    tusks: {parts: [tusk_L, tusk_R], min_px: 4}
+    skin: {materials: [skin], min_px: 800}

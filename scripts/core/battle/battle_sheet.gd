@@ -9,14 +9,27 @@ var pivot: Vector2 = Vector2(32, 52)
 var columns: int = 1
 var rows: int = 1
 var idle_frame: int = 0
+var idle_frames: PackedInt32Array = []     # the idle clip (flyers loop it: wing flaps)
+var idle_ends: PackedFloat32Array = []
+var idle_length: float = 1.0
 var attack_frames: PackedInt32Array = []   # atlas cell index (row * columns + col) per attack frame
 var attack_ends: PackedFloat32Array = []   # cumulative end time (s) of each attack frame
 var attack_length: float = 0.8
 var event_time: Dictionary = {}            # event name -> seconds from attack start
 
 
-static func load_from(base_path: String) -> BattleSheet:
+## The sprite a unit uses when its own export is missing (art not made yet).
+const FALLBACK := "res://assets/spritekiln/knight_battle/knight_battle"
+
+var base_path: String = ""
+
+
+static func load_from(path: String) -> BattleSheet:
 	var sheet := BattleSheet.new()
+	var base_path := path if FileAccess.file_exists(path + ".json") else FALLBACK
+	if base_path != path:
+		push_warning("BattleSheet: %s.json missing, using the knight" % path)
+	sheet.base_path = base_path
 	var f := FileAccess.open(base_path + ".json", FileAccess.READ)
 	if f == null:
 		push_error("BattleSheet: cannot open %s.json" % base_path)
@@ -36,7 +49,15 @@ func parse(data: Dictionary) -> void:
 	var dir: String = (sk["directions"] as Array)[0]
 	var anims: Dictionary = sk["animations"]
 	if anims.has("idle"):
-		idle_frame = int(anims["idle"]["directions"][dir]["row"]) * columns
+		var idle: Dictionary = anims["idle"]["directions"][dir]
+		idle_frame = int(idle["row"]) * columns
+		var it := 0.0
+		var idurs: Array = idle["durations"]
+		for i in idurs.size():
+			idle_frames.append(idle_frame + i)
+			it += float(idurs[i]) / 1000.0
+			idle_ends.append(it)
+		idle_length = maxf(it, 0.001)
 	var atk: Dictionary = anims["attack"]["directions"][dir]
 	var row := int(atk["row"])
 	var t := 0.0

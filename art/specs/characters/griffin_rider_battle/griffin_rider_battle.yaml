@@ -1,0 +1,248 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant griffin rider (Kingdom of Light), a BIG flying unit: frame 96 at the shared density (0.04), one
+# direction (se, flipped by the game). A flyer: it hovers about 0.5 above the ground (its ground shadow stays on
+# the ground); `idle` is a seamless wing-flap loop that the game also plays while it moves.
+# The rider is the humanoid template riding on its griffin: the rider's torso_rot hangs from the griffin's body
+# bone `gbody`, the legs straddle the barrel (leg IK in gbody space).
+name: griffin_rider_battle
+extends: humanoid
+size: 96
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [-0.25, 1.68, -0.1]}
+shadow: {rx: 20, ry: 7, alpha: 110}
+
+brief:
+  summary: a griffin of the Kingdom of Light - eagle head, chest and big feathered wings in white with gold primaries, lion body in golden tan with a tufted tail, gold beak and talons - ridden by a knight in blue-silver armour with a royal-blue tabard, holding a spear; a royal-blue saddle blanket with a gold trim
+  head: the griffin's eagle head is the big head (white, gold hooked beak, dark eye, two swept-back feather tufts); the rider wears the knight's open round helm with a gold trim, a blond fringe under the brow, eyes only (minimal face), no plume
+  must_keep: [big feathered wings, eagle head with gold beak, rider with spear, blue saddle blanket]
+  simplify: [no individual covert feathers (one plate per wing segment, scalloped trailing edge for the feathers), no reins or stirrups, no fur texture, talons as three short toes]
+  decisions: battle variant renders only `se`; the wings are two scalloped membranes per side (inner arm, outer hand) so the outer primaries lag in the flap; primaries in a light gold so the wing reads two-tone and apart from the white body; royal-blue `cloth` on the blanket, the tabard and the rider's legs carries the team recolour; no plume on the rider's helm (the wings are the striking shape, a plume would muddle the silhouette); hovering is the griffin's `gbody` bone raised, the root (and the shadow) stay on the ground
+
+remove: [animations.walk, use.sword, parts.coat]
+
+ramps:   # this asset only: bright, shadows going violet like the palette's, never black
+  feather: ["#2a2050", "#5c5a98", "#9498c8", "#c8cce8", "#ecf0fa", "#ffffff"]
+  fur:     ["#3a1a30", "#7a3e30", "#b86e34", "#dca152", "#f0c878", "#fbe8b4"]
+  primary: ["#3c1a30", "#94542a", "#d89a38", "#f4c654", "#fde58a", "#fff8d8"]
+  tuft:    ["#2a1420", "#5a2e2a", "#8e5236", "#b07040", "#d09a60"]
+
+materials:
+  cloth: {ramp: cloth}
+  steel: {ramp: steel, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  gold: {ramp: gold, finish: metal}
+  feather: {ramp: feather, finish: matte}
+  wing: {ramp: feather, finish: matte, two_sided: true}
+  primary: {ramp: primary, finish: matte, two_sided: true}
+  fur: {ramp: fur, finish: soft}
+  tuft: {ramp: tuft, finish: matte}
+  beak: {ramp: gold, finish: glossy}
+  plume: {ramp: plume, finish: matte}   # the helmet kit names it; no crest here
+
+channels:
+  hover: 0          # extra height of the griffin's body (world units; the shadow stays on the ground)
+  gpitch: 0         # griffin body pitch (+: nose down, a dive)
+  ghead_pitch: 0    # eagle head pitch (+: beak down)
+  wing_flap: 0.35   # wing raise at the shoulder (radians, +: up)
+  wing_sweep: 0.15  # wing sweep back at the shoulder (radians)
+  wing_bend: 0      # outer wing raise relative to the inner (radians): the primaries lag in the flap
+  claw: 0.15        # foreleg swing (+: talons forward)
+  hleg: 0.35        # hind leg swing (+: paws trail back)
+  tail: 0           # tail raise (radians)
+  spear_pitch: -0.3 # lean of the spear forward (0: upright, 1.5: level, a thrust)
+  foot_L: [0.33, -0.22, 0.08]   # rider's foot, in gbody space: hanging at the griffin's flank
+  hand_L: [0.26, 0.10, 0.24]
+  hand_R: [0.36, 0.20, 0.24]
+
+bones:
+  gbody:     {parent: root, pos: "[0, 1.0 + hover, 0]", rot: "[gpitch, 0, 0]", scale: 1.35}   # the griffin is big; the rider keeps human size
+  torso_rot: {parent: gbody, pos: "[0, 0.30 + bob, -0.12]", rot: "[lean, twist, roll]", inherit_scale: false}
+  ghead:     {parent: gbody, pos: [0, 0.50, 0.66], rot: "[ghead_pitch - gpitch*0.5, 0, 0]", scale: 1.0}
+  wing_L:    {parent: gbody, pos: [0.18, 0.24, 0.18], rot: "[0.2, wing_sweep, wing_flap]"}   # trailing edge lifted a little: the wing shows its face
+  wingout_L: {parent: wing_L, pos: [0.62, 0.02, 0.02], rot: "[0, 0.15, wing_bend]"}
+  fleg_L:    {parent: gbody, pos: [0.15, -0.10, 0.36], rot: "[-claw, 0, 0]"}
+  hleg_L:    {parent: gbody, pos: [0.16, -0.06, -0.46], rot: "[hleg, 0, 0]"}
+  lance:     {parent: torso_rot, at: wrist_R, rot: "[0, 0, 0.5 - 0.4*clamp(spear_pitch, 0, 1)]"}   # leans out, clear of the face
+  gtail:     {parent: gbody, pos: [0, 0.04, -0.66], rot: "[tail - 0.6, 0, 0]"}   # hangs down and back: a raised tail rises on screen behind the rider
+
+ik:
+  leg_L: {space: gbody, target: "foot_L + [0, 0.08, -0.02]", pole: [0.5, 0, 1.0], pole_space: gbody}
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0, trim: true, brow: 0.27, opening: 0.3}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.7, part: 0.2, locks: 0.6, length: 0.2, volume: 1}}
+  # the spear hangs from `lance`: at the right fist, turned with the rider's torso (not the hand frame, which turns
+  # with the forearm), so spear_pitch alone takes it from upright (0) to a forward thrust (about 1.5)
+  - {kit: spear, as: spear, at: lance, with: {length: 1.4, butt: 0.45, head: 0.26, width: 0.11, tilt: 0, splay: 0, cheat: 0, pitch: spear_pitch}}
+
+parts:
+  torso:            # blue-silver armour with a royal-blue tabard painted on the front and back
+    material: steel
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0, 0.22, 0], half: [0.13, 0.22, 0.3]}
+  arm_L: {material: steel}
+
+  # --- the griffin ---
+  barrel:           # the lion's body, golden tan
+    material: fur
+    space: gbody
+    blend: 0.10
+    prims:
+      - ellipsoid: {c: [0, -0.02, -0.22], r: [0.26, 0.25, 0.46]}
+      - ellipsoid: {c: [0, 0.0, -0.52], r: [0.24, 0.24, 0.22]}
+  haunch_L:
+    material: fur
+    space: hleg_L
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0.02, -0.04, 0.02], r: [0.10, 0.18, 0.17]}
+      - cone: {a: [0.03, -0.14, -0.02], b: [0.03, -0.36, -0.14], r: [0.075, 0.05]}
+      - ellipsoid: {c: [0.03, -0.40, -0.12], r: [0.06, 0.05, 0.085]}
+  chest:            # the eagle's breast and neck in white feathers
+    material: feather
+    space: gbody
+    blend: 0.10
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.24], r: [0.28, 0.28, 0.32]}
+      - cone: {a: [0, 0.14, 0.38], b: [0, 0.46, 0.62], r: [0.20, 0.13]}
+  ghead_skull:
+    material: feather
+    space: ghead
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.02, 0.02], r: [0.15, 0.15, 0.18]}
+  ghead_tuft_L:     # swept-back feather tufts: they break the round head
+    material: feather
+    space: ghead
+    prims:
+      - cone: {a: [0.07, 0.09, -0.06], b: [0.12, 0.20, -0.26], r: [0.05, 0.012]}
+  beak:             # gold hooked beak
+    material: beak
+    space: ghead
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.0, 0.12], b: [0, -0.03, 0.30], r: [0.075, 0.035]}
+      - cone: {a: [0, -0.03, 0.29], b: [0, -0.10, 0.33], r: [0.035, 0.015]}
+  geye_L:
+    material: ink
+    space: ghead
+    prims:
+      - extrude: {c: [0.115, 0.05, 0.08], rot: [0, 1.0, 0], depth: 0.04, profile: {rect: [0.025, 0.03], round: 0.01}}
+  foreleg_L:        # feathered upper leg, gold scaly shin and three talons
+    material: feather
+    space: fleg_L
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, -0.06, 0], r: [0.09, 0.14, 0.11]}
+      - cone: {a: [0, -0.10, 0.0], b: [0, -0.24, 0.04], r: [0.08, 0.06]}
+  talon_L:
+    material: gold
+    space: fleg_L
+    blend: 0.02
+    prims:
+      - cone: {a: [0, -0.24, 0.04], b: [0, -0.40, 0.07], r: [0.045, 0.038]}
+      - cone: {a: [0, -0.40, 0.07], b: [0.05, -0.47, 0.15], r: [0.03, 0.014]}
+      - cone: {a: [0, -0.40, 0.07], b: [-0.04, -0.48, 0.15], r: [0.03, 0.014]}
+      - cone: {a: [0, -0.40, 0.07], b: [0.0, -0.46, -0.02], r: [0.026, 0.012]}
+  gtail:            # lion tail with a dark tuft
+    material: fur
+    space: gtail
+    prims:
+      - tube: {pts: [[0, 0, 0], [0, -0.12, -0.24], [0, -0.14, -0.46], [0, -0.06, -0.58]], r: [0.055, 0.035]}
+  gtail_tuft:
+    material: tuft
+    space: gtail
+    prims:
+      - ellipsoid: {c: [0, -0.06, -0.62], r: [0.065, 0.065, 0.10], rot: [-0.4, 0, 0]}
+  blanket:          # royal-blue saddle blanket over the back, gold hem (team colour)
+    material: cloth
+    space: gbody
+    prims:
+      - ellipsoid: {c: [0, 0.0, -0.22], r: [0.285, 0.275, 0.38]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.10}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [-0.08], width: 0.05}
+
+  # --- the wings: inner (arm) and outer (hand) scalloped plates; the outer lags in the flap ---
+  wingarm_L:        # the leading edge, a rounded bone of coverts
+    material: feather
+    space: wing_L
+    prims:
+      - cone: {a: [-0.04, 0, 0.06], b: [0.64, 0.03, 0.10], r: [0.08, 0.05]}
+  wingin_L:
+    material: wing
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.28, 0.0, -0.12], th: 0.035, scallop: [3, 4, 5], scallop_depth: 0.4,
+                   ring: [[-0.02, 0, 0.10], [0.34, 0.03, 0.14], [0.66, 0.03, 0.10], [0.68, 0, -0.42],
+                          [0.46, 0, -0.52], [0.24, 0, -0.48], [0.02, 0, -0.32]]}
+  wingout_L:
+    material: primary
+    space: wingout_L
+    prims:
+      - membrane: {hub: [0.14, 0.0, -0.16], th: 0.035, scallop: [2, 3, 4, 5, 6], scallop_depth: 0.42,
+                   ring: [[-0.02, 0.02, 0.09], [0.40, 0.02, 0.04], [0.88, 0, -0.12], [0.80, 0, -0.31],
+                          [0.66, 0, -0.45], [0.46, 0, -0.55], [0.24, 0, -0.56], [0.02, 0, -0.48]]}
+  wingtip_arm_L:    # the hand's leading edge
+    material: wing
+    space: wingout_L
+    prims:
+      - cone: {a: [-0.02, 0.02, 0.08], b: [0.50, 0.02, 0.02], r: [0.05, 0.03]}
+
+animations:
+  idle:             # wing-flap loop, played while it hovers and while it moves
+    frames: 6
+    ms: 100
+    channels:
+      wing_flap: "0.26 + 0.46*sin(p)"
+      wing_bend: "0.40*sin(p - 1.0)"
+      wing_sweep: "0.15 - 0.10*cos(p)"
+      hover: "-0.05*sin(p - 0.6)"
+      bob: "0.015*sin(p - 1.4)"
+      ghead_pitch: "0.05*sin(p - 1.2)"
+      tail: "0.15*sin(p - 1.6)"
+      claw: "0.15 + 0.06*sin(p - 1.4)"
+      hleg: "0.35 + 0.06*sin(p - 1.6)"
+      hand_R: "[0.30, 0.12 + 0.015*sin(p - 1.8), 0.16]"
+  attack:           # rear up, wings high -> dive forward, talons out and the spear stabs -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {gpitch: -0.12, wing_flap: 0.62, wing_bend: 0.2, hover: 0.03, claw: 0.0, ghead_pitch: -0.1,
+                       hand_R: [0.30, 0.24, 0.05], spear_pitch: -0.55}}
+      - {ms: 130, event: windup, set: {gpitch: -0.22, wing_flap: 0.72, wing_bend: 0.30, wing_sweep: 0.35, hover: 0.05, root: [0, 0, -0.08],
+                                       claw: -0.2, hleg: 0.2, ghead_pitch: -0.15, tail: 0.05, lean: -0.1,
+                                       hand_R: [0.30, 0.30, -0.12], spear_pitch: -0.8}}
+      - {ms: 60, set: {gpitch: 0.20, wing_flap: 0.15, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.02, root: [0, 0, 0.12],
+                       claw: 0.9, hleg: 0.5, ghead_pitch: 0.15, tail: 0.0, lean: 0.15,
+                       hand_R: [0.22, 0.25, 0.45], spear_pitch: 1.1}}
+      - {ms: 100, event: hit, set: {gpitch: 0.32, wing_flap: -0.08, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.05, root: [0, 0, 0.20],
+                                    claw: 1.25, hleg: 0.6, ghead_pitch: 0.2, tail: -0.1, lean: 0.25,
+                                    hand_R: [0.14, 0.18, 0.62], spear_pitch: 1.5}}
+      - {ms: 100, set: {gpitch: 0.26, wing_flap: 0.0, wing_bend: -0.1, hover: -0.04, root: [0, 0, 0.19],
+                        claw: 1.1, hleg: 0.55, ghead_pitch: 0.15, tail: 0.0, lean: 0.2,
+                        hand_R: [0.16, 0.18, 0.58], spear_pitch: 1.4}}
+      - {ms: 110, set: {gpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.12],
+                        claw: 0.6, hleg: 0.45, ghead_pitch: 0.05, tail: 0.0, lean: 0.1,
+                        hand_R: [0.24, 0.18, 0.36], spear_pitch: 0.7}}
+      - {ms: 110, set: {gpitch: -0.04, wing_flap: 0.65, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
+                        claw: 0.3, ghead_pitch: -0.03, tail: 0.05, hand_R: [0.28, 0.14, 0.22], spear_pitch: 0.2}}
+      - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], hand_R: [0.30, 0.12, 0.16]}}
+
+timing: {attack: {hit: 280ms, total: 800ms}}
+
+sockets:
+  hit: {bone: fleg_L, offset: [-0.15, -0.45, 0.2]}
+
+review:
+  keep:
+    wings: {parts: [wingin_L, wingin_R, wingout_L, wingout_R, wingarm_L, wingarm_R], min_px: 120}
+    eagle_head: {parts: [ghead_skull, beak], min_px: 30}
+    rider_spear: {parts: [spear_shaft, spear_head], min_px: 10}
+    blue_blanket: {parts: [blanket], min_px: 20}

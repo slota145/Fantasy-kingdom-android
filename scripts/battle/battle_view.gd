@@ -13,38 +13,57 @@ var _arrow_mat: ShaderMaterial
 var _fx: Array[Dictionary] = []
 
 
-## Builds the combined atlas from the sim's sheets (`base_paths[k]` + ".png") and the render data layout.
+## Builds the combined atlas from the sim's sheets: every frame is copied into an equal cell so that all units'
+## ground points (pivots) coincide — big (96 px) and normal (64 px) units then share one quad.
 func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRenderData) -> void:
-	var images: Array[Image] = []
+	var sheets := sim.sheets
+	var ref := Vector2.ZERO
+	for sh in sheets:
+		ref.x = maxf(ref.x, sh.pivot.x)
+		ref.y = maxf(ref.y, sh.pivot.y)
+	var cell := Vector2i.ZERO
 	var columns := 1
-	var frame := sim.sheets[0].frame_size
-	for k in base_paths.size():
-		var img := (load(base_paths[k] + ".png") as Texture2D).get_image()
-		img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		images.append(img)
-		columns = maxi(columns, sim.sheets[k].columns)
+	for sh in sheets:
+		cell.x = maxi(cell.x, int(ceil(ref.x - sh.pivot.x)) + sh.frame_size)
+		cell.y = maxi(cell.y, int(ceil(ref.y - sh.pivot.y)) + sh.frame_size)
+		columns = maxi(columns, sh.columns)
 	var row_offsets: PackedInt32Array = []
 	var total_rows := 0
-	for k in images.size():
+	for sh in sheets:
 		row_offsets.append(total_rows)
-		total_rows += sim.sheets[k].rows
-	var atlas := Image.create_empty(columns * frame, total_rows * frame, false, Image.FORMAT_RGBA8)
-	for k in images.size():
-		atlas.blit_rect(images[k], Rect2i(Vector2i.ZERO, images[k].get_size()), Vector2i(0, row_offsets[k] * frame))
-	var ref_pivot := sim.sheets[0].pivot
-	render_data.setup(sim.sheets, row_offsets, columns, ref_pivot)
+		total_rows += sh.rows
+	var atlas := Image.create_empty(columns * cell.x, total_rows * cell.y, false, Image.FORMAT_RGBA8)
+	var fly := PackedByteArray()
+	for k in sheets.size():
+		var sh := sheets[k]
+		var path := sh.base_path if sh.base_path != "" else base_paths[k]
+		var img := (load(path + ".png") as Texture2D).get_image()
+		img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var off := Vector2i(int(round(ref.x - sh.pivot.x)), int(round(ref.y - sh.pivot.y)))
+		for r in sh.rows:
+			for c in sh.columns:
+				var src := Rect2i(c * sh.frame_size, r * sh.frame_size, sh.frame_size, sh.frame_size)
+				var dst := Vector2i(c * cell.x, (row_offsets[k] + r) * cell.y) + off
+				atlas.blit_rect(img, src, dst)
+		fly.append(sim.k_fly[k])
+	render_data.setup(sheets, row_offsets, columns, ref)
+	render_data.set_flyers(fly)
+	var axes := PackedByteArray()
+	for k in sim.kind_names:
+		axes.append(1 if GameData.unit(k).get("missile", "arrow") == "axe" else 0)
+	render_data.set_axes(axes)
 
 	_unit_mat = ShaderMaterial.new()
 	_unit_mat.shader = UNIT_SHADER
 	_unit_mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas))
 	_unit_mat.set_shader_parameter("cell_uv", Vector2(1.0 / columns, 1.0 / total_rows))
 	_unit_mat.set_shader_parameter("columns", float(columns))
-	_units = _make_multimesh(_quad(Vector2(-ref_pivot.x, -ref_pivot.y), Vector2(frame, frame)), _unit_mat)
+	_units = _make_multimesh(_quad(-ref, Vector2(cell)), _unit_mat)
 
 	_arrow_mat = ShaderMaterial.new()
 	_arrow_mat.shader = ARROW_SHADER
-	_arrows = _make_multimesh(_quad(Vector2(-7, -1), Vector2(14, 2)), _arrow_mat)
+	_arrows = _make_multimesh(_quad(Vector2(-7, -4), Vector2(14, 8)), _arrow_mat)
 	_arrows.z_index = 1
 
 

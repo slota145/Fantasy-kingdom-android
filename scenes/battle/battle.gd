@@ -11,6 +11,11 @@ const BENCH_MEASURE := 4.0
 const PLAY_SIZES: PackedInt32Array = [100, 300, 600, 1000, 2000]
 const SMOOTH_FPS := 50.0
 const PLAYABLE_FPS := 30.0
+# test battles and the benchmark: Kingdom of Light vs Orcs in these proportions
+const TEST_ARMY_LIGHT := {"peasant": 0.25, "archer": 0.2, "knight": 0.25, "cavalry": 0.1, "priest": 0.05,
+		"griffin_rider": 0.08, "angel": 0.07}
+const TEST_ARMY_ORCS := {"goblin": 0.3, "orc_warrior": 0.3, "axe_thrower": 0.2, "shaman": 0.05, "wolf_rider": 0.1,
+		"troll": 0.05}
 const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lightning": "SPELL_LIGHTNING"}
 
 var sim: BattleSim
@@ -103,11 +108,9 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	var h := w * 0.55
 	sim = BattleSim.new(randi(), w, h)
 	sim.load_unit_types(UNITS_JSON)
-	var knight := sim.kind_index("knight")
-	var archer := sim.kind_index("archer")
 	var per_side := total / 2
-	var comp0 := {knight: per_side - per_side / 4, archer: per_side / 4}
-	var comp1 := comp0
+	var comp0 := _mix(per_side, TEST_ARMY_LIGHT)
+	var comp1 := _mix(per_side, TEST_ARMY_ORCS)
 	if setup.has("comp0"):
 		comp0 = _by_index(setup["comp0"])
 		comp1 = _by_index(setup["comp1"])
@@ -138,6 +141,18 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	_result_panel.visible = false
 	_fit_camera(benchmark)
 	_refresh_hud()
+
+
+func _mix(total: int, shares: Dictionary) -> Dictionary:
+	var units := {}
+	var left := total
+	var keys := shares.keys()
+	for i in keys.size():
+		var n: int = left if i == keys.size() - 1 else int(round(total * float(shares[keys[i]])))
+		n = mini(n, left)
+		units[keys[i]] = n
+		left -= n
+	return _by_index(units)
 
 
 func _by_index(units: Dictionary) -> Dictionary:

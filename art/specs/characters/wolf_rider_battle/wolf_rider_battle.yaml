@@ -1,0 +1,314 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant orc wolf rider (mass real-time battle). A big unit: 96 px frame at the game's camera.scale.
+# The humanoid template is the orc rider (seated: its torso hangs from the wolf's back bone); the dire wolf
+# is modelled here (body, neck, head with snout, jaw and ears, 4 IK legs, tail). Only `se` is rendered.
+name: wolf_rider_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96                        # big unit: physically bigger, same camera.scale (0.04)
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.12, 0.1]}
+shadow: {rx: 26, ry: 9, alpha: 120}
+
+brief:
+  summary: an orc wolf rider - a huge grey-brown shaggy dire wolf (long snout, fangs, pointed ears, bushy tail) with a crimson saddle blanket, ridden by a green-skinned orc in rust leather and bone armour with a long iron spear
+  head: "orc: square jaw, short chin, pointed ears, two white tusks from the lower jaw, a dark plum topknot on a shaved head (bare forehead), dark red eyes only (minimal face). Wolf: long tapering snout with a dark nose, a separate lower jaw, pointed ears, amber eyes, a shaggy ruff of darker fur round the neck"
+  must_keep: [shaggy grey-brown wolf, wolf snout and fangs, bushy tail, green orc rider, spear]
+  simplify: [no reins or stirrups, no fur texture beyond the darker ruff and the light belly, claws not modelled, armour as one leather vest plus one bone pauldron]
+  decisions: "battle variant renders only `se`; ORC unit, so no royal blue anywhere (the palette's steel, cloth and ink ramps are replaced by warm iron, leather and dark-red ramps, all darkest tones violet-red); the rider is the humanoid template seated with bent legs straddling the wolf; legs as 2-bone IK (front elbow back, hind joint back as a hock under a big thigh); the attack is a lunge: the wolf crouches back, then springs forward with the jaw open while the orc thrusts the spear"
+
+remove: [animations.walk, use.sword, parts.coat, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet-red, never black, never blue
+  orc:      ["#2a1a30", "#284034", "#3a6a38", "#5c9440", "#8cbc52", "#c4e07e"]
+  fur:      ["#2a1a30", "#3e2e40", "#5a4850", "#7a6660", "#9a8672", "#bca88c"]
+  fur_light: ["#2a1a30", "#5a4850", "#857266", "#ab9884", "#cdbba0", "#e8dcc0"]
+  fur_dark: ["#22162a", "#33243a", "#4a3644", "#634c52", "#7e6460", "#9a7e70"]
+  bone:     ["#3a2030", "#6e5048", "#a88e74", "#d4c09a", "#efe4c4", "#fffaea"]
+  iron:     ["#2a2030", "#4a4048", "#6e6668", "#948c88", "#bfb8ae", "#ebe6dc"]
+  hair:     ["#1a1220", "#2a1c2e", "#3e2a40", "#563a54", "#6e4c68"]
+  nose:     ["#1e1224", "#2e1e32", "#46304a", "#604660"]
+  red_ink:  ["#3a0f1a", "#5a1424"]
+  amber:    ["#5a2a08", "#cf8a1c", "#fde27a"]
+
+materials:
+  skin: {ramp: orc, gamma: 0.75, finish: soft}
+  cloth: {ramp: leather}           # nothing should use it; never the template's blue
+  leather: {ramp: leather, finish: soft}
+  trousers: {ramp: fur_dark, finish: matte}
+  steel: {ramp: iron, finish: metal}   # the spear kit's head and ferrule
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  bone: {ramp: bone, finish: soft}
+  hair: {ramp: hair, finish: matte}
+  ink: {ramp: red_ink, emissive: true, band: 0, outline: false}
+  blanket: {ramp: cape, finish: matte}
+  fur: {ramp: fur, finish: matte}
+  fur_light: {ramp: fur_light, finish: matte}
+  fur_dark: {ramp: fur_dark, finish: matte}
+  nose: {ramp: nose, finish: glossy}
+  mouth: {ramp: cape, bands: [1, 3], line: false}
+  wolf_eye: {ramp: amber, emissive: true, band: 2, outline: false}
+
+channels:
+  # the wolf
+  wolf_bob: 0        # body up/down
+  wolf_pitch: 0      # body pitch (+: front down)
+  neck_pitch: -0.1   # + lowers the head
+  whead_pitch: 0
+  jaw: 0.18          # lower jaw opening (radians)
+  tail_lift: 0.0     # + raises the tail
+  tail_sway: 0       # side to side
+  wfoot_L: [0.19, 0.0, 0.6]    # front paws (root space)
+  whfoot_L: [0.19, 0.0, -0.71]  # hind paws
+  # the rider
+  hand_L: [0.18, 0.02, 0.30]    # on the reins / the ruff
+  hand_R: [0.30, 0.12, 0.10]    # the spear hand
+  foot_L: [0.34, -0.22, 0.10]   # in the wolf's space: the knees bent round its flanks
+  spear_pitch: 0
+  lean: 0.08
+
+bones:
+  wolf:       {parent: root, pos: "[0, 0.97 + wolf_bob, 0]", rot: "[wolf_pitch, 0, 0]", scale: 1.15}   # a dire wolf: everything in its space 15% bigger
+  wolf_neck:  {parent: wolf, pos: [0, 0.14, 0.55], rot: "[neck_pitch, 0, 0]"}
+  wolf_head:  {parent: wolf_neck, pos: [0, 0.22, 0.36], rot: "[whead_pitch, 0, 0]", scale: 1.25}
+  wolf_jaw:   {parent: wolf_head, pos: [0, -0.05, 0.08], rot: "[jaw, 0, 0]"}
+  wolf_tail:  {parent: wolf, pos: [0, 0.12, -0.72], rot: "[-tail_lift, tail_sway, 0]"}
+  wshoulder_L: {parent: wolf, pos: [0.15, -0.06, 0.45]}
+  whip_L:     {parent: wolf, pos: [0.15, 0.0, -0.52]}
+  wpawb_L:    {parent: root, at: wpaw_L}
+  whpawb_L:   {parent: root, at: whpaw_L}
+  # the rider sits on the wolf's back and moves with it
+  torso_rot:  {parent: wolf, pos: "[0, 0.34 + bob, -0.12]", rot: "[lean, twist, roll]", inherit_scale: false}
+  hip_L:      {parent: pelvis, pos: [0.17, -0.02, 0.02]}
+
+ik:
+  wleg_L:  {start: wshoulder_L, space: root, target: "wfoot_L + [0, 0.07, 0]", lengths: [0.44, 0.44],
+            pole: [0, 0, -1], pole_space: wolf, joint: welbow_L, end: wpaw_L}
+  whleg_L: {start: whip_L, space: root, target: "whfoot_L + [0, 0.07, 0]", lengths: [0.5, 0.48],
+            pole: [0, -0.2, -1], pole_space: wolf, joint: whock_L, end: whpaw_L}
+  leg_L:   {space: wolf, lengths: [0.36, 0.34], pole: [0.3, 0, 1.0]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 2}}
+  - {kit: spear, as: spear, at: wrist_R, with: {length: 1.3, butt: 0.45, head: 0.3, width: 0.12, tilt: -0.8, pitch: spear_pitch, cheat: 0}}
+
+parts:
+  # ---------------- the rider ----------------
+  torso:            # rust leather vest with bone rib-plates across the chest
+    material: leather
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.3, 0.42], width: 0.045}
+  belt: {material: bone}
+  arm_L: {material: skin}
+  leg_L: {material: trousers}
+  tusk_L:            # white tusks from the lower jaw, standing up past the lip
+    material: bone
+    space: head
+    priority: 2
+    prims:
+      - cone: {a: [0.05, 0.03, 0.12], b: [0.085, 0.13, 0.165], r: [0.03, 0.013]}
+  mohawk:            # a dark plum crest from brow to crown, ending in a topknot tail down the back
+    material: hair
+    space: head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.29, -0.01], r: [0.038, 0.035, 0.16], rot: [0.2, 0, 0]}
+      - tube: {pts: [[0, 0.28, -0.12], [0, 0.31, -0.23], [0, 0.18, -0.25], [0, 0.05, -0.23]], r: [0.045, 0.022]}
+  pauldron:          # one bone pauldron on the left shoulder, with a spike
+    material: bone
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.02, 0.04, 0], rot: [0, 0, -0.5], profile: {bezier: [[-0.15, 0], [0, 0.13], [0.15, 0], [0, 0.08]]}}
+      - tube: {pts: [[0.04, 0.12, 0], [0.09, 0.22, -0.02], [0.12, 0.3, -0.06]], r: [0.04, 0.008]}
+  # ---------------- the wolf ----------------
+  wolf_body:
+    material: fur
+    space: wolf
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 0.07, 0.40], r: [0.27, 0.32, 0.34]}     # deep chest
+      - ellipsoid: {c: [0, 0.03, -0.06], r: [0.235, 0.25, 0.42]}   # barrel
+      - ellipsoid: {c: [0, 0.04, -0.50], r: [0.25, 0.26, 0.28]}    # haunches
+    paint:
+      - material: fur_light                                        # pale chest and belly
+        prims:
+          - ellipsoid: {c: [0, -0.22, 0.25], r: [0.4, 0.2, 0.55]}
+          - ellipsoid: {c: [0, -0.05, 0.72], r: [0.22, 0.3, 0.12]}
+      - material: fur_dark                                         # darker saddle along the spine
+        prims:
+          - ellipsoid: {c: [0, 0.34, -0.15], r: [0.17, 0.14, 0.62]}
+  blanket:           # crimson saddle blanket under the rider
+    material: blanket
+    space: wolf
+    prims:
+      - ellipsoid: {c: [0, 0.22, -0.12], r: [0.27, 0.08, 0.27]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.12}
+  wolf_neck:
+    material: fur
+    space: wolf_neck
+    blend: 0.08
+    prims:
+      - cone: {a: [0, -0.04, -0.05], b: [0, 0.16, 0.3], r: [0.26, 0.18]}
+  ruff:              # a shaggy collar of darker fur: tufts pointing back and out
+    material: fur_dark
+    space: wolf_neck
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.22, 0.18], b: [0, 0.3, -0.18], r: [0.13, 0.02]}
+      - cone: {a: [0.14, 0.14, 0.16], b: [0.26, 0.18, -0.12], r: [0.11, 0.02]}
+      - cone: {a: [-0.14, 0.14, 0.16], b: [-0.26, 0.18, -0.12], r: [0.11, 0.02]}
+      - cone: {a: [0.17, 0.0, 0.2], b: [0.3, -0.06, -0.08], r: [0.1, 0.02]}
+      - cone: {a: [-0.17, 0.0, 0.2], b: [-0.3, -0.06, -0.08], r: [0.1, 0.02]}
+      - cone: {a: [0.08, 0.25, 0.1], b: [0.14, 0.32, -0.2], r: [0.1, 0.02]}
+      - cone: {a: [-0.08, 0.25, 0.1], b: [-0.14, 0.32, -0.2], r: [0.1, 0.02]}
+  wolf_head:
+    material: fur
+    space: wolf_head
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0], r: [0.16, 0.14, 0.17]}        # skull
+      - ellipsoid: {c: [0, -0.02, 0.07], r: [0.15, 0.1, 0.12]}     # cheeks
+      - cone: {a: [0, 0.0, 0.12], b: [0, -0.02, 0.38], r: [0.095, 0.06]}   # upper muzzle
+  wolf_cheek_L:      # shaggy cheek tuft
+    material: fur_dark
+    space: wolf_head
+    prims:
+      - cone: {a: [0.11, -0.04, 0.04], b: [0.19, -0.1, -0.08], r: [0.06, 0.015]}
+  wolf_nose:
+    material: nose
+    space: wolf_head
+    prims:
+      - sphere: {c: [0, 0.0, 0.42], r: 0.045}
+  wolf_jaw:
+    material: fur_light
+    space: wolf_jaw
+    blend: 0.03
+    prims:
+      - cone: {a: [0, -0.01, 0.0], b: [0, -0.03, 0.29], r: [0.08, 0.045]}
+  wolf_mouth:        # the red inside, seen when the jaw opens
+    material: mouth
+    space: wolf_head
+    prims:
+      - ellipsoid: {c: [0, -0.07, 0.22], r: [0.065, 0.04, 0.13]}
+  fang_L:            # upper fangs at the muzzle's tip
+    material: bone
+    space: wolf_head
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.045, -0.04, 0.33], b: [0.05, -0.12, 0.335], r: [0.022, 0.007]}
+  lfang_L:           # lower fangs on the jaw
+    material: bone
+    space: wolf_jaw
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.04, -0.01, 0.26], b: [0.045, 0.06, 0.255], r: [0.02, 0.007]}
+  wolf_ear_L:
+    material: fur_dark
+    space: wolf_head
+    prims:
+      - cone: {a: [0.085, 0.12, -0.05], b: [0.12, 0.31, -0.1], r: [0.065, 0.012]}
+  wolf_eye_L:
+    material: wolf_eye
+    space: wolf_head
+    prims:
+      - extrude: {c: [0.088, 0.06, 0.13], rot: [0, 0.6, 0], depth: 0.04, profile: {rect: [0.028, 0.017], round: 0.008}}
+  wolf_tail:         # bushy: thick in the middle, darker than the body, a pale tip
+    material: fur_dark
+    space: wolf_tail
+    blend: 0.06
+    prims:
+      - tube: {pts: [[0, 0, 0.05], [0, 0.04, -0.3], [0, -0.16, -0.5], [0, -0.44, -0.56]], r: [0.08, 0.1]}
+      - ellipsoid: {c: [0, -0.13, -0.4], r: [0.13, 0.13, 0.22], rot: [0.8, 0, 0]}
+    paint:
+      - material: fur_light
+        prims:
+          - sphere: {c: [0, -0.46, -0.57], r: 0.12}
+  wleg_L:            # front leg: heavy forearm into the chest
+    material: fur
+    blend: 0.05
+    prims:
+      - cone: {a: "@wshoulder_L", b: "@welbow_L", r: [0.16, 0.105]}
+      - cone: {a: "@welbow_L", b: "@wpaw_L", r: [0.1, 0.08]}
+  wpaw_L:
+    material: fur_light
+    space: wpawb_L
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.05], r: [0.085, 0.055, 0.115]}
+  whleg_L:           # hind leg: a big thigh, the hock bent back
+    material: fur
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: {between: ["@whip_L", "@whock_L"], t: 0.35}, r: [0.14, 0.2, 0.34], align: ["@whip_L", "@whock_L"]}
+      - cone: {a: "@whip_L", b: "@whock_L", r: [0.16, 0.08]}
+      - cone: {a: "@whock_L", b: "@whpaw_L", r: [0.09, 0.075]}
+  whpaw_L:
+    material: fur_light
+    space: whpawb_L
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.05], r: [0.082, 0.055, 0.115]}
+
+animations:
+  idle:              # the wolf breathes, its tail sways; the rider rides the motion
+    frames: 6
+    ms: 150
+    channels:
+      wolf_bob: "0.02*sin(p)"
+      neck_pitch: "-0.1 + 0.04*sin(p - 0.6)"
+      whead_pitch: "-0.03*sin(p - 0.6)"
+      jaw: "0.18 + 0.04*sin(p)"
+      tail_lift: "0.06*sin(p - 1.0)"
+      tail_sway: "0.25*sin(p - 1.2)"
+      bob: "0.015*sin(p - 0.5)"
+      squash: "1 + 0.01*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.8)"
+      hand_L: "[0.18, 0.02 + 0.015*sin(p - 0.6), 0.30]"
+      hand_R: "[0.30, 0.12 + 0.02*sin(p - 0.6), 0.10]"
+      coat: 0
+  attack:            # the wolf crouches, springs and bites while the orc drives the spear down at the same target
+    loop: false
+    keys:
+      - {ms: 80, set: {}}
+      - ms: 150            # crouch back: weight on the haunches, head up, spear drawn back
+        set: {root: [0, 0, -0.06], wolf_bob: -0.07, wolf_pitch: -0.08, neck_pitch: -0.25, whead_pitch: 0.1, jaw: 0.08,
+              tail_lift: -0.1, wfoot_L: [0.19, 0, 0.66], whfoot_L: [0.19, 0, -0.65],
+              lean: -0.08, twist: -0.35, hand_R: [0.34, 0.38, -0.1], spear_pitch: -0.1, hand_L: [0.18, 0.04, 0.3]}
+      - ms: 170
+        event: windup
+        set: {root: [0, 0, -0.1], wolf_bob: -0.12, wolf_pitch: -0.12, neck_pitch: -0.32, whead_pitch: 0.12, jaw: 0.12,
+              tail_lift: -0.15, wfoot_L: [0.19, 0.08, 0.68], whfoot_L: [0.19, 0, -0.61],
+              lean: -0.12, twist: -0.45, hand_R: [0.36, 0.46, -0.2], spear_pitch: -0.3, hand_L: [0.18, 0.05, 0.28]}
+      - ms: 60             # spring: the wolf stretches forward, the jaw gapes, the spear comes through
+        set: {root: [0, 0, 0.16], wolf_bob: 0.06, wolf_pitch: 0.08, neck_pitch: -0.05, whead_pitch: -0.25, jaw: 0.7,
+              tail_lift: 0.35, wfoot_L: [0.19, 0.14, 0.8], whfoot_L: [0.19, 0.02, -0.9],
+              lean: 0.2, twist: 0.2, hand_R: [0.24, 0.28, 0.25], spear_pitch: 1.5, hand_L: [0.18, 0.02, 0.3]}
+      - ms: 110
+        event: hit         # the bite snaps shut on the target as the spear lands at full reach
+        set: {root: [0, 0, 0.26], wolf_bob: 0.0, wolf_pitch: 0.1, neck_pitch: 0.15, whead_pitch: 0.0, jaw: 0.1,
+              tail_lift: 0.4, wfoot_L: [0.19, 0.02, 0.72], whfoot_L: [0.19, 0, -0.92],
+              lean: 0.28, twist: 0.35, hand_R: [0.16, 0.2, 0.5], spear_pitch: 1.6, hand_L: [0.18, 0.02, 0.32]}
+      - ms: 120
+        set: {root: [0, 0, 0.2], wolf_bob: -0.03, wolf_pitch: 0.06, neck_pitch: 0.12, whead_pitch: 0.0, jaw: 0.25,
+              tail_lift: 0.25, wfoot_L: [0.19, 0, 0.78], whfoot_L: [0.19, 0.06, -0.8],
+              lean: 0.2, twist: 0.25, hand_R: [0.22, 0.18, 0.36], spear_pitch: 1.2, hand_L: [0.18, 0.02, 0.3]}
+      - ms: 140
+        set: {root: [0, 0, 0.06], wolf_bob: 0.0, wolf_pitch: 0.02, neck_pitch: -0.05, jaw: 0.18, tail_lift: 0.08,
+              wfoot_L: [0.19, 0, 0.66], whfoot_L: [0.19, 0, -0.75],
+              lean: 0.12, twist: 0.08, hand_R: [0.28, 0.14, 0.18], spear_pitch: 0.5}
+
+sockets:
+  hit: {bone: wolf_jaw, offset: [0, 0, 0.3]}   # where the bite and the thrust land
+
+timing: {attack: {hit: 460ms, total: 830ms}}
+
+review:
+  keep:
+    wolf_fur: {parts: [wolf_body, wolf_neck, ruff], min_px: 200}
+    snout_fangs: {parts: [wolf_head, wolf_jaw, wolf_nose, fang_L, fang_R], min_px: 30}
+    bushy_tail: {parts: [wolf_tail], min_px: 20}
+    orc_rider: {materials: [skin], min_px: 25}
+    spear: {parts: [spear_shaft, spear_head], min_px: 12}

@@ -92,3 +92,46 @@ func test_archers_shoot_arrows() -> String:
 		sim.step()
 		shot = shot or sim.proj_count > 0
 	return "" if shot and sim.hp[enemy] < 100.0 else "archer did not shoot/hit (hp %.1f)" % sim.hp[enemy]
+
+
+func test_healer_heals_wounded_ally() -> String:
+	var sim := _sim()
+	var healer := sim.add_unit_type("healer", {"hp": 50, "damage": 0, "heal": 20, "range": 150, "radius": 9,
+			"speed": 40, "cooldown": 1.0, "hit_event": "cast"}, _sheet())
+	var h := sim.add_unit(healer, 0, 500, 350)
+	var hurt := sim.add_unit(0, 0, 560, 350)
+	sim.hp[hurt] = 30.0
+	sim.add_unit(0, 1, 1150, 650)   # a far enemy so the battle is on
+	for n in 60:
+		sim.step()
+	return "" if sim.hp[hurt] > 30.0 and sim.alive[h] == 1 else "healer did not heal (hp %.1f)" % sim.hp[hurt]
+
+
+func test_charge_hits_harder() -> String:
+	var dmg := []
+	for charge in [1.0, 3.0]:
+		var sim := _sim(3)
+		var rider := sim.add_unit_type("rider", {"hp": 300, "damage": 20, "range": 6, "radius": 9, "speed": 80,
+				"cooldown": 5.0, "charge": charge}, _sheet())
+		sim.add_unit(rider, 0, 200, 350)
+		var target := sim.add_unit(0, 1, 600, 350)
+		sim.cooldown[sim.count - 2] = 0.0
+		var before := sim.hp[target]
+		for n in 200:
+			sim.step()
+			if sim.hp[target] < before:
+				break
+		dmg.append(before - sim.hp[target])
+	return "" if dmg[1] > dmg[0] * 2.0 else "charge should multiply the first blow: %s" % [dmg]
+
+
+func test_flyers_pass_over_ground_units() -> String:
+	var sim := _sim()
+	var flyer := sim.add_unit_type("flyer", {"hp": 100, "damage": 10, "range": 6, "radius": 9, "speed": 40,
+			"cooldown": 1.0, "fly": true}, _sheet())
+	var f := sim.add_unit(flyer, 0, 600, 350)
+	var g := sim.add_unit(0, 0, 600, 350)   # same spot, but one flies
+	for n in 10:
+		sim.step()
+	var d := Vector2(sim.px[f] - sim.px[g], sim.py[f] - sim.py[g]).length()
+	return "" if d < 2.0 else "a flyer and a ground unit should not push each other (%.1f apart)" % d

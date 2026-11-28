@@ -1,0 +1,194 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant orc warrior (orc side, the backbone unit). In battle units do not walk: the game hops the sprite
+# procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# Human height, but broader: the pelvis bone is scaled wider (x, z) and the limbs are thicker.
+name: orc_warrior_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.12, 0.84, 0.1]}  # headroom for the axe raised over the head
+shadow: {rx: 13, ry: 4.5, alpha: 120}
+
+brief:
+  summary: a broad, muscular orc warrior of the horde - green skin, bone tusks, a dark topknot, one dark-iron pauldron on the left shoulder, a crossed rust-leather harness on the bare chest, a rust leather kilt over brown trousers, red war-paint stripes on the arms, a big crude iron axe
+  head: a heavy square head, small pointed ears, a dark topknot tied on the crown; two bone tusks rising from the lower jaw; glowing red eyes only (minimal face), no nose
+  must_keep: [green skin, broad shoulders, tusks, iron pauldron, big axe]
+  simplify: [no teeth beyond the two tusks, no rivets or stitching, harness as painted straps, axe as one haft and one bit]
+  decisions: no royal blue anywhere (the game recolours it to the enemy team; orcs keep their own colours); width from a wider pelvis-bone scale (1.25 x, 1.15 z) so torso, shoulders and hips widen together; the axe bone is world-aligned (it hangs from the fist but keeps its own pitch) so the overhead chop stays in the body's plane whatever the forearm does; both hands grip the haft in the chop; red emissive eyes like the goblin (the horde's look)
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
+  orc_skin: ["#2c1640", "#24503a", "#3e8a3a", "#62b848", "#98dc6a", "#d0f4a4"]
+  rust:     ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  iron:     ["#261630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]
+  bone:     ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
+  orc_hair: ["#1c1028", "#36203e", "#553250", "#77486a", "#9c6a88"]
+  pants:    ["#241428", "#3a2234", "#5a3a42", "#7a564c", "#9c7660"]
+  eye:      ["#3a0f2a", "#a81e34", "#ff3a2a", "#ff9a7a"]
+
+materials:
+  skin: {ramp: orc_skin, gamma: 0.75, finish: soft}
+  harness: {ramp: rust, finish: soft}
+  kilt: {ramp: leather, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  pants: {ramp: pants, finish: matte}
+  paint: {ramp: cape, finish: matte}
+  steel: {ramp: iron, finish: metal, crease: true, edge_highlight: true}
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  tusk: {ramp: bone, finish: soft}
+  hair: {ramp: orc_hair, finish: matte}
+  eye: {ramp: eye, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the battle stance (attack keys fall back to them)
+  axe_pitch: -0.1    # the axe's lean from upright towards the front (world-aligned, see bones.axe); + forward/down
+  axe_roll: -2.3    # turn of the bit about the haft: 0 faces the front (the chop), -1.57 out to the right side
+  axe_splay: 0.3   # its lean out of the body, to the right side
+  lean: 0.12
+  head_pitch: -0.15
+  hand_L: [0.42, 0.04, 0.06]
+  hand_R: [0.42, 0.2, 0.26]
+  foot_L: [0.17, 0, 0.04]
+  foot_R: [0.17, 0, -0.02]
+
+bones:
+  pelvis:    {parent: torso_rot, scale: "[1.35/sqrt(squash), squash, 1.15/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.2}
+  # the kit's axe follows the hand frame, which turns with the forearm; here it hangs from the fist but keeps its
+  # own orientation, so the chop stays in the body's plane
+  axe:       {parent: root, at: wrist_R, rot: "[axe_pitch, twist*0.5, axe_splay]"}
+
+ik:
+  arm_L: {lengths: [0.3, 0.29]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 1.6}}
+  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.02, reach: 0.4, head: 0.55, roll: axe_roll, cheat: 0}}
+
+parts:
+  torso:            # a barrel chest and big trapezius over a thick waist; a crossed harness painted on it
+    material: skin
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.01], r: [0.19, 0.14, 0.15]}
+      - ellipsoid: {c: [0, 0.26, 0.02], r: [0.19, 0.17, 0.15]}
+      - ellipsoid: {c: [0, 0.45, 0.02], r: [0.26, 0.17, 0.17]}
+      - ellipsoid: {c: [0, 0.58, -0.04], r: [0.17, 0.08, 0.1]}       # the trapezius hump the head sits in
+    paint:
+      - material: harness
+        prims:
+          - box: {c: [0, 0.32, 0], half: [0.04, 0.4, 0.3], rot: [0, 0, 0.75]}
+          - box: {c: [0, 0.32, 0], half: [0.04, 0.4, 0.3], rot: [0, 0, -0.75]}
+  coat:             # the kilt: a short brown leather skirt cut open at the front
+    material: kilt
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.2, -0.03], r: [0.19, 0.21]}
+    cut:
+      - cone: {a: [0, -0.06, 0.2], b: [0, -0.3, 0.26], r: [0.05, 0.12]}
+  belt:
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.08, 0.01], b: [0, 0.16, 0.01], r: 0.21}
+  buckle:           # a bone disc where the harness straps meet the belt
+    material: tusk
+    space: pelvis
+    prims:
+      - cylinder: {a: [0, 0.12, 0.2], b: [0, 0.12, 0.24], r: 0.05}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.52, 0.0], b: [0, 0.68, 0.03], r: [0.1, 0.09]}
+  tusk_L:           # a bone tusk rising from the lower jaw past the lip
+    material: tusk
+    space: head
+    min_cover: 1
+    prims:
+      - cone: {a: [0.055, 0.04, 0.09], b: [0.08, 0.16, 0.135], r: [0.036, 0.014]}
+  topknot:          # a dark tail of hair tied on the crown, falling back
+    material: hair
+    space: head
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 0.3, -0.04], r: 0.06}
+      - tube: {pts: [[0, 0.33, -0.05], [0, 0.41, -0.1], [0, 0.34, -0.19], [0, 0.26, -0.21]], r: [0.045, 0.02]}
+  eye_L:
+    material: eye
+    prims:
+      - extrude: {c: [0.075, 0.13, 0.09], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.02, 0.035], round: 0.008}}
+  pauldron:         # one dark-iron plate on the left shoulder, a dome tipped outwards with a raised rim
+    material: steel
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.17, 0], [0, 0.15], [0.17, 0], [0, 0.07]]}}
+  pauldron_strap:
+    material: harness
+    space: pelvis
+    prims:
+      - cylinder: {a: [0.12, 0.56, 0.0], b: [0.12, 0.62, 0.0], r: 0.11}
+  arm_L:            # thick muscular arms, a red war-paint band on the upper arm
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.11}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.1, 0.075]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.08, 0.065]}
+    paint:
+      - material: paint
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.55}, r: 0.08}
+  bracer_L:         # a leather wrap on the forearm
+    material: harness
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.45}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.082, 0.072]}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.07}
+  leg_L:            # thick legs in brown trousers
+    material: pants
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.12, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.07]}
+  boot_L:
+    material: harness
+    prims:
+      - cone: {a: [0, 0.10, 0], b: [0, -0.02, 0.0], r: [0.08, 0.08]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.08, 0.05, 0.12]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.15 - 0.04*sin(p - 0.5)"
+      hand_L: "[0.42, 0.04 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.42, 0.2 + 0.02*sin(p - 0.6), 0.26]"
+      axe_pitch: "-0.1 + 0.03*sin(p - 0.9)"
+      coat: "0.12*sin(p - 1.0)"
+  attack:           # a two-handed overhead chop: raise, hold high, chop down, follow through, recover; `hit` on impact
+    loop: false
+    keys:
+      - {ms: 80, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], axe_pitch: -0.8, axe_roll: -1.0, twist: -0.15, head_pitch: -0.22}}
+      - {ms: 180, set: {hand_R: [0.14, 0.72, -0.1], hand_L: [0.04, 0.68, -0.06], axe_pitch: -2.6, axe_roll: 0, axe_splay: 0.1, twist: -0.2,
+                        lean: -0.06, bob: 0.0, squash: 1.02, head_pitch: -0.3, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.08], coat: -0.3}}
+      - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.12, 0.66, 0.36], hand_L: [0.02, 0.64, 0.34], axe_pitch: 0.4, axe_roll: 0, axe_splay: 0.1,
+                       twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.16, 0.3], hand_L: [0.0, 0.2, 0.28], axe_pitch: 2.4, axe_roll: 0, axe_splay: 0.1,
+                                   twist: 0.15, lean: 0.3, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6}}
+      - {ms: 120, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.12, 0.28], hand_L: [0.02, 0.16, 0.26], axe_pitch: 2.45, axe_roll: 0, axe_splay: 0.1,
+                        twist: 0.18, lean: 0.32, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], axe_pitch: 0.8, axe_roll: -1.2, axe_splay: 0.2,
+                        twist: 0.08, lean: 0.25, bob: -0.03, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.06]}}
+      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], axe_pitch: 0.0, axe_roll: -2.0, coat: -0.1}}
+
+timing: {attack: {hit: 310ms, total: 770ms}}
+
+review:
+  keep:
+    green_skin: {materials: [skin], min_px: 150}
+    tusks: {parts: [tusk_L, tusk_R], min_px: 2}
+    iron_pauldron: {parts: [pauldron], min_px: 10}
+    big_axe: {parts: [axe_head, axe_haft], min_px: 30}
