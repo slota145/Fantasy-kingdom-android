@@ -49,7 +49,8 @@ var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
 var k_structure: PackedByteArray = []    # a building (the gate): never moves or fights, not counted as a soldier
 var k_raise: PackedInt32Array = []       # necromancers: the kind they raise from fresh corpses (-1 = none)
 var k_raise_name: PackedStringArray = []
-var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius
+var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius...
+var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0.4)
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -174,6 +175,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_raise_name.append(String(d.get("raise", "")))
 	k_raise.append(-1)
 	k_splash.append(float(d.get("splash", 0)))
+	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
@@ -1066,7 +1068,7 @@ func _update_projectiles() -> void:
 			if burst > 0.0:   # a bursting bolt: every enemy around the point of impact (grid of this tick)
 				for u in _units_in_radius(Vector2(pr_ex[i], pr_ey[i]), burst):
 					if team[u] != pr_team[i] and u != j:
-						_damage(u, pr_dmg[i] * 0.6)
+						_damage(u, pr_dmg[i] * k_splash_dmg[pr_kind[i]])
 			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),
 					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst})
 			_remove_projectile(i)

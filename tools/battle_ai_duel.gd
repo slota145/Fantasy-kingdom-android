@@ -1,13 +1,14 @@
 extends SceneTree
 ## Battle AI duel: the same army on both sides, commanders of two levels, sides swapped every other battle.
 ## godot --headless --path . -s "$PWD/tools/battle_ai_duel.gd" -- [level_a level_b battles army]
-## army: light | orcs | mixed (light vs orcs); terrain: a province terrain key for the battlefield (default: open);
+## army: light | orcs | undead | mixed (light vs orcs) | a:b (race a vs race b, e.g. light:undead); terrain: a province terrain key for the battlefield (default: open);
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
 	"orcs": {"goblin": 40, "orc_warrior": 40, "axe_thrower": 30, "wolf_rider": 12, "shaman": 6, "wyvern_rider": 6},
-}
+	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
+}   # about 1200 gold each
 
 
 func _initialize() -> void:
@@ -23,8 +24,9 @@ func _initialize() -> void:
 	var secs := 0.0
 	for b in battles:
 		var a_side := b % 2   # A plays team 0 in even battles, team 1 in odd ones
-		var comp0: Dictionary = ARMIES["light" if army == "mixed" else army]
-		var comp1: Dictionary = ARMIES["orcs" if army == "mixed" else army]
+		var pair := ("light:orcs" if army == "mixed" else army).split(":")
+		var comp0: Dictionary = ARMIES[pair[0]]
+		var comp1: Dictionary = ARMIES[pair[pair.size() - 1]]
 		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
 				(1 - a_side) if siege > 0 else -1, siege)
 		if r["winner"] == a_side:

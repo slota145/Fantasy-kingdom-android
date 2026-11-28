@@ -74,6 +74,11 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	move_child(_shadows, 0)   # under the units
 	_arrows = _make_multimesh(_quad(Vector2(-12, -6), Vector2(24, 12)), _arrow_mat)
 	_arrows.z_index = 1
+	# the buffers are uploaded raw (multimesh_set_buffer), so the bounds Godot culls with would stay those of the
+	# first upload: missiles fired elsewhere later were culled as off-screen. Bounds = the whole field.
+	var bounds := AABB(Vector3(-200, -200, 0), Vector3(sim.width + 400, sim.height + 400, 0))
+	for node: MultiMeshInstance2D in [_units, _arrows, _shadows]:
+		node.multimesh.custom_aabb = bounds
 
 
 func _make_multimesh(mesh: Mesh, mat: ShaderMaterial) -> MultiMeshInstance2D:

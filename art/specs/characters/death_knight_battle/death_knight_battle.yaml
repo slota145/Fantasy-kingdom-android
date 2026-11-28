@@ -8,7 +8,7 @@ name: death_knight_battle
 extends: ../knight/knight.yaml
 size: 96
 directions: [se]
-camera: {center: [0.3, 1.63, 0]}
+camera: {center: [0.24, 1.63, 0]}   # 1.5 px left of the cavalry: room for the flame tail when it rears
 shadow: {rx: 24, ry: 9, alpha: 120}
 
 brief:
@@ -95,7 +95,7 @@ parts:
     material: bone
     space: head
     prims:
-      - tube: {pts: [[0.15, 0.3, -0.04], [0.33, 0.33, -0.04], [0.37, 0.5, -0.02], [0.31, 0.63, 0.03]], r: [0.06, 0.012]}
+      - tube: {pts: [[0.15, 0.3, -0.04], [0.33, 0.33, -0.04], [0.38, 0.47, -0.02], [0.33, 0.58, 0.03]], r: [0.06, 0.012]}
   horse_hollow:     # the dark inside of the ribcage, seen between the ribs
     material: hollow
     space: hb
@@ -166,8 +166,8 @@ parts:
     space: htail
     blend: 0.04
     prims:
-      - tube: {pts: [[0, 0, 0.05], "[0, 0.1, -0.22]", "[0, 0.02 + 0.06*flick, -0.46]", "[0, 0.12 - 0.05*flick, -0.7]"], r: [0.08, 0.012]}
-      - tube: {pts: [[0, -0.02, -0.08], "[0, -0.2, -0.28]", "[0, -0.3 - 0.04*flick, -0.5]"], r: [0.06, 0.012]}
+      - tube: {pts: [[0, 0, 0.05], "[0, 0.1, -0.2]", "[0, 0.04 + 0.06*flick, -0.38]", "[0, 0.14 - 0.05*flick, -0.56]"], r: [0.08, 0.012]}
+      - tube: {pts: [[0, -0.02, -0.08], "[0, -0.2, -0.24]", "[0, -0.32 - 0.04*flick, -0.4]"], r: [0.06, 0.012]}
   fleg_L:           # bone legs: thin shafts, knobbed knees
     material: bone
     blend: 0.04
@@ -257,10 +257,10 @@ animations:
     keys:
       - {ms: 80, set: {rear: 0.06, hnod: -0.1, lance_pitch: -0.85, hand_R: [0.30, 0.24, 0.12], tail: 0.1, flick: 0.5}}
       - {ms: 150, set: {rear: 0.17, hnod: -0.28, hhead: 0.1, tail: 0.35, lean: -0.08, twist: -0.1, head_pitch: -0.05, flick: 1,
-                        hand_R: [0.34, 0.30, -0.10], lance_pitch: -0.7, lance_yaw: -0.6,
+                        hand_R: [0.34, 0.29, -0.10], lance_pitch: -0.62, lance_yaw: -0.6,
                         fhoof_L: [0.2, 0.45, 0.78], hhoof_L: [0.24, 0.12, -0.62]}}
       - {ms: 130, set: {rear: 0.24, hnod: -0.34, hhead: 0.14, tail: 0.5, lean: -0.1, twist: -0.14, head_pitch: -0.06, squash: 0.97, flick: 0.3,
-                                       hand_R: [0.36, 0.32, -0.18], lance_pitch: -0.62, lance_yaw: -0.62,
+                                       hand_R: [0.36, 0.30, -0.18], lance_pitch: -0.5, lance_yaw: -0.62,
                                        fhoof_L: [0.2, 0.6, 0.76], hhoof_L: [0.24, 0.12, -0.6]}}
       - {ms: 60, set: {root: [0, 0, 0.1], rear: 0.08, hnod: 0.05, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03, flick: -0.6,
                        hand_R: [0.22, 0.30, 0.34], lance_pitch: -0.15, lance_yaw: -0.25,

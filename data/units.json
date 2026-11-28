@@ -553,7 +553,7 @@
   "range": 150,
   "radius": 10,
   "speed": 38,
-  "cooldown": 3.5,
+  "cooldown": 7.0,
   "hit_event": "cast",
   "raise": "skeleton",
   "raise_value": 14,
@@ -580,18 +580,18 @@
   "sheet": "res://assets/spritekiln/lich_battle/lich_battle",
   "race": "undead",
   "hp": 160,
-  "damage": 18,
+  "damage": 14.0,
   "armor": 2,
   "range": 220,
   "radius": 12,
   "speed": 50,
-  "cooldown": 2.2,
+  "cooldown": 2.5,
   "hit_event": "release",
   "fly": true,
   "projectile": true,
   "projectile_speed": 260,
   "missile": "orb",
-  "splash": 40,
+  "splash": 30.0,
   "cost": {
    "gold": 38,
    "mana": 6
@@ -605,7 +605,8 @@
     "temple"
    ],
    "level": 2
-  }
+  },
+  "splash_damage": 0.3
  },
  "bone_dragon": {
   "name_key": "UNIT_BONE_DRAGON",

@@ -127,6 +127,7 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 - **Teren pola bitwy** (build 14): las, wzgórza, rzeka z brodami, skały, bajora — zależnie od prowincji
   (`docs/battle-prototype.md`).
 - **Oblężenia** (build 15): mury prowincji stoją na polu bitwy — mur, brama do rozbicia, blanki dla łuczników.
+- **Nieumarli** (build 17): trzecia grywalna rasa — „Nekropolia”, wskrzeszanie, wybuchające pociski (`docs/units.md`).
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]
