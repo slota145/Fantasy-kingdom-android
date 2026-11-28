@@ -31,7 +31,7 @@ Paczka NIE zmienia rzeczy, które APK czyta przed nią:
 
 Wszystko inne (kod gry, sceny, grafiki, dane, teksty, nowe pliki i klasy) idzie zwykłą aktualizacją.
 
-## Wydanie (agent — tylko gdy właściciel o to poprosi)
+## Wydanie (agent — właściciel dał ogólną zgodę na publikowanie wydań, 2026-11-28)
 
 ```bash
 tools/release.sh "Opis zmian po polsku" "Changes in English"          # zwykła aktualizacja

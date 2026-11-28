@@ -49,7 +49,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/screenshot.
                                                         # zrzut ekranu sceny (obejrzyj PNG) — sprawdzaj UI wizualnie
 godot --headless --path . -s "$PWD/tools/bench_sim.gd"   # koszt symulacji bitwy (ms/tick) dla 200..3200 jednostek
 godot --headless --path . --export-debug "Android" build/android/fantasy-kingdom-debug.apk   # APK (setup: docs/android-build.md)
-tools/release.sh [--apk] "notatki PL" "notes EN"        # wydanie aktualizacji (TYLKO na prośbę właściciela; docs/updates.md)
+tools/release.sh [--apk] "notatki PL" "notes EN"        # wydanie aktualizacji (docs/updates.md)
 spritekiln validate <spec.yaml>                         # po każdej edycji specu
 spritekiln pose <spec.yaml> --dirs all                  # szybki podgląd (obejrzyj PNG narzędziem Read)
 spritekiln render <spec.yaml> --export                  # finalny render → assets/spritekiln/<name>/
@@ -81,7 +81,9 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
    - Generatory płatne (PixelLab MCP) — tylko po zgodzie właściciela.
 8. **Commituj** `.uid` i `.import` razem z plikami. Nie commituj `.godot/`, `build/`, APK, keystore'ów.
 9. Pracuj na wskazanym branchu, małe commity z opisem po angielsku.
-10. **Aktualizacje:** zmiana w `project.godot`, `export_presets.cfg` albo `scripts/autoload/updater.gd` wymaga
+10. **Wydania:** właściciel dał ogólną zgodę na publikowanie wydań (2026-11-28) — po skończonej, przetestowanej
+    zmianie, którą warto sprawdzić na telefonie, wydaj ją `tools/release.sh` i napisz właścicielowi, co weszło.
+    **Aktualizacje:** zmiana w `project.godot`, `export_presets.cfg` albo `scripts/autoload/updater.gd` wymaga
     nowego APK — wydaj ją z `tools/release.sh --apk` (szczegóły: `docs/updates.md`).
 
 ## Kierunek graficzny (ZATWIERDZONY 2026-11-28, zapisany w `spritekiln.toml` → `[style]`)
