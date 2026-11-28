@@ -1,0 +1,236 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the stables - a stag glade with a feeding trough.
+name: building_stables_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.7, 0]}
+shadow: null                     # the glade is the ground
+
+brief:
+  summary: an elven stag glade - a round grassy glade with a pale stone rim and a low fence of pale birch rails; at the back an open shelter on white posts under a long teal dome-roof with gold trim, hay inside; a big proud fawn stag with white spots and tall golden antlers stands in the middle facing right; a long pale wooden feeding trough full of hay and apples in front; a golden-green tree at the back left
+  must_keep: [stag with tall antlers, feeding trough with hay, open teal-roofed shelter, birch-rail fence]
+  simplify: [no fur, the stag's legs are plain tapered cones, hay is blobs]
+  decisions: one direction (s); the stag is the elves' mount (their big units ride stags and elk), so it is the biggest shape and faces right in three-quarter view; shelter, fence and tree from castle_wood_elves (elwhite, elbark, pine, eltree, gold trim); fawn and antler ramps of its own; no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.36}
+  stag:  {parent: site, pos: [0.0, 0.08, 0.05], rot: [0, 1.1, 0]}
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green canopy, teal shadows
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch wood
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold posts and rim
+  turf:    ["#1a2a44", "#1e5a4a", "#33884a", "#5aae4a", "#8acc5a"]
+  fawn:    ["#3a1a2a", "#7a3e34", "#b8683e", "#e0985a", "#f6c486", "#fff0d0"]   # warm fawn coat
+  antler:  ["#3c2418", "#8a5a2a", "#cfa050", "#f0d080", "#fff0c0", "#fffbe8"]   # golden antlers
+  hay:     ["#3c2418", "#7a5424", "#b88a3a", "#e2bc5e", "#f6dc8e", "#fff4c8"]
+
+materials:
+  edge:   {ramp: elwhite, finish: matte, edge_highlight: true}
+  turf:   {ramp: turf, finish: matte}
+  post:   {ramp: elwhite, finish: soft}
+  rail:   {ramp: elbark, finish: soft, bands: [1, 4]}
+  roof:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  bark:   {ramp: elbark, finish: soft}
+  canopy: {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  coat:   {ramp: fawn, finish: soft}
+  belly:  {ramp: fawn, bands: [4, 5], outline: false, line: false}
+  spot:   {ramp: fawn, bands: [5, 5], outline: false, line: false}
+  antler: {ramp: antler, finish: soft, bands: [1, 5]}
+  hoof:   {ramp: wood, finish: soft, bands: [0, 2]}
+  eye:    {ramp: ink, outline: false, line: false}
+  hay:    {ramp: hay, finish: matte}
+  trough: {ramp: elbark, finish: soft, bands: [1, 4]}
+  apple:  {ramp: cape, finish: glossy, bands: [2, 5]}
+
+parts:
+  glade:
+    material: edge
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.08, 0], r: 1.12, round: 0.02}
+    paint:
+      - material: turf
+        prims:
+          - cylinder: {a: [0, 0.06, 0], b: [0, 0.12, 0], r: 1.05}
+
+  # --- the open shelter at the back
+  shelter_posts:
+    material: post
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.6, 0.08, -0.48], b: [-0.6, 0.7, -0.48], r: 0.04}
+      - cylinder: {a: [0.6, 0.08, -0.48], b: [0.6, 0.7, -0.48], r: 0.04}
+      - cylinder: {a: [-0.6, 0.08, -0.9], b: [-0.6, 0.7, -0.9], r: 0.04}
+      - cylinder: {a: [0.6, 0.08, -0.9], b: [0.6, 0.7, -0.9], r: 0.04}
+  shelter_roof:
+    material: roof
+    space: site
+    prims:
+      - revolve: {c: [0, 0.68, -0.69], elongate: [0.42, 0, 0], profile: {polygon: [[-0.34, 0], [0.34, 0], [0.3, 0.12], [0.2, 0.3], [0.08, 0.46], [0, 0.52], [-0.08, 0.46], [-0.2, 0.3], [-0.3, 0.12]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.71], width: 0.04}
+  shelter_finials:
+    material: gold
+    space: site
+    min_cover: 2
+    prims:
+      - sphere: {c: [-0.42, 1.22, -0.69], r: 0.04}
+      - sphere: {c: [0.42, 1.22, -0.69], r: 0.04}
+  shelter_hay:
+    material: hay
+    space: site
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [-0.3, 0.16, -0.72], r: [0.26, 0.12, 0.16]}
+      - ellipsoid: {c: [0.25, 0.14, -0.74], r: [0.22, 0.1, 0.14]}
+
+  # --- a tree at the back left
+  trunk:
+    material: bark
+    space: site
+    prims:
+      - cone: {a: [-0.9, 0.08, -0.3], b: [-0.88, 0.95, -0.32], r: [0.08, 0.05]}
+  canopy:
+    material: canopy
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [-0.88, 1.08, -0.34], r: 0.26}
+      - sphere: {c: [-0.76, 1.28, -0.4], r: 0.18}
+      - sphere: {c: [-1.0, 0.96, -0.26], r: 0.15}
+
+  # --- the fence of birch rails around the front
+  fence_posts:
+    material: rail
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.98, 0.08, 0.18], b: [-0.98, 0.36, 0.18], r: 0.035}
+      - cylinder: {a: [-0.7, 0.08, 0.72], b: [-0.7, 0.36, 0.72], r: 0.035}
+      - cylinder: {a: [0.7, 0.08, 0.72], b: [0.7, 0.36, 0.72], r: 0.035}
+      - cylinder: {a: [0.98, 0.08, 0.18], b: [0.98, 0.36, 0.18], r: 0.035}
+  fence_rails:
+    material: rail
+    space: site
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.98, 0.3, 0.18], [-0.9, 0.3, 0.5], [-0.7, 0.3, 0.72]], r: 0.025}
+      - tube: {pts: [[0.98, 0.3, 0.18], [0.9, 0.3, 0.5], [0.7, 0.3, 0.72]], r: 0.025}
+      - tube: {pts: [[-0.98, 0.18, 0.18], [-0.9, 0.18, 0.5], [-0.7, 0.18, 0.72]], r: 0.025}
+      - tube: {pts: [[0.98, 0.18, 0.18], [0.9, 0.18, 0.5], [0.7, 0.18, 0.72]], r: 0.025}
+
+  # --- the stag (local: +z is its front)
+  stag_body:
+    material: coat
+    space: stag
+    blend: 0.08
+    prims:
+      - ellipsoid: {c: [0, 0.66, 0], r: [0.17, 0.18, 0.36]}
+      - tube: {pts: [[0, 0.72, 0.26], [0, 0.92, 0.38], [0, 1.08, 0.42]], r: [0.1, 0.07]}
+    paint:
+      - material: belly
+        prims:
+          - ellipsoid: {c: [0, 0.5, 0], r: [0.2, 0.06, 0.3]}
+  stag_spots:
+    material: spot
+    space: stag
+    min_cover: 1
+    prims:
+      - sphere: {c: [0.16, 0.72, -0.12], r: 0.028}
+      - sphere: {c: [0.17, 0.7, 0.04], r: 0.028}
+      - sphere: {c: [0.165, 0.78, -0.02], r: 0.026}
+      - sphere: {c: [0.155, 0.76, 0.14], r: 0.026}
+      - sphere: {c: [-0.16, 0.72, -0.12], r: 0.028}
+      - sphere: {c: [-0.17, 0.7, 0.04], r: 0.028}
+  stag_legs:
+    material: coat
+    space: stag
+    prims:
+      - cone: {a: [0.09, 0.6, 0.22], b: [0.08, 0.04, 0.26], r: [0.065, 0.03]}
+      - cone: {a: [-0.09, 0.6, 0.22], b: [-0.08, 0.04, 0.2], r: [0.065, 0.03]}
+      - cone: {a: [0.09, 0.6, -0.22], b: [0.08, 0.04, -0.24], r: [0.07, 0.03]}
+      - cone: {a: [-0.09, 0.6, -0.22], b: [-0.08, 0.04, -0.18], r: [0.07, 0.03]}
+  stag_hooves:
+    material: hoof
+    space: stag
+    prims:
+      - sphere: {c: [0.08, 0.04, 0.26], r: 0.035}
+      - sphere: {c: [-0.08, 0.04, 0.2], r: 0.035}
+      - sphere: {c: [0.08, 0.04, -0.24], r: 0.035}
+      - sphere: {c: [-0.08, 0.04, -0.18], r: 0.035}
+  stag_tail:
+    material: belly
+    space: stag
+    prims:
+      - sphere: {c: [0, 0.74, -0.36], r: 0.06}
+  stag_head:
+    material: coat
+    space: stag
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 1.1, 0.48], r: [0.09, 0.09, 0.12]}
+      - cone: {a: [0, 1.08, 0.52], b: [0, 1.02, 0.66], r: [0.07, 0.045]}
+      - ellipsoid: {c: [0.1, 1.17, 0.42], r: [0.025, 0.06, 0.04], rot: [0, 0, -0.7]}
+      - ellipsoid: {c: [-0.1, 1.17, 0.42], r: [0.025, 0.06, 0.04], rot: [0, 0, 0.7]}
+    paint:
+      - material: eye
+        prims:
+          - sphere: {c: [0.075, 1.12, 0.54], r: 0.022}
+          - sphere: {c: [-0.075, 1.12, 0.54], r: 0.022}
+          - sphere: {c: [0, 1.02, 0.69], r: 0.025}
+  stag_antlers:
+    material: antler
+    space: stag
+    min_cover: 2
+    prims:
+      - tube: {pts: [[0.05, 1.18, 0.46], [0.18, 1.36, 0.42], [0.22, 1.56, 0.34]], r: [0.036, 0.022]}
+      - tube: {pts: [[-0.05, 1.18, 0.46], [-0.18, 1.36, 0.42], [-0.22, 1.56, 0.34]], r: [0.036, 0.022]}
+      - tube: {pts: [[0.14, 1.32, 0.43], [0.2, 1.4, 0.52], [0.24, 1.46, 0.56]], r: [0.028, 0.018]}
+      - tube: {pts: [[-0.14, 1.32, 0.43], [-0.2, 1.4, 0.52], [-0.24, 1.46, 0.56]], r: [0.028, 0.018]}
+      - tube: {pts: [[0.2, 1.46, 0.38], [0.3, 1.52, 0.4], [0.34, 1.6, 0.44]], r: [0.026, 0.016]}
+      - tube: {pts: [[-0.2, 1.46, 0.38], [-0.3, 1.52, 0.4], [-0.34, 1.6, 0.44]], r: [0.026, 0.016]}
+
+  # --- the feeding trough in front
+  trough:
+    material: trough
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.2, 0.2, 0.68], half: [0.38, 0.09, 0.12]}
+      - box: {c: [-0.5, 0.1, 0.68], half: [0.035, 0.1, 0.1]}
+      - box: {c: [0.1, 0.1, 0.68], half: [0.035, 0.1, 0.1]}
+    paint:
+      - material: gold
+        stripes: {axis: x, at: [-0.52, 0.12], width: 0.04}
+  trough_hay:
+    material: hay
+    space: site
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [-0.32, 0.3, 0.68], r: [0.17, 0.06, 0.09]}
+      - ellipsoid: {c: [-0.06, 0.3, 0.68], r: [0.14, 0.055, 0.09]}
+  trough_apples:
+    material: apple
+    space: site
+    prims:
+      - sphere: {c: [0.0, 0.33, 0.7], r: 0.05}
+      - sphere: {c: [-0.42, 0.33, 0.72], r: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stag: {parts: [stag_body, stag_head, stag_legs], min_px: 200}
+    antlers: {parts: [stag_antlers], min_px: 25}
+    trough: {parts: [trough, trough_hay], min_px: 60}
+    shelter: {parts: [shelter_roof, shelter_posts], min_px: 150}
+    fence: {parts: [fence_rails, fence_posts], min_px: 20}
