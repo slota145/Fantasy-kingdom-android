@@ -1,0 +1,19 @@
+spritekiln: 1
+# Proportion study: the same knight in realistic proportions (head ~1.0x, longer limbs).
+name: knight_realistic
+extends: ../knight/knight.yaml
+
+brief:
+  summary: realistic variant of the fairytale knight, for the proportions comparison
+  head: as the knight, true-to-life size (head scale 1.0)
+  must_keep: [red cape, purple plume, shield, sword]
+  simplify: [as the knight]
+
+bones:
+  torso_rot: {pos: "[0, 0.95 + bob, 0]"}
+  pelvis:    {scale: "[1/sqrt(squash), 1.1*squash, 1/sqrt(squash)]"}
+  head:      {scale: 1.0}
+
+ik:
+  arm_L: {lengths: [0.33, 0.31]}
+  leg_L: {lengths: [0.48, 0.45]}

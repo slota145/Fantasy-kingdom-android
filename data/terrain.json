@@ -1,0 +1,10 @@
+{
+  "_comment": "Province terrain. color = map colour (pixel-art base), yield = resources per turn at level 1, garrison = neutral defenders.",
+  "plains":    {"name_key": "TERRAIN_PLAINS",    "color": "#8cc65a", "yield": {"food": 5, "gold": 3},             "garrison": 8},
+  "forest":    {"name_key": "TERRAIN_FOREST",    "color": "#3f8f4a", "yield": {"wood": 5, "food": 2, "gold": 2},  "garrison": 10},
+  "hills":     {"name_key": "TERRAIN_HILLS",     "color": "#b3a35e", "yield": {"stone": 4, "gold": 3, "food": 2}, "garrison": 12},
+  "mountains": {"name_key": "TERRAIN_MOUNTAINS", "color": "#9a8f9e", "yield": {"stone": 6, "gold": 4},            "garrison": 16},
+  "desert":    {"name_key": "TERRAIN_DESERT",    "color": "#e8cf7e", "yield": {"gold": 5, "food": 1},             "garrison": 8},
+  "swamp":     {"name_key": "TERRAIN_SWAMP",     "color": "#6e8f5c", "yield": {"food": 2, "wood": 2, "mana": 2},  "garrison": 10},
+  "snow":      {"name_key": "TERRAIN_SNOW",      "color": "#e6eef7", "yield": {"stone": 2, "gold": 2, "food": 1}, "garrison": 10}
+}

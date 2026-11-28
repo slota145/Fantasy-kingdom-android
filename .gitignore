@@ -1,0 +1,42 @@
+# Godot 4
+.godot/
+.import/
+
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# Builds / exports
+build/
+*.apk
+*.aab
+*.idx
+*.pck
+
+# Android
+android/build/
+*.keystore
+!android/debug.keystore
+*.jks
+!debug.keystore.example
+
+# SpriteKiln
+.kilncache/
+art/specs/**/out/
+art/specs/**/preview-draft/
+
+# Python / tools
+.venv/
+__pycache__/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/*
+!.vscode/extensions.json
+
+# SpriteKiln: renders and caches are regenerated; exported files live in the engine folder
+art/specs/**/.kilncache/
+art/specs/**/*_ref/

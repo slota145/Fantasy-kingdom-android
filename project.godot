@@ -1,0 +1,51 @@
+; Engine configuration file.
+; Edit through the Godot editor when possible; hand edits are fine but keep sections sorted.
+
+config_version=5
+
+[application]
+
+config/name="Fantasy Kingdom"
+config/description="Fantasy strategy game for Android (PC later)."
+config/version="0.1.0"
+run/main_scene="res://scenes/main/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Updater="*res://scripts/autoload/updater.gd"
+EventBus="*res://scripts/autoload/event_bus.gd"
+Settings="*res://scripts/autoload/settings.gd"
+UpdateService="*res://scripts/autoload/update_service.gd"
+GameState="*res://scripts/autoload/game_state.gd"
+
+[fantasy_kingdom]
+
+build=4
+apk_build=3
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/translations.en.translation", "res://localization/translations.pl.translation")
+locale/fallback="en"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true

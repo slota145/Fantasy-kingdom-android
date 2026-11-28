@@ -1,0 +1,8 @@
+{
+ "build": 4,
+ "min_apk": 3,
+ "notes": {
+  "pl": "Mapa prowincji! Nowa gra z ustawieniami (wielkość i typ mapy, przeciwnicy, mgła wojny, modyfikatory), budynki, ulepszanie prowincji, rekrutacja, podbój i przeciwnicy AI. Zapis gry i Kontynuuj w menu.",
+  "en": "Province map! New game setup (map size and type, opponents, fog of war, modifiers), buildings, province upgrades, recruiting, conquest and AI opponents. Autosave and Continue in the menu."
+ }
+}

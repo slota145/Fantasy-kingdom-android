@@ -1,0 +1,471 @@
+class_name Campaign
+extends RefCounted
+## The strategic game: factions, province ownership, buildings, armies, turns and the AI.
+## Pure data (no nodes). The map is regenerated from config on load, so a save holds only the state.
+
+const RESOURCES: PackedStringArray = ["gold", "wood", "stone", "food", "mana"]
+const MAX_LEVEL := 3
+const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
+const START_ARMY := {"knight": 20, "archer": 10}
+const RECRUIT_BATCH := 10
+const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1}   # the court and its lands
+
+var config: Dictionary = {}
+var map: WorldMap
+var turn: int = 1
+var factions: Array[Dictionary] = []    # {id, race, color, player, alive, res: {gold..mana}, capital}
+var owner: PackedInt32Array = []        # faction id or -1 (neutral)
+var level: PackedInt32Array = []
+var buildings: Array = []               # per province: Array of building keys
+var garrison: PackedInt32Array = []     # neutral defenders (knights)
+var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, moves}
+var next_army_id: int = 1
+var rng := RandomNumberGenerator.new()
+var winner: int = -1                    # faction id once only one is left
+
+
+# ------------------------------------------------------------------ setup
+
+static func new_game(cfg: Dictionary) -> Campaign:
+	var c := Campaign.new()
+	c.config = cfg.duplicate(true)
+	c.map = MapGenerator.generate(c.config)
+	c.rng.seed = int(cfg.get("seed", 1)) * 7919 + 1
+	var n := c.map.province_count
+	c.owner.resize(n)
+	c.owner.fill(-1)
+	c.level.resize(n)
+	c.level.fill(1)
+	c.garrison.resize(n)
+	for p in n:
+		c.buildings.append([])
+		var g := float(GameData.terrain(c.map.terrain[p]).get("garrison", 8))
+		if c.has_modifier("barbarian_lands"):
+			g *= 2.0
+		c.garrison[p] = int(round(g * c.rng.randf_range(0.8, 1.3)))
+	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, AI_COLORS.size())
+	var capitals := c._pick_capitals(ai_count + 1)
+	var quick := c.has_modifier("quick_start")
+	for i in capitals.size():
+		var race: String = cfg.get("race", "light") if i == 0 else "light"
+		var color: String = GameData.table("races").get(race, {}).get("color", "#3f6fe0") if i == 0 else AI_COLORS[i - 1]
+		var res := {"gold": 300, "wood": 120, "stone": 100, "food": 120, "mana": 20}
+		if quick:
+			for k: String in res:
+				res[k] *= 3
+		c.factions.append({"id": i, "race": race, "color": color, "player": i == 0, "alive": true,
+				"res": res, "capital": capitals[i]})
+		var cap := capitals[i]
+		c.owner[cap] = i
+		c.level[cap] = 2
+		c.buildings[cap] = ["barracks", "farm"]
+		c.garrison[cap] = 0
+		var army := START_ARMY.duplicate()
+		if quick:
+			for k: String in army:
+				army[k] *= 2
+		c._add_army(i, cap, army)
+	return c
+
+
+## Capitals far apart: the first on a big landmass, each next one the province farthest (in steps) from the others.
+func _pick_capitals(count: int) -> PackedInt32Array:
+	var n := map.province_count
+	var mass_size := {}
+	for p in n:
+		mass_size[map.landmass[p]] = mass_size.get(map.landmass[p], 0) + 1
+	var candidates: Array[int] = []
+	for p in n:
+		if mass_size[map.landmass[p]] >= 4:
+			candidates.append(p)
+	if candidates.is_empty():
+		for p in n:
+			candidates.append(p)
+	var chosen: PackedInt32Array = [candidates[rng.randi() % candidates.size()]]
+	var dist := _steps_from(chosen[0])
+	while chosen.size() < mini(count, candidates.size()):
+		var best := -1
+		var best_d := -1
+		for p in candidates:
+			if chosen.has(p):
+				continue
+			if dist[p] > best_d:
+				best_d = dist[p]
+				best = p
+		chosen.append(best)
+		var d2 := _steps_from(best)
+		for p in n:
+			dist[p] = mini(dist[p], d2[p])
+	return chosen
+
+
+func _steps_from(start: int) -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(map.province_count)
+	dist.fill(1 << 20)
+	dist[start] = 0
+	var queue: Array[int] = [start]
+	var head := 0
+	while head < queue.size():
+		var p := queue[head]
+		head += 1
+		for q in map.neighbors[p]:
+			if dist[q] > dist[p] + 1:
+				dist[q] = dist[p] + 1
+				queue.append(q)
+	return dist
+
+
+func has_modifier(key: String) -> bool:
+	return (config.get("modifiers", []) as Array).has(key)
+
+
+func player() -> Dictionary:
+	return factions[0]
+
+
+# ------------------------------------------------------------------ economy
+
+func province_yield(p: int) -> Dictionary:
+	var out := {}
+	var t := map.terrain[p]
+	var base: Dictionary = GameData.terrain(t).get("yield", {})
+	for k: String in base:
+		out[k] = out.get(k, 0.0) + float(base[k])
+	for b: String in buildings[p]:
+		var bd := GameData.building(b)
+		var mult := 2.0 if (bd.get("terrain_bonus", []) as Array).has(t) else 1.0
+		for k: String in bd.get("yield", {}):
+			out[k] = out.get(k, 0.0) + float(bd["yield"][k]) * mult
+	var o := owner[p]
+	if o >= 0 and factions[o]["capital"] == p:
+		for k: String in CAPITAL_YIELD:
+			out[k] = out.get(k, 0.0) + float(CAPITAL_YIELD[k])
+	var lvl_mult := 1.0 + 0.5 * (level[p] - 1)
+	var rich := 1.5 if has_modifier("rich_lands") else 1.0
+	for k: String in out:
+		out[k] *= lvl_mult * rich
+		if k == "mana" and has_modifier("magic_storm"):
+			out[k] *= 2.0
+	return out
+
+
+func upkeep(f: int) -> Dictionary:
+	var out := {}
+	for a in armies:
+		if a["faction"] != f:
+			continue
+		for kind: String in a["units"]:
+			var u: Dictionary = GameData.unit(kind).get("upkeep", {})
+			for k: String in u:
+				out[k] = out.get(k, 0.0) + float(u[k]) * int(a["units"][kind])
+	return out
+
+
+## Net change per turn (yields − upkeep); AI income is scaled by difficulty.
+func income(f: int) -> Dictionary:
+	var out := {}
+	for k in RESOURCES:
+		out[k] = 0.0
+	for p in map.province_count:
+		if owner[p] == f:
+			var y := province_yield(p)
+			for k: String in y:
+				out[k] += y[k]
+	if not factions[f]["player"]:
+		var mult: float = [0.8, 1.0, 1.25][clampi(int(config.get("difficulty", 1)), 0, 2)]
+		for k: String in out:
+			out[k] *= mult
+	var up := upkeep(f)
+	for k: String in up:
+		out[k] -= up[k]
+	return out
+
+
+func can_afford(f: int, cost: Dictionary) -> bool:
+	var res: Dictionary = factions[f]["res"]
+	for k: String in cost:
+		if float(res.get(k, 0)) < float(cost[k]):
+			return false
+	return true
+
+
+func _pay(f: int, cost: Dictionary) -> void:
+	var res: Dictionary = factions[f]["res"]
+	for k: String in cost:
+		res[k] = float(res.get(k, 0)) - float(cost[k])
+
+
+func slots(p: int) -> int:
+	return level[p] + 1
+
+
+func build_options(p: int) -> Array[String]:
+	var out: Array[String] = []
+	if (buildings[p] as Array).size() >= slots(p):
+		return out
+	for b: String in GameData.table("buildings"):
+		if not (buildings[p] as Array).has(b):
+			out.append(b)
+	return out
+
+
+func build(f: int, p: int, b: String) -> bool:
+	var cost: Dictionary = GameData.building(b).get("cost", {})
+	if owner[p] != f or not build_options(p).has(b) or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	(buildings[p] as Array).append(b)
+	return true
+
+
+func upgrade_cost(p: int) -> Dictionary:
+	return {"gold": 150 * level[p], "wood": 60 * level[p], "stone": 60 * level[p]}
+
+
+func upgrade(f: int, p: int) -> bool:
+	if owner[p] != f or level[p] >= MAX_LEVEL or not can_afford(f, upgrade_cost(p)):
+		return false
+	_pay(f, upgrade_cost(p))
+	level[p] += 1
+	return true
+
+
+func recruit_cost(kind: String, count: int) -> Dictionary:
+	var out := {}
+	var c: Dictionary = GameData.unit(kind).get("cost", {})
+	for k: String in c:
+		out[k] = float(c[k]) * count
+	return out
+
+
+func can_recruit(p: int) -> bool:
+	return (buildings[p] as Array).has("barracks")
+
+
+func recruit(f: int, p: int, kind: String, count: int = RECRUIT_BATCH) -> bool:
+	var cost := recruit_cost(kind, count)
+	if owner[p] != f or not can_recruit(p) or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	var a := army_of(f, p)
+	if a.is_empty():
+		_add_army(f, p, {kind: count})
+		armies[armies.size() - 1]["moves"] = 0
+	else:
+		a["units"][kind] = int(a["units"].get(kind, 0)) + count
+	return true
+
+
+# ------------------------------------------------------------------ armies
+
+func _add_army(f: int, p: int, units: Dictionary) -> Dictionary:
+	var a := {"id": next_army_id, "faction": f, "province": p, "units": units.duplicate(), "moves": 1}
+	next_army_id += 1
+	armies.append(a)
+	return a
+
+
+func army_by_id(id: int) -> Dictionary:
+	for a in armies:
+		if a["id"] == id:
+			return a
+	return {}
+
+
+func army_of(f: int, p: int) -> Dictionary:
+	for a in armies:
+		if a["faction"] == f and a["province"] == p:
+			return a
+	return {}
+
+
+func armies_in(p: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for a in armies:
+		if a["province"] == p:
+			out.append(a)
+	return out
+
+
+## Who defends a province against faction `f`: armies of other factions there, else the garrison/militia.
+func defenders(p: int, f: int) -> Dictionary:
+	var units := {}
+	for a in armies_in(p):
+		if a["faction"] != f:
+			for k: String in a["units"]:
+				units[k] = int(units.get(k, 0)) + int(a["units"][k])
+	if units.is_empty():
+		if owner[p] == -1:
+			units = {"knight": garrison[p]} if garrison[p] > 0 else {}
+		elif owner[p] != f:
+			units = {"knight": 4 * level[p]}   # militia
+	return units
+
+
+func defense_bonus(p: int) -> float:
+	return float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
+
+
+func can_move(army: Dictionary, target: int) -> bool:
+	return not army.is_empty() and int(army["moves"]) > 0 and map.are_neighbors(army["province"], target)
+
+
+## Moves an army one step; entering another faction's or a neutral province is a battle.
+## Returns {type: "move"} or {type: "battle", won, province, defender, attacker_lost, defender_lost}.
+func move_army(army_id: int, target: int) -> Dictionary:
+	var a := army_by_id(army_id)
+	if not can_move(a, target):
+		return {}
+	var f: int = a["faction"]
+	a["moves"] = int(a["moves"]) - 1
+	if owner[target] == f and defenders(target, f).is_empty():
+		_enter(a, target)
+		return {"type": "move", "province": target}
+	var def_units := defenders(target, f)
+	var def_faction := owner[target]
+	var r := AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng)
+	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,
+			"defender": def_faction, "attacker_lost": AutoBattle.count(a["units"]) - AutoBattle.count(r["attacker_left"]),
+			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
+	if r["attacker_won"]:
+		for other in armies_in(target):
+			if other["faction"] != f:
+				armies.erase(other)
+		garrison[target] = 0
+		a["units"] = r["attacker_left"]
+		if owner[target] != f:
+			owner[target] = f
+		_enter(a, target)
+	else:
+		a["units"] = r["attacker_left"]
+		if AutoBattle.count(a["units"]) == 0:
+			armies.erase(a)
+		var others := armies_in(target).filter(func(o: Dictionary) -> bool: return o["faction"] != f)
+		if others.is_empty():
+			if owner[target] == -1:
+				garrison[target] = int(r["defender_left"].get("knight", 0))
+		else:
+			(others[0] as Dictionary)["units"] = r["defender_left"]
+	_update_alive()
+	return result
+
+
+func _enter(a: Dictionary, target: int) -> void:
+	var there := army_of(a["faction"], target)
+	if not there.is_empty() and there != a:
+		for k: String in a["units"]:
+			there["units"][k] = int(there["units"].get(k, 0)) + int(a["units"][k])
+		there["moves"] = mini(int(there["moves"]), int(a["moves"]))
+		armies.erase(a)
+	else:
+		a["province"] = target
+
+
+func _update_alive() -> void:
+	var alive_count := 0
+	var last := -1
+	for fac in factions:
+		var f: int = fac["id"]
+		var has_land := owner.has(f)
+		var has_army := armies.any(func(a: Dictionary) -> bool: return a["faction"] == f)
+		fac["alive"] = has_land or has_army
+		if fac["alive"]:
+			alive_count += 1
+			last = f
+	if alive_count == 1:
+		winner = last
+
+
+# ------------------------------------------------------------------ turns
+
+## Ends the player's turn: AI factions act, then everyone collects income. Returns events for the UI.
+func end_turn() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for fac in factions:
+		if not fac["player"] and fac["alive"] and winner == -1:
+			events.append_array(CampaignAI.play(self, fac["id"]))
+	for fac in factions:
+		if not fac["alive"]:
+			continue
+		var inc := income(fac["id"])
+		var res: Dictionary = fac["res"]
+		for k: String in inc:
+			res[k] = maxf(float(res.get(k, 0)) + inc[k], 0.0)
+		if float(res["food"]) <= 0.0 and inc["food"] < 0.0:
+			_desert(fac["id"])
+			if fac["player"]:
+				events.append({"type": "starving"})
+	for a in armies:
+		a["moves"] = 1
+	turn += 1
+	_update_alive()
+	if winner != -1:
+		events.append({"type": "victory" if winner == 0 else "defeat"})
+	elif not factions[0]["alive"]:
+		events.append({"type": "defeat"})
+	return events
+
+
+## No food: every army of the faction loses a tenth of its soldiers.
+func _desert(f: int) -> void:
+	for a in armies.duplicate():
+		if a["faction"] != f:
+			continue
+		for k: String in a["units"]:
+			a["units"][k] = int(floor(int(a["units"][k]) * 0.9))
+		if AutoBattle.count(a["units"]) == 0:
+			armies.erase(a)
+
+
+## Provinces faction f can see: its own, those with its armies, and their neighbours.
+func visible_to(f: int) -> PackedByteArray:
+	var vis := PackedByteArray()
+	vis.resize(map.province_count)
+	var seen: Array[int] = []
+	for p in map.province_count:
+		if owner[p] == f:
+			seen.append(p)
+	for a in armies:
+		if a["faction"] == f:
+			seen.append(a["province"])
+	for p in seen:
+		vis[p] = 1
+		for q in map.neighbors[p]:
+			vis[q] = 1
+	return vis
+
+
+# ------------------------------------------------------------------ save / load
+
+func to_dict() -> Dictionary:
+	return {"version": 1, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
+			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
+			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner}
+
+
+static func from_dict(d: Dictionary) -> Campaign:
+	var c := Campaign.new()
+	c.config = d["config"]
+	c.map = MapGenerator.generate(c.config)
+	c.turn = int(d["turn"])
+	for fac: Dictionary in d["factions"]:
+		fac["id"] = int(fac["id"])
+		fac["capital"] = int(fac["capital"])
+		c.factions.append(fac)
+	c.owner = PackedInt32Array(d["owner"])
+	c.level = PackedInt32Array(d["level"])
+	c.buildings = d["buildings"]
+	c.garrison = PackedInt32Array(d["garrison"])
+	for a: Dictionary in d["armies"]:
+		a["id"] = int(a["id"])
+		a["faction"] = int(a["faction"])
+		a["province"] = int(a["province"])
+		a["moves"] = int(a["moves"])
+		for k: String in a["units"]:
+			a["units"][k] = int(a["units"][k])
+		c.armies.append(a)
+	c.next_army_id = int(d["next_army_id"])
+	c.rng.state = int(d["rng_state"])
+	c.winner = int(d.get("winner", -1))
+	return c

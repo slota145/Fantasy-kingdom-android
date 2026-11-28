@@ -1,0 +1,22 @@
+# Fairytale palette: bright, saturated, warm light, cool-violet (never black) shadows.
+# Index 0 = outline/darkest. Draft for the style exploration (2026-11) — not yet approved by the owner.
+ramps:
+  steel:  ["#1e2340", "#3a4a7a", "#5f7bb0", "#8fb0da", "#c4daf0", "#f4fbff"]
+  cloth:  ["#191a4a", "#25308a", "#2f50c0", "#4b7ee0", "#86b4f2", "#c9e2ff"]
+  cape:   ["#3a0f2a", "#6e1430", "#a81e34", "#d8323c", "#f0584a", "#ff8a6a"]
+  gold:   ["#3c1a10", "#8a4a12", "#cf8a1c", "#f2bd3a", "#fde27a", "#fff8cf"]
+  skin:   ["#3a1a22", "#7a3a36", "#c06a52", "#ea9e78", "#f8c8a2", "#fff0dc"]
+  hair:   ["#3a1c14", "#7a4418", "#c98224", "#f0b844", "#fde08a"]
+  leather: ["#2a1420", "#5a2e2a", "#8e5236", "#bf8450", "#e3b680"]
+  wood:   ["#2a1420", "#4e2a22", "#7a4630", "#a8683e", "#c98e52", "#e6b474"]
+  plume:  ["#2a0e3a", "#5a1e78", "#9a38b8", "#d070e0", "#f2b0f4"]
+  ink:    ["#1a1236", "#2a2050"]
+  slit:   ["#140c2a", "#22183e"]
+  fx_core: ["#ffffff"]
+  fx_mid:  ["#fff6c8"]
+  fx_tail: ["#ffd070"]
+  # map props (castle_map, village_map), 2026-11-28: light stone, plaster, terracotta roofs, foliage
+  stone:   ["#2a2444", "#4e4672", "#7c74a0", "#aaa4c6", "#d6d2e6", "#f6f4fa"]
+  plaster: ["#3a2036", "#7a5064", "#b8907e", "#e2c49e", "#f6e4c2", "#fff8ea"]
+  roof:    ["#3a0f2a", "#7a1e32", "#c0402e", "#e86c38", "#f89c56", "#ffcc88"]
+  leaf:    ["#1a2244", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]

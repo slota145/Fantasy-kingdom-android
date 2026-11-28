@@ -1,0 +1,22 @@
+spritekiln: 1
+# Proportion study: the same knight in chibi proportions (head ~1.8x, short body and limbs).
+name: knight_chibi
+extends: ../knight/knight.yaml
+
+brief:
+  summary: chibi variant of the fairytale knight, for the proportions comparison
+  head: as the knight, bigger (head scale 1.8)
+  must_keep: [red cape, purple plume, shield, sword]
+  simplify: [as the knight]
+
+bones:
+  torso_rot: {pos: "[0, 0.58 + bob, 0]"}
+  pelvis:    {scale: "[0.8/sqrt(squash), 0.72*squash, 0.8/sqrt(squash)]"}
+  head:      {scale: 1.8}
+
+ik:
+  arm_L: {lengths: [0.21, 0.2]}
+  leg_L: {lengths: [0.29, 0.27]}
+
+use:
+  - {kit: cape, at: pelvis, with: {length: 0.85, flare: 0.32, thick: 0.065}}   # thicker: the pelvis scale thins the shell

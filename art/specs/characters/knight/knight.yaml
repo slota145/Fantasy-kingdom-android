@@ -1,0 +1,32 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Style-exploration knight (fairytale, stylized). Base for the proportion variants next to it.
+name: knight
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+camera: {center: [0, 1.06, 0]}   # headroom for the plume and the sword raised in the attack
+
+brief:
+  summary: a bright fairytale knight - polished blue-silver armour, royal-blue tabard, red cape, purple plume, heater shield
+  head: open-face round helm with a gold trim and a purple plume crest; blond fringe showing under the brow; eyes only (minimal face), no nose
+  must_keep: [red cape, purple plume, shield, sword]
+  simplify: [no visor, no chainmail texture, no heraldry beyond a gold trim]
+
+materials:
+  cloth: {ramp: cloth}
+  steel: {ramp: steel, finish: metal}
+  leather: {ramp: leather}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  gold: {ramp: gold, finish: metal}
+  plume: {ramp: plume, finish: matte}
+  cape: {ramp: cape, finish: matte}
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0.14, trim: true, brow: 0.27, opening: 0.3}}
+  - {kit: cape, at: pelvis, with: {length: 0.85, flare: 0.32}}
+  - {kit: shield, at: wrist_L, with: {shape: 0, width: 0.46, height: 0.56}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.7, part: 0.2, locks: 0.6, length: 0.2, volume: 1}}
+
+parts:
+  torso: {material: steel}
+  arm_L: {material: steel}

@@ -1,0 +1,46 @@
+{
+  "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed in px/s, cooldown in s. sheet = SpriteKiln export (png + json) without extension; hit_event = the clip event when damage lands / the arrow leaves. cost = per soldier, upkeep = per soldier per turn.",
+  "knight": {
+    "name_key": "UNIT_KNIGHT",
+    "sheet": "res://assets/spritekiln/knight_battle/knight_battle",
+    "hp": 100,
+    "damage": 14,
+    "armor": 4,
+    "range": 6,
+    "radius": 11,
+    "speed": 42,
+    "cooldown": 1.1,
+    "hit_event": "hit",
+    "projectile": false,
+    "cost": {
+      "gold": 8,
+      "food": 2
+    },
+    "upkeep": {
+      "gold": 0.2,
+      "food": 0.2
+    }
+  },
+  "archer": {
+    "name_key": "UNIT_ARCHER",
+    "sheet": "res://assets/spritekiln/archer_battle/archer_battle",
+    "hp": 60,
+    "damage": 9,
+    "armor": 0,
+    "range": 260,
+    "radius": 10,
+    "speed": 40,
+    "cooldown": 1.6,
+    "hit_event": "release",
+    "projectile": true,
+    "projectile_speed": 340,
+    "cost": {
+      "gold": 7,
+      "wood": 2
+    },
+    "upkeep": {
+      "gold": 0.2,
+      "food": 0.15
+    }
+  }
+}
