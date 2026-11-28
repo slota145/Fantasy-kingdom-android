@@ -57,7 +57,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		render_data.set_props(sim.terrain, sim.sheets.size())
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
-		axes.append(1 if GameData.unit(k).get("missile", "arrow") == "axe" else 0)
+		axes.append({"axe": 1, "orb": 3}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
 	render_data.set_axes(axes)
 
 	_unit_mat = ShaderMaterial.new()
@@ -65,6 +65,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	_unit_mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas))
 	_unit_mat.set_shader_parameter("cell_uv", Vector2(1.0 / columns, 1.0 / total_rows))
 	_unit_mat.set_shader_parameter("columns", float(columns))
+	_unit_mat.set_shader_parameter("texel", Vector2(1.0 / atlas.get_width(), 1.0 / atlas.get_height()))
 	_units = _make_multimesh(_quad(-ref, Vector2(cell)), _unit_mat)
 
 	_arrow_mat = ShaderMaterial.new()
@@ -132,7 +133,7 @@ func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
-		fx["life"] = 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
+		fx["life"] = 0.8 if e["spell"] == &"raise" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
 		_fx.append(fx)
 	if _fx.size() > MAX_FX:
 		_fx = _fx.slice(_fx.size() - MAX_FX)
@@ -153,7 +154,10 @@ func _draw() -> void:
 		match fx["spell"]:
 			&"impact":
 				var p: Vector2 = fx["pos"]
-				if fx["hit"]:   # a spark: a small star that flashes and fades
+				if float(fx.get("burst", 0.0)) > 0.0:   # a bursting bolt: a violet-green ring of its reach
+					draw_circle(p, fx["burst"] * (0.5 + 0.5 * k), Color(0.55, 0.3, 0.8, 0.35 * (1.0 - k)))
+					draw_arc(p, fx["burst"] * (0.5 + 0.5 * k), 0, TAU, 24, Color(0.5, 1.0, 0.6, 0.9 * (1.0 - k)), 2.0)
+				elif fx["hit"]:   # a spark: a small star that flashes and fades
 					var r := 3.0 + 6.0 * k
 					var col := Color(1.0, 0.95, 0.7, 1.0 - k) if not fx["axe"] else Color(1.0, 0.85, 0.6, 1.0 - k)
 					draw_line(p - Vector2(r, 0), p + Vector2(r, 0), col, 2.0)
@@ -163,10 +167,19 @@ func _draw() -> void:
 					draw_circle(p + Vector2(-3, -2 - 4 * k), 3.0 + 3.0 * k, Color(0.85, 0.8, 0.65, 0.5 * (1.0 - k)))
 					draw_circle(p + Vector2(3, -1 - 3 * k), 2.5 + 2.5 * k, Color(0.85, 0.8, 0.65, 0.4 * (1.0 - k)))
 			&"beam":
-				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else Color(0.5, 1.0, 0.45)
+				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else (Color(0.55, 1.0, 0.6) if fx["kind"] == "death" else Color(0.5, 1.0, 0.45))
+				if fx["kind"] == "death":   # necromancy: a violet beam with a green core
+					draw_line(fx["from"], fx["to"], Color(0.6, 0.3, 0.85, 0.4 * (1.0 - k)), 9.0)
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
 				draw_line(fx["from"], fx["to"], Color(1, 1, 1, 0.85 * (1.0 - k)), 2.0)
 				draw_circle(fx["to"], 7.0 * (1.0 - k) + 3.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)))
+			&"raise":   # the dead rise: green motes swirling up from the ground
+				var p: Vector2 = fx["pos"]
+				for n in 6:
+					var a := float(n) * 1.05 + k * 4.0
+					draw_circle(p + Vector2(cos(a) * 12.0, -k * 34.0 + sin(a) * 5.0), 2.5 * (1.0 - k) + 1.0,
+							Color(0.5, 1.0, 0.6, 0.9 * (1.0 - k)))
+				draw_arc(p, 8.0 + 10.0 * k, 0, TAU, 20, Color(0.6, 0.3, 0.85, 0.7 * (1.0 - k)), 2.0)
 			&"gate_down":   # a cloud of dust and splinters where the gate stood
 				var p: Vector2 = fx["pos"]
 				for n in 9:

@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // Missiles on a 24x12 quad along +x (pixel art drawn from UV). INSTANCE_CUSTOM.xy = offset to the previous tick,
-// .z = 0 arrow, 1 throwing axe, 2 ground shadow (an ellipse; COLOR.a = its opacity).
+// .z = 0 arrow, 1 throwing axe, 2 ground shadow (an ellipse; COLOR.a = its opacity), 3 a lich's orb.
 
 uniform float interp = 1.0;
 varying float v_kind;
@@ -15,7 +15,15 @@ void vertex() {
 void fragment() {
 	vec2 p = floor(vec2(UV.x * 24.0, UV.y * 12.0)) + 0.5;   // pixels
 	vec4 c = vec4(0.0);
-	if (v_kind > 1.5) {
+	if (v_kind > 2.5) {
+		// orb: a green core in a violet glow with a short tail
+		vec2 q = p - vec2(16.0, 6.0);
+		float r2 = dot(q, q);
+		if (r2 < 30.0) { c = vec4(0.55, 0.3, 0.85, 0.85); }
+		if (r2 < 12.0) { c = vec4(0.5, 1.0, 0.62, 1.0); }
+		if (r2 < 3.0) { c = vec4(0.92, 1.0, 0.92, 1.0); }
+		if (c.a == 0.0 && p.x < 13.0 && p.x > 4.0 && abs(p.y - 6.0) < (p.x - 4.0) * 0.3) { c = vec4(0.55, 0.3, 0.85, 0.5); }
+	} else if (v_kind > 1.5) {
 		vec2 q = (UV - 0.5) * vec2(2.0, 2.0);
 		if (dot(q, q) < 0.55) { c = vec4(0.12, 0.08, 0.2, v_alpha); }
 	} else if (v_kind > 0.5) {

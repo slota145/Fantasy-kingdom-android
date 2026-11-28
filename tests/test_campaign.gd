@@ -240,3 +240,19 @@ func test_capital_has_room_for_every_building() -> String:
 		other = q
 	c.owner[other] = 0
 	return "" if c.slots(other) == c.level[other] + 1 else "other provinces keep level + 1 slots"
+
+
+func test_undead_are_playable_and_raise_in_auto_battles() -> String:
+	var c := Campaign.new_game({"seed": 5, "provinces": 40, "map_type": "continents", "continents": 2,
+			"ai_count": 3, "ai_aggression": 1, "difficulty": 1, "race": "undead", "modifiers": []})
+	if c.player()["race"] != "undead" or c.roster(0).size() != 7:
+		return "the player should lead the undead with 7 units"
+	var races := {}
+	for fac in c.factions:
+		races[fac["race"]] = true
+	if races.size() < 3:
+		return "light, orcs and undead should all appear (got %s)" % races.keys()
+	var r := AutoBattle.resolve({"knight": 60, "necromancer": 10}, {"peasant": 80}, 0.0, c.rng)
+	if not r["attacker_won"]:
+		return "60 knights should beat 80 peasants"
+	return "" if int(r["attacker_left"].get("skeleton", 0)) > 0 else "necromancers should raise skeletons"

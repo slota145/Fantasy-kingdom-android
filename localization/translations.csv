@@ -399,3 +399,27 @@ UNIT_GATE,Gate,Brama
 BATTLE_SIEGE,Siege — break the gate!,Oblężenie — rozbij bramę!
 BATTLE_SIEGE_DEFEND,Siege — hold the walls!,Oblężenie — utrzymaj mury!
 BATTLE_GATE_DOWN,The gate has fallen!,Brama padła!
+UNIT_SKELETON,Skeleton,Szkielet
+UNIT_SKELETON_PLURAL,Skeletons,Szkielety
+UNIT_SKELETON_ARCHER,Skeleton archer,Szkielet łucznik
+UNIT_SKELETON_ARCHER_PLURAL,Skeleton archers,Szkielety łucznicy
+UNIT_ZOMBIE,Zombie,Zombie
+UNIT_ZOMBIE_PLURAL,Zombies,Zombie
+UNIT_DEATH_KNIGHT,Death knight,Rycerz śmierci
+UNIT_DEATH_KNIGHT_PLURAL,Death knights,Rycerze śmierci
+UNIT_NECROMANCER,Necromancer,Nekromanta
+UNIT_NECROMANCER_PLURAL,Necromancers,Nekromanci
+UNIT_LICH,Lich,Lisz
+UNIT_LICH_PLURAL,Liches,Lisze
+UNIT_BONE_DRAGON,Bone dragon,Kościany smok
+UNIT_BONE_DRAGON_PLURAL,Bone dragons,Kościane smoki
+FACTION_NECROPOLIS,Necropolis of %s,Nekropolia %s
+ABILITY_RAISE,raises the fallen as skeletons,wskrzesza poległych jako szkielety
+ABILITY_SPLASH,bursting bolts (radius %d),wybuchające pociski (promień %d)
+UNIT_SKELETON_DESC,Cheap bones with rusty swords. Eat nothing.,Tanie kości z zardzewiałymi mieczami. Nic nie jedzą.
+UNIT_SKELETON_ARCHER_DESC,Skeletons with bows.,Szkielety z łukami.
+UNIT_ZOMBIE_DESC,Slow and tough; their wounds slowly close.,Powolne i wytrzymałe; ich rany powoli się zasklepiają.
+UNIT_DEATH_KNIGHT_DESC,Dark riders on skeletal horses with a crushing charge.,Mroczni jeźdźcy na kościanych koniach z miażdżącą szarżą.
+UNIT_NECROMANCER_DESC,Raise the fallen of both sides as skeletons that fight for you — and stay in your army.,"Wskrzeszają poległych obu stron jako szkielety, które walczą dla ciebie — i zostają w armii."
+UNIT_LICH_DESC,Levitating sorcerers whose bolts burst among the enemy.,"Lewitujący czarnoksiężnicy, których pociski wybuchają wśród wrogów."
+UNIT_BONE_DRAGON_DESC,A flying giant of bone and green fire.,Latający olbrzym z kości i zielonego ognia.

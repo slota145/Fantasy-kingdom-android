@@ -16,6 +16,9 @@ const TEST_ARMY_LIGHT := {"peasant": 0.25, "archer": 0.2, "knight": 0.25, "caval
 		"griffin_rider": 0.08, "angel": 0.07}
 const TEST_ARMY_ORCS := {"goblin": 0.28, "orc_warrior": 0.27, "axe_thrower": 0.2, "shaman": 0.05, "wolf_rider": 0.1, "wyvern_rider": 0.05,
 		"troll": 0.05}
+const TEST_ARMY_UNDEAD := {"skeleton": 0.3, "skeleton_archer": 0.2, "zombie": 0.22, "death_knight": 0.1, "necromancer": 0.05,
+		"lich": 0.07, "bone_dragon": 0.06}
+const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD]
 const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lightning": "SPELL_LIGHTNING"}
 
 var sim: BattleSim
@@ -145,8 +148,11 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	sim = BattleSim.new(randi(), w, h)
 	sim.load_unit_types(UNITS_JSON)
 	var per_side := total / 2
-	var comp0 := _mix(per_side, TEST_ARMY_LIGHT)
-	var comp1 := _mix(per_side, TEST_ARMY_ORCS)
+	# the benchmark: always Light vs Orcs (comparable numbers); test battles: two different races at random
+	var a := 0 if benchmark else randi() % TEST_ARMIES.size()
+	var b := 1 if benchmark else (a + 1 + randi() % (TEST_ARMIES.size() - 1)) % TEST_ARMIES.size()
+	var comp0 := _mix(per_side, TEST_ARMIES[a])
+	var comp1 := _mix(per_side, TEST_ARMIES[b])
 	if setup.has("comp0"):
 		comp0 = _by_index(setup["comp0"])
 		comp1 = _by_index(setup["comp1"])

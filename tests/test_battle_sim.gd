@@ -241,3 +241,43 @@ func test_ai_weaker_army_waits() -> String:
 		ai.think()
 		sim.step()
 	return "" if sim.squad_center(mine).distance_to(start) < 40.0 else "the weaker army should hold its ground"
+
+
+func test_necromancer_raises_the_fallen() -> String:
+	var sim := _sim()
+	var necro := sim.add_unit_type("necro", {"hp": 50, "damage": 0, "range": 150, "radius": 9, "speed": 38,
+			"cooldown": 1.0, "raise": "melee", "hit_event": "cast"}, _sheet())
+	var n := sim.add_unit(necro, 1, 600, 350)
+	for i in 4:   # four enemies fall right next to it
+		var e := sim.add_unit(0, 0, 640 + i * 20, 350)
+		sim._damage(e, 1e6)
+	sim.add_unit(0, 0, 100, 650)   # someone left to fight
+	var before := sim.alive_count[1]
+	for t in int(8.0 / BattleSim.TICK):
+		sim.step()
+	if sim.raised < 2:
+		return "the necromancer should raise the fallen (raised %d)" % sim.raised
+	if sim.alive_count[1] < before + 2:
+		return "raised skeletons join the necromancer's side"
+	return "" if int(sim.survivors(1).get("melee", 0)) >= 2 else "raised soldiers count as survivors"
+
+
+func test_bursting_bolt_hits_a_crowd() -> String:
+	var sim := _sim()
+	var lich := sim.add_unit_type("lich", {"hp": 100, "damage": 20, "range": 220, "radius": 10, "speed": 40,
+			"cooldown": 2.0, "projectile": true, "projectile_speed": 300, "splash": 40, "hit_event": "release"}, _sheet())
+	var shooter := sim.add_unit(lich, 1, 300, 350)
+	var crowd: PackedInt32Array = []
+	for i in 6:
+		crowd.append(sim.add_unit(0, 0, 500 + (i % 3) * 14, 340 + (i / 3) * 14))
+	sim._rebuild_grid()
+	sim._spawn_arrow(shooter, crowd[0])
+	sim.pr_ex[0] = sim.px[crowd[0]]
+	sim.pr_ey[0] = sim.py[crowd[0]]
+	for t in 40:
+		sim._update_projectiles()
+	var hurt := 0
+	for u in crowd:
+		if sim.hp[u] < sim.k_hp[0]:
+			hurt += 1
+	return "" if hurt >= 4 else "the bolt should burst over the crowd (hurt %d)" % hurt

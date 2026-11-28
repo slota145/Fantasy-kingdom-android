@@ -70,6 +70,17 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
 - **Dyplomacja: tak. Mgła wojny: przełącznik w opcjach. Wydarzenia losowe: tak.**
 - **Gra darmowa**; rozważane open source (licencja do ustalenia).
 
+## Ulepszanie jednostek (pomysł właściciela, 2026-11-28 — zaplanowane PO dodaniu wszystkich ras)
+
+Jak w Heroes: jednostka dostaje ulepszoną wersję — potężniejszy wygląd, lepsze statystyki, w przyszłości nowe
+umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pełnym składzie).
+- Już teraz: przy projektowaniu każdej nowej rasy zapisujemy w `brief` specu SpriteKiln pomysł na wygląd ulepszonej
+  wersji (bez grafik i kodu), żeby rasa była od początku spójna.
+- Technicznie: osobny wpis w `data/units.json` z `upgrade_of`; grafika = kopia specu z wariantem (zbroja, kolory,
+  dodatki — ten sam szkielet i animacje); umiejętności z istniejącego zestawu (szarża, leczenie, latanie, regeneracja...).
+- **[DO USTALENIA]** jak się ulepsza (budynek w mieście + dopłata / doświadczenie / oba), czy ulepsza się istniejące
+  oddziały czy tylko rekrutuje ulepszone, ile poziomów (1 czy 2).
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
