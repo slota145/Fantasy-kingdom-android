@@ -10,15 +10,15 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96
 directions: [se]
-camera: {center: [0, 2.4, 0]}
-shadow: {rx: 16, ry: 5.5, alpha: 110}
+camera: {center: [0, 2.0, 0]}
+shadow: {rx: 16, ry: 5, alpha: 110}
 
 brief:
   summary: a tall heavenly warrior of the Kingdom of Light - big white feathered wings, golden breastplate, pauldrons and greaves, a glowing golden halo, long pale-blonde hair, a glowing holy sword, a royal-blue sash and skirt (the team colour); hovers above the ground
   head: long pale-blonde hair falling past the shoulders (locks at the temples, long back), a soft side fringe; a soft jaw and a small chin; eyes only (minimal face), no nose; a golden emissive halo tilted behind the crown
   must_keep: [white wings, golden halo, glowing sword, royal-blue skirt and sash, golden armour]
   simplify: [feathers as three layers of plates (coverts, secondaries, primaries) instead of single quills, no sandal straps, no engraving on the armour, sword glow is a flat emissive blade]
-  decisions: 1.3x human scale through torso_rot scale (camera.scale stays 0.04, frame 96); hovers 0.6 above the ground with dangling legs and pointed feet; the wings are two-segment (arm + primaries) so the tips lag the beat; bare arms with gold bracers so the skin breaks the gold; the sash (diagonal over the breastplate) and the skirt use the knight's royal-blue `cloth` ramp so the game recolours them for the enemy; the hair is a paler blonde than the palette's `hair` so it parts from the gold armour
+  decisions: 1.3x human scale through torso_rot scale (camera.scale stays 0.04, frame 96); hovers 0.5 above the ground with dangling legs and pointed feet; the wings are two-segment (arm + primaries) so the tips lag the beat; bare arms with gold bracers so the skin breaks the gold; the sash (diagonal over the breastplate) and the skirt use the knight's royal-blue `cloth` ramp so the game recolours them for the enemy; the hair is a paler blonde than the palette's `hair` so it parts from the gold armour
 
 remove: [animations.walk]
 
@@ -41,7 +41,7 @@ materials:
   halo: {ramp: halo, emissive: true, band: 2, outline: false, glow: {color: "#ffe070", mix: 0.5, radius: 1}}
 
 channels:
-  hover: 0.6        # height of the body above the ground (the shadow stays at y = 0)
+  hover: 0.5        # height of the body above the ground (the shadow stays at y = 0)
   flap: 0.35        # wing raise about the body's forward axis (+ up)
   flap_tip: 0.0     # primaries' extra raise at the wing's wrist (lags the beat)
   fold: 0.0         # wings swept back (+) or spread forward (-)
@@ -60,7 +60,7 @@ bones:
   torso_rot: {pos: "[0, 1.09 + hover + bob, 0]", scale: 1.3}
   fxspace: {pos: "[0, hover + smear_y, smear_z]", rot: "[0, twist*0.3 + smear_yaw, 1.5708]"}   # the smear arc stood up: an overhead slash
   wingbase: {parent: pelvis, pos: [0, 0.48, -0.13]}
-  wing_L: {parent: wingbase, pos: [0.08, 0, 0], rot: "[0, 0.12 + fold - 0.55*pulse(yaw*sx, 45, 50), flap]"}
+  wing_L: {parent: wingbase, pos: [0.08, 0, 0], scale: 0.92, rot: "[0, 0.12 + fold - 0.55*pulse(yaw*sx, 45, 50), flap]"}
   wingtip_L: {parent: wing_L, pos: [0.42, 0.34, 0], rot: "[0, 0.15, flap_tip]"}
 
 ik:
@@ -170,7 +170,7 @@ animations:
     frames: 6
     ms: 100
     channels:
-      flap: "0.3 + 0.5*sin(p)"
+      flap: "0.25 + 0.45*sin(p)"
       flap_tip: "0.3*sin(p - 1.0)"
       fold: "0.06*cos(p)"
       bob: "-0.06*sin(p - 0.6)"
@@ -185,20 +185,28 @@ animations:
     loop: false
     keys:
       - {ms: 90, set: {hand_R: [0.30, 0.30, 0.25], flap: 0.45, sword_pitch: 0.2}}
-      - {ms: 120, set: {hand_R: [0.26, 0.82, 0.08], hand_L: [0.28, 0.30, 0.20], flap: 0.9, flap_tip: 0.2, twist: -0.2, lean: -0.06,
+      - {ms: 120, set: {hand_R: [0.26, 0.82, 0.08], hand_L: [0.28, 0.30, 0.20], flap: 0.7, flap_tip: 0.2, twist: -0.2, lean: -0.06,
                         bob: 0.04, sword_pitch: 0.9, head_pitch: -0.08, coat: -0.3}}
-      - {ms: 180, event: windup, set: {hand_R: [0.34, 1.0, -0.02], hand_L: [0.28, 0.34, 0.22], flap: 1.0, flap_tip: 0.45, fold: 0.1,
+      - {ms: 180, event: windup, set: {hand_R: [0.34, 0.95, -0.02], hand_L: [0.28, 0.34, 0.22], flap: 0.85, flap_tip: 0.4, fold: 0.1,
                                        twist: -0.3, lean: -0.14, bob: 0.08, squash: 1.03, sword_pitch: 1.6, head_pitch: -0.12, coat: -0.4}}
-      - {ms: 50, set: {root: [0, 0, 0.10], hand_R: [0.10, 0.80, 0.40], hand_L: [0.30, 0.16, 0.05], sword_pitch: 1.3, flap: 0.2,
+      - {ms: 50, set: {root: [0, 0, 0.06], hand_R: [0.10, 0.80, 0.40], hand_L: [0.30, 0.16, 0.05], sword_pitch: 1.3, flap: 0.2,
                        flap_tip: 0.7, lean: 0.2, twist: 0.1, bob: 0.0, squash: 1.04, coat: 0.4,
                        smear_a0: 1.0, smear_a1: 2.6, smear_w: 0.09}}
-      - {ms: 90, event: hit, set: {root: [0, 0, 0.16], hand_R: [0.02, 0.12, 0.50], hand_L: [0.32, 0.08, -0.05], sword_pitch: 0.8,
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.10], hand_R: [0.02, 0.12, 0.50], hand_L: [0.32, 0.08, -0.05], sword_pitch: 0.8,
                                    flap: -0.4, flap_tip: 0.35, lean: 0.34, twist: 0.2, bob: -0.06, squash: 0.97, coat: 0.7,
                                    smear_a0: -0.5, smear_a1: 1.9, smear_w: 0.11}}
-      - {ms: 110, set: {root: [0, 0, 0.15], hand_R: [-0.04, -0.02, 0.42], hand_L: [0.32, 0.08, -0.05], sword_pitch: 1.0, flap: -0.5,
+      - {ms: 110, set: {root: [0, 0, 0.10], hand_R: [-0.04, -0.02, 0.42], hand_L: [0.32, 0.08, -0.05], sword_pitch: 1.0, flap: -0.5,
                         flap_tip: -0.1, lean: 0.3, twist: 0.22, bob: -0.04, coat: 0.5,
                         smear_a0: -0.9, smear_a1: 0.5, smear_w: 0.06, smear_fade: 0.7}}
-      - {ms: 130, set: {root: [0, 0, 0.07], hand_R: [0.20, 0.08, 0.30], flap: 0.0, flap_tip: -0.2, lean: 0.16, twist: 0.08, coat: 0.1}}
+      - {ms: 130, set: {root: [0, 0, 0.05], hand_R: [0.20, 0.08, 0.30], flap: 0.0, flap_tip: -0.2, lean: 0.16, twist: 0.08, coat: 0.1}}
       - {ms: 130, set: {root: [0, 0, 0.02], hand_R: [0.28, 0.14, 0.24], flap: 0.3, flap_tip: -0.05, lean: 0.1}}
 
 timing: {attack: {hit: 440ms, total: 900ms}}
+
+review:
+  keep:
+    white_wings: {parts: [wing_arm_L, wing_arm_R, wing_sec_L, wing_sec_R, wing_sec2_L, wing_sec2_R, wing_prim_L, wing_prim_R, wing_prim2_L, wing_prim2_R], min_px: 300}
+    golden_halo: {parts: [halo], min_px: 12}
+    glowing_sword: {parts: [sword_blade, blade_core], min_px: 10}
+    blue_skirt_and_sash: {materials: [cloth], min_px: 120}
+    golden_armour: {materials: [gold], min_px: 80}

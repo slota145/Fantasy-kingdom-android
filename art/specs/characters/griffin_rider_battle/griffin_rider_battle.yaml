@@ -10,7 +10,7 @@ extends: humanoid
 size: 96
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0, 1.45, -0.1]}
+camera: {center: [-0.25, 1.68, -0.1]}
 shadow: {rx: 20, ry: 7, alpha: 110}
 
 brief:
@@ -163,7 +163,7 @@ parts:
     material: cloth
     space: gbody
     prims:
-      - ellipsoid: {c: [0, 0.0, -0.16], r: [0.285, 0.275, 0.32]}
+      - ellipsoid: {c: [0, 0.0, -0.22], r: [0.285, 0.275, 0.38]}
     cut:
       - plane: {n: [0, -1, 0], at: 0.10}
     paint:
@@ -214,25 +214,25 @@ animations:
   attack:           # rear up, wings high -> dive forward, talons out and the spear stabs -> recover
     loop: false
     keys:
-      - {ms: 90, set: {gpitch: -0.15, wing_flap: 0.8, wing_bend: 0.2, hover: 0.06, claw: 0.0, ghead_pitch: -0.1,
+      - {ms: 90, set: {gpitch: -0.12, wing_flap: 0.62, wing_bend: 0.2, hover: 0.03, claw: 0.0, ghead_pitch: -0.1,
                        hand_R: [0.30, 0.24, 0.05], spear_pitch: -0.55}}
-      - {ms: 130, event: windup, set: {gpitch: -0.30, wing_flap: 0.90, wing_bend: 0.30, wing_sweep: 0.3, hover: 0.12, root: [0, 0, -0.08],
-                                       claw: -0.2, hleg: 0.2, ghead_pitch: -0.15, tail: 0.3, lean: -0.1,
+      - {ms: 130, event: windup, set: {gpitch: -0.22, wing_flap: 0.72, wing_bend: 0.30, wing_sweep: 0.35, hover: 0.05, root: [0, 0, -0.08],
+                                       claw: -0.2, hleg: 0.2, ghead_pitch: -0.15, tail: 0.05, lean: -0.1,
                                        hand_R: [0.30, 0.30, -0.12], spear_pitch: -0.8}}
-      - {ms: 60, set: {gpitch: 0.20, wing_flap: 0.1, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.04, root: [0, 0, 0.18],
+      - {ms: 60, set: {gpitch: 0.20, wing_flap: 0.15, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.02, root: [0, 0, 0.12],
                        claw: 0.9, hleg: 0.5, ghead_pitch: 0.15, tail: 0.0, lean: 0.15,
                        hand_R: [0.22, 0.25, 0.45], spear_pitch: 1.1}}
-      - {ms: 100, event: hit, set: {gpitch: 0.32, wing_flap: -0.25, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.10, root: [0, 0, 0.30],
+      - {ms: 100, event: hit, set: {gpitch: 0.32, wing_flap: -0.08, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.05, root: [0, 0, 0.20],
                                     claw: 1.25, hleg: 0.6, ghead_pitch: 0.2, tail: -0.1, lean: 0.25,
                                     hand_R: [0.14, 0.18, 0.62], spear_pitch: 1.5}}
-      - {ms: 100, set: {gpitch: 0.26, wing_flap: -0.15, wing_bend: -0.1, hover: -0.08, root: [0, 0, 0.28],
+      - {ms: 100, set: {gpitch: 0.26, wing_flap: 0.0, wing_bend: -0.1, hover: -0.04, root: [0, 0, 0.19],
                         claw: 1.1, hleg: 0.55, ghead_pitch: 0.15, tail: 0.0, lean: 0.2,
                         hand_R: [0.16, 0.18, 0.58], spear_pitch: 1.4}}
-      - {ms: 110, set: {gpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.18],
-                        claw: 0.6, hleg: 0.45, ghead_pitch: 0.05, tail: 0.15, lean: 0.1,
+      - {ms: 110, set: {gpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.12],
+                        claw: 0.6, hleg: 0.45, ghead_pitch: 0.05, tail: 0.0, lean: 0.1,
                         hand_R: [0.24, 0.18, 0.36], spear_pitch: 0.7}}
       - {ms: 110, set: {gpitch: -0.04, wing_flap: 0.65, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
-                        claw: 0.3, ghead_pitch: -0.03, tail: 0.2, hand_R: [0.28, 0.14, 0.22], spear_pitch: 0.2}}
+                        claw: 0.3, ghead_pitch: -0.03, tail: 0.05, hand_R: [0.28, 0.14, 0.22], spear_pitch: 0.2}}
       - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], hand_R: [0.30, 0.12, 0.16]}}
 
 timing: {attack: {hit: 280ms, total: 800ms}}

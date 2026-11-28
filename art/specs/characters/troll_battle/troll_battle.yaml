@@ -193,13 +193,13 @@ animations:
     loop: false
     keys:
       - {ms: 70, set: {hand_R: [0.66, -0.36, 0.36], club_tilt: 0.7, club_roll: -0.3}}
-      - {ms: 130, set: {hand_R: [0.264, 0.36, 0.54], hand_L: [0.06, 0.264, 0.54], club_tilt: 1.6, club_roll: 0,
+      - {ms: 130, set: {hand_R: [0.26, 0.62, 0.42], hand_L: [0.06, 0.55, 0.44], club_tilt: 2.2, club_roll: 0,
                         lean: 0.15, squash: 0.97, bob: -0.02, head_pitch: -0.08}}
-      - {ms: 170, event: windup, set: {hand_R: [0.144, 1.08, -0.36], hand_L: [0, 1.01, -0.36], club_tilt: 3.8, club_roll: 0,
+      - {ms: 170, set: {hand_R: [0.144, 1.08, -0.36], hand_L: [0, 1.01, -0.36], club_tilt: 3.8, club_roll: 0,
                                        lean: -0.06, squash: 0.94, bob: -0.06, head_pitch: -0.18,
                                        foot_L: [0.324, 0, 0.192], foot_R: [0.324, 0, -0.12]}}
-      - {ms: 50, set: {root: [0, 0, 0.072], hand_R: [0.144, 0.864, 0.864], hand_L: [0, 0.792, 0.84], club_tilt: 1.9, club_roll: 0,
-                       lean: 0.40, squash: 1.05, head_pitch: -0.05,
+      - {ms: 50, set: {root: [0, 0, 0.072], hand_R: [0.14, 1.1, 0.6], hand_L: [0, 1.03, 0.6], club_tilt: -0.3, club_roll: 0,
+                       lean: 0.2, squash: 1.05, head_pitch: -0.05,
                        foot_L: [0.324, 0, 0.24], foot_R: [0.324, 0, -0.12]}}
       - {ms: 110, event: hit, set: {root: [0, 0, 0.168], hand_R: [0.144, 0.024, 0.804], hand_L: [0, -0.024, 0.744], club_tilt: 0.9, club_roll: 0,
                                     lean: 0.62, squash: 0.92, bob: -0.10, head_pitch: 0.05,
@@ -212,3 +212,9 @@ animations:
       - {ms: 100, set: {root: [0, 0, 0.024], hand_R: [0.66, -0.42, 0.336], club_tilt: 0.9, club_roll: -0.45}}
 
 timing: {attack: {hit: 420ms, total: 880ms}}
+
+review:
+  keep:
+    club: {parts: [club, club_studs], min_px: 40}
+    tusks: {parts: [tusk_L, tusk_R], min_px: 4}
+    skin: {materials: [skin], min_px: 800}
