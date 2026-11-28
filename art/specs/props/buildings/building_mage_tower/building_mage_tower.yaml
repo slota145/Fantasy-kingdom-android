@@ -39,15 +39,15 @@ parts:
     space: tower
     blend: {mode: chamfer, k: 0.01}
     prims:
-      - cylinder: {a: [0, 0, 0], b: [0, 0.12, 0], r: 0.72}
-      - cylinder: {a: [0, 0.12, 0], b: [0, 0.24, 0], r: 0.62}
+      - cylinder: {a: [0, 0, 0], b: [0, 0.12, 0], r: 0.66}
+      - cylinder: {a: [0, 0.12, 0], b: [0, 0.24, 0], r: 0.56}
 
   # --- the tapered tower body
   body:
     material: stone
     space: tower
     prims:
-      - revolve: {c: [0, 0.24, 0], profile: {polygon: [[-0.46, 0], [0.46, 0], [0.38, 1.9], [-0.38, 1.9]]}}
+      - revolve: {c: [0, 0.24, 0], profile: {polygon: [[-0.41, 0], [0.41, 0], [0.33, 1.9], [-0.33, 1.9]]}}
     paint:
       - material: wood                       # arched door
         prims:
@@ -73,21 +73,21 @@ parts:
     material: stone
     space: tower
     prims:
-      - cylinder: {a: [0.5, 0, 0.12], b: [0.5, 0.95, 0.12], r: 0.24}
+      - cylinder: {a: [0.44, 0, 0.12], b: [0.44, 0.95, 0.12], r: 0.24}
     paint:
       - material: gold
         stripes: {axis: y, at: [0.9], width: 0.05}
       - material: frame
         prims:
-          - cylinder: {a: [0.5, 0.58, 0.2], b: [0.5, 0.58, 0.5], r: 0.08}
+          - cylinder: {a: [0.44, 0.58, 0.2], b: [0.44, 0.58, 0.5], r: 0.08}
       - material: window
         prims:
-          - cylinder: {a: [0.5, 0.58, 0.2], b: [0.5, 0.58, 0.5], r: 0.05}
+          - cylinder: {a: [0.44, 0.58, 0.2], b: [0.44, 0.58, 0.5], r: 0.05}
   annex_roof:
     material: roof
     space: tower
     prims:
-      - revolve: {c: [0.5, 0.95, 0.12], profile: {polygon: [[-0.33, 0], [0.33, 0], [0.22, 0.1], [0, 0.6], [-0.22, 0.1]]}}
+      - revolve: {c: [0.44, 0.95, 0.12], profile: {polygon: [[-0.33, 0], [0.33, 0], [0.22, 0.1], [0, 0.6], [-0.22, 0.1]]}}
     paint:
       - material: gold
         stripes: {axis: y, at: [1.0], width: 0.045}
@@ -95,7 +95,7 @@ parts:
     material: gold
     space: tower
     prims:
-      - sphere: {c: [0.5, 1.57, 0.12], r: 0.045}
+      - sphere: {c: [0.44, 1.57, 0.12], r: 0.045}
 
   # --- corbelled gallery near the top
   gallery:
@@ -103,24 +103,18 @@ parts:
     space: tower
     blend: {mode: chamfer, k: 0.015}
     prims:
-      - revolve: {c: [0, 2.04, 0], profile: {polygon: [[-0.38, 0], [0.38, 0], [0.5, 0.12], [0.5, 0.24], [-0.5, 0.24], [-0.5, 0.12]]}}
-      - cylinder: {a: [0, 2.28, 0], b: [0, 2.56, 0], r: 0.4}
+      - revolve: {c: [0, 2.04, 0], profile: {polygon: [[-0.33, 0], [0.33, 0], [0.45, 0.12], [0.45, 0.24], [-0.45, 0.24], [-0.45, 0.12]]}}
+      - cylinder: {a: [0, 2.28, 0], b: [0, 2.56, 0], r: 0.35}
     paint:
       - material: gold
         stripes: {axis: y, at: [2.24], width: 0.05}
-      - material: frame
-        prims:
-          - cylinder: {a: [0, 2.42, 0.2], b: [0, 2.42, 0.6], r: 0.1}
-      - material: window
-        prims:
-          - cylinder: {a: [0, 2.42, 0.2], b: [0, 2.42, 0.6], r: 0.065}
 
   # --- the violet conical roof, slightly flared
   roof:
     material: roof
     space: tower
     prims:
-      - revolve: {c: [0, 2.52, 0], profile: {polygon: [[-0.62, 0], [0.62, 0], [0.42, 0.16], [0, 1.2], [-0.42, 0.16]]}}
+      - revolve: {c: [0, 2.52, 0], profile: {polygon: [[-0.58, 0], [0.58, 0], [0.4, 0.16], [0, 1.2], [-0.4, 0.16]]}}
     paint:
       - material: gold
         stripes: {axis: y, at: [2.58, 3.04], width: 0.05}
@@ -143,7 +137,7 @@ parts:
     space: tower
     floating: true
     prims:
-      - revolve: {c: [0, 3.93, 0], rot: [0, 0.785, 0], profile: {polygon: [[0, 0], [0.17, 0.2], [0, 0.54], [-0.17, 0.2]]}}
+      - revolve: {c: [0, 3.92, 0], rot: [0, 0.785, 0], profile: {polygon: [[0, 0], [0.19, 0.22], [0, 0.58], [-0.19, 0.22]]}}
 
 animations:
   idle: {frames: 1, ms: 1000, channels: {}}

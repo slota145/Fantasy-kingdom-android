@@ -17,12 +17,13 @@ brief:
   decisions: one direction (s) only; the stream runs front-to-back on the right so the wheel shows its face; a static prop with a 1-frame idle; no ground shadow ellipse; own ramps for water and pale cut wood
 
 bones:
-  mill:   {parent: root, scale: 1.25}
-  shed:   {parent: mill, pos: [-0.25, 0, -0.35]}
-  wheel:  {parent: mill, pos: [0.62, 0.36, -0.3]}
-  stream: {parent: mill, pos: [0.98, 0, 0]}
-  logs:   {parent: mill, pos: [-0.85, 0, 0.5]}
-  planks: {parent: mill, pos: [0.08, 0, 0.55], rot: [0, 0.15, 0]}
+  mill:   {parent: root, scale: 1.2}
+  shed:   {parent: mill, pos: [0.15, 0, -0.45]}
+  saw:    {parent: mill, pos: [-0.2, 0, 0.12]}
+  wheel:  {parent: mill, pos: [0.92, 0.4, 0.62]}
+  stream: {parent: mill, pos: [0, 0, 0.84]}
+  logs:   {parent: mill, pos: [-1.16, 0, 0.02]}
+  planks: {parent: mill, pos: [-0.55, 0, 0.5], rot: [0, 0.12, 0]}
 
 ramps:
   water:    ["#1a2a5a", "#2a4f9a", "#3a7ad0", "#5aa8ec", "#96d4fa", "#e0f6ff"]
@@ -30,13 +31,14 @@ ramps:
 
 materials:
   wood:     {ramp: wood, finish: soft}
-  plank:    {ramp: cut_wood, finish: matte, bands: [1, 4]}
-  log_end:  {ramp: cut_wood, bands: [3, 4], outline: false}
+  plank:    {ramp: cut_wood, finish: matte, bands: [1, 4], crease: true}
+  log_end:  {ramp: cut_wood, bands: [2, 4]}
   roof:     {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
   steel:    {ramp: steel, finish: metal}
+  steel_dark: {ramp: steel, bands: [1, 2], outline: false, line: false}
   gold:     {ramp: gold, finish: metal}
-  stone:    {ramp: stone, finish: matte, bands: [1, 4]}
-  water:    {ramp: water, finish: glossy}
+  stone:    {ramp: stone, finish: matte, bands: [1, 3]}
+  water:    {ramp: water, finish: glossy, bands: [2, 3]}
 
 parts:
   # --- open shed: four posts, a floor and a gable roof
@@ -55,102 +57,129 @@ parts:
       - box: {c: [0.56, 0.4, -0.36], half: [0.045, 0.4, 0.045]}
       - box: {c: [0, 0.78, 0.36], half: [0.6, 0.04, 0.04]}               # eave beams
       - box: {c: [0, 0.78, -0.36], half: [0.6, 0.04, 0.04]}
+  shed_walls:                                                           # back wall and the front gable: the shed reads as open in front
+    material: wood
+    space: shed
+    prims:
+      - box: {c: [0, 0.4, -0.36], half: [0.56, 0.4, 0.03]}
+      - extrude: {c: [0, 0.8, 0.36], depth: 0.05, profile: {polygon: [[-0.58, 0], [0.58, 0], [0, 0.38]]}}
   shed_roof:
     material: roof
     space: shed
     prims:
-      - extrude: {c: [0, 0.8, 0], rot: [0, 1.5708, 0], depth: 1.4,
-                  profile: {polygon: [[-0.55, -0.02], [0, 0.4], [0.55, -0.02], [0.45, -0.02], [0, 0.3], [-0.45, -0.02]]}}
+      - extrude: {c: [0, 0.8, 0], depth: 0.98,
+                  profile: {polygon: [[-0.72, -0.04], [0, 0.5], [0.72, -0.04], [0.6, -0.04], [0, 0.38], [-0.6, -0.04]]}}
 
-  # --- the saw: a workbench with a big round blade
+  # --- the saw: a workbench in front of the shed with a big round blade facing the camera
   bench:
     material: wood
-    space: shed
+    space: saw
     prims:
-      - box: {c: [-0.1, 0.22, 0.05], half: [0.36, 0.04, 0.14]}
-      - box: {c: [-0.4, 0.1, 0.05], half: [0.04, 0.1, 0.12]}
-      - box: {c: [0.2, 0.1, 0.05], half: [0.04, 0.1, 0.12]}
+      - box: {c: [0, 0.26, 0], half: [0.42, 0.04, 0.14]}
+      - box: {c: [-0.36, 0.12, 0], half: [0.04, 0.12, 0.11]}
+      - box: {c: [0.36, 0.12, 0], half: [0.04, 0.12, 0.11]}
   bench_log:
     material: plank
-    space: shed
+    space: saw
     prims:
-      - cylinder: {a: [-0.42, 0.33, 0.05], b: [-0.12, 0.33, 0.05], r: 0.07}
+      - cylinder: {a: [-0.4, 0.37, 0], b: [-0.12, 0.37, 0], r: 0.07}
   saw_blade:
     material: steel
-    space: shed
+    space: saw
     prims:
-      - cylinder: {a: [-0.02, 0.4, 0.04], b: [-0.02, 0.4, 0.07], r: 0.24, round: 0.01}
+      - extrude: {c: [0.06, 0.4, 0], depth: 0.035, profile: {polygon: [[0.27, 0.0], [0.217, 0.039], [0.249, 0.103], [0.185, 0.119], [0.191, 0.191], [0.126, 0.18], [0.103, 0.249], [0.047, 0.215], [0.0, 0.27], [-0.039, 0.217], [-0.103, 0.249], [-0.119, 0.185], [-0.191, 0.191], [-0.18, 0.126], [-0.249, 0.103], [-0.215, 0.047], [-0.27, 0.0], [-0.217, -0.039], [-0.249, -0.103], [-0.185, -0.119], [-0.191, -0.191], [-0.126, -0.18], [-0.103, -0.249], [-0.047, -0.215], [-0.0, -0.27], [0.039, -0.217], [0.103, -0.249], [0.119, -0.185], [0.191, -0.191], [0.18, -0.126], [0.249, -0.103], [0.215, -0.047]]}}        # a 16-tooth blade
     paint:
+      - material: steel_dark
+        prims:
+          - torus: {c: [0.06, 0.4, 0], R: 0.15, r: 0.03, rot: [1.5708, 0, 0]}
       - material: gold
         prims:
-          - sphere: {c: [-0.02, 0.4, 0.08], r: 0.05}                      # hub
+          - sphere: {c: [0.06, 0.4, 0.03], r: 0.06}                       # hub
 
-  # --- water wheel: rim, spokes and paddles, axle into the shed
+  # --- water wheel: rim, spokes and paddles facing the camera, axle back to the shed
   wheel_rim:
     material: wood
     space: wheel
     prims:
-      - torus: {c: [0, 0, 0], R: 0.4, r: 0.035, rot: [0, 0, 1.5708]}
+      - torus: {c: [0, 0, 0], R: 0.4, r: 0.035, rot: [1.5708, 0, 0]}
       - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03]}
-      - box: {c: [0, 0, 0], half: [0.03, 0.03, 0.4]}
-      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [0.785, 0, 0]}
-      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [-0.785, 0, 0]}
+      - box: {c: [0, 0, 0], half: [0.4, 0.03, 0.03]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [0, 0, 0.785]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [0, 0, -0.785]}
   wheel_paddles:
     material: plank
     space: wheel
     prims:
-      - box: {c: [0, 0.44, 0], half: [0.1, 0.06, 0.02]}
-      - box: {c: [0, -0.44, 0], half: [0.1, 0.06, 0.02]}
-      - box: {c: [0, 0, 0.44], half: [0.1, 0.02, 0.06]}
-      - box: {c: [0, 0, -0.44], half: [0.1, 0.02, 0.06]}
-      - box: {c: [0, 0.31, 0.31], half: [0.1, 0.06, 0.02], rot: [-0.785, 0, 0]}
-      - box: {c: [0, -0.31, -0.31], half: [0.1, 0.06, 0.02], rot: [-0.785, 0, 0]}
-      - box: {c: [0, 0.31, -0.31], half: [0.1, 0.06, 0.02], rot: [0.785, 0, 0]}
-      - box: {c: [0, -0.31, 0.31], half: [0.1, 0.06, 0.02], rot: [0.785, 0, 0]}
+      - box: {c: [0, 0.44, 0], half: [0.02, 0.06, 0.1]}
+      - box: {c: [0, -0.44, 0], half: [0.02, 0.06, 0.1]}
+      - box: {c: [0.44, 0, 0], half: [0.06, 0.02, 0.1]}
+      - box: {c: [-0.44, 0, 0], half: [0.06, 0.02, 0.1]}
+      - box: {c: [0.31, 0.31, 0], half: [0.02, 0.06, 0.1], rot: [0, 0, 0.785]}
+      - box: {c: [-0.31, -0.31, 0], half: [0.02, 0.06, 0.1], rot: [0, 0, 0.785]}
+      - box: {c: [-0.31, 0.31, 0], half: [0.02, 0.06, 0.1], rot: [0, 0, -0.785]}
+      - box: {c: [0.31, -0.31, 0], half: [0.02, 0.06, 0.1], rot: [0, 0, -0.785]}
   wheel_axle:
-    material: steel
+    material: wood
     space: wheel
     prims:
-      - cylinder: {a: [-0.3, 0, 0], b: [0.08, 0, 0], r: 0.04}
+      - cylinder: {a: [0, 0, 0.06], b: [0, 0, -0.74], r: 0.045}
+    paint:
+      - material: steel
+        prims:
+          - sphere: {c: [0, 0, 0.07], r: 0.05}
 
-  # --- the stream: a glossy blue strip between stone banks
+  # --- the stream: a glossy blue strip across the front, between stone banks
   stream_water:
     material: water
     space: stream
     prims:
-      - box: {c: [0, 0.02, 0], half: [0.24, 0.02, 0.95], round: 0.02}
+      - box: {c: [0, 0.02, 0], half: [1.45, 0.02, 0.2], round: 0.02}
   stream_banks:
     material: stone
     space: stream
     prims:
-      - box: {c: [-0.27, 0.04, 0], half: [0.05, 0.04, 0.95], round: 0.03}
-      - box: {c: [0.27, 0.04, 0], half: [0.05, 0.04, 0.95], round: 0.03}
+      - box: {c: [0, 0.04, -0.23], half: [1.45, 0.04, 0.05], round: 0.03}
+      - box: {c: [0, 0.04, 0.23], half: [1.45, 0.04, 0.05], round: 0.03}
 
   # --- log pile: 3 + 2 + 1 logs with pale cut ends
   log_pile:
     material: wood
     space: logs
     prims:
-      - cylinder: {a: [-0.32, 0.1, -0.2], b: [-0.32, 0.1, 0.2], r: 0.1}
-      - cylinder: {a: [-0.11, 0.1, -0.2], b: [-0.11, 0.1, 0.2], r: 0.1}
-      - cylinder: {a: [0.1, 0.1, -0.2], b: [0.1, 0.1, 0.2], r: 0.1}
-      - cylinder: {a: [-0.215, 0.28, -0.2], b: [-0.215, 0.28, 0.2], r: 0.1}
-      - cylinder: {a: [-0.005, 0.28, -0.2], b: [-0.005, 0.28, 0.2], r: 0.1}
-      - cylinder: {a: [-0.11, 0.46, -0.2], b: [-0.11, 0.46, 0.2], r: 0.1}
+      - cylinder: {a: [-0.235, 0.110, -0.14], b: [-0.235, 0.110, 0.14], r: 0.11}
+      - cylinder: {a: [0.000, 0.110, -0.14], b: [0.000, 0.110, 0.14], r: 0.11}
+      - cylinder: {a: [0.235, 0.110, -0.14], b: [0.235, 0.110, 0.14], r: 0.11}
+      - cylinder: {a: [-0.117, 0.302, -0.14], b: [-0.117, 0.302, 0.14], r: 0.11}
+      - cylinder: {a: [0.117, 0.302, -0.14], b: [0.117, 0.302, 0.14], r: 0.11}
+      - cylinder: {a: [0.000, 0.495, -0.14], b: [0.000, 0.495, 0.14], r: 0.11}
+  log_ends:                                                             # pale cut ends: their own part so each disc gets a line
+    material: log_end
+    space: logs
+    prims:
+      - cylinder: {a: [-0.235, 0.110, 0.13], b: [-0.235, 0.110, 0.16], r: 0.085}
+      - cylinder: {a: [0.000, 0.110, 0.13], b: [0.000, 0.110, 0.16], r: 0.085}
+      - cylinder: {a: [0.235, 0.110, 0.13], b: [0.235, 0.110, 0.16], r: 0.085}
+      - cylinder: {a: [-0.117, 0.302, 0.13], b: [-0.117, 0.302, 0.16], r: 0.085}
+      - cylinder: {a: [0.117, 0.302, 0.13], b: [0.117, 0.302, 0.16], r: 0.085}
+      - cylinder: {a: [0.000, 0.495, 0.13], b: [0.000, 0.495, 0.16], r: 0.085}
     paint:
-      - material: log_end
+      - material: wood
         prims:
-          - box: {c: [0, 0.3, 0.22], half: [0.6, 0.4, 0.03]}
-          - box: {c: [0, 0.3, -0.22], half: [0.6, 0.4, 0.03]}
+          - sphere: {c: [-0.235, 0.110, 0.16], r: 0.03}
+          - sphere: {c: [0.000, 0.110, 0.16], r: 0.03}
+          - sphere: {c: [0.235, 0.110, 0.16], r: 0.03}
+          - sphere: {c: [-0.117, 0.302, 0.16], r: 0.03}
+          - sphere: {c: [0.117, 0.302, 0.16], r: 0.03}
+          - sphere: {c: [0.000, 0.495, 0.16], r: 0.03}
 
   # --- plank stack: three layers of boards
   plank_stack:
     material: plank
     space: planks
     prims:
-      - box: {c: [0, 0.05, 0], half: [0.4, 0.04, 0.16]}
-      - box: {c: [0.03, 0.13, 0.01], half: [0.4, 0.04, 0.15]}
-      - box: {c: [-0.02, 0.21, -0.01], half: [0.38, 0.04, 0.15]}
+      - box: {c: [0, 0.05, 0], half: [0.36, 0.04, 0.14]}
+      - box: {c: [0.03, 0.13, 0.01], half: [0.36, 0.04, 0.13]}
+      - box: {c: [-0.02, 0.21, -0.01], half: [0.34, 0.04, 0.13]}
 
 animations:
   idle: {frames: 1, ms: 1000, channels: {}}
