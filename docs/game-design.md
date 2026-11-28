@@ -57,15 +57,22 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
 - Języki: **polski i angielski** — wybór przy pierwszym uruchomieniu, zmiana w menu głównym. ✅ zrobione
 - Styl graficzny: jasny, bajkowy pixel art, stylizowane proporcje, postacie ~44 px (klatka 64 px), 8 kierunków. ✅ zatwierdzone (`docs/style-exploration/`)
 
+## Decyzje właściciela (2026-11-28)
+
+- **Mapa: prowincje** (proceduralne). Proste stawianie budynków i ulepszanie prowincji.
+- **Ludzie + anioły = jedna rasa.** Pozostałe planowane: demony, leśne elfy, krasnoludy, orkowie, nieumarli; rozważane: wodne i magiczne królestwo.
+- **Bitwy: na razie tylko czary** gracza; proste rozkazy oddziałom może w przyszłości.
+- **Wielkość bitwy: ustalić sufit prototypem**, optymalizować ile się da. Dopuszczalne uproszczenie animacji w bitwie:
+  zamiast chodu podskakiwanie sprite'a, 2 kierunki (lewo/prawo), tylko animacja ataku (+ machanie skrzydłami u skrzydlatych).
+- **Zasoby: zostaje 5** (złoto, drewno, kamień, żywność, mana), możliwa korekta później.
+- **Długa rozgrywka** z ekranem ustawień nowej gry: liczba prowincji, liczba graczy AI, ich agresja i trudność,
+  typ mapy (wyspy, liczba kontynentów itd.), modyfikatory urozmaicające rozgrywkę.
+- **Dyplomacja: tak. Mgła wojny: przełącznik w opcjach. Wydarzenia losowe: tak.**
+- **Gra darmowa**; rozważane open source (licencja do ustalenia).
+
 ## [DO USTALENIA]
 
-1. Mapa: prowincje czy heksy (patrz wyżej).
-2. Ostateczna lista ras na start i czy ludzie + anioły to jedna rasa.
-3. **Bohaterowie** — czy armią dowodzi bohater (poziomy, umiejętności, przedmioty, mana do czarów w bitwie)?
-4. Sterowanie w bitwie: tylko czary/umiejętności, czy też proste rozkazy oddziałom (szarża / utrzymaj pozycję / odwrót) i ustawienie przed bitwą?
-5. Rozmiar bitwy: docelowa liczba jednostek na polu (np. 100 / 300 / 500+).
-6. Ekonomia: które zasoby zostają (5 to sporo na telefon), budowa miast vs. ulepszanie prowincji.
-7. Tryby: kampania fabularna, sandbox/skirmish na losowej mapie, AI przeciwników, multiplayer (hot-seat / asynchroniczny)?
-8. Warunki zwycięstwa i długość jednej rozgrywki.
-9. Dyplomacja, mgła wojny, wydarzenia losowe?
-10. Model biznesowy (płatna, free + reklamy, premium bez reklam?).
+1. Bohaterowie — czy armią dowodzi bohater (poziomy, umiejętności, przedmioty, mana do czarów w bitwie)?
+2. Tryby: kampania fabularna, sandbox na losowej mapie, multiplayer (hot-seat / asynchroniczny)?
+3. Warunki zwycięstwa.
+4. Licencja (jeśli open source): kod i grafiki osobno.
