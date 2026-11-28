@@ -7,7 +7,7 @@ view: topdown
 size: 96                         # as big as castle_map; same pitch and density as every asset
 directions: [s]                  # a map marker, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 1.4, 0]}
+camera: {pitch: 38, scale: 0.04, center: [0, 1.28, 0]}
 shadow: {rx: 40, ry: 14, alpha: 90}
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s) only - the gate faces the camera; a static prop with a 1-frame idle; the banner hangs from a crossbar facing the camera so the owner colour reads big; earthy browns, bone and rust only (no stone)
 
 bones:
-  castle: {parent: root, scale: 1.16}   # the whole fort, sized to the 96 px frame
+  castle: {parent: root, scale: 1.12}   # the whole fort, sized to the 96 px frame
 
 ramps:
   stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]   # sharpened stakes, a touch lighter than log
@@ -236,8 +236,8 @@ parts:
     material: drum
     space: castle
     prims:
-      - cylinder: {a: [0.52, 0, 1.12], b: [0.52, 0.24, 1.12], r: 0.12}
-      - cylinder: {a: [-0.52, 0, 1.12], b: [-0.52, 0.24, 1.12], r: 0.12}
+      - cylinder: {a: [0.52, 0, 1.04], b: [0.52, 0.24, 1.04], r: 0.12}
+      - cylinder: {a: [-0.52, 0, 1.04], b: [-0.52, 0.24, 1.04], r: 0.12}
     paint:
       - material: rust
         stripes: {axis: y, at: [0.05, 0.2], width: 0.035}
@@ -245,8 +245,8 @@ parts:
     material: bone
     space: castle
     prims:
-      - cylinder: {a: [0.52, 0.22, 1.12], b: [0.52, 0.27, 1.12], r: 0.125}
-      - cylinder: {a: [-0.52, 0.22, 1.12], b: [-0.52, 0.27, 1.12], r: 0.125}
+      - cylinder: {a: [0.52, 0.22, 1.04], b: [0.52, 0.27, 1.04], r: 0.125}
+      - cylinder: {a: [-0.52, 0.22, 1.04], b: [-0.52, 0.27, 1.04], r: 0.125}
 
 animations:
   idle: {frames: 1, ms: 1000, channels: {}}

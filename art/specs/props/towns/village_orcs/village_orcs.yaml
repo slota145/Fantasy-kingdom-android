@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s) only; huts of two hide colours so the cluster does not read as one blob; a static prop with a 1-frame idle; no ground shadow ellipse
 
 bones:
-  village: {parent: root, scale: 1.18}
+  village: {parent: root, scale: 1.25}
   hut_a:   {parent: village, pos: [-0.42, 0, -0.3]}     # big hut, tusks over the door
   hut_b:   {parent: village, pos: [0.46, 0, -0.38]}
   hut_c:   {parent: village, pos: [0.12, 0, 0.42]}      # small hut in front

@@ -1,0 +1,156 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of an undead province: a small graveyard with crypts seen from the units' camera.
+name: village_undead
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.46, 0]}
+shadow: null                     # each crypt sits on the map; a single ellipse would read as a blob
+
+brief:
+  summary: a small necropolis - a violet-grey mausoleum with a grave-green pointed roof and a glowing green arched door, a smaller crypt with a needle spire, pale bone gravestones in front, a dead leafless tree, a floating green ghost-light; the owner's pennant (team) on a pole over the mausoleum
+  must_keep: [crypts with green-lit doors, pale gravestones, dead tree, team pennant on the crypt]
+  simplify: [no inscriptions, no fences, the ghost-light is one glowing orb]
+  decisions: one direction (s) only; pale bone gravestones and green light keep it readable on dark provinces; same stone, slate and green ramps as castle_undead; a static prop with a 1-frame idle; no ground shadow ellipse
+
+bones:
+  village:  {parent: root, scale: 1.22}
+  crypt_a:  {parent: village, pos: [-0.36, 0, -0.32], rot: [0, 0.15, 0]}   # the mausoleum, door to the camera
+  crypt_b:  {parent: village, pos: [0.46, 0, -0.4], rot: [0, -0.35, 0]}
+  graves:   {parent: village, pos: [0.08, 0, 0.36]}
+  tree:     {parent: village, pos: [-0.72, 0, 0.3]}
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]
+  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+
+materials:
+  stone: {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire: {ramp: slate, finish: matte, edge_highlight: true}
+  bone:  {ramp: bone, finish: matte, edge_highlight: true}
+  dead:  {ramp: dead, finish: soft}
+  glow:  {ramp: ghoul, emissive: true, band: 4, outline: false, line: false}
+  wisp:  {ramp: ghoul, emissive: true, band: 4, outline: false, glow: {color: "#7ae258", mix: 0.5, radius: 1}}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  pole:  {ramp: slate, finish: metal}
+
+parts:
+  # --- crypt A: the mausoleum, a gable roof and a green-lit pointed door
+  crypt_a_body:
+    material: stone
+    space: crypt_a
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.22, 0], half: [0.24, 0.22, 0.3]}
+      - box: {c: [0, 0.03, 0.04], half: [0.29, 0.03, 0.35]}              # plinth
+    paint:
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.3], depth: 0.08,
+                      profile: {polygon: [[-0.09, 0.06], [0.09, 0.06], [0.09, 0.24], [0, 0.34], [-0.09, 0.24]]}}
+      - material: bone
+        stripes: {axis: y, at: [0.42], width: 0.035}
+  crypt_a_roof:
+    material: spire
+    space: crypt_a
+    prims:
+      - extrude: {c: [0, 0.44, -0.01], depth: 0.68,
+                  profile: {polygon: [[-0.3, 0], [0, 0.34], [0.3, 0], [0.22, 0], [0, 0.25], [-0.22, 0]]}}
+  crypt_a_pillars:
+    material: bone
+    space: crypt_a
+    prims:
+      - box: {c: [0.16, 0.22, 0.31], half: [0.04, 0.22, 0.03]}
+      - box: {c: [-0.16, 0.22, 0.31], half: [0.04, 0.22, 0.03]}
+  crypt_a_gable:
+    material: stone
+    space: crypt_a
+    prims:
+      - extrude: {c: [0, 0.44, 0.3], depth: 0.04, profile: {polygon: [[-0.22, 0], [0.22, 0], [0, 0.25]]}}
+  crypt_a_pole:
+    material: pole
+    space: crypt_a
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0.72, 0.18], b: [0, 1.12, 0.18], r: 0.022}
+  crypt_a_pennant:
+    material: flag
+    space: crypt_a
+    prims:
+      - extrude: {c: [0, 0, 0.18], rot: [0, -0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 1.11], [0.36, 1.06], [0.28, 1.0], [0.34, 0.93], [0.02, 0.9]]}}
+
+  # --- crypt B: a small square crypt with a needle spire
+  crypt_b_body:
+    material: stone
+    space: crypt_b
+    prims:
+      - box: {c: [0, 0.2, 0], half: [0.17, 0.2, 0.17]}
+    paint:
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.17], depth: 0.06,
+                      profile: {polygon: [[-0.06, 0.04], [0.06, 0.04], [0.06, 0.18], [0, 0.26], [-0.06, 0.18]]}}
+      - material: bone
+        stripes: {axis: y, at: [0.38], width: 0.035}
+  crypt_b_spire:
+    material: spire
+    space: crypt_b
+    prims:
+      - revolve: {c: [0, 0.4, 0], profile: {polygon: [[-0.2, 0], [0.2, 0], [0.15, 0.05], [0, 0.56], [-0.15, 0.05]]}}
+  crypt_b_finial:
+    material: bone
+    space: crypt_b
+    prims:
+      - cone: {a: [0, 0.92, 0], b: [0, 1.06, 0], r: [0.03, 0.008]}
+
+  # --- gravestones: pale rounded slabs and a cross, slightly crooked
+  gravestones:
+    material: bone
+    space: graves
+    floating: true                           # they stand on the map ground on their own
+    prims:
+      - extrude: {c: [-0.2, 0, 0.0], rot: [0, 0, 0.08], depth: 0.07, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.08, 0.18], [0.05, 0.24], [0, 0.26], [-0.05, 0.24], [-0.08, 0.18]]}}
+      - extrude: {c: [0.06, 0, -0.06], rot: [0, 0, -0.1], depth: 0.07, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.08, 0.2], [0.05, 0.26], [0, 0.28], [-0.05, 0.26], [-0.08, 0.2]]}}
+      - box: {c: [0.32, 0.17, 0.06], half: [0.03, 0.17, 0.03], rot: [0, 0, 0.06]}     # a cross
+      - box: {c: [0.325, 0.24, 0.06], half: [0.1, 0.03, 0.03], rot: [0, 0, 0.06]}
+      - extrude: {c: [-0.06, 0, 0.26], rot: [0, 0, 0.12], depth: 0.07, profile: {polygon: [[-0.07, 0], [0.07, 0], [0.07, 0.14], [0, 0.2], [-0.07, 0.14]]}}
+
+  # --- the ghost-light hovering over the graves
+  ghost_light:
+    material: wisp
+    space: graves
+    floating: true
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.5, 0.36, 0.3], r: 0.065}
+      - cone: {a: [0.5, 0.36, 0.3], b: [0.56, 0.2, 0.3], r: [0.045, 0.01]}
+
+  # --- the dead tree: a crooked bare trunk with forked branches
+  tree_dead:
+    material: dead
+    space: tree
+    floating: true                           # stands on the map ground on its own
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.03, 0.3, 0], [-0.02, 0.58, 0]], r: [0.06, 0.035]}
+      - tube: {pts: [[0, 0.44, 0], [0.14, 0.56, 0.02], [0.2, 0.74, 0]], r: [0.03, 0.012]}
+      - tube: {pts: [[-0.01, 0.5, 0], [-0.16, 0.62, 0], [-0.18, 0.8, 0.02]], r: [0.03, 0.012]}
+      - tube: {pts: [[-0.02, 0.56, 0], [0.0, 0.74, -0.02], [0.06, 0.9, 0]], r: [0.026, 0.01]}
+      - tube: {pts: [[0.14, 0.58, 0.02], [0.24, 0.6, 0.02], [0.3, 0.66, 0.02]], r: [0.018, 0.008]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    green_doors: {materials: [glow], min_px: 8}
+    gravestones: {parts: [gravestones], min_px: 12}
+    dead_tree: {parts: [tree_dead], min_px: 10}
+    team_pennant: {parts: [crypt_a_pennant], min_px: 12}
