@@ -1,0 +1,91 @@
+spritekiln: 1
+# upgrade of runesmith: the master runesmith wears a brass-rimmed rune anvil on his back, a glowing rune circlet instead of the cap and runes burning along the whole apron hem.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the dwarf runesmith: everything (skeleton, clips, the `cast` event) comes from the base; this
+# spec only changes the gear. No `use:` here: repeating the base's kits would drop the base's overrides of them.
+name: runesmith_elite_battle
+extends: ../runesmith_battle/runesmith_battle.yaml
+
+brief:
+  summary: the master runesmith - the same broad dwarf in a red tunic and leather apron with the big grey braided beard and the rune hammer, now bare-headed with ash-grey hair under a brass circlet set with glowing runes, a dark-iron anvil with a brass rim and a burning rune strapped on his back, and a row of glowing runes along the whole apron hem
+  head: the base's broad face and big ash-grey beard; the leather cap gone, a crown of short ash-grey hair, a brass circlet round the brow with three glowing gold-orange rune studs; eyes only
+  must_keep: [big rune hammer, glowing gold runes, leather apron over red tunic, grey braided beard, rune anvil on the back, rune circlet]
+  simplify: [the anvil as a block with a horn and a brass top rim, the hem runes as a row of short glowing bars, the circlet runes as three glowing studs]
+  decisions: no royal blue (dark iron, brass, red, leather and the base's gold-orange runes); the cap kit's dome is switched off (when 0) and the head gets its own grey hair part; the anvil sits high on the back so its horn and brass rim show over the left shoulder in se
+
+ramps:
+  greyhair: ["#3a2a44", "#544a5e", "#7a7280", "#a29a9c", "#c6beb8", "#e4ddd2"]
+
+materials:
+  ghair: {ramp: greyhair, finish: matte}
+  circlet: {ramp: brass, finish: metal, bands: [1, 4]}
+  anvil: {ramp: diron, finish: metal, edge_highlight: true}
+
+parts:
+  cap: {when: "0"}
+  ghair:            # a bald crown (skin); a thick ring of ash-grey hair round the back and sides
+    material: ghair
+    space: head
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.16, -0.09], r: [0.2, 0.13, 0.15]}
+      - ellipsoid: {c: [0.16, 0.16, 0.0], r: [0.06, 0.1, 0.08]}
+      - ellipsoid: {c: [-0.16, 0.16, 0.0], r: [0.06, 0.1, 0.08]}
+  circlet:          # a brass circlet round the brow
+    material: circlet
+    space: head
+    prims:
+      - torus: {c: [0, 0.265, -0.02], R: 0.19, r: 0.028}
+  circlet_runes:    # three glowing rune studs on its front (no halo: the face stays readable)
+    material: rune_core
+    space: head
+    prims:
+      - box: {c: [0, 0.285, 0.18], half: [0.03, 0.05, 0.025]}
+      - box: {c: [0.125, 0.27, 0.12], half: [0.024, 0.036, 0.025], rot: [0, 0.75, 0]}
+      - box: {c: [-0.125, 0.27, 0.12], half: [0.024, 0.036, 0.025], rot: [0, -0.75, 0]}
+  # --- the rune anvil strapped on the back ---
+  anvil:
+    material: anvil
+    space: pelvis
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.47, -0.3], half: [0.12, 0.12, 0.09], round: 0.015}        # the waist
+      - box: {c: [0, 0.63, -0.3], half: [0.2, 0.05, 0.12], round: 0.015}         # the face block
+      - cone: {a: [-0.18, 0.64, -0.3], b: [-0.4, 0.68, -0.3], r: [0.06, 0.015]}  # the horn, out past the right shoulder
+      - box: {c: [0, 0.35, -0.3], half: [0.16, 0.04, 0.11], round: 0.015}        # the foot
+  anvil_rim:        # a brass plate on the anvil's face
+    material: brass
+    space: pelvis
+    prims:
+      - box: {c: [0, 0.685, -0.3], half: [0.19, 0.012, 0.115]}
+  anvil_rune:       # a burning rune on the anvil's waist
+    material: rune
+    space: pelvis
+    prims:
+      - box: {c: [0.125, 0.48, -0.3], half: [0.01, 0.07, 0.025]}
+      - box: {c: [-0.125, 0.48, -0.3], half: [0.01, 0.07, 0.025]}
+  anvil_strap:      # leather straps from the shoulders to the anvil
+    material: leather
+    space: pelvis
+    prims:
+      - tube: {pts: [[0.17, 0.3, 0.17], [0.2, 0.55, 0.12], [0.16, 0.6, -0.15]], r: 0.03}
+      - tube: {pts: [[-0.17, 0.3, 0.17], [-0.2, 0.55, 0.12], [-0.16, 0.6, -0.15]], r: 0.03}
+  # --- runes along the whole apron hem ---
+  coat:
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0, -0.06, -0.12], half: [0.4, 0.14, 0.2]}
+      - material: rune
+        prims:
+          - box: {c: [-0.16, -0.43, 0.25], half: [0.018, 0.045, 0.1]}
+          - box: {c: [-0.08, -0.43, 0.25], half: [0.04, 0.018, 0.1], rot: [0, 0, 0.7]}
+          - box: {c: [0, -0.43, 0.25], half: [0.018, 0.045, 0.1]}
+          - box: {c: [0.08, -0.43, 0.25], half: [0.04, 0.018, 0.1], rot: [0, 0, -0.7]}
+          - box: {c: [0.16, -0.43, 0.25], half: [0.018, 0.045, 0.1]}
+          - box: {c: [0, -0.48, 0.25], half: [0.2, 0.012, 0.1]}
+
+review:
+  keep:
+    rune_anvil: {parts: [anvil, anvil_rim, anvil_rune], min_px: 12, dirs: [se]}
+    rune_circlet: {parts: [circlet, circlet_runes], min_px: 6, dirs: [se]}

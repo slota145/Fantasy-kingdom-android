@@ -1,0 +1,73 @@
+spritekiln: 1
+# upgrade of ram_rider: the elite ram wears a riveted iron chamfron and brass horn caps, and the rider gets a horned helm with a red plume and a brass-rimmed shield.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the dwarf ram rider: everything (skeleton, clips, the `windup` and `hit` events) comes from
+# the base; this spec only changes the gear. No `use:` here: repeating the base's kits would drop the base's overrides
+# of them, so the helmet kit's crest is reshaped in `parts:` with plain numbers (radius 0.215, the kit's default).
+name: ram_rider_elite_battle
+extends: ../ram_rider_battle/ram_rider_battle.yaml
+
+brief:
+  summary: the dwarf ram rider promoted to ram knight - the same shaggy cream ram and stocky ginger-bearded dwarf in warm steel, the ram's face covered by a riveted dark-iron chamfron with brass rivets and its curled horns tipped with brass caps; the dwarf's nasal helm now carries two ivory horns and a tall red plume, and a round red shield with a brass rim and boss hangs on his right arm
+  head: "rider: the base's nasal helm with a red plume crest from brow to nape and two short ivory horns curving out and up; ginger beard and brows as before. Ram: a dark-iron plate down the face from the brow to above the nose with a row of brass rivets, amber eyes left free, brass caps on the horn tips"
+  must_keep: [shaggy cream wool ram, curled horns with brass caps, iron chamfron, ginger braided beard, horned plumed helm, brass-rimmed shield, axe]
+  simplify: [the chamfron as one shaped plate, rivets as painted brass dots, the shield as a flat disc with a painted face]
+  decisions: no royal blue (dark iron, warm steel, brass, the base's red cloth for the plume and the shield face); the shield is on the right forearm (the axe stays in the left hand) on new bones `rshield`/`rshield_face` set like the shield kit would for a right arm; the helm's crest (the kit's, a low brass ridge in the base) is switched to the red cloth and made tall
+
+materials:
+  plume: {ramp: redcloth, finish: matte}
+  chamfron: {ramp: diron, finish: metal, edge_highlight: true}
+
+bones:
+  rshield:      {parent: wrist_R, pos: [-0.075, 0, -0.07], rot: [0, -1.5708, 1.03]}
+  rshield_face: {parent: rshield, rot: [0, 0.6, 0]}
+
+parts:
+  # --- the rider ---
+  helmet_crest:     # the kit's crest, now a tall red plume
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 1.5708, 0], depth: 0.09, round: 0.015,
+                  profile: {bezier: [[-0.16, 0.3], [-0.24, 0.56], [0, 0.52], [0.22, 0.5], [0.3, 0.14],
+                                     [0.15, 0.28], [0, 0.33], [-0.12, 0.3]]}}
+  helm_horn_L:      # a short ivory horn curving out of the helm's side and up
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.16, 0.22, -0.03], [0.35, 0.26, -0.03], [0.37, 0.48, -0.06]], r: [0.058, 0.014]}
+  rshield:          # a round shield on the right forearm: red face, brass rim and boss
+    material: brass
+    space: rshield_face
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.05, round: 0.012, profile: {circle: 0.24}}
+    paint:
+      - material: blanket
+        prims:
+          - extrude: {c: [0, 0, 0], depth: 0.4, profile: {circle: 0.19}}
+  rshield_boss:
+    material: brass
+    space: rshield_face
+    prims:
+      - sphere: {c: [0, 0, 0.02], r: 0.06}
+  # --- the ram ---
+  chamfron:         # a riveted dark-iron plate down the ram's face, brow to above the nose
+    material: chamfron
+    space: ram_head
+    blend: 0.02
+    prims:
+      - box: {c: [0, 0.15, 0.13], half: [0.115, 0.025, 0.15], rot: [0.46, 0, 0], round: 0.012}
+      - box: {c: [0, 0.07, 0.29], half: [0.075, 0.022, 0.06], rot: [0.46, 0, 0], round: 0.012}
+    paint:
+      - material: brass
+        grid: {axes: [x, z], spacing: [0.14, 0.1], r: 0.022, offset: [0.07, 0.0]}
+  horn_cap_L:       # a brass cap on each horn tip
+    material: brass
+    space: ram_head
+    prims:
+      - cone: {a: [0.235, -0.11, 0.06], b: [0.2, -0.03, 0.16], r: [0.045, 0.032]}
+
+review:
+  keep:
+    curled_horns: {parts: [horn_L, horn_R, horn_cap_L, horn_cap_R], min_px: 30}
+    chamfron: {parts: [chamfron], min_px: 8}
+    dwarf_steel: {parts: [torso, helmet, helmet_crest, pauldron_L, pauldron_R], min_px: 40}
+    shield: {parts: [rshield, rshield_boss], min_px: 10}
