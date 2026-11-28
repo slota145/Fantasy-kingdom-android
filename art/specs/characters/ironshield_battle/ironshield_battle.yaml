@@ -65,7 +65,8 @@ bones:
   axe:       {parent: root, at: wrist_R, rot: "[axe_pitch, twist*0.5, axe_splay]"}
 
 ik:
-  arm_L: {lengths: [0.25, 0.23]}
+  # up the world's y: the template's up [0, 0, 1] is parallel to a forearm held forward and laid the shield flat
+  arm_L: {lengths: [0.25, 0.23], up: [0, 1, 0]}
   leg_L: {lengths: [0.22, 0.21]}
 
 use:
