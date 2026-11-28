@@ -1,8 +1,8 @@
 {
- "build": 15,
+ "build": 16,
  "min_apk": 3,
  "notes": {
-  "pl": "Oblężenia! Gdy prowincja ma mury, bitwa toczy się pod zamkiem: mur z basztami, brama do rozbicia (im wyższy poziom miasta, tym mocniejsza), blanki dla łuczników (strzelają dalej i chowają się za kamieniem). Latający przelatują nad murem. AI broni się za murami, dopóki stoi brama.",
-  "en": "Sieges! When a province has walls, the battle is fought at the castle: a wall with towers, a gate to break (stronger in bigger cities), ramparts for archers (longer range, cover behind stone). Flyers pass over the wall. The AI defends behind the walls while the gate stands."
+  "pl": "Poprawka: dotyk w bitwach znowu działa (przesuwanie widoku, czary, wybór i rozkazy oddziałów).",
+  "en": "Fix: touch works in battles again (moving the view, spells, selecting and ordering squads)."
  }
 }
