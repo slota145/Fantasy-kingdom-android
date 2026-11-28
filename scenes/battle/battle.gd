@@ -18,7 +18,9 @@ const TEST_ARMY_ORCS := {"goblin": 0.28, "orc_warrior": 0.27, "axe_thrower": 0.2
 		"troll": 0.05}
 const TEST_ARMY_UNDEAD := {"skeleton": 0.3, "skeleton_archer": 0.2, "zombie": 0.22, "death_knight": 0.1, "necromancer": 0.05,
 		"lich": 0.07, "bone_dragon": 0.06}
-const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD]
+const TEST_ARMY_ELVES := {"dryad": 0.28, "elf_archer": 0.22, "blade_dancer": 0.24, "stag_rider": 0.1, "druid": 0.05,
+		"ent": 0.05, "forest_dragon": 0.06}
+const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD, TEST_ARMY_ELVES]
 const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lightning": "SPELL_LIGHTNING"}
 
 var sim: BattleSim

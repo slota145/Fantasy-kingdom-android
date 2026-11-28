@@ -1,0 +1,162 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant blade dancer (wood elves, "Forest of X": the main infantry). In battle units do not walk: the
+# game hops the sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: a blademaster whose leaf blades glow golden-green along their edges, with gold-veined leaf pauldrons, a sash of autumn-red leaves and gold rings down the braid.
+name: blade_dancer_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 0.98, 0]}
+
+brief:
+  summary: an agile wood-elf blade dancer - light leaf-green leather armour patterned with leaf scales, leaf-shaped pauldrons, a tan leather skirt, brown trousers and boots, bare forearms with bracers, a long auburn braid, and TWO curved leaf-shaped blades of pale green-silver with gold hilts, one in each hand
+  head: auburn hair swept back from the brow with short temple locks and one long braid hanging from the back of the head to the waist; long pointed ears sweeping up and back (the race's signature); eyes only (minimal face), no nose
+  must_keep: [two curved leaf blades, long braid, long pointed ears, leaf-green armour]
+  simplify: [leaf scales as a painted dot grid, pauldrons as one leaf plate each, the braid as the ponytail kit's three locks]
+  decisions: no royal blue anywhere (the game recolours it) - the blades use a pale green-silver ramp instead of the palette's blue steel; a `spin` bone under the whole body (legs and feet included) lets the attack turn one full pirouette; the `hit` frame is the one where both blades sweep across the front after the turn
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
+  leafmail: ["#1a1c44", "#1d4a44", "#24733f", "#3c9a3e", "#6cc04a", "#b0e27c"]
+  tan:      ["#3a1e34", "#6e4438", "#a87a52", "#d2a670", "#ecc994", "#fae8c0"]
+  elfsteel: ["#262440", "#465862", "#6a8a84", "#9cbcae", "#cce4d6", "#f4fff8"]
+  auburn:   ["#2a1230", "#5a2228", "#8e3a26", "#c05a30", "#e48a4a", "#f8bc78"]
+  pants:    ["#241428", "#3e2232", "#5e3a3a", "#80563e", "#a27856"]
+  elf_eye:  ["#1a1236", "#3a1a40"]
+  fx_tail:  ["#a8d84a"]
+  fx_mid:   ["#e8f4b0"]
+  fx_core:  ["#ffffff"]
+
+materials:
+  cloth: {ramp: tan, finish: soft, bands: [1, 4]}
+  leafmail: {ramp: leafmail, finish: soft, bands: [1, 4]}
+  scale: {ramp: leafmail, bands: [1, 2]}
+  steel: {ramp: elfsteel, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  gold: {ramp: gold, finish: metal}
+  hair: {ramp: auburn, finish: matte, bands: [1, 4]}
+  tie: {ramp: gold, finish: metal}
+  trousers: {ramp: pants, finish: matte}
+  ink: {ramp: elf_eye, emissive: true, band: 0, outline: false}
+
+channels:
+  spin: 0           # the whole body's turn about the vertical (radians): the attack's pirouette
+  blade_tilt: 0.3   # the blades' lean from the fist (the sword kit's tilt): + forward/down
+  blade_splay: -0.7 # the blades' lean out of the body (sideways)
+  lean: 0.1
+  hand_L: [0.36, 0.14, 0.14]
+  foot_L: [0.15, 0, 0.04]
+
+bones:
+  spin:      {parent: root, rot: "[0, spin, 0]"}
+  torso_rot: {parent: spin, pos: "[0, 0.84 + bob, 0]", rot: "[lean, twist, roll]"}
+  legyaw:    {parent: spin, rot: "[0, twist*0.5, 0]"}
+  footyaw:   {parent: spin, rot: "[0, twist*0.4, 0]"}
+  fxspace:   {parent: root, rot: "[0, twist*0.3, 0]"}
+  blade_L:   {parent: wrist_L, pos: [0, 0, 0.035], rot: "[blade_tilt, 0, blade_splay]"}   # the kit's fist bone, splayed out
+
+ik:
+  leg_L: {space: spin}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.92, jaw: 0.2, chin: 0.6, nose: 0, ears: 2}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.1, part: 0.2, locks: 0.6, length: 0, volume: 1}}
+  - {kit: ponytail, as: braid, at: head, with: {height: 0.3, length: 2.0, volume: 0.6, band: true}}
+  - {kit: sword, as: blade_L, at: wrist_L, with: {length: 0.42, width: 0.08, guard: 0.1}, materials: {leather: leather, steel: gold}}
+
+parts:
+  head_ear_L:       # long elf ears: drawn out of the hair, up and back, to a fine point
+    min_cover: 1
+    prims:
+      - cone: {a: [0.12, 0.095, -0.025], b: [0.25, 0.2, -0.1], r: [0.034, 0.008]}
+  blade_L_blade:    # a curved leaf blade: wide in the belly, a long point, bent back like a leaf
+    material: steel
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04, round: 0.006, bend: 1.2,
+                  profile: {bezier: [[-0.025, 0.08], [0.0, 0.07], [0.025, 0.08], [0.06, 0.24], [0.03, 0.40],
+                                     [0.015, 0.46], [0.0, 0.54], [-0.015, 0.40], [-0.03, 0.26], [-0.035, 0.16]]}}
+  torso:            # a slim body in leaf-green leather, a dot grid of darker leaf scales on it
+    material: leafmail
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.17, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.16, 0.16, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.23, 0.15, 0.14]}
+    paint:
+      - material: scale
+        grid: {axes: [x, y], spacing: [0.09, 0.1], r: 0.026, offset: [0.045, 0.02]}
+  coat:             # a short leather skirt: free legs for the dance
+    material: cloth
+    prims:
+      - cone: {a: [0, 0.05, -0.01], b: [0, -0.19, -0.01], r: [0.185, 0.205]}
+  belt:
+    material: leather
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0, 0.13, 0.2], half: [0.035, 0.035, 0.05]}
+  leg_L: {material: trousers}
+  arm_L:            # bare arms with leather bracers
+    material: skin
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.075}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.065, 0.05]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.05, 0.045]}
+    paint:
+      - material: leather
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.085, 0.085]}
+  pauldron_L:       # one leaf plate over each shoulder, tip pointing down the arm
+    material: leafmail
+    space: shoulder_L
+    prims:
+      - extrude: {c: [0.03, 0.02, 0], rot: [1.5708, 0, -0.6], depth: 0.04, round: 0.01,
+                  profile: {bezier: [[0, -0.13], [0.09, -0.06], [0.08, 0.06], [0.04, 0.12], [0, 0.15], [-0.04, 0.12],
+                                     [-0.08, 0.06], [-0.09, -0.06]]}}
+
+animations:
+  idle:             # a light ready stance, both blades held low and out
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.36, 0.14 + 0.02*sin(p - 0.6), 0.14]"
+      hand_R: "[0.34, 0.20 + 0.02*sin(p - 0.6), 0.30]"
+      coat: "0.15*sin(p - 1.0)"
+      braid_sway: "0.08*sin(p - 1.2)"
+  attack:           # a fast spinning double slash: crouch and coil, one full pirouette with the blades out, both blades rake across the front (`hit`)
+    loop: false
+    keys:
+      - {ms: 90, set: {twist: 0.35, squash: 0.95, bob: -0.04, hand_L: [0.20, 0.30, 0.30], hand_R: [0.45, 0.30, -0.10],
+                       foot_L: [0.16, 0, 0.10], foot_R: [0.16, 0, -0.06], braid_sway: -0.3, coat: -0.3}}
+      - {ms: 80, set: {spin: -1.6, twist: 0.2, squash: 1.02, hand_L: [0.55, 0.45, 0.05], hand_R: [0.55, 0.45, 0.05],
+                       foot_L: [0.16, 0, 0.06], foot_R: [0.16, 0, -0.02], braid_swing: 0.6, braid_sway: -0.5, coat: 0.6,
+                       smear_r: 0.62, smear_y: 1.55, smear_z: 0.0, smear_a0: -1.2, smear_a1: 0.6, smear_w: 0.06}}
+      - {ms: 80, set: {spin: -3.4, twist: 0.1, squash: 1.03, hand_L: [0.58, 0.45, 0.0], hand_R: [0.58, 0.45, 0.0],
+                       foot_L: [0.16, 0, 0.04], foot_R: [0.16, 0, 0.0], braid_swing: 0.9, braid_sway: -0.6, coat: 0.8,
+                       smear_r: 0.62, smear_y: 1.55, smear_z: 0.0, smear_a0: -2.6, smear_a1: 0.8, smear_w: 0.07}}
+      - {ms: 80, set: {spin: -5.0, twist: 0.0, squash: 1.02, hand_L: [0.55, 0.42, 0.05], hand_R: [0.55, 0.42, 0.05],
+                       foot_L: [0.16, 0, 0.06], foot_R: [0.16, 0, -0.02], braid_swing: 0.9, braid_sway: -0.4, coat: 0.6,
+                       smear_r: 0.62, smear_y: 1.55, smear_z: 0.0, smear_a0: -2.0, smear_a1: 1.6, smear_w: 0.07}}
+      - {ms: 100, event: hit, set: {spin: -6.2832, root: [0, 0, 0.12], twist: -0.3, lean: 0.25, squash: 0.98,
+                                    hand_L: [0.10, 0.42, 0.50], hand_R: [-0.05, 0.38, 0.50],
+                                    foot_L: [0.16, 0, 0.22], foot_R: [0.16, 0, -0.10], braid_swing: 0.6, braid_sway: 0.4, coat: 0.5,
+                                    smear_r: 0.6, smear_y: 1.35, smear_z: 0.15, smear_a0: -1.4, smear_a1: 1.4, smear_w: 0.09}}
+      - {ms: 110, set: {spin: -6.2832, root: [0, 0, 0.10], twist: -0.35, lean: 0.2, hand_L: [-0.05, 0.28, 0.42], hand_R: [-0.15, 0.25, 0.42],
+                        foot_L: [0.16, 0, 0.2], foot_R: [0.16, 0, -0.08], braid_swing: 0.3, braid_sway: 0.5, braid_lift: 0.4, coat: 0.2,
+                        smear_r: 0.6, smear_y: 1.35, smear_z: 0.15, smear_a0: 0.4, smear_a1: 1.6, smear_w: 0.05, smear_fade: 0.7}}
+      - {ms: 120, set: {spin: -6.2832, root: [0, 0, 0.05], twist: -0.1, lean: 0.14, hand_L: [0.25, 0.14, 0.25], hand_R: [0.25, 0.14, 0.25],
+                        foot_L: [0.15, 0, 0.1], foot_R: [0.15, 0, -0.02], braid_sway: 0.2, braid_lift: 0.2}}
+      - {ms: 120, set: {spin: -6.2832, root: [0, 0, 0.01], hand_L: [0.34, 0.14, 0.15], hand_R: [0.34, 0.14, 0.15], braid_sway: 0.05}}
+
+timing: {attack: {hit: 330ms, total: 780ms}}
+
+review:
+  keep:
+    leaf_blades: {parts: [blade_L_blade, blade_R_blade], min_px: 8}
+    braid: {parts: [braid, braid_outer, braid_inner, braid_band], min_px: 6}
+    pointed_ears: {parts: [head_ear_L, head_ear_R], min_px: 3}
+    leaf_armour: {materials: [leafmail, scale], min_px: 40}

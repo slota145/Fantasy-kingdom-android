@@ -1,0 +1,183 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant wood-elf druid, the healer of the Forest elves (mass real-time battle). In battle units do not
+# walk: the game hops the sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# upgrade idea: an elder druid whose antlers grow into a blossoming crown, a mantle of autumn leaves and a staff that has sprouted a small glowing tree.
+name: druid_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.18, 0]}    # headroom for the antlers and the raised staff
+
+brief:
+  summary: a wood-elf druid, the healer of the Forest elves - a long moss-green robe sprinkled with spring leaves and a few autumn ones, a mossy leaf mantle on the shoulders, a tan leather belt with a gold buckle, an antler headdress, long auburn hair and long pointed ears, a living-wood staff crowned with green leaves around a soft golden-green glow
+  head: the head kit with long pointed elf ears (the race's signature), a soft jaw and pointed chin; long auburn hair with a fringe parted to one side, locks to the collarbone and a back down to the shoulder blades; two cream antlers rise from the crown with one tine each; eyes only (minimal face), no nose
+  must_keep: [antler headdress, living-wood staff with leaves, green leaf robe, pointed ears]
+  simplify: [no embroidery or jewellery beyond the gold buckle, the robe's leaves as painted spots, the staff's leaves as four flat leaf plates]
+  decisions: battle variant renders only `se` (the game flips it); every ramp is the spec's own (the elves carry NO royal blue - hue 0.55-0.72 is recoloured by the game - so the darkest tones lean violet, and the eyes use a violet ink instead of the palette's blue one); the glow is emissive golden-green (the race's magic colour); the cast is a golden-green flash and a ring around the staff head, the heal on allies is the game's
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only: bright, darkest tones violet (hue > 0.72), never black or royal blue
+  moss:      ["#2a1838", "#2c4636", "#3d6a3a", "#5a9040", "#86b852", "#c0e080"]
+  elf_leaf:  ["#2a1838", "#2f6a3a", "#4a9a3c", "#7cc844", "#b4e868", "#e8fcaa"]
+  autumn:    ["#3a1428", "#7a2a2a", "#b84a26", "#e47a30", "#f8a848", "#ffd27a"]
+  antler:    ["#3a2030", "#6e4a4a", "#a8866e", "#d6bf98", "#f2e6c4", "#fffaea"]
+  auburn:    ["#3a1424", "#7a2e22", "#b85a2a", "#e08a3e", "#f6be6e"]
+  tan:       ["#3a1a2a", "#6e3e32", "#a46e4a", "#cf9e68", "#ecca94"]
+  elf_magic: ["#2a2a1e", "#4a7a22", "#8ec43a", "#d0ec5a", "#f4fca0", "#fffff0"]
+  elf_ink:   ["#26102a", "#3a1838"]
+
+materials:
+  skin: {ramp: skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: moss, finish: matte, bands: [1, 4]}          # the template's torso, sleeves, legs and skirt: the moss robe
+  leaf: {ramp: elf_leaf, finish: matte}
+  autumn: {ramp: autumn, finish: matte}
+  hair: {ramp: auburn}
+  leather: {ramp: tan, finish: soft}
+  gold: {ramp: gold, finish: metal}
+  steel: {ramp: gold, finish: metal}           # the staff kit's collar: a gold band
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  antler: {ramp: antler, finish: soft}
+  cape: {ramp: elf_leaf, finish: matte, bands: [1, 4]}       # the cape kit's mantle: a short cloak of leaves
+  ink: {ramp: elf_ink, emissive: true, band: 0, outline: false}
+  magic: {ramp: elf_magic, emissive: true, band: 4, glow: {color: "#e6f070", mix: 0.5, radius: 1}}
+  burst: {ramp: elf_magic, emissive: true, band: 3, glow: {color: "#f4fca0", mix: 0.6, radius: 1}}
+
+channels:
+  staff_pitch: -0.05  # lean of the staff (radians about the body's x; + tips the top forward)
+  staff_splay: 0.2    # sideways lean of the staff (radians; + tips the top away from the body)
+  burst: 0            # 0: no spell; > 0: the size of the golden-green flash around the staff head
+  ring: 0             # 0: no ring; > 0: the ring of light spreading from it (its radius)
+
+bones:
+  # the staff keeps its own orientation (upright, leaning by staff_pitch and staff_splay) instead of turning with
+  # the forearm: raised for the cast it stays a staff held up, not a spear pointed forward
+  staff: {inherit_rot: false, rot: "[staff_pitch, 0, staff_splay]"}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.2, chin: 0.7, nose: 0, ears: 2}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.4, part: 0.4, locks: 1.4, length: 1.5, volume: 1.05}}
+  - {kit: cape, as: cape, at: pelvis, with: {length: 0.55, width: 0.46, flare: 0.25, drape: 0.1, collar: true, clasp: true}}
+  - {kit: staff, as: staff, at: wrist_R, with: {length: 1.12, butt: 0.72, thick: 0.07, orb: 0.07, cheat: 0}}
+
+parts:
+  torso:
+    paint:
+      - material: leaf
+        spots: {scale: 0.09, density: 0.3, seed: 3}
+  coat:             # the robe's skirt, down to the feet, leaves strewn over it and an autumn-leaf hem
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.76, -0.03], r: [0.20, 0.30]}
+    cut: []
+    paint:
+      - material: leaf
+        spots: {scale: 0.1, density: 0.3, seed: 7}
+      - material: autumn
+        stripes: {axis: y, at: [-0.71], width: 0.07}
+  cape:             # the leaf mantle: a few autumn leaves among the green
+    paint:
+      - material: autumn
+        spots: {scale: 0.12, density: 0.25, seed: 5}
+  belt: {material: leather}
+  belt_buckle:      # a gold leaf-shaped buckle
+    material: gold
+    space: pelvis
+    prims:
+      - extrude: {c: [0, 0.128, 0.2], rot: [0.1, 0, 0], depth: 0.04, profile: {polygon: [[0, 0.05], [0.04, 0], [0, -0.05], [-0.04, 0]], round: 0.008}}
+  arm_L:            # moss sleeves with a tan leather cuff
+    paint:
+      - material: leather
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.7}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
+  eye_L:            # a bit bigger and further out than the template's: the hair's locks frame it closely
+    material: ink
+    prims:
+      - extrude: {c: [0.072, 0.105, 0.105], rot: [0, 0.6, 0], depth: 0.05, profile: {rect: [0.022, 0.042], round: 0.008}}
+  head_ear_L:       # the elf's long pointed ear, sweeping out, up and back past the hair (the race's signature)
+    prims:
+      - cone: {a: [0.12, 0.095, -0.025], b: [0.29, 0.2, -0.1], r: [0.036, 0.008]}
+  antler_L:         # a cream antler rising from the crown, curving out and back, one tine forward
+    material: antler
+    space: head
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0.08, 0.27, -0.02], [0.2, 0.36, -0.04], [0.22, 0.5, -0.1], [0.3, 0.57, -0.15]], r: [0.032, 0.016]}
+      - tube: {pts: [[0.19, 0.4, -0.05], [0.23, 0.47, 0.03], [0.24, 0.53, 0.06]], r: [0.022, 0.012]}
+  staff_leaf_a:     # the living wood greens at its top: leaves sprouting around the glow
+    material: leaf
+    space: staff_top
+    prims:
+      - extrude: {c: [0.12, 0.13, 0], rot: [0, 0, -0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
+      - extrude: {c: [-0.12, 0.13, 0], rot: [0, 0, 0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
+  staff_leaf_b:
+    material: leaf
+    space: staff_top
+    prims:
+      - extrude: {c: [0, 0.12, 0.1], rot: [0, 1.5708, 0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.105], [0.065, 0], [0, 0.105], [-0.065, 0]]}}
+      - extrude: {c: [0.04, 0.24, -0.02], rot: [0, 0.6, -0.2], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.09], [0.06, 0], [0, 0.09], [-0.06, 0]]}}
+  staff_leaf_autumn:  # one autumn leaf among the green
+    material: autumn
+    space: staff_top
+    prims:
+      - extrude: {c: [0, 0.1, -0.1], rot: [0, 1.5708, -0.9], depth: 0.04, round: 0.008,
+                  profile: {bezier: [[0, -0.09], [0.06, 0], [0, 0.09], [-0.06, 0]]}}
+  burst_flash:      # the cast: a golden-green flash around the staff head
+    material: burst
+    space: staff_top
+    when: "burst > 0"
+    floating: true
+    prims:
+      - sphere: {c: [0, 0.1, 0], r: "0.08 + 0.1*burst"}
+  burst_ring:       # and a ring of light spreading from it
+    material: magic
+    space: staff_top
+    when: "ring > 0"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.1, 0], R: "0.12 + 0.26*ring", r: 0.028, rot: [1.2, 0, 0]}
+
+sockets:
+  cast: {bone: staff_top, offset: [0, 0.1, 0]}   # the glow: where the game starts the heal effect on `cast`
+
+animations:
+  idle:             # standing calm, the staff planted, a slow breath
+    frames: 6
+    ms: 160
+    channels:
+      bob: "0.02*sin(p)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.30, 0.08 + 0.02*sin(p - 0.6), 0.10]"
+      hand_R: "[0.40, 0.16 + 0.02*sin(p - 0.6), 0.08]"
+      staff_pitch: "-0.05 + 0.03*sin(p - 0.9)"
+      coat: "0.1*sin(p - 1.0)"
+  attack:           # cast: gather, raise the staff high, `cast` = the glow bursts from the leaves, then lower it
+    loop: false
+    keys:
+      - {ms: 90, set: {hand_R: [0.40, 0.2, 0.1], hand_L: [0.26, 0.14, 0.18], staff_pitch: -0.05, squash: 0.98, bob: -0.01, head_pitch: 0.04}}
+      - {ms: 110, set: {lean: 0.12, hand_R: [0.37, 0.36, 0.2], hand_L: [0.16, 0.28, 0.26], staff_pitch: 0.0, staff_splay: 0.35, squash: 0.96, bob: -0.03,
+                        head_pitch: 0.1, burst: 0.08, coat: -0.15}}
+      - {ms: 160, set: {lean: -0.02, hand_R: [0.39, 0.51, 0.12], hand_L: [0.40, 0.44, 0.16], staff_pitch: -0.2, staff_splay: 0.48, squash: 1.03, bob: 0.01,
+                        head_pitch: -0.12, burst: 0.18, coat: 0.05}}
+      - {ms: 70, event: cast, set: {lean: -0.02, hand_R: [0.39, 0.54, 0.16], hand_L: [0.46, 0.5, 0.12], staff_pitch: -0.12, staff_splay: 0.5, squash: 1.03, bob: 0.02,
+                                    head_pitch: -0.16, burst: 0.7, ring: 0.2, coat: 0.05}}
+      - {ms: 90, set: {lean: -0.02, hand_R: [0.39, 0.53, 0.17], hand_L: [0.46, 0.49, 0.12], staff_pitch: -0.1, staff_splay: 0.5, squash: 1.02, bob: 0.02,
+                       head_pitch: -0.15, burst: 1.0, ring: 0.6, coat: 0.0}}
+      - {ms: 100, set: {lean: 0.0, hand_R: [0.39, 0.52, 0.17], hand_L: [0.42, 0.4, 0.14], staff_pitch: -0.12, staff_splay: 0.48, squash: 1.02, bob: 0.01,
+                        head_pitch: -0.1, burst: 0.4, ring: 1.0}}
+      - {ms: 110, set: {lean: 0.04, hand_R: [0.37, 0.3, 0.17], hand_L: [0.34, 0.2, 0.14], staff_pitch: -0.07, staff_splay: 0.32, squash: 0.99, head_pitch: -0.03}}
+      - {ms: 110, set: {hand_R: [0.40, 0.17, 0.09], hand_L: [0.30, 0.09, 0.10], staff_pitch: -0.05, staff_splay: 0.22}}
+
+timing: {attack: {cast: 360ms, total: 840ms}}
+
+review:
+  keep:
+    antler_headdress: {parts: [antler_L, antler_R], min_px: 12}
+    living_staff: {parts: [staff_shaft, staff_claw, staff_leaf_a, staff_leaf_b, staff_leaf_autumn], min_px: 14}
+    leaf_robe: {materials: [cloth, leaf], min_px: 120}
+    pointed_ears: {parts: [head_ear_L, head_ear_R], min_px: 2}

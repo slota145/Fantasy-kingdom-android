@@ -15,7 +15,13 @@ void vertex() {
 void fragment() {
 	vec2 p = floor(vec2(UV.x * 24.0, UV.y * 12.0)) + 0.5;   // pixels
 	vec4 c = vec4(0.0);
-	if (v_kind > 2.5) {
+	if (v_kind > 3.5) {
+		// breath: a puffy green poison cloud
+		vec2 q = p - vec2(13.0, 6.0);
+		float r = length(q * vec2(0.8, 1.2));
+		if (r < 6.0) { c = vec4(0.55, 0.85, 0.32, 0.75); }
+		if (r < 3.5) { c = vec4(0.78, 1.0, 0.5, 0.9); }
+	} else if (v_kind > 2.5) {
 		// orb: a green core in a violet glow with a short tail
 		vec2 q = p - vec2(16.0, 6.0);
 		float r2 = dot(q, q);

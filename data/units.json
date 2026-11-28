@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep.",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts).",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -629,6 +629,218 @@
   },
   "upkeep": {
    "gold": 1.1,
+   "mana": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3
+  }
+ },
+ "dryad": {
+  "name_key": "UNIT_DRYAD",
+  "plural_key": "UNIT_DRYAD_PLURAL",
+  "sheet": "res://assets/spritekiln/dryad_battle/dryad_battle",
+  "race": "wood_elves",
+  "hp": 56,
+  "damage": 7,
+  "armor": 0,
+  "range": 6,
+  "radius": 10,
+  "speed": 46,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "regen_forest": 3,
+  "cost": {
+   "gold": 3,
+   "wood": 1
+  },
+  "upkeep": {
+   "gold": 0.05,
+   "food": 0.1
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
+  }
+ },
+ "elf_archer": {
+  "name_key": "UNIT_ELF_ARCHER",
+  "plural_key": "UNIT_ELF_ARCHER_PLURAL",
+  "sheet": "res://assets/spritekiln/elf_archer_battle/elf_archer_battle",
+  "race": "wood_elves",
+  "hp": 55,
+  "damage": 12,
+  "armor": 0,
+  "range": 300,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.8,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 360,
+  "missile": "arrow",
+  "cost": {
+   "gold": 8,
+   "wood": 2
+  },
+  "upkeep": {
+   "gold": 0.22,
+   "food": 0.12
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "blade_dancer": {
+  "name_key": "UNIT_BLADE_DANCER",
+  "plural_key": "UNIT_BLADE_DANCER_PLURAL",
+  "sheet": "res://assets/spritekiln/blade_dancer_battle/blade_dancer_battle",
+  "race": "wood_elves",
+  "hp": 115,
+  "damage": 15,
+  "armor": 3,
+  "range": 6,
+  "radius": 10,
+  "speed": 46,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 9,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.22,
+   "food": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "druid": {
+  "name_key": "UNIT_DRUID",
+  "plural_key": "UNIT_DRUID_PLURAL",
+  "sheet": "res://assets/spritekiln/druid_battle/druid_battle",
+  "race": "wood_elves",
+  "hp": 55,
+  "damage": 0,
+  "heal": 14,
+  "armor": 0,
+  "range": 170,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "power": 1.4,
+  "beam": "nature",
+  "cost": {
+   "gold": 15,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.4,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  }
+ },
+ "stag_rider": {
+  "name_key": "UNIT_STAG_RIDER",
+  "plural_key": "UNIT_STAG_RIDER_PLURAL",
+  "sheet": "res://assets/spritekiln/stag_rider_battle/stag_rider_battle",
+  "race": "wood_elves",
+  "hp": 180,
+  "damage": 18,
+  "armor": 4,
+  "range": 10,
+  "radius": 17,
+  "speed": 84,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "charge": 2.3,
+  "cost": {
+   "gold": 21,
+   "food": 4
+  },
+  "upkeep": {
+   "gold": 0.5,
+   "food": 0.4
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  }
+ },
+ "ent": {
+  "name_key": "UNIT_ENT",
+  "plural_key": "UNIT_ENT_PLURAL",
+  "sheet": "res://assets/spritekiln/ent_battle/ent_battle",
+  "race": "wood_elves",
+  "hp": 480,
+  "damage": 34,
+  "armor": 7,
+  "range": 10,
+  "radius": 20,
+  "speed": 28,
+  "cooldown": 1.7,
+  "hit_event": "hit",
+  "regen": 2,
+  "regen_forest": 4,
+  "cost": {
+   "gold": 45,
+   "wood": 25
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "food": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 2
+  }
+ },
+ "forest_dragon": {
+  "name_key": "UNIT_FOREST_DRAGON",
+  "plural_key": "UNIT_FOREST_DRAGON_PLURAL",
+  "sheet": "res://assets/spritekiln/forest_dragon_battle/forest_dragon_battle",
+  "race": "wood_elves",
+  "hp": 330,
+  "damage": 22,
+  "armor": 4,
+  "range": 110,
+  "radius": 20,
+  "speed": 74,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "fly": true,
+  "projectile": true,
+  "projectile_speed": 220,
+  "missile": "breath",
+  "splash": 45,
+  "splash_damage": 0.5,
+  "poison": 5,
+  "poison_time": 4,
+  "cost": {
+   "gold": 62,
+   "mana": 10
+  },
+  "upkeep": {
+   "gold": 1.0,
    "mana": 0.2
   },
   "requires": {

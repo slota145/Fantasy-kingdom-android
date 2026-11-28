@@ -1,0 +1,310 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant forest dragon, the wood elves' flyer (no rider): frame 96 at the shared density (0.04), one
+# direction (se, flipped by the game). A flyer: it hovers about 0.6 above the ground (its ground shadow stays on the
+# ground); `idle` is a seamless wing-flap loop the game also plays while it moves. Built like the bone dragon and the
+# wyvern rider's wyvern (same bones and channels); the attack is a breath: `release` when the poison mist leaves the
+# mouth (the game draws the travelling cloud).
+# upgrade idea: ancient forest dragon: bigger and darker moss-green with a thick moss mane and small flowering vines on the back ridge, branching antler horns, wings in full autumn red and gold, and a glowing amber spore cloud at its throat.
+name: forest_dragon_battle
+kind: character
+size: 96
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.04, center: [-0.15, 1.72, -0.1]}
+shadow: {rx: 22, ry: 7.5, alpha: 110}
+
+brief:
+  summary: a slender green forest dragon of the wood elves - leaf-green scales with a pale cream-green belly, a long neck and a long whip tail ending in a leaf-shaped tip, a mossy ridge of soft green fins down the back, big wings whose membranes look like leaves (green with darker vein bones, fading to autumn orange at the trailing edges), a horned reptile head with bark-brown swept-back horns and glowing golden eyes, small hind legs with bark-brown claws
+  head: "a long slim reptile skull with a tapering snout, a brow ridge over glowing golden eyes, a separate lower jaw with a pink-red mouth inside, two swept-back bark-brown horns and a short cheek frill; no teeth to speak of (it breathes, it does not bite)"
+  must_keep: [leaf-like wings green to autumn orange, mossy back ridge, golden eyes, slender green body with long neck and tail]
+  simplify: [no individual scales (one green mass, a pale belly painted on), three wing fingers per wing as leaf veins, the orange edge as paint on the membrane, claws as three short toes, no front legs (the wings are the arms)]
+  decisions: "battle variant renders only `se`; WOOD ELVES race: leaf greens, bark-brown horns, claws and wing bones, honey gold eyes, autumn orange at the wing edges - no royal blue anywhere (own ramps, darkest tones violet); standalone spec (no humanoid base, no rider), skeleton and channels as the bone dragon; hovering is the `body` bone raised, the root and the shadow stay on the ground; the tail tip is a flat leaf so it reads from above; attack: rear back with the wings high and the head pulled in (inhale), then the neck shoots forward, the jaw opens wide and a small puff of green mist shows at the mouth on `release` (the `release` socket is at the mouth for the game's cloud), then recover"
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet, never black, never blue
+  scale:    ["#1e1430", "#26402e", "#2e6a36", "#469a3c", "#76c44a", "#b2e27a"]
+  belly:    ["#2a1a30", "#5e623a", "#929a52", "#c2c878", "#e4e8a6", "#f8f8d6"]
+  membrane: ["#1e1430", "#284628", "#36702f", "#4e9636", "#6eb440", "#96d058"]
+  autumn:   ["#3a1428", "#7a2a22", "#b8501e", "#e07c28", "#f4a840", "#ffd27a"]
+  moss:     ["#28183a", "#3a3e2a", "#56602c", "#7a8434", "#a0a844", "#c4c868"]
+  bark:     ["#2a1430", "#4a2a2e", "#6e4232", "#96623c", "#ba8650", "#dcae72"]
+  mist:     ["#1e4a2a", "#3a8a3a", "#7ac84a", "#b4ec72", "#e2ffb4", "#f6ffe6"]
+
+materials:
+  scale: {ramp: scale, finish: soft}
+  belly: {ramp: belly, finish: soft}
+  membrane: {ramp: membrane, finish: matte, two_sided: true}
+  edge: {ramp: autumn, finish: matte, two_sided: true, gamma: 1.3}
+  moss: {ramp: moss, finish: matte}
+  horn: {ramp: bark, finish: soft}
+  vein: {ramp: bark, finish: soft}
+  mouth: {ramp: cape, bands: [1, 3], line: false}
+  eye: {ramp: gold, emissive: true, band: 4, outline: false, glow: {color: "#ffd050", mix: 0.4, radius: 1}}
+  mist: {ramp: mist, emissive: true, band: 2, line_color: "#1e4a2a", glow: {color: "#b4ec72", mix: 0.35, radius: 1}}
+  mist_mid: {ramp: mist, emissive: true, band: 3, outline: false}
+  mist_core: {ramp: mist, emissive: true, band: 4, outline: false}
+
+channels:
+  root: [0, 0, 0]
+  hover: 0          # extra height of the body (world units; the shadow stays on the ground)
+  wpitch: 0         # body pitch (+: nose down, a dive)
+  neck_pitch: 0     # neck lean (+: forward and down)
+  head_pitch: 0     # skull pitch (+: snout down)
+  jaw: 0.15         # lower jaw opening (radians)
+  wing_flap: 0.35   # wing raise at the shoulder (radians, +: up)
+  wing_sweep: 0.15  # wing sweep back at the shoulder (radians)
+  wing_bend: 0      # hand raise relative to the arm (radians): the outer wing lags in the flap
+  hleg: 0.45        # leg swing (+: feet trail back)
+  tail: 0           # tail raise (radians)
+  tail_sway: 0      # tail side to side
+  breath: 0         # > 0: the puff of poison mist at the mouth (its size)
+
+bones:
+  body:      {parent: root, pos: "[0, 1.2 + hover, 0]", rot: "[wpitch, 0, 0]", scale: 1.3}
+  neck:      {parent: body, pos: [0, 0.10, 0.28], rot: "[neck_pitch - 0.5, 0, 0]"}
+  skull:     {parent: neck, pos: [0, 0.66, 0.44], rot: "[head_pitch + 0.5 - wpitch*0.5, 0, 0]", scale: 1.3}
+  jaw:       {parent: skull, pos: [0, -0.04, 0.02], rot: "[jaw, 0, 0]"}
+  puff:      {parent: skull, pos: [0, -0.05, 0.33], scale: "max(breath, 0.01)"}
+  wing_L:    {parent: body, pos: [0.18, 0.16, 0.12], rot: "[0.2, wing_sweep, wing_flap]"}
+  wingout_L: {parent: wing_L, pos: [0.62, 0.03, 0.06], rot: "[0, 0.2, wing_bend]"}
+  hleg_L:    {parent: body, pos: [0.14, -0.10, -0.26], rot: "[hleg, 0, 0]"}
+  tail:      {parent: body, pos: [0, 0.04, -0.40], rot: "[tail - 0.45, tail_sway + 0.5, 0]"}
+
+parts:
+  # ---------------- the body ----------------
+  body:             # a slender reptile body: chest, then belly and hips tapering into the tail
+    material: scale
+    space: body
+    blend: 0.10
+    prims:
+      - ellipsoid: {c: [0, 0.0, 0.10], r: [0.20, 0.20, 0.26]}
+      - ellipsoid: {c: [0, -0.02, -0.22], r: [0.17, 0.17, 0.28]}
+    paint:
+      - material: belly
+        prims:
+          - ellipsoid: {c: [0, -0.22, -0.02], r: [0.26, 0.13, 0.56]}
+  ridge:            # the mossy back ridge: soft green fins from the shoulders to the tail root
+    material: moss
+    space: body
+    blend: 0.03
+    prims:
+      - extrude: {c: [0, 0.17, -0.06], rot: [0, 1.5708, 0], depth: 0.09, round: 0.025,
+                  profile: {polygon: [[0.36, -0.02], [0.28, 0.13], [0.20, 0.03], [0.09, 0.17], [-0.01, 0.05],
+                                      [-0.12, 0.17], [-0.22, 0.05], [-0.32, 0.13], [-0.42, -0.04]]}}
+    paint:
+      - material: scale
+        spots: {scale: 0.06, density: 0.15, seed: 4}
+
+  # ---------------- the neck and head ----------------
+  neck:             # a long neck curving up and forward, pale underneath
+    material: scale
+    space: neck
+    blend: 0.06
+    prims:
+      - tube: {pts: [[0, -0.04, -0.06], [0, 0.30, 0.06], [0, 0.56, 0.26], [0, 0.68, 0.44]], r: [0.13, 0.075]}
+    paint:
+      - material: belly
+        prims:
+          - ellipsoid: {c: [0, 0.24, 0.24], r: [0.18, 0.46, 0.09], rot: [-0.45, 0, 0]}
+  neckridge:        # the moss ridge continues up the neck in small fins
+    material: moss
+    space: neck
+    prims:
+      - cone: {a: [0, 0.60, 0.30], b: [0, 0.70, 0.21], r: [0.045, 0.014]}
+      - cone: {a: [0, 0.46, 0.13], b: [0, 0.58, 0.03], r: [0.05, 0.014]}
+      - cone: {a: [0, 0.30, 0.01], b: [0, 0.42, -0.10], r: [0.055, 0.016]}
+      - cone: {a: [0, 0.12, -0.08], b: [0, 0.24, -0.20], r: [0.06, 0.016]}
+  skull:            # a long slim skull with a tapering snout and a brow ridge
+    material: scale
+    space: skull
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0.0], r: [0.11, 0.09, 0.13]}
+      - cone: {a: [0, 0.02, 0.08], b: [0, 0.0, 0.32], r: [0.075, 0.045]}
+      - ellipsoid: {c: [0, 0.07, 0.07], r: [0.10, 0.035, 0.08]}
+  eye_L:
+    material: eye
+    space: skull
+    prims:
+      - extrude: {c: [0.085, 0.06, 0.08], rot: [0, 0.8, 0], depth: 0.04, profile: {rect: [0.032, 0.022], round: 0.008}}
+  jawbone:          # the lower jaw, pale underneath
+    material: belly
+    space: jaw
+    blend: 0.03
+    prims:
+      - cone: {a: [0, -0.01, -0.02], b: [0, -0.03, 0.27], r: [0.065, 0.03]}
+  mouth:            # the pink-red inside, seen while the jaw is open
+    material: mouth
+    space: skull
+    prims:
+      - ellipsoid: {c: [0, -0.04, 0.16], r: [0.05, 0.03, 0.13]}
+  horn_L:           # swept-back bark-brown horns
+    material: horn
+    space: skull
+    prims:
+      - tube: {pts: [[0.05, 0.08, -0.02], [0.09, 0.16, -0.12], [0.10, 0.20, -0.26]], r: [0.04, 0.012]}
+  frill_L:          # a short leafy cheek frill behind the jaw
+    material: moss
+    space: skull
+    prims:
+      - extrude: {c: [0.10, -0.01, -0.10], rot: [0, -0.9, 0.3], depth: 0.03, round: 0.008,
+                  profile: {polygon: [[0.0, 0.05], [0.12, 0.02], [0.16, -0.03], [0.06, -0.04], [0.0, -0.03]]}}
+  puff:             # the poison mist at the mouth on `release` (the game draws the travelling cloud): darker billows
+    when: "breath > 0.05"
+    material: mist
+    space: puff
+    blend: 0.04
+    floating: true
+    prims:
+      - sphere: {c: [0, -0.02, 0.06], r: 0.09}
+      - sphere: {c: [0.10, 0.03, 0.18], r: 0.10}
+      - sphere: {c: [-0.09, -0.03, 0.20], r: 0.10}
+      - sphere: {c: [0.02, 0.06, 0.30], r: 0.10}
+      - sphere: {c: [-0.03, -0.06, 0.34], r: 0.08}
+  puff_mid:         # lighter billows on the lit side
+    when: "breath > 0.05"
+    material: mist_mid
+    space: puff
+    blend: 0.03
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: [-0.03, 0.06, 0.14], r: 0.075}
+      - sphere: {c: [0.05, 0.10, 0.27], r: 0.07}
+  puff_core:        # the bright breath right at the lips
+    when: "breath > 0.05"
+    material: mist_core
+    space: puff
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: [0, 0.0, 0.02], r: 0.05}
+
+  # ---------------- legs and tail ----------------
+  thigh_L:          # small hind legs tucked under while it hovers
+    material: scale
+    space: hleg_L
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0.02, -0.06, 0.02], r: [0.08, 0.14, 0.12]}
+      - cone: {a: [0.03, -0.15, 0.0], b: [0.03, -0.32, -0.10], r: [0.055, 0.04]}
+  claw_L:
+    material: horn
+    space: hleg_L
+    blend: 0.02
+    prims:
+      - cone: {a: [0.03, -0.32, -0.10], b: [0.03, -0.40, -0.02], r: [0.036, 0.028]}
+      - cone: {a: [0.03, -0.40, -0.02], b: [0.07, -0.45, 0.06], r: [0.024, 0.008]}
+      - cone: {a: [0.03, -0.40, -0.02], b: [-0.02, -0.46, 0.06], r: [0.024, 0.008]}
+  tail:             # a long whip tail
+    material: scale
+    space: tail
+    prims:
+      - tube: {pts: [[0, 0, 0.08], [0, -0.04, -0.36], [0.06, -0.12, -0.70], [-0.12, -0.10, -1.0]], r: [0.13, 0.03]}
+  tailridge:        # the moss fins run on down the tail
+    material: moss
+    space: tail
+    prims:
+      - cone: {a: [0, 0.08, -0.08], b: [0, 0.16, -0.18], r: [0.045, 0.012]}
+      - cone: {a: [0, 0.04, -0.30], b: [0, 0.11, -0.40], r: [0.04, 0.012]}
+      - cone: {a: [0.02, -0.03, -0.52], b: [0.02, 0.03, -0.61], r: [0.035, 0.01]}
+  tailleaf:         # a flat leaf at the tip, laid flat so it shows from above, orange at its edge
+    material: membrane
+    space: tail
+    prims:
+      - extrude: {c: [-0.16, -0.10, -1.10], rot: [1.5708, 0.35, 0], depth: 0.035, round: 0.01,
+                  profile: {bezier: [[0, 0.10], [0.11, 0.02], [0, -0.20], [-0.11, 0.02]]}}
+    paint:
+      - material: edge
+        rings: {axis: y, at: [0.14], width: 0.05}
+
+  # --- the wings: leaf membranes (inner on the arm, outer on the hand) with bark-brown vein bones ---
+  wingarm_L:
+    material: vein
+    space: wing_L
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.06}
+      - tube: {pts: [[-0.04, 0, 0.02], [0.30, 0.04, 0.10], [0.62, 0.03, 0.06]], r: [0.055, 0.038]}
+  wingin_L:
+    material: membrane
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.28, 0.0, -0.12], th: 0.03, scallop: [3, 4], scallop_depth: 0.3,
+                   ring: [[-0.02, 0, 0.04], [0.30, 0.03, 0.09], [0.62, 0.03, 0.05], [0.62, 0, -0.40],
+                          [0.32, 0, -0.44], [0.02, 0, -0.30]]}
+    paint:
+      - material: edge              # autumn orange along the trailing edge
+        prims:
+          - box: {c: [0.32, 0, -0.50], half: [0.40, 0.2, 0.12]}
+  wingout_L:
+    material: membrane
+    space: wingout_L
+    prims:
+      - membrane: {hub: [0.20, 0.0, -0.18], th: 0.03, scallop: [2, 3, 4], scallop_depth: 0.35,
+                   ring: [[-0.02, 0.0, 0.03], [0.40, 0.02, 0.04], [0.88, 0, -0.08], [0.62, 0, -0.46],
+                          [0.26, 0, -0.56], [0.0, 0, -0.44]]}
+    paint:
+      - material: edge              # the outer wing fades to autumn orange at the tip and the trailing edge
+        prims:
+          - sphere: {c: [0.95, 0, -0.10], r: 0.24}
+          - ellipsoid: {c: [0.45, 0, -0.62], r: [0.50, 0.2, 0.16], rot: [0, 0.35, 0]}
+  wingfinger_L:     # the hand's finger bones, like a leaf's veins
+    material: vein
+    space: wingout_L
+    priority: 2
+    prims:
+      - tube: {pts: [[-0.02, 0.01, 0.03], [0.44, 0.02, 0.04], [0.88, 0, -0.08]], r: [0.04, 0.014]}
+      - tube: {pts: [[0, 0, 0], [0.32, 0.01, -0.22], [0.62, 0, -0.46]], r: [0.03, 0.012]}
+      - tube: {pts: [[0, 0, 0], [0.14, 0.01, -0.28], [0.26, 0, -0.56]], r: [0.03, 0.012]}
+  wingthumb_L:
+    material: horn
+    space: wingout_L
+    prims:
+      - cone: {a: [0.0, 0.03, 0.04], b: [0.06, 0.10, 0.14], r: [0.03, 0.008]}
+
+animations:
+  idle:             # wing-flap loop, played while it hovers and while it moves
+    frames: 6
+    ms: 100
+    channels:
+      wing_flap: "0.26 + 0.50*sin(p)"
+      wing_bend: "0.40*sin(p - 1.0)"
+      wing_sweep: "0.15 - 0.10*cos(p)"
+      hover: "-0.05*sin(p - 0.6)"
+      neck_pitch: "0.05*sin(p - 1.0)"
+      head_pitch: "-0.05*sin(p - 1.2)"
+      jaw: "0.15 + 0.04*sin(p - 1.4)"
+      tail: "0.12*sin(p - 1.6)"
+      tail_sway: "0.10*sin(p - 2.0)"
+      hleg: "0.45 + 0.08*sin(p - 1.4)"
+  attack:           # rear back, wings high, head pulled in (inhale) -> neck shoots forward, jaw wide, mist puff (`release`) -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {wpitch: -0.10, wing_flap: 0.56, wing_bend: 0.2, hover: 0.03, neck_pitch: -0.25, head_pitch: -0.05, jaw: 0.1}}
+      - {ms: 150, set: {wpitch: -0.24, wing_flap: 0.62, wing_bend: 0.25, wing_sweep: 0.35, hover: 0.07, root: [0, 0, -0.08],
+                        neck_pitch: -0.45, head_pitch: -0.10, jaw: 0.05, hleg: 0.25, tail: 0.12}}
+      - {ms: 70, set: {wpitch: 0.10, wing_flap: 0.10, wing_bend: -0.2, wing_sweep: 0.2, hover: 0.0, root: [0, 0, 0.06],
+                       neck_pitch: 0.20, head_pitch: -0.12, jaw: 0.6, hleg: 0.55, tail: -0.05, breath: 0.5}}
+      - {ms: 120, event: release, set: {wpitch: 0.18, wing_flap: -0.06, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.03, root: [0, 0, 0.05],
+                                        neck_pitch: 0.35, head_pitch: -0.15, jaw: 0.85, hleg: 0.65, tail: -0.10, breath: 0.8}}
+      - {ms: 110, set: {wpitch: 0.16, wing_flap: 0.05, wing_bend: -0.1, hover: -0.03, root: [0, 0, 0.05],
+                        neck_pitch: 0.32, head_pitch: -0.12, jaw: 0.7, hleg: 0.6, tail: -0.05, breath: 0.9}}
+      - {ms: 110, set: {wpitch: 0.06, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.06],
+                        neck_pitch: 0.18, head_pitch: -0.05, jaw: 0.35, hleg: 0.55, tail: 0.0}}
+      - {ms: 110, set: {wpitch: -0.03, wing_flap: 0.62, wing_bend: 0.2, hover: 0.03, root: [0, 0, 0.03],
+                        neck_pitch: 0.05, jaw: 0.2, tail: 0.05}}
+      - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], jaw: 0.15}}
+
+timing: {attack: {release: 310ms, total: 860ms}}
+
+sockets:
+  release: {bone: skull, offset: [0, -0.05, 0.40]}   # the mouth: where the game starts the poison cloud on `release`
+
+review:
+  keep:
+    leaf_wings: {parts: [wingin_L, wingin_R, wingout_L, wingout_R, wingarm_L, wingarm_R, wingfinger_L, wingfinger_R], min_px: 150}
+    autumn_edges: {materials: [edge], min_px: 15}
+    mossy_ridge: {parts: [ridge, neckridge, tailridge], min_px: 20}
+    golden_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    green_body: {parts: [body, neck, skull, tail], min_px: 250}

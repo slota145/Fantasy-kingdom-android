@@ -57,7 +57,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		render_data.set_props(sim.terrain, sim.sheets.size())
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
-		axes.append({"axe": 1, "orb": 3}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
+		axes.append({"axe": 1, "orb": 3, "breath": 4}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
 	render_data.set_axes(axes)
 
 	_unit_mat = ShaderMaterial.new()
@@ -159,7 +159,12 @@ func _draw() -> void:
 		match fx["spell"]:
 			&"impact":
 				var p: Vector2 = fx["pos"]
-				if float(fx.get("burst", 0.0)) > 0.0:   # a bursting bolt: a violet-green ring of its reach
+				if float(fx.get("burst", 0.0)) > 0.0 and fx.get("poison", false):   # a poison cloud spreading
+					for n in 5:
+						var a := float(n) * 1.25
+						draw_circle(p + Vector2(cos(a), sin(a) * 0.6) * fx["burst"] * 0.5 * (0.4 + k),
+								fx["burst"] * 0.45 * (0.6 + 0.4 * k), Color(0.5, 0.85, 0.3, 0.32 * (1.0 - k)))
+				elif float(fx.get("burst", 0.0)) > 0.0:   # a bursting bolt: a violet-green ring of its reach
 					draw_circle(p, fx["burst"] * (0.5 + 0.5 * k), Color(0.55, 0.3, 0.8, 0.35 * (1.0 - k)))
 					draw_arc(p, fx["burst"] * (0.5 + 0.5 * k), 0, TAU, 24, Color(0.5, 1.0, 0.6, 0.9 * (1.0 - k)), 2.0)
 				elif fx["hit"]:   # a spark: a small star that flashes and fades

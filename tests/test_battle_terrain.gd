@@ -202,3 +202,24 @@ func test_archers_shoot_soldiers_not_the_gate() -> String:
 		return "the archer should aim at the soldier, not the gate"
 	return "" if sim.terrain.at(sim.px[soldier], sim.py[soldier]) == BattleTerrain.RAMPART and sim._high(BattleTerrain.RAMPART) \
 			else "the soldier should stand on the ramparts (high ground)"
+
+
+func test_forest_heals_its_own() -> String:
+	var t := BattleTerrain.new(1200, 800)
+	_fill(t, Rect2(0, 0, 600, 800), BattleTerrain.FOREST)
+	var sim := _sim(t)
+	var dryad := sim.add_unit_type("dryad", {"hp": 50, "damage": 6, "range": 6, "radius": 10, "speed": 40,
+			"cooldown": 1.0, "regen_forest": 3}, _sheet())
+	var inside := sim.add_unit(dryad, 0, 300, 200)
+	var outside := sim.add_unit(dryad, 0, 900, 200)
+	sim.order_squad(sim.add_squad(0, 0, 1, Vector2(100, 700)), BattleSim.ORDER_HOLD)
+	for u in [inside, outside]:
+		sim.hp[u] = 10.0
+		sim.squad[u] = sim.squad[sim.count - 1]   # hold with the dummy squad: stand still
+		sim.home_x[u] = sim.px[u]
+		sim.home_y[u] = sim.py[u]
+	for n in 40:
+		sim.step()
+	if sim.hp[inside] < 15.0:
+		return "a dryad in the forest should heal (hp %.1f)" % sim.hp[inside]
+	return "" if absf(sim.hp[outside] - 10.0) < 0.01 else "outside the forest it does not heal (hp %.1f)" % sim.hp[outside]

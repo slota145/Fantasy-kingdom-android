@@ -423,3 +423,27 @@ UNIT_DEATH_KNIGHT_DESC,Dark riders on skeletal horses with a crushing charge.,Mr
 UNIT_NECROMANCER_DESC,Raise the fallen of both sides as skeletons that fight for you — and stay in your army.,"Wskrzeszają poległych obu stron jako szkielety, które walczą dla ciebie — i zostają w armii."
 UNIT_LICH_DESC,Levitating sorcerers whose bolts burst among the enemy.,"Lewitujący czarnoksiężnicy, których pociski wybuchają wśród wrogów."
 UNIT_BONE_DRAGON_DESC,A flying giant of bone and green fire.,Latający olbrzym z kości i zielonego ognia.
+UNIT_DRYAD,Dryad,Driada
+UNIT_DRYAD_PLURAL,Dryads,Driady
+UNIT_DRYAD_DESC,Cheap forest spirits; they heal among trees.,Tanie leśne duchy; leczą się między drzewami.
+UNIT_ELF_ARCHER,Elf archer,Elfi łucznik
+UNIT_ELF_ARCHER_PLURAL,Elf archers,Elfi łucznicy
+UNIT_ELF_ARCHER_DESC,The longest bows in the world.,Najdłuższe łuki na świecie.
+UNIT_BLADE_DANCER,Blade dancer,Tancerz ostrzy
+UNIT_BLADE_DANCER_PLURAL,Blade dancers,Tancerze ostrzy
+UNIT_BLADE_DANCER_DESC,Agile elves with two blades and very fast blows.,Zwinne elfy z dwoma ostrzami i bardzo szybkimi ciosami.
+UNIT_DRUID,Druid,Druid
+UNIT_DRUID_PLURAL,Druids,Druidzi
+UNIT_DRUID_DESC,Heal the most wounded allies nearby.,Leczą najbardziej rannych sojuszników w pobliżu.
+UNIT_STAG_RIDER,Stag rider,Jeździec na jeleniu
+UNIT_STAG_RIDER_PLURAL,Stag riders,Jeźdźcy na jeleniach
+UNIT_STAG_RIDER_DESC,Fast riders with a strong charge.,Szybcy jeźdźcy z mocną szarżą.
+UNIT_ENT,Ent,Ent
+UNIT_ENT_PLURAL,Ents,Enty
+UNIT_ENT_DESC,"Walking trees: huge, slow, they heal — fastest in a forest. Cost wood.","Chodzące drzewa: ogromne, powolne, leczą się — najszybciej w lesie. Kosztują drewno."
+UNIT_FOREST_DRAGON,Forest dragon,Leśny smok
+UNIT_FOREST_DRAGON_PLURAL,Forest dragons,Leśne smoki
+UNIT_FOREST_DRAGON_DESC,Breathes poison clouds that keep eating the enemies' health.,"Zieje trującymi chmurami, które dalej zżerają zdrowie wrogów."
+FACTION_FOREST,Forest of %s,Puszcza %s
+ABILITY_REGEN_FOREST,heals in a forest (+%.0f hp/s),leczy się w lesie (+%.0f zdrowia/s)
+ABILITY_POISON,poison (%.0f hp/s for %.0f s),trucizna (%.0f zdrowia/s przez %.0f s)

@@ -28,8 +28,24 @@
  },
  "wood_elves": {
   "name_key": "RACE_WOOD_ELVES",
-  "enabled": false,
-  "color": "#2f9b4f"
+  "enabled": true,
+  "color": "#2f9b4f",
+  "units": [
+   "dryad",
+   "elf_archer",
+   "blade_dancer",
+   "druid",
+   "stag_rider",
+   "ent",
+   "forest_dragon"
+  ],
+  "start_army": {
+   "dryad": 20,
+   "elf_archer": 12,
+   "blade_dancer": 10
+  },
+  "faction_key": "FACTION_FOREST",
+  "marker_unit": "elf_archer"
  },
  "dwarves": {
   "name_key": "RACE_DWARVES",
