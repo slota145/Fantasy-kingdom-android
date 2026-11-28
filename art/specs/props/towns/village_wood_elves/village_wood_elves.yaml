@@ -1,0 +1,175 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of an ordinary wood-elf province: round houses among trees and mushrooms.
+name: village_wood_elves
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.4, 0]}
+shadow: null                     # each house sits on the map; a single ellipse would read as a blob
+
+brief:
+  summary: a small wood-elf hamlet - two round pale houses with leaf-green domed roofs and gold trim, a golden-green tree with a pale trunk, two big red mushrooms with white spots, a few flowers, and a pole with the owner's pennant (team ramp)
+  must_keep: [round houses with domed leaf roofs, golden-green tree, big mushrooms, team pennant]
+  simplify: [no leaves or thatch texture, windows are painted warm dots, flowers are a few coloured spheres]
+  decisions: one direction (s) only; the tree uses the castle's golden-green eltree ramp and the pale elbark trunk so the race reads the same; mushroom caps use the shared cape red (not magenta); a static prop with a 1-frame idle; no ground shadow ellipse
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]
+
+bones:
+  village: {parent: root, scale: 1.22}
+  house_a: {parent: village, pos: [-0.45, 0, -0.3]}
+  house_b: {parent: village, pos: [0.12, 0, 0.38]}
+  tree:    {parent: village, pos: [0.62, 0, -0.32]}
+  shroom:  {parent: village, pos: [-0.72, 0, 0.42]}
+  pole:    {parent: village, pos: [-0.05, 0, -0.15]}
+
+materials:
+  wall:   {ramp: elwhite, finish: matte}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  wood:   {ramp: wood, finish: soft}
+  window: {ramp: gold, bands: [3, 4], outline: false, line: false}
+  bark:   {ramp: elbark, finish: soft}
+  canopy: {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  cap:    {ramp: cape, finish: soft}
+  stem:   {ramp: plaster, finish: matte}
+  spot:   {ramp: elwhite, bands: [3, 4], outline: false, line: false}
+  flower: {ramp: gold, bands: [3, 5], outline: false}
+  rail:   {ramp: elwhite, finish: soft}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- house A: the bigger round house at the back left
+  house_a_body:
+    material: wall
+    space: house_a
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.36, 0], r: 0.27}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [0.05, 0.12, 0.27], half: [0.06, 0.12, 0.06]}
+      - material: window
+        prims:
+          - sphere: {c: [-0.15, 0.2, 0.22], r: 0.045}
+  house_a_roof:
+    material: dome
+    space: house_a
+    prims:
+      - revolve: {c: [0, 0.34, 0], profile: {polygon: [[-0.35, 0], [0.35, 0], [0.3, 0.12], [0.16, 0.26], [0, 0.4], [-0.16, 0.26], [-0.3, 0.12]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.36], width: 0.045}
+  house_a_finial:
+    material: gold
+    space: house_a
+    min_cover: 2
+    prims:
+      - sphere: {c: [0, 0.75, 0], r: 0.04}
+
+  # --- house B: small round house in front
+  house_b_body:
+    material: wall
+    space: house_b
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.29, 0], r: 0.21}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [-0.04, 0.1, 0.21], half: [0.05, 0.1, 0.05]}
+      - material: window
+        prims:
+          - sphere: {c: [0.11, 0.16, 0.18], r: 0.04}
+  house_b_roof:
+    material: dome
+    space: house_b
+    prims:
+      - revolve: {c: [0, 0.27, 0], profile: {polygon: [[-0.28, 0], [0.28, 0], [0.24, 0.1], [0.13, 0.21], [0, 0.32], [-0.13, 0.21], [-0.24, 0.1]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.29], width: 0.045}
+
+  # --- the tree
+  tree_trunk:
+    material: bark
+    space: tree
+    blend: 0.05
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 0.42, 0], r: [0.09, 0.05]}
+      - tube: {pts: [[0.05, 0.06, 0.03], [0.12, 0.01, 0.08], [0.16, 0.0, 0.1]], r: [0.04, 0.02]}
+      - tube: {pts: [[-0.05, 0.06, 0.03], [-0.12, 0.01, 0.07], [-0.16, 0.0, 0.08]], r: [0.04, 0.02]}
+  tree_crown:
+    material: canopy
+    space: tree
+    blend: 0.06
+    prims:
+      - sphere: {c: [0, 0.62, -0.02], r: 0.25}
+      - sphere: {c: [-0.17, 0.5, 0.06], r: 0.17}
+      - sphere: {c: [0.17, 0.52, 0.04], r: 0.17}
+      - sphere: {c: [0.02, 0.48, 0.14], r: 0.15}
+
+  # --- two big mushrooms and flowers
+  shroom_stem:
+    material: stem
+    space: shroom
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 0.22, 0], r: [0.06, 0.045]}
+      - cone: {a: [0.22, 0, 0.12], b: [0.22, 0.13, 0.12], r: [0.04, 0.03]}
+  shroom_cap:
+    material: cap
+    space: shroom
+    prims:
+      - revolve: {c: [0, 0.2, 0], profile: {polygon: [[-0.17, 0], [0.17, 0], [0.15, 0.07], [0.08, 0.12], [0, 0.135], [-0.08, 0.12], [-0.15, 0.07]]}}
+      - revolve: {c: [0.22, 0.12, 0.12], profile: {polygon: [[-0.11, 0], [0.11, 0], [0.1, 0.05], [0.05, 0.08], [0, 0.09], [-0.05, 0.08], [-0.1, 0.05]]}}
+    paint:
+      - material: spot
+        prims:
+          - sphere: {c: [-0.05, 0.31, 0.06], r: 0.03}
+          - sphere: {c: [0.07, 0.3, 0.05], r: 0.028}
+          - sphere: {c: [0.0, 0.33, -0.04], r: 0.025}
+          - sphere: {c: [0.2, 0.2, 0.17], r: 0.022}
+  flowers:
+    material: flower
+    space: village
+    floating: true
+    min_cover: 2
+    prims:
+      - sphere: {c: [-0.2, 0.03, 0.18], r: 0.035}
+      - sphere: {c: [0.5, 0.03, 0.2], r: 0.035}
+      - sphere: {c: [0.62, 0.03, 0.42], r: 0.035}
+      - sphere: {c: [-0.42, 0.03, 0.6], r: 0.035}
+
+  # --- the pole with the owner's pennant, between the houses
+  pole_post:
+    material: rail
+    floating: true
+    space: pole
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.95, 0], r: 0.025}
+    paint:
+      - material: gold
+        prims:
+          - sphere: {c: [0, 0.96, 0], r: 0.04}
+  pennant:
+    material: flag
+    space: pole
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 0.94], [0.42, 0.84], [0.02, 0.68]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    domed_houses: {parts: [house_a_roof, house_b_roof], min_px: 60}
+    tree: {parts: [tree_crown], min_px: 25}
+    mushrooms: {parts: [shroom_cap], min_px: 8}
+    team_pennant: {parts: [pennant], min_px: 12}

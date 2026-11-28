@@ -1,0 +1,260 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of the orc capital: a ring fort of sharpened log stakes seen from the units' camera.
+name: castle_orcs
+kind: prop
+view: topdown
+size: 96                         # as big as castle_map; same pitch and density as every asset
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.4, 0]}
+shadow: {rx: 40, ry: 14, alpha: 90}
+
+brief:
+  summary: an orc war camp - a ring palisade of sharpened, slightly leaning log stakes bound with a rusty iron band, a skull-topped gate, two wooden watch towers with hide roofs on the sides, a big hide tent inside, a tall carved totem pole with a horned skull and tusks in the middle carrying the owner's war banner (team) on top, two war drums before the gate
+  must_keep: [palisade of sharpened stakes, team war banner on the totem, horned skull totem, watch towers, war drums]
+  simplify: [no bark texture, no ropes, carvings are painted bands, a single tent]
+  decisions: one direction (s) only - the gate faces the camera; a static prop with a 1-frame idle; the banner hangs from a crossbar facing the camera so the owner colour reads big; earthy browns, bone and rust only (no stone)
+
+bones:
+  castle: {parent: root, scale: 1.16}   # the whole fort, sized to the 96 px frame
+
+ramps:
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]   # sharpened stakes, a touch lighter than log
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]   # lighter, warmer stakes (alternate with wood)
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]   # skulls, tusks, drum heads
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]   # pale tanned hide of tents and roofs
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]   # rusty iron bands, ochre war paint
+
+materials:
+  wood:  {ramp: wood, finish: soft}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  hide:  {ramp: hidepale, finish: matte}
+  drum:  {ramp: leather, finish: soft}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- palisade: 40 sharpened stakes around a ring, split into two parts so that the stakes alternate in
+  # colour and get inner lines between them; each leans a little outwards (and a little at random)
+  stakes_a:
+    material: stake
+    space: castle
+    prims:
+      - revolve: {c: [0.51, 0, 0.80], rot: [0.08, 0, -0.06], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.48], [0, 0.64], [-0.065, 0.48]]}}
+      - revolve: {c: [0.72, 0, 0.62], rot: [0.07, 0, -0.11], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [0.86, 0, 0.39], rot: [0.07, 0, -0.11], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.46], [0, 0.62], [-0.065, 0.46]]}}
+      - revolve: {c: [0.94, 0, 0.14], rot: [0.06, 0, -0.09], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.48], [0, 0.64], [-0.065, 0.48]]}}
+      - revolve: {c: [0.94, 0, -0.14], rot: [-0.02, 0, -0.08], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.54], [0, 0.70], [-0.065, 0.54]]}}
+      - revolve: {c: [0.86, 0, -0.39], rot: [-0.02, 0, -0.05], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.48], [0, 0.64], [-0.065, 0.48]]}}
+      - revolve: {c: [0.72, 0, -0.62], rot: [-0.03, 0, -0.05], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.51], [0, 0.67], [-0.065, 0.51]]}}
+      - revolve: {c: [0.51, 0, -0.80], rot: [-0.05, 0, -0.04], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.47], [0, 0.63], [-0.065, 0.47]]}}
+      - revolve: {c: [0.27, 0, -0.91], rot: [-0.13, 0, 0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.49], [0, 0.65], [-0.065, 0.49]]}}
+      - revolve: {c: [0.00, 0, -0.95], rot: [-0.07, 0, 0.04], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.51], [0, 0.67], [-0.065, 0.51]]}}
+      - revolve: {c: [-0.27, 0, -0.91], rot: [-0.04, 0, 0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.53], [0, 0.69], [-0.065, 0.53]]}}
+      - revolve: {c: [-0.51, 0, -0.80], rot: [-0.08, 0, 0.09], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.54], [0, 0.70], [-0.065, 0.54]]}}
+      - revolve: {c: [-0.72, 0, -0.62], rot: [-0.10, 0, 0.03], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.55], [0, 0.71], [-0.065, 0.55]]}}
+      - revolve: {c: [-0.86, 0, -0.39], rot: [0.01, 0, 0.08], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.48], [0, 0.64], [-0.065, 0.48]]}}
+      - revolve: {c: [-0.94, 0, -0.14], rot: [-0.03, 0, 0.09], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [-0.94, 0, 0.14], rot: [-0.00, 0, 0.10], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.50], [0, 0.66], [-0.065, 0.50]]}}
+      - revolve: {c: [-0.86, 0, 0.39], rot: [0.08, 0, 0.10], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [-0.72, 0, 0.62], rot: [0.09, 0, 0.12], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.55], [0, 0.71], [-0.065, 0.55]]}}
+      - revolve: {c: [-0.51, 0, 0.80], rot: [0.04, 0, 0.08], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.53], [0, 0.69], [-0.065, 0.53]]}}
+    paint:
+      - material: rust                       # the iron band binding the stakes
+        stripes: {axis: y, at: [0.3], width: 0.05}
+  stakes_b:
+    material: log
+    space: castle
+    prims:
+      - revolve: {c: [0.39, 0, 0.86], rot: [0.12, 0, -0.03], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.56], [0, 0.72], [-0.065, 0.56]]}}
+      - revolve: {c: [0.62, 0, 0.72], rot: [0.04, 0, -0.03], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.53], [0, 0.69], [-0.065, 0.53]]}}
+      - revolve: {c: [0.80, 0, 0.51], rot: [0.03, 0, -0.12], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [0.91, 0, 0.27], rot: [0.07, 0, -0.13], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.55], [0, 0.71], [-0.065, 0.55]]}}
+      - revolve: {c: [0.95, 0, 0.00], rot: [-0.01, 0, -0.12], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.54], [0, 0.70], [-0.065, 0.54]]}}
+      - revolve: {c: [0.91, 0, -0.27], rot: [0.00, 0, -0.05], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.49], [0, 0.65], [-0.065, 0.49]]}}
+      - revolve: {c: [0.80, 0, -0.51], rot: [-0.04, 0, -0.12], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.46], [0, 0.62], [-0.065, 0.46]]}}
+      - revolve: {c: [0.62, 0, -0.72], rot: [-0.08, 0, -0.02], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.53], [0, 0.69], [-0.065, 0.53]]}}
+      - revolve: {c: [0.39, 0, -0.86], rot: [-0.08, 0, 0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.56], [0, 0.72], [-0.065, 0.56]]}}
+      - revolve: {c: [0.14, 0, -0.94], rot: [-0.13, 0, -0.00], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.49], [0, 0.65], [-0.065, 0.49]]}}
+      - revolve: {c: [-0.14, 0, -0.94], rot: [-0.12, 0, 0.00], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.46], [0, 0.62], [-0.065, 0.46]]}}
+      - revolve: {c: [-0.39, 0, -0.86], rot: [-0.12, 0, -0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [-0.62, 0, -0.72], rot: [-0.09, 0, 0.10], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.55], [0, 0.71], [-0.065, 0.55]]}}
+      - revolve: {c: [-0.80, 0, -0.51], rot: [-0.06, 0, 0.07], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.55], [0, 0.71], [-0.065, 0.55]]}}
+      - revolve: {c: [-0.91, 0, -0.27], rot: [-0.01, 0, 0.10], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.51], [0, 0.67], [-0.065, 0.51]]}}
+      - revolve: {c: [-0.95, 0, -0.00], rot: [0.01, 0, 0.13], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.52], [0, 0.68], [-0.065, 0.52]]}}
+      - revolve: {c: [-0.91, 0, 0.27], rot: [0.02, 0, 0.11], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.51], [0, 0.67], [-0.065, 0.51]]}}
+      - revolve: {c: [-0.80, 0, 0.51], rot: [0.03, 0, 0.12], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.48], [0, 0.64], [-0.065, 0.48]]}}
+      - revolve: {c: [-0.62, 0, 0.72], rot: [0.07, 0, 0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.51], [0, 0.67], [-0.065, 0.51]]}}
+      - revolve: {c: [-0.39, 0, 0.86], rot: [0.09, 0, -0.01], profile: {polygon: [[-0.065, 0], [0.065, 0], [0.065, 0.50], [0, 0.66], [-0.065, 0.50]]}}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.3], width: 0.05}
+
+  # --- the gate: two thick posts topped with skulls, plank doors with rusty bands
+  gate_posts:
+    material: wood
+    space: castle
+    prims:
+      - cylinder: {a: [0.27, 0, 0.93], b: [0.27, 0.78, 0.93], r: 0.08}
+      - cylinder: {a: [-0.27, 0, 0.93], b: [-0.27, 0.78, 0.93], r: 0.08}
+      - box: {c: [0, 0.66, 0.93], half: [0.34, 0.045, 0.05]}             # lintel log
+  gate_doors:
+    material: wood
+    space: castle
+    prims:
+      - box: {c: [0, 0.27, 0.9], half: [0.2, 0.27, 0.04]}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.12, 0.4], width: 0.05}
+      - material: dark
+        prims:
+          - box: {c: [0, 0.27, 0.95], half: [0.012, 0.27, 0.05]}       # the seam between the doors
+  gate_skulls:
+    material: bone
+    space: castle
+    prims:
+      - sphere: {c: [0.27, 0.85, 0.95], r: 0.085}
+      - sphere: {c: [-0.27, 0.85, 0.95], r: 0.085}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.24, 0.86, 1.03], r: 0.022}
+          - sphere: {c: [0.30, 0.86, 1.03], r: 0.022}
+          - sphere: {c: [-0.24, 0.86, 1.03], r: 0.022}
+          - sphere: {c: [-0.30, 0.86, 1.03], r: 0.022}
+
+  # --- two watch towers on the sides: four log legs, a platform, a hide cone roof with a tusk on top
+  tower_legs_L:
+    material: wood
+    space: castle
+    prims:
+      - cylinder: {a: [0.62, 0, 0.42], b: [0.66, 1.1, 0.34], r: 0.04}
+      - cylinder: {a: [0.98, 0, 0.42], b: [0.94, 1.1, 0.34], r: 0.04}
+      - cylinder: {a: [0.62, 0, 0.02], b: [0.66, 1.1, 0.1], r: 0.04}
+      - cylinder: {a: [0.98, 0, 0.02], b: [0.94, 1.1, 0.1], r: 0.04}
+  tower_deck_L:
+    material: wood
+    space: castle
+    prims:
+      - box: {c: [0.8, 1.17, 0.22], half: [0.22, 0.12, 0.2]}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [1.12], width: 0.04}
+  tower_roof_L:
+    material: drum
+    space: castle
+    prims:
+      - revolve: {c: [0.8, 1.29, 0.22], profile: {polygon: [[-0.3, 0], [0.3, 0], [0.26, 0.06], [0, 0.36], [-0.26, 0.06]]}}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [1.38], width: 0.05}
+  tower_tusk_L:
+    material: bone
+    space: castle
+    prims:
+      - cone: {a: [0.8, 1.6, 0.22], b: [0.86, 1.82, 0.22], r: [0.04, 0.012]}
+
+  # --- two hide tents in the back of the yard, war paint bands
+  tents:
+    material: hide
+    space: castle
+    prims:
+      - revolve: {c: [-0.42, 0, -0.42], profile: {polygon: [[-0.34, 0], [0.34, 0], [0.3, 0.14], [0, 0.66], [-0.3, 0.14]]}}
+      - revolve: {c: [0.44, 0, -0.46], profile: {polygon: [[-0.3, 0], [0.3, 0], [0.26, 0.12], [0, 0.58], [-0.26, 0.12]]}}
+    paint:
+      - material: paint                      # red war paint
+        stripes: {axis: y, at: [0.22], width: 0.07}
+  tent_poles:
+    material: wood
+    space: castle
+    prims:
+      - cylinder: {a: [-0.42, 0.58, -0.42], b: [-0.36, 0.82, -0.4], r: 0.025}
+      - cylinder: {a: [-0.42, 0.58, -0.42], b: [-0.5, 0.82, -0.4], r: 0.025}
+      - cylinder: {a: [0.44, 0.5, -0.46], b: [0.5, 0.72, -0.44], r: 0.025}
+      - cylinder: {a: [0.44, 0.5, -0.46], b: [0.38, 0.72, -0.44], r: 0.025}
+
+  # --- the totem pole: carved trunk, horned skull, tusks, then the war-banner pole with a crossbar
+  totem:
+    material: wood
+    space: castle
+    prims:
+      - cylinder: {a: [0, 0, -0.14], b: [0, 1.62, -0.14], r: 0.13}
+    paint:
+      - material: paint                      # red war paint bands
+        stripes: {axis: y, at: [0.8, 1.32], width: 0.07}
+      - material: dark                       # carved eyes and a mouth
+        prims:
+          - box: {c: [-0.05, 1.18, -0.01], half: [0.025, 0.025, 0.05]}
+          - box: {c: [0.05, 1.18, -0.01], half: [0.025, 0.025, 0.05]}
+          - box: {c: [0, 0.96, -0.01], half: [0.06, 0.018, 0.05]}
+  totem_skull:
+    material: bone
+    space: castle
+    blend: 0.03
+    prims:
+      - cone: {a: [0.1, 1.06, -0.1], b: [0.36, 1.16, -0.06], r: [0.045, 0.012]}    # big tusks through the trunk
+      - cone: {a: [-0.1, 1.06, -0.1], b: [-0.36, 1.16, -0.06], r: [0.045, 0.012]}
+      - sphere: {c: [0, 1.72, -0.12], r: 0.15}
+      - box: {c: [0, 1.6, -0.06], half: [0.09, 0.05, 0.08], round: 0.02}   # jaw
+      - tube: {pts: [[0.11, 1.78, -0.14], [0.3, 1.8, -0.12], [0.34, 2.0, -0.16]], r: [0.05, 0.015]}    # horns
+      - tube: {pts: [[-0.11, 1.78, -0.14], [-0.3, 1.8, -0.12], [-0.34, 2.0, -0.16]], r: [0.05, 0.015]}
+      - cone: {a: [0.06, 1.58, -0.02], b: [0.1, 1.72, 0.05], r: [0.022, 0.008]}       # tusks
+      - cone: {a: [-0.06, 1.58, -0.02], b: [-0.1, 1.72, 0.05], r: [0.022, 0.008]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.055, 1.73, 0.02], r: 0.035}
+          - sphere: {c: [0.055, 1.73, 0.02], r: 0.035}
+  banner_pole:
+    material: wood
+    space: castle
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.82, -0.14], b: [0, 2.86, -0.14], r: 0.03}
+      - cylinder: {a: [-0.3, 2.72, -0.12], b: [0.3, 2.72, -0.12], r: 0.025}   # crossbar
+  banner_tips:
+    material: bone
+    space: castle
+    prims:
+      - cone: {a: [0.3, 2.72, -0.12], b: [0.38, 2.82, -0.12], r: [0.03, 0.01]}
+      - cone: {a: [-0.3, 2.72, -0.12], b: [-0.38, 2.82, -0.12], r: [0.03, 0.01]}
+      - cone: {a: [0, 2.86, -0.14], b: [0, 2.98, -0.14], r: [0.035, 0.01]}
+  banner:
+    material: flag
+    space: castle
+    prims:
+      - extrude: {c: [0, 0, -0.09], depth: 0.04,
+                  profile: {polygon: [[-0.27, 2.7], [0.27, 2.7], [0.27, 2.12], [0.14, 2.24], [0, 2.08], [-0.14, 2.24], [-0.27, 2.12]]}}
+
+  # --- two war drums before the gate
+  drums:
+    material: drum
+    space: castle
+    prims:
+      - cylinder: {a: [0.52, 0, 1.12], b: [0.52, 0.24, 1.12], r: 0.12}
+      - cylinder: {a: [-0.52, 0, 1.12], b: [-0.52, 0.24, 1.12], r: 0.12}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.05, 0.2], width: 0.035}
+  drum_heads:
+    material: bone
+    space: castle
+    prims:
+      - cylinder: {a: [0.52, 0.22, 1.12], b: [0.52, 0.27, 1.12], r: 0.125}
+      - cylinder: {a: [-0.52, 0.22, 1.12], b: [-0.52, 0.27, 1.12], r: 0.125}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    palisade: {parts: [stakes_a, stakes_b], min_px: 200}
+    team_banner: {parts: [banner], min_px: 40}
+    totem_skull: {parts: [totem_skull], min_px: 15}
+    watch_towers: {parts: [tower_roof_L, tower_roof_R], min_px: 40}
+    war_drums: {parts: [drums, drum_heads], min_px: 10}

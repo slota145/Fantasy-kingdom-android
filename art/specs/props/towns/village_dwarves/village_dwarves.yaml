@@ -1,0 +1,197 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of a dwarven province: stone houses with turf roofs and a mine in a rock mound.
+name: village_dwarves
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.42, 0]}
+shadow: null                     # each building sits on the map; a single ellipse would read as a blob
+
+brief:
+  summary: a small dwarven settlement - two low, thick-walled grey stone houses with green turf roofs over a brown earth edge, round bronze doors and forge-lit windows; behind them a grey-brown rock mound with a timber-framed mine entrance, rails running out of it and a small ore cart full of gold ore; an owner-colour pennant (`team` ramp, repainted by the game) on a pole on top of the mound
+  must_keep: [green turf roofs on stone houses, mine entrance in a rock mound, ore cart on rails, team pennant]
+  simplify: [no stone or grass texture, windows are glowing squares, two rails and three sleepers]
+  decisions: one direction (s) only; houses turned to different angles so the cluster does not read as a grid; solid, low and wide like the dwarf capital; the pennant on the mound's top is the highest point so it never hides behind a roof; a static prop with a 1-frame idle
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]   # same warm grey-brown as castle_dwarves
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+
+bones:
+  village: {parent: root, scale: 1.12}                                    # the whole cluster, sized to the frame
+  house_a: {parent: village, pos: [-0.56, 0, -0.18], rot: [0, 0.4, 0]}      # bigger house, ridge along its x
+  house_b: {parent: village, pos: [-0.02, 0, 0.42], rot: [0, -0.3, 0]}    # small house in front
+  mine:    {parent: village, pos: [0.46, 0, -0.42], rot: [0, 0.22, 0]}    # rock mound with the mine entrance
+  cart:    {parent: village, pos: [0.63, 0, 0.36], rot: [0, 0.22, 0]}
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  earth:  {ramp: leather, finish: matte}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  dark:   {ramp: slit, outline: false, line: false}
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false}
+  flag:   {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- house A: low stone house, turf gable roof along x
+  house_a_body:
+    material: stone
+    space: house_a
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.2, 0], half: [0.3, 0.2, 0.2]}
+      - extrude: {c: [0, 0.4, 0], rot: [0, 1.5708, 0], depth: 0.6,
+                  profile: {polygon: [[-0.2, 0], [0, 0.18], [0.2, 0]]}}
+    paint:
+      - material: bronze
+        prims:
+          - cylinder: {a: [0.08, 0.14, 0.12], b: [0.08, 0.14, 0.3], r: 0.11}             # round door
+      - material: glow
+        prims:
+          - box: {c: [-0.16, 0.22, 0.24], half: [0.05, 0.05, 0.06]}
+  house_a_roof:
+    material: earth
+    space: house_a
+    prims:
+      - extrude: {c: [0, 0.4, 0], rot: [0, 1.5708, 0], depth: 0.66,
+                  profile: {polygon: [[-0.27, -0.03], [0, 0.25], [0.27, -0.03], [0.2, -0.03], [0, 0.17], [-0.2, -0.03]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 0.75, 0], half: [0.4, 0.31, 0.4]}                               # green top, earth edge below
+        edge: true
+  house_a_chimney:
+    material: stone
+    space: house_a
+    prims:
+      - box: {c: [-0.16, 0.62, -0.05], half: [0.05, 0.1, 0.05]}
+
+  # --- house B: small stone house in front, gable end to the camera
+  house_b_body:
+    material: stone
+    space: house_b
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.17, 0], half: [0.19, 0.17, 0.2]}
+      - extrude: {c: [0, 0.34, 0], depth: 0.4, profile: {polygon: [[-0.19, 0], [0.19, 0], [0, 0.17]]}}
+    paint:
+      - material: bronze
+        prims:
+          - cylinder: {a: [-0.05, 0.12, 0.12], b: [-0.05, 0.12, 0.3], r: 0.095}
+      - material: glow
+        prims:
+          - box: {c: [0.11, 0.2, 0.22], half: [0.045, 0.045, 0.05]}
+          - box: {c: [0, 0.42, 0.22], half: [0.04, 0.035, 0.05]}
+  house_b_roof:
+    material: earth
+    space: house_b
+    prims:
+      - extrude: {c: [0, 0.34, -0.01], depth: 0.48,
+                  profile: {polygon: [[-0.26, -0.03], [0, 0.24], [0.26, -0.03], [0.19, -0.03], [0, 0.17], [-0.19, -0.03]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 0.68, 0], half: [0.4, 0.3, 0.4]}
+        edge: true
+
+  # --- the mine: a rock mound, a timber frame and a dark entrance
+  mound:
+    material: rock
+    space: mine
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - extrude: {c: [0, 0, -0.05], depth: 0.5,
+                  profile: {polygon: [[-0.42, 0], [0.42, 0], [0.38, 0.3], [0.14, 0.56], [-0.08, 0.5], [-0.26, 0.42], [-0.4, 0.26]]}}
+      - extrude: {c: [0.05, 0, -0.32], rot: [0, 0.3, 0], depth: 0.3,
+                  profile: {polygon: [[-0.36, 0], [0.36, 0], [0.26, 0.44], [0.0, 0.62], [-0.3, 0.38]]}}
+    paint:
+      - material: dark
+        prims:
+          - box: {c: [0, 0.15, 0.2], half: [0.12, 0.15, 0.1]}
+  mine_frame:
+    material: wood
+    space: mine
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.14, 0.16, 0.22], half: [0.035, 0.16, 0.04]}
+      - box: {c: [0.14, 0.16, 0.22], half: [0.035, 0.16, 0.04]}
+      - box: {c: [0, 0.34, 0.22], half: [0.2, 0.035, 0.045]}
+  mine_lamp:
+    material: glow
+    space: mine
+    prims:
+      - sphere: {c: [0.21, 0.27, 0.25], r: 0.035}
+
+  # --- rails out of the mine and the ore cart
+  rails:
+    material: bronze
+    space: mine
+    min_cover: 1
+    prims:
+      - box: {c: [-0.07, 0.015, 0.6], half: [0.02, 0.015, 0.4]}
+      - box: {c: [0.07, 0.015, 0.6], half: [0.02, 0.015, 0.4]}
+  sleepers:
+    material: wood
+    space: mine
+    prims:
+      - box: {c: [0, 0.01, 0.35], half: [0.12, 0.01, 0.025]}
+      - box: {c: [0, 0.01, 0.55], half: [0.12, 0.01, 0.025]}
+      - box: {c: [0, 0.01, 0.75], half: [0.12, 0.01, 0.025]}
+      - box: {c: [0, 0.01, 0.95], half: [0.12, 0.01, 0.025]}
+  cart_body:
+    material: wood
+    space: cart
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.12, 0], half: [0.12, 0.07, 0.11]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.17], width: 0.04}
+  cart_ore:
+    material: gold
+    space: cart
+    blend: 0.03
+    prims:
+      - sphere: {c: [-0.04, 0.2, 0.0], r: 0.06}
+      - sphere: {c: [0.05, 0.21, -0.02], r: 0.055}
+      - sphere: {c: [0.0, 0.24, 0.03], r: 0.05}
+  cart_wheels:
+    material: dark
+    space: cart
+    prims:
+      - cylinder: {a: [-0.13, 0.04, 0.06], b: [0.13, 0.04, 0.06], r: 0.04}
+      - cylinder: {a: [-0.13, 0.04, -0.06], b: [0.13, 0.04, -0.06], r: 0.04}
+
+  # --- the owner's pennant on top of the mound
+  flagpole:
+    material: wood
+    space: mine
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.14, 0.5, -0.05], b: [0.14, 1.0, -0.05], r: 0.022}
+  pennant:
+    material: flag
+    space: mine
+    prims:
+      - extrude: {c: [0.14, 0, -0.05], rot: [0, -0.35, 0], depth: 0.04,
+                  profile: {polygon: [[0.0, 1.0], [0.42, 0.88], [0.0, 0.74]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    turf_roofs: {materials: [turf], min_px: 60}
+    stone_houses: {parts: [house_a_body, house_b_body], min_px: 80}
+    mine: {parts: [mound, mine_frame], min_px: 80}
+    ore_cart: {parts: [cart_body, cart_ore, rails], min_px: 15}
+    team_pennant: {parts: [pennant], min_px: 12}
