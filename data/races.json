@@ -23,8 +23,24 @@
  },
  "demons": {
   "name_key": "RACE_DEMONS",
-  "enabled": false,
-  "color": "#c4302b"
+  "enabled": true,
+  "color": "#c4302b",
+  "units": [
+   "imp",
+   "fire_hurler",
+   "horned_warrior",
+   "succubus",
+   "hellhound",
+   "gargoyle",
+   "abyss_lord"
+  ],
+  "start_army": {
+   "imp": 24,
+   "fire_hurler": 10,
+   "horned_warrior": 10
+  },
+  "faction_key": "FACTION_ABYSS",
+  "marker_unit": "horned_warrior"
  },
  "wood_elves": {
   "name_key": "RACE_WOOD_ELVES",

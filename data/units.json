@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts).",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts). burn / burn_time = like poison, but fire (melee hits burn too). splash on a melee unit = its blows also hit enemies around the target. charm_time = succubi turn an enemy (kinds with at most charm_max_hp health) to their side for this long; charm_value = auto-resolve output.",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -841,6 +841,220 @@
   },
   "upkeep": {
    "gold": 1.0,
+   "mana": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3
+  }
+ },
+ "imp": {
+  "name_key": "UNIT_IMP",
+  "plural_key": "UNIT_IMP_PLURAL",
+  "sheet": "res://assets/spritekiln/imp_battle/imp_battle",
+  "race": "demons",
+  "hp": 38,
+  "damage": 5,
+  "armor": 0,
+  "range": 6,
+  "radius": 9,
+  "speed": 52,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 2,
+   "food": 1
+  },
+  "upkeep": {
+   "gold": 0.05,
+   "food": 0.1
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
+  }
+ },
+ "fire_hurler": {
+  "name_key": "UNIT_FIRE_HURLER",
+  "plural_key": "UNIT_FIRE_HURLER_PLURAL",
+  "sheet": "res://assets/spritekiln/fire_hurler_battle/fire_hurler_battle",
+  "race": "demons",
+  "hp": 62,
+  "damage": 9,
+  "armor": 1,
+  "range": 200,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.8,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 260,
+  "missile": "fireball",
+  "burn": 3,
+  "burn_time": 3,
+  "cost": {
+   "gold": 8,
+   "wood": 1,
+   "mana": 1
+  },
+  "upkeep": {
+   "gold": 0.22,
+   "food": 0.12
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "horned_warrior": {
+  "name_key": "UNIT_HORNED_WARRIOR",
+  "plural_key": "UNIT_HORNED_WARRIOR_PLURAL",
+  "sheet": "res://assets/spritekiln/horned_warrior_battle/horned_warrior_battle",
+  "race": "demons",
+  "hp": 125,
+  "damage": 15,
+  "armor": 3,
+  "range": 6,
+  "radius": 12,
+  "speed": 40,
+  "cooldown": 1.15,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 9,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.22,
+   "food": 0.22
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  }
+ },
+ "hellhound": {
+  "name_key": "UNIT_HELLHOUND",
+  "plural_key": "UNIT_HELLHOUND_PLURAL",
+  "sheet": "res://assets/spritekiln/hellhound_battle/hellhound_battle",
+  "race": "demons",
+  "hp": 130,
+  "damage": 14,
+  "armor": 2,
+  "range": 8,
+  "radius": 14,
+  "speed": 88,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "charge": 1.8,
+  "burn": 3,
+  "burn_time": 2,
+  "cost": {
+   "gold": 18,
+   "food": 3
+  },
+  "upkeep": {
+   "gold": 0.45,
+   "food": 0.35
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  }
+ },
+ "succubus": {
+  "name_key": "UNIT_SUCCUBUS",
+  "plural_key": "UNIT_SUCCUBUS_PLURAL",
+  "sheet": "res://assets/spritekiln/succubus_battle/succubus_battle",
+  "race": "demons",
+  "hp": 60,
+  "damage": 0,
+  "armor": 0,
+  "range": 160,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 7.0,
+  "hit_event": "cast",
+  "charm_time": 6,
+  "charm_max_hp": 200,
+  "charm_value": 14,
+  "power": 1.4,
+  "beam": "charm",
+  "cost": {
+   "gold": 18,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.45,
+   "mana": 0.05
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  }
+ },
+ "gargoyle": {
+  "name_key": "UNIT_GARGOYLE",
+  "plural_key": "UNIT_GARGOYLE_PLURAL",
+  "sheet": "res://assets/spritekiln/gargoyle_battle/gargoyle_battle",
+  "race": "demons",
+  "hp": 270,
+  "damage": 20,
+  "armor": 8,
+  "range": 10,
+  "radius": 18,
+  "speed": 72,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "fly": true,
+  "cost": {
+   "gold": 34,
+   "stone": 8,
+   "mana": 1
+  },
+  "upkeep": {
+   "gold": 0.7,
+   "food": 0.1
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 2
+  }
+ },
+ "abyss_lord": {
+  "name_key": "UNIT_ABYSS_LORD",
+  "plural_key": "UNIT_ABYSS_LORD_PLURAL",
+  "sheet": "res://assets/spritekiln/abyss_lord_battle/abyss_lord_battle",
+  "race": "demons",
+  "hp": 480,
+  "damage": 34,
+  "armor": 6,
+  "range": 12,
+  "radius": 20,
+  "speed": 34,
+  "cooldown": 1.6,
+  "hit_event": "hit",
+  "splash": 45,
+  "splash_damage": 0.5,
+  "burn": 4,
+  "burn_time": 3,
+  "cost": {
+   "gold": 62,
+   "mana": 10
+  },
+  "upkeep": {
+   "gold": 1.1,
    "mana": 0.2
   },
   "requires": {

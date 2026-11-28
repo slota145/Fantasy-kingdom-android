@@ -54,6 +54,9 @@ var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0
 var k_regen_forest: PackedFloat32Array = []  # extra hp per second while standing in a forest (dryads, ents)
 var k_poison: PackedFloat32Array = []       # its hits poison: hp per second (armour does not help)...
 var k_poison_time: PackedFloat32Array = []  # ...for this many seconds
+var k_fire: PackedByteArray = []            # that damage over time is fire ("burn"), not poison (orange, not green)
+var k_charm_time: PackedFloat32Array = []   # succubi: an enemy within range fights for us this long...
+var k_charm_max_hp: PackedFloat32Array = [] # ...if its kind has at most this much health (no charming giants)
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -65,6 +68,10 @@ var prev_y: PackedFloat32Array = []
 var hp: PackedFloat32Array = []
 var poison_t: PackedFloat32Array = []     # seconds of poison left
 var poison_dps: PackedFloat32Array = []
+var on_fire: PackedByteArray = []         # the damage over time is fire (for the look)
+var charm_t: PackedFloat32Array = []      # seconds a charmed unit still fights for the other side
+var orig_team: PackedByteArray = []       # its own side (survivors are counted by it)
+var orig_squad: PackedInt32Array = []
 var cooldown: PackedFloat32Array = []
 var anim_t: PackedFloat32Array = []
 var death_t: PackedFloat32Array = []
@@ -182,8 +189,11 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_splash.append(float(d.get("splash", 0)))
 	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
 	k_regen_forest.append(float(d.get("regen_forest", 0)))
-	k_poison.append(float(d.get("poison", 0)))
-	k_poison_time.append(float(d.get("poison_time", 0)))
+	k_poison.append(float(d.get("poison", d.get("burn", 0))))
+	k_poison_time.append(float(d.get("poison_time", d.get("burn_time", 0))))
+	k_fire.append(1 if d.has("burn") else 0)
+	k_charm_time.append(float(d.get("charm_time", 0)))
+	k_charm_max_hp.append(float(d.get("charm_max_hp", 200)))
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
@@ -225,6 +235,10 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	blocked_t.append(0.0)
 	poison_t.append(0.0)
 	poison_dps.append(0.0)
+	on_fire.append(0)
+	charm_t.append(0.0)
+	orig_team.append(unit_team)
+	orig_squad.append(-1)
 	cell_next.append(-1)
 	if k_structure[unit_kind] == 0:
 		alive_count[unit_team] += 1
@@ -257,7 +271,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 	for k: int in composition:
 		if int(composition[k]) <= 0:
 			continue
-		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
 		lines[line].append(k)
 	var ids: PackedInt32Array = []
 	var cy := zone.get_center().y
@@ -545,7 +559,14 @@ func _update_units() -> void:
 			_damage(i, poison_dps[i] * TICK, true)
 			if alive[i] == 0:
 				continue
+		if charm_t[i] > 0.0:
+			charm_t[i] -= TICK
+			if charm_t[i] <= 0.0:
+				_uncharm(i)
 		cd[i] -= TICK
+		if k_charm_time[k] > 0.0 and st[i] != STATE_ATTACK:
+			_update_charmer(i, centroid[team[i]], phase)
+			continue
 		if k_raise[k] >= 0 and st[i] != STATE_ATTACK:
 			_update_raiser(i, centroid[team[i]], phase)
 			continue
@@ -557,7 +578,10 @@ func _update_units() -> void:
 			if hd[i] == 0 and at[i] >= k_hit_time[k]:
 				hd[i] = 1
 				var j := tg[i]
-				if k_raise[k] >= 0:
+				if k_charm_time[k] > 0.0:
+					if j >= 0 and alive[j] == 1 and team[j] != team[i]:
+						_charm(i, j)
+				elif k_raise[k] >= 0:
 					if j >= 0:
 						_raise(i, j)   # the target is a corpse
 				elif j >= 0 and alive[j] == 1:
@@ -571,7 +595,16 @@ func _update_units() -> void:
 					else:
 						var reach := k_range[k] + k_radius[k] + k_radius[kind[j]] + 8.0
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
-							_damage(j, k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j))
+							var blow := k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j)
+							_damage(j, blow)
+							_poison(j, k)
+							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
+								for u in _units_in_radius(Vector2(x[j], y[j]), k_splash[k]):
+									if team[u] != team[i] and u != j:
+										_damage(u, blow * k_splash_dmg[k])
+										_poison(u, k)
+								fx_events.append({"spell": &"impact", "pos": Vector2(x[j], y[j]), "hit": true, "axe": false,
+										"burst": k_splash[k], "poison": k_poison[k] > 0.0, "fire": k_fire[k] == 1})
 			if at[i] >= k_attack_len[k]:
 				st[i] = STATE_MOVE
 			mv[i] = 0
@@ -813,6 +846,81 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	moving[i] = 1
 
 
+## Succubi walk to the nearest enemy they can charm and cast at it (the "attack" clip, event `cast`).
+func _update_charmer(i: int, home: Vector2, phase: int) -> void:
+	var k := kind[i]
+	var j := target[i]
+	if j < 0 or alive[j] == 0 or team[j] == team[i] or (i % RETARGET_EVERY) == phase:
+		j = _charmable_near(i, k_range[k] * 2.0)
+		target[i] = j
+	var here := Vector2(px[i], py[i])
+	var goal := home
+	if j >= 0:
+		goal = Vector2(px[j], py[j])
+		facing_left[i] = 1 if goal.x < here.x else 0
+		if here.distance_to(goal) <= k_range[k]:
+			moving[i] = 0
+			if cooldown[i] <= 0.0:
+				state[i] = STATE_ATTACK
+				anim_t[i] = 0.0
+				hit_done[i] = 0
+				cooldown[i] = k_cd[k] * rng.randf_range(0.9, 1.15)
+			return
+	var d := goal.distance_to(here)
+	if d < 40.0:
+		moving[i] = 0
+		return
+	var stepv := (goal - here) / d * minf(k_speed[k] * TICK, d)
+	if terrain != null and k_fly[k] == 0:
+		var routed := terrain.route(here, goal)
+		var dr := routed.distance_to(here)
+		stepv = _avoid_obstacles(i, (routed - here) / maxf(dr, 0.001) * minf(k_speed[k] * TICK * _ground_speed(i), dr))
+	px[i] += stepv.x
+	py[i] += stepv.y
+	facing_left[i] = 1 if stepv.x < 0.0 else 0
+	moving[i] = 1
+
+
+## The nearest enemy soldier succubus i can charm (not charmed already, not too big, not a building), or -1.
+func _charmable_near(i: int, max_dist: float) -> int:
+	var exclude := {}
+	for tries in 4:
+		var j := _nearest_enemy_of(team[i], Vector2(px[i], py[i]), max_dist, exclude)
+		if j < 0:
+			return -1
+		if charm_t[j] <= 0.0 and k_structure[kind[j]] == 0 and k_hp[kind[j]] <= k_charm_max_hp[kind[i]]:
+			return j
+		exclude[j] = true
+	return -1
+
+
+## Enemy j fights for succubus i's side for a while.
+func _charm(i: int, j: int) -> void:
+	if charm_t[j] > 0.0 or k_structure[kind[j]] == 1 or k_hp[kind[j]] > k_charm_max_hp[kind[i]]:
+		return
+	alive_count[team[j]] -= 1
+	team[j] = team[i]
+	alive_count[team[j]] += 1
+	charm_t[j] = k_charm_time[kind[i]]
+	orig_squad[j] = squad[j]
+	squad[j] = -1   # it leaves its squad's orders while charmed
+	target[j] = -1
+	state[j] = STATE_MOVE
+	fx_events.append({"spell": &"beam", "from": Vector2(px[i], py[i] - 30.0), "to": Vector2(px[j], py[j] - 18.0), "kind": "charm"})
+	fx_events.append({"spell": &"charm", "pos": Vector2(px[j], py[j] - 30.0)})
+
+
+## The charm wears off: back to its own side and squad.
+func _uncharm(j: int) -> void:
+	charm_t[j] = 0.0
+	if alive[j] == 1:
+		alive_count[team[j]] -= 1
+		alive_count[orig_team[j]] += 1
+	team[j] = orig_team[j]
+	squad[j] = orig_squad[j]
+	target[j] = -1
+
+
 ## Necromancers walk to the nearest fresh corpse in reach and raise it (the "attack" clip, event `cast`);
 ## with no corpse around they stay with their army.
 func _update_raiser(i: int, home: Vector2, phase: int) -> void:
@@ -1031,6 +1139,7 @@ func _poison(i: int, by_kind: int) -> void:
 	if k_poison[by_kind] > 0.0 and alive[i] == 1 and k_structure[kind[i]] == 0:
 		poison_dps[i] = maxf(poison_dps[i] if poison_t[i] > 0.0 else 0.0, k_poison[by_kind])
 		poison_t[i] = k_poison_time[by_kind]
+		on_fire[i] = k_fire[by_kind]
 
 
 ## `pierce`: armour does not help (poison).
@@ -1100,7 +1209,8 @@ func _update_projectiles() -> void:
 						_damage(u, pr_dmg[i] * k_splash_dmg[pr_kind[i]])
 						_poison(u, pr_kind[i])
 			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),
-					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst, "poison": k_poison[pr_kind[i]] > 0.0})
+					"hit": hit, "axe": k_axe[pr_kind[i]] == 1, "burst": burst, "poison": k_poison[pr_kind[i]] > 0.0,
+					"fire": k_fire[pr_kind[i]] == 1})
 			_remove_projectile(i)
 			continue
 		i += 1
@@ -1144,7 +1254,7 @@ func _update_winner() -> void:
 func survivors(of_team: int) -> Dictionary:
 	var out := {}
 	for i in count:
-		if alive[i] == 1 and team[i] == of_team and k_structure[kind[i]] == 0:
+		if alive[i] == 1 and orig_team[i] == of_team and k_structure[kind[i]] == 0:
 			var k := kind_names[kind[i]]
 			out[k] = int(out.get(k, 0)) + 1
 	return out

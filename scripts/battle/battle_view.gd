@@ -57,7 +57,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		render_data.set_props(sim.terrain, sim.sheets.size())
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
-		axes.append({"axe": 1, "orb": 3, "breath": 4}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
+		axes.append({"axe": 1, "orb": 3, "breath": 4, "fireball": 5}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
 	render_data.set_axes(axes)
 
 	_unit_mat = ShaderMaterial.new()
@@ -138,7 +138,7 @@ func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
-		fx["life"] = 0.8 if e["spell"] == &"raise" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
+		fx["life"] = 0.8 if e["spell"] == &"raise" or e["spell"] == &"charm" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
 		_fx.append(fx)
 	if _fx.size() > MAX_FX:
 		_fx = _fx.slice(_fx.size() - MAX_FX)
@@ -159,11 +159,12 @@ func _draw() -> void:
 		match fx["spell"]:
 			&"impact":
 				var p: Vector2 = fx["pos"]
-				if float(fx.get("burst", 0.0)) > 0.0 and fx.get("poison", false):   # a poison cloud spreading
+				if float(fx.get("burst", 0.0)) > 0.0 and fx.get("poison", false):   # a poison cloud / a burst of flames
+					var cloud := Color(1.0, 0.5, 0.12) if fx.get("fire", false) else Color(0.5, 0.85, 0.3)
 					for n in 5:
 						var a := float(n) * 1.25
 						draw_circle(p + Vector2(cos(a), sin(a) * 0.6) * fx["burst"] * 0.5 * (0.4 + k),
-								fx["burst"] * 0.45 * (0.6 + 0.4 * k), Color(0.5, 0.85, 0.3, 0.32 * (1.0 - k)))
+								fx["burst"] * 0.45 * (0.6 + 0.4 * k), Color(cloud.r, cloud.g, cloud.b, 0.32 * (1.0 - k)))
 				elif float(fx.get("burst", 0.0)) > 0.0:   # a bursting bolt: a violet-green ring of its reach
 					draw_circle(p, fx["burst"] * (0.5 + 0.5 * k), Color(0.55, 0.3, 0.8, 0.35 * (1.0 - k)))
 					draw_arc(p, fx["burst"] * (0.5 + 0.5 * k), 0, TAU, 24, Color(0.5, 1.0, 0.6, 0.9 * (1.0 - k)), 2.0)
@@ -177,12 +178,19 @@ func _draw() -> void:
 					draw_circle(p + Vector2(-3, -2 - 4 * k), 3.0 + 3.0 * k, Color(0.85, 0.8, 0.65, 0.5 * (1.0 - k)))
 					draw_circle(p + Vector2(3, -1 - 3 * k), 2.5 + 2.5 * k, Color(0.85, 0.8, 0.65, 0.4 * (1.0 - k)))
 			&"beam":
-				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else (Color(0.55, 1.0, 0.6) if fx["kind"] == "death" else Color(0.5, 1.0, 0.45))
+				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else (Color(0.55, 1.0, 0.6) if fx["kind"] == "death" \
+					else (Color(1.0, 0.45, 0.8) if fx["kind"] == "charm" else Color(0.5, 1.0, 0.45)))
 				if fx["kind"] == "death":   # necromancy: a violet beam with a green core
 					draw_line(fx["from"], fx["to"], Color(0.6, 0.3, 0.85, 0.4 * (1.0 - k)), 9.0)
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
 				draw_line(fx["from"], fx["to"], Color(1, 1, 1, 0.85 * (1.0 - k)), 2.0)
 				draw_circle(fx["to"], 7.0 * (1.0 - k) + 3.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)))
+			&"charm":   # a little rising heart of pink light
+				var p: Vector2 = fx["pos"] - Vector2(0, 16.0 * k)
+				var col := Color(1.0, 0.45, 0.8, 1.0 - k)
+				draw_circle(p + Vector2(-2.5, 0), 3.0, col)
+				draw_circle(p + Vector2(2.5, 0), 3.0, col)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-5.2, 1), p + Vector2(5.2, 1), p + Vector2(0, 7)]), col)
 			&"raise":   # the dead rise: green motes swirling up from the ground
 				var p: Vector2 = fx["pos"]
 				for n in 6:

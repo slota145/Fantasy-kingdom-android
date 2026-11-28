@@ -305,3 +305,45 @@ func test_poison_breath_keeps_hurting() -> String:
 	for n in int(3.0 / BattleSim.TICK):
 		sim.step()
 	return "" if sim.hp[b] < hp_before - 10.0 else "poison should keep hurting through armour (%.1f -> %.1f)" % [hp_before, sim.hp[b]]
+
+
+func test_succubus_charms_then_it_wears_off() -> String:
+	var sim := _sim()
+	var succ := sim.add_unit_type("succ", {"hp": 60, "damage": 0, "range": 160, "radius": 10, "speed": 0,
+			"cooldown": 1.0, "charm_time": 2, "charm_max_hp": 150, "hit_event": "cast"}, _sheet())
+	sim.add_unit(succ, 1, 300, 350)
+	var victim := sim.add_unit(0, 0, 420, 350)
+	sim.add_unit(0, 0, 1100, 650)   # an enemy far away keeps the battle going
+	sim.k_speed[0] = 0.0
+	var charmed := false
+	for t in int(3.0 / BattleSim.TICK):
+		sim.step()
+		if sim.team[victim] == 1:
+			charmed = true
+			break
+	if not charmed:
+		return "the succubus should charm the soldier next to her"
+	if sim.alive_count[0] != 1 or sim.alive_count[1] != 2:
+		return "a charmed soldier counts for its new side (%s)" % sim.alive_count
+	if int(sim.survivors(0).get("melee", 0)) != 2:
+		return "survivors are counted by their own side"
+	sim.cooldown[0] = 99.0   # no second charm: watch this one wear off
+	for t in int(2.5 / BattleSim.TICK):
+		sim.step()
+	return "" if sim.team[victim] == 0 else "the charm should wear off"
+
+
+func test_burning_cleave_hits_around() -> String:
+	var sim := _sim()
+	var lord := sim.add_unit_type("lord", {"hp": 400, "damage": 30, "range": 12, "radius": 18, "speed": 0,
+			"cooldown": 1.0, "splash": 45, "splash_damage": 0.5, "burn": 4, "burn_time": 3, "hit_event": "hit"}, _sheet())
+	sim.add_unit(lord, 1, 400, 350)
+	var a := sim.add_unit(0, 0, 432, 350)
+	var b := sim.add_unit(0, 0, 450, 380)   # next to the target
+	sim.k_speed[0] = 0.0
+	sim.k_dmg[0] = 0.0
+	for t in int(1.5 / BattleSim.TICK):
+		sim.step()
+	if sim.hp[b] >= sim.k_hp[0]:
+		return "the blow should also hit the soldier beside the target"
+	return "" if sim.on_fire[b] == 1 and sim.poison_t[b] > 0.0 else "the blow should set it on fire"
