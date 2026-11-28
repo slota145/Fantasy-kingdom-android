@@ -41,7 +41,7 @@ Uwaga: nowa wersja może renderować inaczej (0.3 zmieniła cieniowanie) — po 
 po aktualizacji SpriteKiln użyj `spritekiln update --files`.
 
 `spritekiln.toml` (domyślne dla `spritekiln new`): specs `art/specs`, eksport `assets/spritekiln`,
-`view = "topdown"`, `size = 64`, `palette = "gothic"`, `camera = { pitch = 38, scale = 0.04 }`.
+`view = "topdown"`, `size = 64`, `palette = "fairytale"`, `camera = { pitch = 38, scale = 0.04 }`.
 
 `init` utworzył:
 
@@ -54,13 +54,23 @@ po aktualizacji SpriteKiln użyj `spritekiln update --files`.
 Jeden widok i jedna kamera na całą grę (`camera.scale` i `pitch` wspólne dla wszystkich assetów).
 Dla tej gry: **topdown, 8 kierunków** (patrz `CLAUDE.md` → „Kierunek graficzny”).
 
-**Stan: styl NIE jest jeszcze zapisany.** Przed pierwszym assetem: wywiad z właścicielem wg `.spritekiln/agent/style.md`,
-potem zapis. Podgląd wszystkich opcji (outline / shading / lines / highlights / dither / light) jest w
-`docs/img/spritekiln-style-options.png` — pokaż go właścicielowi przy wywiadzie.
+**Stan: styl ZAPISANY (2026-11-28)** — `spritekiln style` go pokaże; nie przeprowadzaj wywiadu ponownie.
+topdown, 8 kierunków bez odbicia, postać 44 px / klatka 64 px, paleta `fairytale`, stylizowane proporcje,
+minimalne twarze, płynna animacja, selective / soft / depth / highlights / bez ditheringu / classic.
+Asset wzorcowy: `art/specs/characters/knight/knight.yaml`. Eksploracja stylu: `docs/style-exploration/`.
+
+Pułapki odkryte przy rycerzu:
+- Kity mają własne nazwy ramp z palety `gothic` (np. `plume` i `cape` → `blood`). Przy palecie `fairytale`
+  zdefiniuj w specu `plume: {ramp: plume, ...}`, `cape: {ramp: cape, ...}`, `gold: {ramp: gold, finish: metal}`,
+  inaczej `validate` zgłosi brak rampy.
+- Hełm z pióropuszem + uniesiony miecz w ataku wychodzą poza klatkę → `camera: {center: [0, 1.06, 0]}`.
+- Zmiana proporcji: `bones.head.scale`, `bones.pelvis.scale`, `bones.torso_rot.pos` (wysokość bioder),
+  `ik.arm_L/leg_L.lengths` (patrz `art/specs/characters/knight_chibi/`).
+- Każdy spec we własnym folderze — `out/` jest per folder i podglądy innych speców by się nadpisały.
 
 ```bash
 spritekiln style                       # pokaż zapisany styl
-spritekiln style set --view topdown --height 44 --size 64 --directions 8 --palette gothic   # propozycja z defaultów projektu
+spritekiln style set --view topdown --height 44 --size 64 --directions 8 --palette fairytale   # (już zapisane — tylko przykład składni)
 spritekiln style preview [spec.yaml] [--field light] -o podglad.png
 ```
 

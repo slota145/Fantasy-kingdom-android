@@ -3,7 +3,7 @@ spritekiln: 1
 # Style-exploration knight (fairytale, stylized). Base for the proportion variants next to it.
 name: knight
 extends: humanoid
-palette: ../../palettes/fairytale.yaml
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 camera: {center: [0, 1.06, 0]}   # headroom for the plume and the sword raised in the attack
 
 brief:

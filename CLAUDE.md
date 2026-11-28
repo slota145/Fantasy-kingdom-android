@@ -71,13 +71,18 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
 8. **Commituj** `.uid` i `.import` razem z plikami. Nie commituj `.godot/`, `build/`, APK, keystore'ów.
 9. Pracuj na wskazanym branchu, małe commity z opisem po angielsku.
 
-## Kierunek graficzny (roboczy — potwierdzić z właścicielem)
+## Kierunek graficzny (ZATWIERDZONY 2026-11-28, zapisany w `spritekiln.toml` → `[style]`)
 
 - Pixel art, filtr Nearest, snap do pikseli (ustawione w `project.godot`).
-- SpriteKiln: topdown 38°, 8 kierunków. **Styl nie jest jeszcze zapisany** (`spritekiln style` to pokaże) —
-  przed pierwszym assetem przeprowadź z właścicielem wywiad z `.spritekiln/agent/style.md`
-  (podgląd opcji: `docs/img/spritekiln-style-options.png`) i zapisz `spritekiln style set ...`.
-  Domyślne z `spritekiln.toml`: klatka 64 px, paleta `gothic`, `camera.scale` 0.04.
+- SpriteKiln: topdown 38°, **8 kierunków bez odbicia**, postać ludzka ~44 px na klatce **64 px** (`camera.scale` 0.04).
+- **Proporcje stylizowane** (głowa 1.25×), **twarze minimalne** (tylko oczy), **animacja płynna** (chód 8 klatek).
+- Wykończenie: kontur `selective`, cieniowanie `soft`, linie `depth`, odblaski tak, bez ditheringu, światło `classic`.
+- Paleta **`fairytale`** (`art/specs/palettes/fairytale.yaml`): jasna, nasycona, bajkowa; cienie fioletowe, nigdy czarne.
+  Nowe materiały = nowe rampy w tej palecie (`spritekiln palette ramp "#hex" --steps 6`, potem rozjaśnij dolne tony).
+- **Asset wzorcowy:** `art/specs/characters/knight/knight.yaml` — nowe postacie mają do niego pasować
+  (`spritekiln review <spec> --against art/specs/characters/knight/knight.yaml`).
+- Materiały eksploracji stylu (do porównań): `docs/style-exploration/`.
+- Zmiana stylu tylko na wyraźne polecenie właściciela.
 
 ## Stan środowiska (cloud)
 

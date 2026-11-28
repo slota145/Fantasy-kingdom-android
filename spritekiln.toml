@@ -15,5 +15,29 @@ godot_project = "."   # folder with project.godot
 [defaults]                # given to specs created by `spritekiln new`
 view = "topdown"
 size = 64
-palette = "gothic"
+palette = "fairytale"
 camera = { pitch = 38, scale = 0.04 }
+
+[style]                   # the art style every asset follows (`spritekiln style`); change it only when asked
+recorded = 2026-11-28
+view = "topdown"
+height = 44               # px on screen of a human-sized character
+scale = 0.04              # camera.scale of every asset (from height)
+size = 64                 # frame px for that character
+directions = 8
+mirror = false
+palette = "fairytale"
+colors = "bright, saturated fairytale; cool violet shadows (never black), warm light"
+outline = "selective"
+outline_color = ""        # with outline "dark"; empty: the darkest tone of the ramps
+shading = "soft"
+lines = "depth"
+highlights = true
+dither = "none"
+light = "classic"
+proportions = "stylized"
+face = "minimal"          # minimal: eyes only, no nose; simple: + a hint of brow or nose on big heads; detailed
+animation = "fluid"
+snap = false              # root and torso move in whole pixels
+references = []
+notes = "mobile strategy game: units must read on a small phone screen; reference asset: art/specs/characters/knight/knight.yaml"

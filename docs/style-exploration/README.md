@@ -2,7 +2,8 @@
 
 Materiał do podjęcia decyzji o stylu gry. Wszystko wygenerowane z jednego modelu bajkowego rycerza
 (`art/specs/characters/knight/knight.yaml`, paleta robocza `art/specs/palettes/fairytale.yaml`).
-**Styl nie jest jeszcze zapisany** — po decyzji właściciela agent wykonuje `spritekiln style set ...`.
+**Decyzja (2026-11-28):** stylizowane proporcje, klatka 64 px (postać ~44 px), selective + soft + classic,
+minimalne twarze, płynna animacja, paleta `fairytale`, 8 kierunków bez odbicia — zapisane w `spritekiln.toml`.
 
 | Plik | Co pokazuje |
 |---|---|

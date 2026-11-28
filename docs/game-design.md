@@ -16,6 +16,7 @@ rekrutujesz jednostki i bohaterów, prowadzisz kampanie przeciw wrogim frakcjom.
 
 - Zasoby: złoto, drewno, kamień, żywność, mana (`GameState.RESOURCE_KEYS`).
 - Języki: **polski i angielski** — wybór przy pierwszym uruchomieniu, zmiana w menu głównym. ✅ zrobione
+- Styl graficzny: jasny, bajkowy pixel art, stylizowane proporcje, postacie ~44 px (klatka 64 px), 8 kierunków. ✅ zatwierdzone (`docs/style-exploration/`)
 - Przycisk „Zakończ turę” w placeholderowej scenie — model turowy jest roboczy.
 
 ## [DO USTALENIA]
@@ -25,4 +26,3 @@ rekrutujesz jednostki i bohaterów, prowadzisz kampanie przeciw wrogim frakcjom.
 - Frakcje i ich styl (ludzie, elfy, krasnoludy, nieumarli…?)
 - Kampania vs. pojedyncze scenariusze, AI przeciwnika, multiplayer?
 - Model biznesowy (płatna, free + reklamy, premium bez reklam?)
-- Rozmiar sprite'a jednostki (32 / 48 / 64 px) i paleta
