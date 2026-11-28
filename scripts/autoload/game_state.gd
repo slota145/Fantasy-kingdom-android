@@ -5,6 +5,7 @@ extends Node
 const RESOURCE_KEYS: Array[StringName] = [&"gold", &"wood", &"stone", &"food", &"mana"]
 
 var turn: int = 1
+var battle_mode: StringName = &"play"   # &"play" or &"benchmark" (read by scenes/battle/battle.tscn)
 var resources: Dictionary = {}
 
 

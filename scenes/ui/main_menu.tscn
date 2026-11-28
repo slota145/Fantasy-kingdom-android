@@ -30,7 +30,7 @@ grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Center/VBox"]
 layout_mode = 2
@@ -52,6 +52,20 @@ layout_mode = 2
 auto_translate_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Language"
+
+[node name="BattleButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "MENU_TEST_BATTLE"
+
+[node name="BenchmarkButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "MENU_BENCHMARK"
 
 [node name="QuitButton" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true

@@ -1,0 +1,62 @@
+class_name BattleSheet
+extends RefCounted
+## Reads a SpriteKiln battle-variant export (one direction, clips `idle` + `attack`) into what the
+## battle needs: atlas grid, pivot, the attack clip's frames/durations and the time of a gameplay event.
+## Pure data (no textures) so the simulation can use the timings in headless tests.
+
+var frame_size: int = 64
+var pivot: Vector2 = Vector2(32, 52)
+var columns: int = 1
+var rows: int = 1
+var idle_frame: int = 0
+var attack_frames: PackedInt32Array = []   # atlas cell index (row * columns + col) per attack frame
+var attack_ends: PackedFloat32Array = []   # cumulative end time (s) of each attack frame
+var attack_length: float = 0.8
+var event_time: Dictionary = {}            # event name -> seconds from attack start
+
+
+static func load_from(base_path: String) -> BattleSheet:
+	var sheet := BattleSheet.new()
+	var f := FileAccess.open(base_path + ".json", FileAccess.READ)
+	if f == null:
+		push_error("BattleSheet: cannot open %s.json" % base_path)
+		return sheet
+	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	sheet.parse(data)
+	return sheet
+
+
+func parse(data: Dictionary) -> void:
+	var sk: Dictionary = data["spritekiln"]
+	frame_size = int(sk["frame_size"])
+	pivot = Vector2(float(sk["pivot"]["x"]), float(sk["pivot"]["y"]))
+	var size: Dictionary = data["meta"]["size"]
+	columns = int(size["w"]) / frame_size
+	rows = int(size["h"]) / frame_size
+	var dir: String = (sk["directions"] as Array)[0]
+	var anims: Dictionary = sk["animations"]
+	if anims.has("idle"):
+		idle_frame = int(anims["idle"]["directions"][dir]["row"]) * columns
+	var atk: Dictionary = anims["attack"]["directions"][dir]
+	var row := int(atk["row"])
+	var t := 0.0
+	var durations: Array = atk["durations"]
+	for i in durations.size():
+		attack_frames.append(row * columns + i)
+		t += float(durations[i]) / 1000.0
+		attack_ends.append(t)
+	attack_length = t
+	var events: Dictionary = atk.get("events", {})
+	for key: String in events:
+		var idx := int(key)
+		var start := 0.0 if idx == 0 else attack_ends[idx - 1]
+		for ev: String in events[key]:
+			event_time[ev] = start
+
+
+## Atlas cell of the attack clip at `t` seconds from its start.
+func attack_frame_at(t: float) -> int:
+	for i in attack_ends.size():
+		if t < attack_ends[i]:
+			return attack_frames[i]
+	return attack_frames[attack_frames.size() - 1]

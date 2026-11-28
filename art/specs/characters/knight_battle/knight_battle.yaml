@@ -1,0 +1,13 @@
+spritekiln: 1
+# Battle variant of the knight: one direction (se), flipped by the game for left/right; no walk
+# (the game hops the sprite procedurally). Used by the mass-battle renderer (frame 0 of idle + attack).
+name: knight_battle
+extends: ../knight/knight.yaml
+directions: [se]
+remove: [animations.walk]
+
+brief:
+  summary: battle variant of the fairytale knight (one direction, idle + attack) for mass battles
+  head: as the knight
+  must_keep: [red cape, purple plume, shield, sword]
+  simplify: [as the knight]

@@ -1,8 +1,31 @@
 # Budowanie na Androida
 
-Stan na 2026-11-28: w kontenerze cloud jest **tylko silnik Godot 4.7.2** — brak export templates,
-Android SDK i keystore'a, więc APK nie da się jeszcze zbudować tutaj. `export_presets.cfg` jest gotowy
+Stan na 2026-11-28: APK buduje się w kontenerze cloud po doinstalowaniu narzędzi (~2 GB, kilka minut).
+Kontener jest ulotny, więc w nowej sesji powtórz poniższe kroki. `export_presets.cfg` jest gotowy
 (presety: Android, Linux, Windows Desktop).
+
+## Szybki setup w kontenerze cloud (sprawdzony)
+
+```bash
+# 1. export templates (1.3 GB)
+mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable /opt/android-sdk
+curl -sSLf -o /tmp/tpl.tpz https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+unzip -q /tmp/tpl.tpz -d /tmp/tpl && mv /tmp/tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/ && rm -rf /tmp/tpl /tmp/tpl.tpz
+# 2. Android SDK (JDK 21 jest w kontenerze i działa)
+cd /opt/android-sdk && curl -sSLf -o c.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+unzip -q c.zip && mkdir -p cmdline-tools/latest && mv cmdline-tools/bin cmdline-tools/lib cmdline-tools/NOTICE.txt cmdline-tools/source.properties cmdline-tools/latest/ && rm c.zip
+yes | cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses
+cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platform-tools" "platforms;android-35"
+cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "build-tools;35.0.0"   # osobno — w jednym wywołaniu potrafi się pominąć
+# 3. ustawienia edytora (tworzy je pierwsze uruchomienie edytora; debug keystore Godot generuje sam)
+cd - && godot --headless --editor --quit --path .
+sed -i 's#export/android/android_sdk_path = .*#export/android/android_sdk_path = "/opt/android-sdk"#' ~/.config/godot/editor_settings-4.7.tres
+# 4. build
+mkdir -p build/android && godot --headless --path . --export-debug "Android" build/android/fantasy-kingdom-debug.apk
+```
+
+Wyeksportowana gra nie przyjmuje ścieżki sceny z linii poleceń — do testów służą argumenty użytkownika,
+np. `-- --benchmark --quit-after-bench` (obsługuje je `scenes/main/boot.gd`).
 
 ## Co trzeba doinstalować (jednorazowo)
 

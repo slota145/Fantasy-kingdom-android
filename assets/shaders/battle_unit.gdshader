@@ -1,0 +1,62 @@
+shader_type canvas_item;
+// Mass-battle units (one MultiMesh, see BattleRenderData for the instance layout).
+// COLOR = (team, hop phase, hit flash, alpha); INSTANCE_CUSTOM = (prev dx, prev dy, atlas cell, flags).
+
+uniform sampler2D atlas : filter_nearest;
+uniform vec2 cell_uv = vec2(0.125, 0.25);   // one frame in UV
+uniform float columns = 8.0;
+uniform float interp = 1.0;                  // 0 = previous tick, 1 = current tick
+uniform float hop_height = 4.0;
+uniform float hop_speed = 11.0;
+
+varying vec4 v_data;
+
+void vertex() {
+	vec4 cu = INSTANCE_CUSTOM;
+	float flags = cu.w;
+	bool flip = mod(flags, 2.0) > 0.5;
+	float moving = mod(floor(flags / 2.0 + 0.01), 2.0);
+	v_data = COLOR;
+	// hop: the sprite bounces while walking (no walk cycle in battle); feet stay put at rest
+	float hop = moving * abs(sin(TIME * hop_speed + COLOR.g * 6.2831));
+	float above_feet = clamp(-VERTEX.y / 40.0, 0.0, 1.0);
+	VERTEX.y -= hop * hop_height * above_feet;
+	VERTEX += cu.xy * (1.0 - interp);
+	vec2 uv = UV;
+	if (flip) {
+		uv.x = 1.0 - uv.x;
+	}
+	float cell = cu.z;
+	vec2 c = vec2(mod(cell, columns), floor(cell / columns + 0.001));
+	UV = (c + uv) * cell_uv;
+}
+
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	float e = 1.0e-10;
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+}
+
+vec3 hsv2rgb(vec3 c) {
+	vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+	vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+	return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+
+void fragment() {
+	vec4 t = texture(atlas, UV);
+	vec3 rgb = t.rgb;
+	if (v_data.r > 0.5) {
+		// enemy team: royal blue cloth -> crimson (steel stays steel: it is barely saturated)
+		vec3 hsv = rgb2hsv(rgb);
+		if (hsv.x > 0.55 && hsv.x < 0.72 && hsv.y > 0.45) {
+			hsv.x = fract(hsv.x + 0.36);
+			rgb = hsv2rgb(hsv);
+		}
+	}
+	rgb = mix(rgb, vec3(1.0), v_data.b * 0.8);
+	COLOR = vec4(rgb, t.a * v_data.a);
+}

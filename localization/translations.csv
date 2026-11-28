@@ -13,3 +13,23 @@ RES_WOOD,Wood,Drewno
 RES_STONE,Stone,Kamień
 RES_FOOD,Food,Żywność
 RES_MANA,Mana,Mana
+MENU_TEST_BATTLE,Test battle,Bitwa testowa
+MENU_BENCHMARK,Performance test,Test wydajności
+UNIT_KNIGHT,Knight,Rycerz
+UNIT_ARCHER,Archer,Łucznik
+SPELL_FIREBALL,Fireball,Kula ognia
+SPELL_HEAL,Heal,Leczenie
+SPELL_LIGHTNING,Lightning,Błyskawica
+BATTLE_ALLIES,Allies: %d,Sojusznicy: %d
+BATTLE_ENEMIES,Enemies: %d,Wrogowie: %d
+BATTLE_SPEED,Speed %s,Tempo %s
+BATTLE_SIZE,Units: %d,Jednostki: %d
+BATTLE_VICTORY,Victory!,Zwycięstwo!
+BATTLE_DEFEAT,Defeat,Porażka
+BATTLE_DRAW,Draw,Remis
+BATTLE_RESTART,Fight again,Walcz ponownie
+BENCH_TITLE,Performance test,Test wydajności
+BENCH_HEADER,"units    FPS   worst ms   sim ms   sim max","jedn.    FPS   najg. ms   sym. ms  sym. max"
+BENCH_RUNNING,Testing %d units…,Testuję %d jednostek…
+BENCH_DONE,"Smooth (50+ FPS) up to %d units, playable (30+ FPS) up to %d","Płynnie (50+ FPS) do %d jednostek, grywalnie (30+ FPS) do %d"
+BENCH_SAVED,Saved to %s,Zapisano w %s

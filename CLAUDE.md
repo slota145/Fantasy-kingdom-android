@@ -13,6 +13,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/spritekiln-cheatsheet.md` | przy tworzeniu/zmianie grafik postaci i propów |
 | `docs/android-build.md` | przy eksporcie/budowaniu APK |
 | `docs/game-design.md` | przy decyzjach o mechanice — punkty **[DO USTALENIA]** decyduje właściciel, nie agent |
+| `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), wyniki wydajności |
 
 ## Struktura repo
 
@@ -20,10 +21,12 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 project.godot, export_presets.cfg   konfiguracja Godota (Android / Linux / Windows)
 scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
                start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn → main/main.tscn
-  main/ ui/ world/ units/
+               battle/battle.tscn — prototyp bitwy + benchmark (opis: docs/battle-prototype.md)
+  main/ ui/ world/ units/ battle/
 scripts/       skrypty współdzielone
   autoload/    singletony: EventBus (globalne sygnały), Settings (ustawienia, język), GameState (stan)
-  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna
+  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = symulacja bitwy
+  battle/      widok bitwy (MultiMesh)
   ui/ world/ units/
 data/          dane balansu (JSON / .tres)
 localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commitowane)
@@ -42,6 +45,8 @@ tools/check.sh                                          # import + testy + smoke
 godot --headless --path . -s res://tests/run_tests.gd   # same testy
 xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/screenshot.gd" -- res://scenes/ui/main_menu.tscn /tmp/shot.png pl
                                                         # zrzut ekranu sceny (obejrzyj PNG) — sprawdzaj UI wizualnie
+godot --headless --path . -s "$PWD/tools/bench_sim.gd"   # koszt symulacji bitwy (ms/tick) dla 200..3200 jednostek
+godot --headless --path . --export-debug "Android" build/android/fantasy-kingdom-debug.apk   # APK (setup: docs/android-build.md)
 spritekiln validate <spec.yaml>                         # po każdej edycji specu
 spritekiln pose <spec.yaml> --dirs all                  # szybki podgląd (obejrzyj PNG narzędziem Read)
 spritekiln render <spec.yaml> --export                  # finalny render → assets/spritekiln/<name>/
@@ -64,6 +69,9 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
 6. **Testy:** nowa logika w `scripts/core/` = nowy `tests/test_*.gd`. `tools/check.sh` musi przechodzić.
 7. **Grafika:**
    - Postacie/jednostki/propy: SpriteKiln, jeden wspólny styl i kamera (topdown, 8 kierunków) dla całej gry.
+   - **Wersje bitewne jednostek** (`art/specs/characters/<unit>_battle/`): `directions: [se]` (gra odbija lustrzanie),
+     tylko `idle` + `attack` (z eventem `hit` albo `release`), bez chodu — gra robi podskok w shaderze.
+     Wpis w `data/units.json` wskazuje eksport (`assets/spritekiln/<unit>_battle/<unit>_battle`).
    - Nie edytuj ręcznie wygenerowanych plików w `assets/spritekiln/` ani `out/` — zmieniaj YAML i renderuj ponownie.
    - Nie edytuj `assets/spritekiln/<name>/<name>.tscn` (nadpisywany) — rób sceny dziedziczące w `scenes/units/`.
    - Nie używaj assetów „showcase” SpriteKiln (all rights reserved). Przykłady CC0 są OK.
@@ -86,7 +94,8 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
 
 ## Stan środowiska (cloud)
 
-- Godot 4.7.2 jest zainstalowany (`godot`). Brak export templates i Android SDK → APK tylko lokalnie (patrz `docs/android-build.md`).
+- Godot 4.7.2 jest zainstalowany (`godot`). Export templates i Android SDK trzeba doinstalować w każdej nowej sesji
+  (kontener jest ulotny) — gotowe komendy w `docs/android-build.md`.
 - SpriteKiln 0.4.0: projekt już zainicjowany (`spritekiln.toml`, `.mcp.json`, `.claude/skills|agents`, `.spritekiln/agent/`).
   Kontener cloud jest ulotny — jeśli `spritekiln` nie istnieje: `uv tool install "spritekiln[mcp,fast]"`
   (albo `pipx install ...`). **Nie uruchamiaj ponownie `init`** — do odświeżenia plików AI służy `spritekiln update --files`.

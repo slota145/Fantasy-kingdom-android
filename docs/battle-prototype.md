@@ -1,0 +1,78 @@
+# Prototyp bitwy — architektura i wyniki
+
+Stan: 2026-11-28. Cel: sprawdzić, ile jednostek udźwignie bitwa w czasie rzeczywistym na telefonie, i od razu
+zoptymalizować wszystko, co się da.
+
+## Jak uruchomić
+
+- Gra → menu główne → **Bitwa testowa** (czary: kula ognia, leczenie, błyskawica; tempo 1×/2×/4×;
+  przycisk „Jednostki” zmienia wielkość bitwy 100–2000) albo **Test wydajności** (benchmark).
+- Benchmark z linii poleceń (także na wyeksportowanej grze): `<gra> -- --benchmark --quit-after-bench`.
+  Wyniki: na ekranie, w logu (`BENCH {...}`) i w `user://benchmark.txt`.
+- Sam koszt symulacji (headless, bez grafiki): `godot --headless --path . -s "$PWD/tools/bench_sim.gd" [-- 400 800 1600]`.
+
+Sterowanie: przeciągnij jednym palcem = przesuń kamerę, dwoma palcami = zoom (kółko myszy na PC);
+wybierz czar przyciskiem, potem stuknij w pole bitwy.
+
+## Architektura
+
+```
+scripts/core/battle/battle_sim.gd          symulacja: tablice upakowane, siatka przestrzenna, stały krok 20 Hz, deterministyczna z seeda
+scripts/core/battle/battle_sheet.gd        czyta eksport SpriteKiln (klatki ataku, czasy eventów hit/release)
+scripts/core/battle/battle_render_data.gd  stan symulacji → bufory MultiMesh (sortowanie po y, klatki animacji)
+scripts/battle/battle_view.gd              2 MultiMesh: wszystkie jednostki (wspólny atlas) + strzały; efekty czarów
+scenes/battle/battle.gd                    kontroler: wątek roboczy, kamera, dotyk, HUD, benchmark
+assets/shaders/battle_unit.gdshader        interpolacja między tickami, podskok, odbicie lewo/prawo, kolor drużyny, błysk trafienia
+data/units.json                            statystyki jednostek (hp, obrażenia, pancerz, zasięg, prędkość...)
+```
+
+Decyzje projektowe:
+- **Jednostki to dane, nie węzły.** Żadnego węzła na jednostkę: 5000 jednostek = 2 wywołania rysowania.
+- **Grafika bitewna (decyzja właściciela):** 1 kierunek (`se`) odbijany lustrzanie, zamiast chodu podskok w shaderze,
+  animacja tylko ataku. Spec: `art/specs/characters/<unit>_battle/` (`directions: [se]`, `remove: [animations.walk]`).
+- **Wątek roboczy:** krok symulacji + budowa buforów liczą się na `WorkerThreadPool` równolegle z renderowaniem;
+  główny wątek tylko wgrywa gotowy bufor (`RenderingServer.multimesh_set_buffer`). Gdy wątek nie nadąża,
+  gra zwalnia (slow-mo) zamiast gubić kroki.
+- **Interpolacja w shaderze:** CPU dotyka buforów 20×/s, a ruch jest płynny przy każdym FPS
+  (pozycja poprzednia jest w `INSTANCE_CUSTOM`, uniform `interp`).
+- **Sortowanie po y** sortowaniem kubełkowym O(n) — jeden MultiMesh dla wszystkich typów jednostek
+  (atlasy łączone przy starcie bitwy), więc nakładanie się jest poprawne między typami.
+- **Kolor drużyny w shaderze** (niebieski → karmazynowy) — jeden sprite na typ jednostki dla obu stron.
+- **Determinizm:** ten sam seed + te same czary = ta sama bitwa (test `test_deterministic_for_same_seed`).
+  Ta sama symulacja posłuży do automatycznego rozstrzygania bitew bez oglądania.
+
+## Optymalizacje zrobione
+
+| Zmiana | Efekt |
+|---|---|
+| Szukanie wroga tylko co 8 ticków (rozłożone po jednostkach), nieudane szukanie czeka na swoją kolejkę | symulacja **5× szybsza** (1600 jedn.: 57 → 12 ms/tick) |
+| Siatka przestrzenna (listy w tablicach), szukanie pierścieniami komórek | brak porównań każdy-z-każdym |
+| Pętle na lokalnych kopiach tablic (copy-on-write) | mniej narzutu GDScript |
+| Separacja z limitem 10 sąsiadów na jednostkę | stały koszt w ścisku |
+| MultiMesh + jeden bufor na tick, interpolacja i podskok w shaderze | render = 2 draw calle, CPU nie liczy pozycji co klatkę |
+| Symulacja na osobnym wątku | render i symulacja równolegle |
+
+## Wyniki (kontener cloud: 4 vCPU, renderowanie programowe lavapipe — NIE telefon)
+
+Wyeksportowana gra, benchmark w trakcie walki:
+
+| jednostki | FPS | symulacja ms/tick (śr. / maks.) |
+|---:|---:|---:|
+| 200 | 108 | 1.4 / 3.9 |
+| 800 | 71 | 7.8 / 14.8 |
+| 1600 | 66 | 15.1 / 23.2 |
+| 2400 | 55 | 23.2 / 39.5 |
+| 3200 | 47 | 27.6 / 50.2 |
+| 5000 | 34 | 43.6 / 68.4 |
+
+Budżet wątku symulacji to 50 ms/tick (20 Hz). Koszt rośnie liniowo: ~9 ms na 1000 jednostek na tym CPU.
+Telefon ze średniej półki ma rdzeń ok. 2–3× wolniejszy → **szacunkowo 1500–2500 jednostek** zanim symulacja
+przestanie nadążać. Renderowanie na GPU telefonu — do zmierzenia (APK z benchmarkiem).
+
+## Następne kroki (jeśli sufit na telefonie będzie za niski)
+
+1. **GDExtension (C++) dla `BattleSim`** — gorące pętle 10–50× szybsze i łatwe wielowątkowanie; największy zysk.
+   Koszt: kompilacja natywna per architektura Androida (do ustawienia w CI).
+2. Tick 15 Hz zamiast 20 Hz (interpolacja ukryje różnicę) — −25% kosztu.
+3. Separacja co drugi tick, szukanie wroga co 12 ticków przy dużych armiach.
+4. Mniejsze sprite'y bitewne (klatka 48) przy oddalonej kamerze, jeśli GPU będzie wąskim gardłem.
