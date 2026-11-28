@@ -25,7 +25,10 @@ var winner: int = -1                    # faction id once only one is left
 ## AI attacks on the player waiting for the player's choice (fight / auto-resolve): [{army, province}].
 ## While it is not empty the turn is between begin_end_turn() and finish_end_turn().
 var pending_defenses: Array[Dictionary] = []
-var ending_turn: bool = false   # between begin_end_turn() and finish_end_turn() (survives save/load)
+var ending_turn: bool = false
+var diplomacy: Diplomacy
+## Offers from AI factions waiting for the player's answer: [{from, kind: peace|alliance|trade}]
+var pending_proposals: Array[Dictionary] = []   # between begin_end_turn() and finish_end_turn() (survives save/load)
 
 
 # ------------------------------------------------------------------ setup
@@ -69,6 +72,8 @@ static func new_game(cfg: Dictionary) -> Campaign:
 			for k: String in army:
 				army[k] *= 2
 		c._add_army(i, cap, army)
+	c.diplomacy = Diplomacy.new(c)
+	c.diplomacy.setup(Diplomacy.PEACE)
 	return c
 
 
@@ -191,6 +196,8 @@ func income(f: int) -> Dictionary:
 		var mult: float = [0.8, 1.0, 1.25][clampi(int(config.get("difficulty", 1)), 0, 2)]
 		for k: String in out:
 			out[k] *= mult
+	if diplomacy != null:
+		out["gold"] += diplomacy.trade_income(f)
 	var up := upkeep(f)
 	for k: String in up:
 		out[k] -= up[k]
@@ -331,7 +338,7 @@ func armies_in(p: int) -> Array[Dictionary]:
 func defenders(p: int, f: int) -> Dictionary:
 	var units := {}
 	for a in armies_in(p):
-		if a["faction"] != f:
+		if a["faction"] != f and (diplomacy == null or diplomacy.at_war(f, a["faction"])):
 			for k: String in a["units"]:
 				units[k] = int(units.get(k, 0)) + int(a["units"][k])
 	if units.is_empty():
@@ -359,6 +366,16 @@ func step_cost(from: int, to: int) -> int:
 	return c + (1 if map.is_sea_route(from, to) else 0)
 
 
+## f may attack p: free land, or a province / armies of factions f is at war with.
+func can_attack(f: int, p: int) -> bool:
+	if owner[p] >= 0 and owner[p] != f and not diplomacy.at_war(f, owner[p]):
+		return false
+	for a in armies_in(p):
+		if a["faction"] != f and not diplomacy.at_war(f, a["faction"]):
+			return false
+	return owner[p] != f or not defenders(p, f).is_empty()
+
+
 ## f can walk into p without a fight: it owns p and no other faction's army stands there.
 func is_friendly(f: int, p: int) -> bool:
 	return owner[p] == f and defenders(p, f).is_empty()
@@ -382,6 +399,8 @@ func find_path(f: int, from: int, to: int) -> PackedInt32Array:
 		if u != from and not is_friendly(f, u):
 			continue   # a battle ends the march: no passing through
 		for v in map.neighbors[u]:
+			if not is_friendly(f, v) and not can_attack(f, v):
+				continue   # at peace with its owner: no way through or into it
 			var d: int = dist[u] + step_cost(u, v)
 			if not dist.has(v) or d < dist[v]:
 				dist[v] = d
@@ -410,6 +429,8 @@ func reachable(army: Dictionary) -> Dictionary:
 		if u != start and not is_friendly(f, u):
 			continue
 		for v in map.neighbors[u]:
+			if not is_friendly(f, v) and not can_attack(f, v):
+				continue
 			var d: int = dist[u] + step_cost(u, v)
 			if d <= mp and (not dist.has(v) or d < dist[v]):
 				dist[v] = d
@@ -437,7 +458,8 @@ func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
 
 func can_move(army: Dictionary, target: int) -> bool:
 	return not army.is_empty() and map.are_neighbors(army["province"], target) \
-			and int(army["mp"]) >= step_cost(army["province"], target)
+			and int(army["mp"]) >= step_cost(army["province"], target) \
+			and (is_friendly(army["faction"], target) or can_attack(army["faction"], target))
 
 
 ## Gives an army a route and marches it as far as it can this turn (the rest continues next turns).
@@ -579,6 +601,9 @@ func end_turn() -> Array[Dictionary]:
 		var r := attack(d["army"], d["province"])
 		if not r.is_empty():
 			events.append(r)
+	for p in pending_proposals:
+		diplomacy.refuse_offer(p)
+	pending_proposals.clear()
 	events.append_array(finish_end_turn())
 	return events
 
@@ -588,6 +613,7 @@ func end_turn() -> Array[Dictionary]:
 func begin_end_turn() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	ending_turn = true
+	events.append_array(diplomacy.ai_turn(pending_proposals))
 	for fac in factions:
 		if not fac["player"] and fac["alive"] and winner == -1:
 			events.append_array(CampaignAI.play(self, fac["id"]))
@@ -700,11 +726,12 @@ func visible_to(f: int) -> PackedByteArray:
 	var vis := PackedByteArray()
 	vis.resize(map.province_count)
 	var seen: Array[int] = []
+	var friends := func(g: int) -> bool: return g == f or (g >= 0 and diplomacy != null and diplomacy.allied(f, g))
 	for p in map.province_count:
-		if owner[p] == f:
+		if friends.call(owner[p]):
 			seen.append(p)
 	for a in armies:
-		if a["faction"] == f:
+		if friends.call(a["faction"]):
 			seen.append(a["province"])
 	for p in seen:
 		vis[p] = 1
@@ -719,7 +746,8 @@ func to_dict() -> Dictionary:
 	return {"version": 2, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
-			"pending_defenses": pending_defenses, "ending_turn": ending_turn}
+			"pending_defenses": pending_defenses, "ending_turn": ending_turn,
+			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -752,6 +780,13 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.rng.state = int(d["rng_state"])
 	c.winner = int(d.get("winner", -1))
 	c.ending_turn = bool(d.get("ending_turn", false))
+	c.diplomacy = Diplomacy.new(c)
+	if d.has("diplomacy"):
+		c.diplomacy.from_dict(d["diplomacy"])
+	else:
+		c.diplomacy.setup(Diplomacy.WAR)   # saves from before diplomacy: everybody was at war
+	for pp: Dictionary in d.get("pending_proposals", []):
+		c.pending_proposals.append({"from": int(pp["from"]), "kind": String(pp["kind"])})
 	for pd: Dictionary in d.get("pending_defenses", []):
 		c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
 	return c

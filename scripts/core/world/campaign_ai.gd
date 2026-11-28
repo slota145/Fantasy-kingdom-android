@@ -116,11 +116,13 @@ static func _step_to_frontier(c: Campaign, a: Dictionary) -> int:
 	while head < queue.size():
 		var p := queue[head]
 		head += 1
-		if c.owner[p] != f:
+		if c.owner[p] != f and c.can_attack(f, p):
 			var step := p
 			while prev[step] != start:
 				step = prev[step]
 			return step if c.owner[step] == f else -1   # never walk into an unbeatable province
+		if c.owner[p] != f and p != start:
+			continue   # do not plan through other factions' land
 		for q in c.map.neighbors[p]:
 			if not prev.has(q):
 				prev[q] = p

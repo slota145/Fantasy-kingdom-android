@@ -25,6 +25,7 @@ var _popup: PanelContainer
 var _popup_label: Label
 var _popup_buttons: HBoxContainer
 var _city: CityScreen
+var _diplo: DiplomacyScreen
 var _split_panel: PanelContainer
 var _split_box: VBoxContainer
 var _split_sliders: Dictionary = {}
@@ -62,7 +63,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy or _city.visible or _split_panel.visible:
+	if _popup.visible or _busy or _city.visible or _split_panel.visible or _diplo.visible:
 		return
 	var p := view.province_at(world_pos)
 	if sel_army >= 0:
@@ -354,6 +355,11 @@ func _refresh_panel() -> void:
 	for army in c.armies_in(p):
 		if army["faction"] != 0 and o != army["faction"]:
 			_add_text(tr("PROV_ENEMY_ARMY") % [_faction_name(army["faction"]), _units_text(army["units"])], 18, Color(1, 0.65, 0.6))
+	if o > 0:
+		var st := campaign.diplomacy.state(0, o)
+		_add_text(tr("PROV_RELATION") % tr("DIPLO_STATE_" + st.to_upper()), 17,
+				{"war": Color(1, 0.6, 0.55), "peace": Color(0.85, 0.9, 1), "alliance": Color(0.6, 1, 0.65)}[st])
+		_add_button(tr("HUD_DIPLOMACY"), func() -> void: _diplo.open(campaign, o))
 	if o == 0:
 		_owned_panel(p)
 	else:
@@ -363,7 +369,9 @@ func _refresh_panel() -> void:
 ## Panel while an army is selected and another province is tapped: the route and the march button.
 func _route_panel(a: Dictionary, p: int) -> void:
 	if plan_target != p or plan_path.is_empty():
-		_add_text(tr("ROUTE_NONE"), 18, Color(1, 0.7, 0.6))
+		var o := campaign.owner[p]
+		var blocked_by_peace := o > 0 and not campaign.diplomacy.at_war(0, o)
+		_add_text(tr("ROUTE_PEACE") % _faction_name(o) if blocked_by_peace else tr("ROUTE_NONE"), 18, Color(1, 0.7, 0.6))
 		_add_button(tr("PROV_CANCEL"), func() -> void:
 			_deselect_army()
 			_refresh())
@@ -491,7 +499,9 @@ func _end_turn() -> void:
 		return
 	_deselect_army()
 	GameState.turn_report = PackedStringArray()
-	campaign.begin_end_turn()
+	for e in campaign.begin_end_turn():
+		if e["type"] == "war_declared":
+			GameState.turn_report.append(tr("EVENT_WAR_DECLARED") % _faction_name(e["by"]))
 	GameState.save_campaign()
 	_continue_turn()
 
@@ -505,7 +515,31 @@ func _continue_turn() -> void:
 			continue
 		_defense_prompt(d)
 		return
+	if not campaign.pending_proposals.is_empty():
+		_proposal_prompt(campaign.pending_proposals[0])
+		return
 	_finish_turn()
+
+
+## An AI faction's offer (peace / alliance / trade): accept or refuse, then the turn goes on.
+func _proposal_prompt(p: Dictionary) -> void:
+	var text := tr("OFFER_" + String(p["kind"]).to_upper()) % _faction_name(p["from"])
+	text += "\n" + tr("DIPLO_OPINION") % campaign.diplomacy.opinion(p["from"], 0)["value"]
+	_show_popup(text, [
+		[tr("OFFER_ACCEPT"), func() -> void:
+			campaign.pending_proposals.pop_front()
+			campaign.diplomacy.accept_offer(p)
+			GameState.turn_report.append(tr("OFFER_ACCEPTED_" + String(p["kind"]).to_upper()) % _faction_name(p["from"]))
+			_popup.visible = false
+			GameState.save_campaign()
+			_continue_turn()],
+		[tr("OFFER_REFUSE"), func() -> void:
+			campaign.pending_proposals.pop_front()
+			campaign.diplomacy.refuse_offer(p)
+			_popup.visible = false
+			GameState.save_campaign()
+			_continue_turn()],
+	])
 
 
 func _defense_prompt(d: Dictionary) -> void:
@@ -699,6 +733,14 @@ func _build_hud() -> void:
 	next.offset_bottom = -12
 	next.offset_right = 222
 	hud.add_child(next)
+	var diplo := _make_button(tr("HUD_DIPLOMACY"), func() -> void: _diplo.open(campaign))
+	diplo.anchor_top = 1.0
+	diplo.anchor_bottom = 1.0
+	diplo.offset_left = 12
+	diplo.offset_top = -152
+	diplo.offset_bottom = -88
+	diplo.offset_right = 222
+	hud.add_child(diplo)
 
 	_popup = PanelContainer.new()
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -733,6 +775,9 @@ func _build_hud() -> void:
 	hud.add_child(_split_panel)
 	_city = CityScreen.new()
 	hud.add_child(_city)
+	_diplo = DiplomacyScreen.new()
+	hud.add_child(_diplo)
+	_diplo.changed.connect(_refresh)
 	_city.changed.connect(_refresh)
 
 
