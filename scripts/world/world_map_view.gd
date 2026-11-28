@@ -5,8 +5,6 @@ extends Node2D
 
 const CELL_PX := 8.0
 const SHADER := preload("res://assets/shaders/world_map.gdshader")
-const CASTLE := "res://assets/spritekiln/castle_map/castle_map"
-const VILLAGE := "res://assets/spritekiln/village_map/village_map"
 const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
 
 var campaign: Campaign
@@ -18,10 +16,8 @@ var _states_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
-var _castle_tex: Texture2D
-var _castle_pivot: Vector2
-var _village_tex: Texture2D
-var _village_pivot: Vector2
+var _town_frames: Dictionary = {}     # "race/capital" -> [AtlasTexture, pivot] of the race's castle or village
+var _team_materials: Dictionary = {}  # owner colour (html) -> flag-repainting material
 var _marker_frames: Dictionary = {}   # race -> [AtlasTexture, pivot] of its map marker unit
 var _label_settings := LabelSettings.new()
 var _plan: Node2D
@@ -69,12 +65,11 @@ func setup(c: Campaign) -> void:
 	_label_settings.outline_size = 5
 	_label_settings.outline_color = Color(0.1, 0.08, 0.16)
 
-	var castle := _frame(CASTLE)
-	_castle_tex = castle[0]
-	_castle_pivot = castle[1]
-	var village := _frame(VILLAGE)
-	_village_tex = village[0]
-	_village_pivot = village[1]
+	for race: String in GameData.table("races"):
+		if not race.begins_with("_"):
+			_town_frames[race + "/1"] = _frame(KilnFrames.town_base(race, true))
+			_town_frames[race + "/0"] = _frame(KilnFrames.town_base(race, false))
+	_town_frames["/0"] = _frame(KilnFrames.VILLAGE)   # unowned province
 	for race: String in GameData.table("races"):
 		var unit: String = GameData.table("races")[race].get("marker_unit", "knight")
 		var sheet: String = GameData.unit(unit).get("sheet", KNIGHT)
@@ -128,14 +123,13 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var pos := province_pos(p)
 		var s := Sprite2D.new()
 		s.centered = false
-		if capitals.has(p):
-			s.texture = _castle_tex
-			s.offset = -_castle_pivot
-			s.scale = Vector2(0.85, 0.85)
-		else:
-			s.texture = _village_tex
-			s.offset = -_village_pivot
-			s.scale = Vector2(0.95, 0.95)
+		var o := c.owner[p]
+		var race: String = c.factions[o]["race"] if o >= 0 else ""
+		var frame: Array = _town_frames.get("%s/%d" % [race, 1 if capitals.has(p) else 0], _town_frames["/0"])
+		s.texture = frame[0]
+		s.offset = -frame[1]
+		s.scale = Vector2(0.85, 0.85) if capitals.has(p) else Vector2(0.95, 0.95)
+		s.material = _team_material(Color(c.factions[o]["color"]) if o >= 0 else KilnFrames.NEUTRAL_FLAG)
 		s.position = pos
 		if vis[p] == 0:
 			s.modulate = Color(0.5, 0.48, 0.6)
@@ -156,6 +150,13 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var i: int = per_province.get(p, 0)   # several armies in one province fan out
 		per_province[p] = i + 1
 		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36 + 26 * i, 24 + 10 * i)))
+
+
+func _team_material(col: Color) -> ShaderMaterial:
+	var key := col.to_html()
+	if not _team_materials.has(key):
+		_team_materials[key] = KilnFrames.team_material(col)
+	return _team_materials[key]
 
 
 func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:

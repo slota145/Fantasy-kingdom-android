@@ -683,6 +683,7 @@ func _next_event() -> void:
 	var key := "EVT_" + String(ev["key"]).to_upper()
 	var tex := _event_texture(ev)
 	_event_picture.texture = tex
+	_event_picture.material = KilnFrames.team_material(Color(campaign.factions[ev["faction"]]["color"]))
 	_event_picture.visible = tex != null
 	_event_title.text = tr(key + "_TITLE")
 	_event_text.text = tr(key + "_TEXT").format(_event_words(ev))
@@ -770,13 +771,13 @@ func _event_texture(ev: Dictionary) -> Texture2D:
 	var pic := String(campaign.random_events.data(ev).get("picture", ""))
 	var base := ""
 	if pic.begins_with("building:"):
-		base = KilnFrames.building_base(pic.trim_prefix("building:"))
+		base = KilnFrames.building_base(pic.trim_prefix("building:"), campaign.factions[ev["faction"]]["race"])
 	elif pic.begins_with("unit:"):
 		var roster := campaign.roster(ev["faction"])
 		if not roster.is_empty():
 			base = KilnFrames.unit_base(roster[clampi(int(pic.trim_prefix("unit:")), 0, roster.size() - 1)])
 	elif pic == "castle":
-		base = "res://assets/spritekiln/castle_map/castle_map"
+		base = KilnFrames.town_base(campaign.factions[ev["faction"]]["race"], true)
 	if base == "" or not KilnFrames.exists(base):
 		return null
 	return KilnFrames.first_frame(base)[0]

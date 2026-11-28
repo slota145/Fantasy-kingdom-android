@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Counts pixels in the faction-colour key band (saturated magenta, hue 0.815-0.88, saturation >= 0.5).
 
-The world map shader (scripts/world/team_key.gdshader) repaints that band to the owner's colour, so a town
+The team-key shader repaints that band to the owner's colour, so a town
 marker must have its flag in the `team` ramp and nothing else in that band.
-Usage (repo root): tools/scan_team_key.py assets/spritekiln/castle_orcs/castle_orcs.png [...]   (needs Pillow)
+Shader: assets/shaders/team_key.gdshader. Usage (repo root): tools/scan_team_key.py assets/spritekiln/castle_orcs/castle_orcs.png [...]   (needs Pillow)
 """
 import colorsys
 import sys
