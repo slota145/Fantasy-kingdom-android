@@ -1,11 +1,12 @@
 extends Control
-## New game setup: race, map size and type, opponents, fog of war, modifiers, seed.
+## New game setup: race, map size and type, opponents, random events, fog of war, modifiers, seed.
 ## The world is generated on a worker thread while a "generating" overlay shows.
 
 const SIZES := [["SETUP_SIZE_SMALL", 30], ["SETUP_SIZE_MEDIUM", 60], ["SETUP_SIZE_LARGE", 100], ["SETUP_SIZE_HUGE", 160]]
 const MAP_TYPES := [["SETUP_TYPE_CONTINENTS", "continents"], ["SETUP_TYPE_PANGAEA", "pangaea"], ["SETUP_TYPE_ISLANDS", "islands"]]
 const LEVELS_AGGRESSION := ["SETUP_AGGRESSION_0", "SETUP_AGGRESSION_1", "SETUP_AGGRESSION_2"]
 const LEVELS_DIFFICULTY := ["SETUP_DIFFICULTY_0", "SETUP_DIFFICULTY_1", "SETUP_DIFFICULTY_2"]
+const LEVELS_EVENTS := ["SETUP_EVENTS_0", "SETUP_EVENTS_1", "SETUP_EVENTS_2", "SETUP_EVENTS_3"]
 
 var _race: OptionButton
 var _size: OptionButton
@@ -15,6 +16,7 @@ var _continents_row: Control
 var _ai: OptionButton
 var _aggression: OptionButton
 var _difficulty: OptionButton
+var _events: OptionButton
 var _fog: CheckButton
 var _seed: LineEdit
 var _mods: Dictionary = {}
@@ -78,6 +80,8 @@ func _ready() -> void:
 	_aggression.select(1)
 	_difficulty = _option(left, "SETUP_DIFFICULTY", LEVELS_DIFFICULTY.map(func(k: String) -> String: return tr(k)))
 	_difficulty.select(1)
+	_events = _option(left, "SETUP_EVENTS", LEVELS_EVENTS.map(func(k: String) -> String: return tr(k)))
+	_events.select(CampaignEvents.DEFAULT_FREQUENCY)
 	left.add_child(_label("SETUP_FOG", 22))
 	_fog = CheckButton.new()
 	_fog.button_pressed = true
@@ -182,6 +186,7 @@ func config() -> Dictionary:
 		"ai_count": _ai.selected + 1,
 		"ai_aggression": _aggression.selected,
 		"difficulty": _difficulty.selected,
+		"events": _events.selected,
 		"fog": _fog.button_pressed,
 		"modifiers": mods,
 	}

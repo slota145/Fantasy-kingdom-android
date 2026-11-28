@@ -322,3 +322,74 @@ ORDER_GOTO_ARMED,Tap the place…,Stuknij miejsce…
 ORDER_STATE_ADVANCE,advancing,naciera
 ORDER_STATE_HOLD,holding,trzyma pozycję
 CITY_CAPITAL_ALL_BUILDINGS,It has room for every building.,Jest w niej miejsce na wszystkie budynki.
+SETUP_EVENTS,Random events,Wydarzenia losowe
+SETUP_EVENTS_0,Off,Wyłączone
+SETUP_EVENTS_1,Rare,Rzadkie
+SETUP_EVENTS_2,Normal,Normalne
+SETUP_EVENTS_3,Frequent,Częste
+EVT_OK,Splendid!,Wspaniale!
+EVT_ENDURE,Endure it,Przetrwamy to
+EVT_REFUSE,Refuse,Odmów
+EVT_COST,Cost: %s,Koszt: %s
+EVT_CANT_AFFORD,(not enough resources),(brak zasobów)
+EVT_NOTHING,nothing else happens,nic więcej się nie dzieje
+EVT_ALL_INCOME,all income,cały dochód
+EVT_FX_RES,{res} {amount},{res} {amount}
+EVT_FX_YIELD_FACTION,{res} {pct}% for {turns} turns,{res} {pct}% (tury: {turns})
+EVT_FX_YIELD_PROVINCE,{province}: {res} {pct}% for {turns} turns,{province}: {res} {pct}% (tury: {turns})
+EVT_FX_UNITS,+{count} {unit},+{count} {unit}
+EVT_FX_LOSE_UNITS,the army loses {pct}% of its soldiers,armia traci {pct}% żołnierzy
+EVT_FX_OPINION,opinion of {faction}: {amount},opinia ({faction}): {amount}
+EVT_FX_REVOLT,rebels take {province},buntownicy przejmują {province}
+EVT_FX_LEVEL,{province}: level +1,{province}: poziom +1
+EVT_FX_BUILDING,{province}: new {building},{province}: nowy budynek – {building}
+EVT_ACTIVE,{name} (turns left: {turns}),{name} (pozostało tur: {turns})
+EVT_REPORT,Event: %s,Wydarzenie: %s
+EVT_GOLD_VEIN_TITLE,A vein of gold,Żyła złota
+EVT_GOLD_VEIN_TEXT,Miners in {province} struck a rich vein of gold. The treasury rejoices!,Górnicy w prowincji {province} trafili na bogatą żyłę złota. Skarbiec się raduje!
+EVT_GOOD_HARVEST_TITLE,A bountiful harvest,Obfite żniwa
+EVT_GOOD_HARVEST_TEXT,The sun and rain were kind this year. The granaries will be full for a while.,Słońce i deszcz sprzyjały w tym roku. Spichlerze będą pełne przez jakiś czas.
+EVT_BAD_HARVEST_TITLE,A poor harvest,Nieurodzaj
+EVT_BAD_HARVEST_TEXT,Blight struck the fields. Merchants offer grain from abroad — at a price.,Zaraza zbóż spustoszyła pola. Kupcy oferują ziarno z zagranicy — za opłatą.
+EVT_BAD_HARVEST_BUY,Buy grain,Kup ziarno
+EVT_PLAGUE_TITLE,Plague,Zaraza
+EVT_PLAGUE_TEXT,A sickness spreads through {province}. Healers could stop it if paid with mana.,"Choroba szerzy się w prowincji {province}. Uzdrowiciele mogą ją powstrzymać, jeśli zapłacimy maną."
+EVT_PLAGUE_HEAL,Send the healers,Wyślij uzdrowicieli
+EVT_MERCENARIES_TITLE,Wandering mercenaries,Wędrowni najemnicy
+EVT_MERCENARIES_TEXT,A band of seasoned mercenaries offers its swords to your cause.,Oddział doświadczonych najemników oferuje swoje miecze twojej sprawie.
+EVT_MERCENARIES_HIRE,Hire them,Zatrudnij ich
+EVT_REFUGEES_TITLE,Refugees,Uchodźcy
+EVT_REFUGEES_TEXT,Families fleeing the wars reach {province}. They ask for bread — and will fight for you in return.,Rodziny uciekające przed wojną docierają do prowincji {province}. Proszą o chleb — w zamian będą walczyć za ciebie.
+EVT_REFUGEES_ACCEPT,Take them in,Przyjmij ich
+EVT_REFUGEES_SEND_AWAY,Send them away,Odpraw ich
+EVT_REVOLT_TITLE,Unrest,Niepokoje
+EVT_REVOLT_TEXT,The people of {province} grumble about taxes. Gold might calm them — or they will rise up.,Mieszkańcy prowincji {province} szemrzą przeciw podatkom. Złoto może ich uspokoić — inaczej chwycą za broń.
+EVT_REVOLT_APPEASE,Lower the taxes,Obniż podatki
+EVT_REVOLT_REFUSE,Ignore them,Zignoruj ich
+EVT_DESERTION_TITLE,Grumbling in the ranks,Szemranie w szeregach
+EVT_DESERTION_TEXT,Your soldiers in {province} are tired and unpaid. Some are packing their things.,Twoi żołnierze w prowincji {province} są zmęczeni i nieopłaceni. Niektórzy już się pakują.
+EVT_DESERTION_PAY,Pay a bonus,Wypłać premię
+EVT_DESERTION_LET_GO,Let them go,Niech odejdą
+EVT_MAGIC_STORM_TITLE,A storm of magic,Burza magii
+EVT_MAGIC_STORM_TEXT,Shimmering lights dance across the sky. Your mages gather the wild magic.,Migoczące światła tańczą na niebie. Twoi magowie zbierają dziką magię.
+EVT_FALLING_STAR_TITLE,A falling star,Spadająca gwiazda
+EVT_FALLING_STAR_TEXT,A star fell near {province}. Its glowing heart could be studied — or sold to collectors.,Gwiazda spadła w pobliżu prowincji {province}. Jej świecące serce można zbadać — albo sprzedać kolekcjonerom.
+EVT_FALLING_STAR_STUDY,Give it to the mages,Oddaj magom
+EVT_FALLING_STAR_SELL,Sell it,Sprzedaj
+EVT_ENVOY_TITLE,An envoy,Poselstwo
+EVT_ENVOY_TEXT,An envoy of {faction} arrives at your court. How will you greet them?,Poseł frakcji {faction} przybywa na twój dwór. Jak go przyjmiesz?
+EVT_ENVOY_FEAST,Hold a feast,Wypraw ucztę
+EVT_ENVOY_MODEST,A modest welcome,Skromne przyjęcie
+EVT_BORDER_DISPUTE_TITLE,A border dispute,Spór graniczny
+EVT_BORDER_DISPUTE_TEXT,{faction} claims that your border stones were moved. They demand compensation.,"{faction} twierdzi, że przesunięto kamienie graniczne. Żąda odszkodowania."
+EVT_BORDER_CONCEDE,Pay compensation,Zapłać odszkodowanie
+EVT_BORDER_FIRM,Stand firm,Nie ustępuj
+EVT_BUILDERS_TITLE,A builders' guild,Cech budowniczych
+EVT_BUILDERS_TEXT,A guild of builders passing through {province} offers to raise a {building} for a fraction of the price.,Cech budowniczych przejeżdżający przez prowincję {province} oferuje postawienie budynku ({building}) za ułamek ceny.
+EVT_BUILDERS_HIRE,Hire the guild,Zatrudnij cech
+EVT_PROSPERITY_TITLE,A golden age,Złoty wiek
+EVT_PROSPERITY_TEXT,Trade and peace made {province} bloom. New houses rise outside the old walls.,"Handel i pokój sprawiły, że prowincja {province} rozkwitła. Za starymi murami rosną nowe domy."
+EVT_BANDITS_TITLE,Bandits,Bandyci
+EVT_BANDITS_TEXT,"Bandits roam the roads of {province}, robbing merchants and farmers.","Bandyci grasują na drogach prowincji {province}, łupiąc kupców i rolników."
+EVT_BANDITS_GUARD,Hire guards,Najmij straż
+EVT_BANDITS_IGNORE,Ignore them,Zignoruj ich

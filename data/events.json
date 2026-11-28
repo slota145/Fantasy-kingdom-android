@@ -1,0 +1,104 @@
+{
+ "_comment": "Random events at the start of a turn. weight = relative chance, min_turn = not before this turn. needs: province (an owned province), small_province (owned, not the capital, no own army there), army (an army of 20+ soldiers), other (another living faction), neighbor (a faction sharing a border), build_slot (a province with room to build; the building is picked at once), upgradable (a province below the top level). picture: building:<key>, unit:<roster slot>, castle. Each choice: key (button text), cost (resources, scaled), effects. Amounts in res, cost and units grow with the turn (x1 + 6% per turn, up to x3). Effects: res {res: {k: n}} (negative = loss), yield {scope: province|faction, res: key or all, mult, turns}, units {slot: n or {race: n}, count}, lose_units {fraction}, opinion {amount} (of the other faction), revolt (the province turns free land), level (+1 province level), building (the picked building for free).",
+ "gold_vein": {
+  "weight": 3, "min_turn": 3, "needs": ["province"], "picture": "building:market",
+  "choices": [
+   {"key": "EVT_OK", "effects": [{"type": "res", "res": {"gold": 150}}]}
+  ]
+ },
+ "good_harvest": {
+  "weight": 3, "min_turn": 3, "needs": [], "picture": "building:farm",
+  "choices": [
+   {"key": "EVT_OK", "effects": [{"type": "yield", "scope": "faction", "res": "food", "mult": 1.5, "turns": 4}]}
+  ]
+ },
+ "bad_harvest": {
+  "weight": 3, "min_turn": 4, "needs": [], "picture": "building:farm",
+  "choices": [
+   {"key": "EVT_BAD_HARVEST_BUY", "cost": {"gold": 70}, "effects": [{"type": "yield", "scope": "faction", "res": "food", "mult": 0.5, "turns": 1}]},
+   {"key": "EVT_ENDURE", "effects": [{"type": "yield", "scope": "faction", "res": "food", "mult": 0.5, "turns": 4}]}
+  ]
+ },
+ "plague": {
+  "weight": 2, "min_turn": 5, "needs": ["province"], "picture": "building:temple",
+  "choices": [
+   {"key": "EVT_PLAGUE_HEAL", "cost": {"mana": 12}, "effects": [{"type": "yield", "scope": "province", "res": "all", "mult": 0.5, "turns": 1}]},
+   {"key": "EVT_ENDURE", "effects": [{"type": "yield", "scope": "province", "res": "all", "mult": 0.4, "turns": 5}]}
+  ]
+ },
+ "mercenaries": {
+  "weight": 3, "min_turn": 3, "needs": [], "picture": "unit:2",
+  "choices": [
+   {"key": "EVT_MERCENARIES_HIRE", "cost": {"gold": 130}, "effects": [{"type": "units", "slot": {"light": 2, "orcs": 1}, "count": 12}]},
+   {"key": "EVT_REFUSE", "effects": []}
+  ]
+ },
+ "refugees": {
+  "weight": 2, "min_turn": 3, "needs": [], "picture": "unit:0",
+  "choices": [
+   {"key": "EVT_REFUGEES_ACCEPT", "cost": {"food": 30}, "effects": [{"type": "units", "slot": 0, "count": 25}]},
+   {"key": "EVT_REFUGEES_SEND_AWAY", "effects": []}
+  ]
+ },
+ "revolt": {
+  "weight": 2, "min_turn": 8, "needs": ["small_province"], "picture": "building:barracks",
+  "choices": [
+   {"key": "EVT_REVOLT_APPEASE", "cost": {"gold": 100}, "effects": []},
+   {"key": "EVT_REVOLT_REFUSE", "effects": [{"type": "revolt"}]}
+  ]
+ },
+ "desertion": {
+  "weight": 2, "min_turn": 6, "needs": ["army"], "picture": "unit:0",
+  "choices": [
+   {"key": "EVT_DESERTION_PAY", "cost": {"gold": 60}, "effects": []},
+   {"key": "EVT_DESERTION_LET_GO", "effects": [{"type": "lose_units", "fraction": 0.15}]}
+  ]
+ },
+ "magic_storm": {
+  "weight": 2, "min_turn": 3, "needs": [], "picture": "building:mage_tower",
+  "choices": [
+   {"key": "EVT_OK", "effects": [{"type": "res", "res": {"mana": 25}}]}
+  ]
+ },
+ "falling_star": {
+  "weight": 2, "min_turn": 4, "needs": ["province"], "picture": "building:mage_tower",
+  "choices": [
+   {"key": "EVT_FALLING_STAR_STUDY", "effects": [{"type": "res", "res": {"mana": 40}}]},
+   {"key": "EVT_FALLING_STAR_SELL", "effects": [{"type": "res", "res": {"gold": 160}}]}
+  ]
+ },
+ "envoy": {
+  "weight": 2, "min_turn": 3, "needs": ["other"], "picture": "castle",
+  "choices": [
+   {"key": "EVT_ENVOY_FEAST", "cost": {"gold": 50}, "effects": [{"type": "opinion", "amount": 25}]},
+   {"key": "EVT_ENVOY_MODEST", "effects": [{"type": "opinion", "amount": 8}]}
+  ]
+ },
+ "border_dispute": {
+  "weight": 2, "min_turn": 5, "needs": ["neighbor"], "picture": "building:walls",
+  "choices": [
+   {"key": "EVT_BORDER_CONCEDE", "cost": {"gold": 70}, "effects": [{"type": "opinion", "amount": 5}]},
+   {"key": "EVT_BORDER_FIRM", "effects": [{"type": "opinion", "amount": -20}]}
+  ]
+ },
+ "builders": {
+  "weight": 2, "min_turn": 4, "needs": ["build_slot"], "picture": "building:sawmill",
+  "choices": [
+   {"key": "EVT_BUILDERS_HIRE", "cost": {"gold": 40}, "effects": [{"type": "building"}]},
+   {"key": "EVT_REFUSE", "effects": []}
+  ]
+ },
+ "prosperity": {
+  "weight": 1, "min_turn": 8, "needs": ["upgradable"], "picture": "castle",
+  "choices": [
+   {"key": "EVT_OK", "effects": [{"type": "level"}]}
+  ]
+ },
+ "bandits": {
+  "weight": 2, "min_turn": 4, "needs": ["province"], "picture": "building:quarry",
+  "choices": [
+   {"key": "EVT_BANDITS_GUARD", "cost": {"gold": 40}, "effects": []},
+   {"key": "EVT_BANDITS_IGNORE", "effects": [{"type": "yield", "scope": "province", "res": "all", "mult": 0.5, "turns": 3}]}
+  ]
+ }
+}
