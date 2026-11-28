@@ -129,6 +129,8 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 - **Oblężenia** (build 15): mury prowincji stoją na polu bitwy — mur, brama do rozbicia, blanki dla łuczników.
 - **Nieumarli** (build 17): trzecia grywalna rasa — „Nekropolia”, wskrzeszanie, wybuchające pociski (`docs/units.md`).
 - **Elfy leśne** (build 19): czwarta rasa — „Puszcza”, regeneracja w lesie, trucizna (`docs/units.md`).
+- **Demony** (build 20): piąta rasa — „Otchłań”, podpalanie, ciosy wokół, urok sukkubusa. Wszystkie planowane rasy
+  są w grze → kolej na ulepszenia jednostek i perki ras (decyzje właściciela w sekcji ulepszeń).
 - **Balans ras** (build 18): wyrównany pojedynkami AI (`docs/units.md`) — tymczasowy, do przeliczenia po ulepszeniach
   jednostek i unikalnych perkach ras (pomysł właściciela: każda rasa dostanie własne perki).
 - Jeszcze nie ma: bohaterów.
