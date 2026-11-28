@@ -40,8 +40,9 @@ materials:
   vein: {ramp: bark, finish: soft}
   mouth: {ramp: cape, bands: [1, 3], line: false}
   eye: {ramp: gold, emissive: true, band: 4, outline: false, glow: {color: "#ffd050", mix: 0.4, radius: 1}}
-  mist: {ramp: mist, emissive: true, band: 3, glow: {color: "#b4ec72", mix: 0.45, radius: 1}}
-  mist_core: {ramp: mist, emissive: true, band: 5}
+  mist: {ramp: mist, emissive: true, band: 2, line_color: "#1e4a2a", glow: {color: "#b4ec72", mix: 0.35, radius: 1}}
+  mist_mid: {ramp: mist, emissive: true, band: 3, outline: false}
+  mist_core: {ramp: mist, emissive: true, band: 4, outline: false}
 
 channels:
   root: [0, 0, 0]
@@ -63,7 +64,7 @@ bones:
   neck:      {parent: body, pos: [0, 0.10, 0.28], rot: "[neck_pitch - 0.5, 0, 0]"}
   skull:     {parent: neck, pos: [0, 0.66, 0.44], rot: "[head_pitch + 0.5 - wpitch*0.5, 0, 0]", scale: 1.3}
   jaw:       {parent: skull, pos: [0, -0.04, 0.02], rot: "[jaw, 0, 0]"}
-  puff:      {parent: skull, pos: [0, -0.06, 0.42], scale: "max(breath, 0.01)"}
+  puff:      {parent: skull, pos: [0, -0.05, 0.33], scale: "max(breath, 0.01)"}
   wing_L:    {parent: body, pos: [0.18, 0.16, 0.12], rot: "[0.2, wing_sweep, wing_flap]"}
   wingout_L: {parent: wing_L, pos: [0.62, 0.03, 0.06], rot: "[0, 0.2, wing_bend]"}
   hleg_L:    {parent: body, pos: [0.14, -0.10, -0.26], rot: "[hleg, 0, 0]"}
@@ -148,24 +149,36 @@ parts:
     prims:
       - extrude: {c: [0.10, -0.01, -0.10], rot: [0, -0.9, 0.3], depth: 0.03, round: 0.008,
                   profile: {polygon: [[0.0, 0.05], [0.12, 0.02], [0.16, -0.03], [0.06, -0.04], [0.0, -0.03]]}}
-  puff:             # the poison mist at the mouth on `release` (the game draws the travelling cloud)
+  puff:             # the poison mist at the mouth on `release` (the game draws the travelling cloud): darker billows
     when: "breath > 0.05"
     material: mist
     space: puff
-    blend: 0.06
+    blend: 0.04
     floating: true
     prims:
-      - sphere: {c: [0, 0, 0.10], r: 0.12}
-      - sphere: {c: [0.08, 0.04, 0.22], r: 0.10}
-      - sphere: {c: [-0.07, -0.02, 0.24], r: 0.10}
-      - sphere: {c: [0, 0.03, 0.34], r: 0.09}
-  puff_core:
+      - sphere: {c: [0, -0.02, 0.06], r: 0.09}
+      - sphere: {c: [0.10, 0.03, 0.18], r: 0.10}
+      - sphere: {c: [-0.09, -0.03, 0.20], r: 0.10}
+      - sphere: {c: [0.02, 0.06, 0.30], r: 0.10}
+      - sphere: {c: [-0.03, -0.06, 0.34], r: 0.08}
+  puff_mid:         # lighter billows on the lit side
+    when: "breath > 0.05"
+    material: mist_mid
+    space: puff
+    blend: 0.03
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: [-0.03, 0.06, 0.14], r: 0.075}
+      - sphere: {c: [0.05, 0.10, 0.27], r: 0.07}
+  puff_core:        # the bright breath right at the lips
     when: "breath > 0.05"
     material: mist_core
     space: puff
     floating: true
+    priority: 2
     prims:
-      - sphere: {c: [0, 0, 0.06], r: 0.06}
+      - sphere: {c: [0, 0.0, 0.02], r: 0.05}
 
   # ---------------- legs and tail ----------------
   thigh_L:          # small hind legs tucked under while it hovers
@@ -273,10 +286,10 @@ animations:
                         neck_pitch: -0.45, head_pitch: -0.10, jaw: 0.05, hleg: 0.25, tail: 0.12}}
       - {ms: 70, set: {wpitch: 0.10, wing_flap: 0.10, wing_bend: -0.2, wing_sweep: 0.2, hover: 0.0, root: [0, 0, 0.06],
                        neck_pitch: 0.20, head_pitch: -0.12, jaw: 0.6, hleg: 0.55, tail: -0.05, breath: 0.5}}
-      - {ms: 120, event: release, set: {wpitch: 0.18, wing_flap: -0.06, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.03, root: [0, 0, 0.10],
-                                        neck_pitch: 0.35, head_pitch: -0.15, jaw: 0.85, hleg: 0.65, tail: -0.10, breath: 1.0}}
-      - {ms: 110, set: {wpitch: 0.16, wing_flap: 0.05, wing_bend: -0.1, hover: -0.03, root: [0, 0, 0.10],
-                        neck_pitch: 0.32, head_pitch: -0.12, jaw: 0.7, hleg: 0.6, tail: -0.05, breath: 1.2}}
+      - {ms: 120, event: release, set: {wpitch: 0.18, wing_flap: -0.06, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.03, root: [0, 0, 0.05],
+                                        neck_pitch: 0.35, head_pitch: -0.15, jaw: 0.85, hleg: 0.65, tail: -0.10, breath: 0.8}}
+      - {ms: 110, set: {wpitch: 0.16, wing_flap: 0.05, wing_bend: -0.1, hover: -0.03, root: [0, 0, 0.05],
+                        neck_pitch: 0.32, head_pitch: -0.12, jaw: 0.7, hleg: 0.6, tail: -0.05, breath: 0.9}}
       - {ms: 110, set: {wpitch: 0.06, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.06],
                         neck_pitch: 0.18, head_pitch: -0.05, jaw: 0.35, hleg: 0.55, tail: 0.0}}
       - {ms: 110, set: {wpitch: -0.03, wing_flap: 0.62, wing_bend: 0.2, hover: 0.03, root: [0, 0, 0.03],

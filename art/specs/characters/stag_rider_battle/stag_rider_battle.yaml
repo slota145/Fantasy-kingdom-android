@@ -9,7 +9,7 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96                        # big unit: physically bigger, same camera.scale (0.04)
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0.25, 1.72, 0]}
+camera: {center: [0.45, 1.68, 0.1]}
 shadow: {rx: 22, ry: 8, alpha: 120}
 
 brief:
@@ -72,8 +72,8 @@ bones:
   stag:        {parent: stag_pivot, pos: "[0, hbob, 0.66]"}   # unscaled: the rider hangs from it
   hb:          {parent: stag, scale: 1.2}                     # the stag's own frame: a great forest stag
   hneck:       {parent: hb, pos: [0, 1.14, 0.6], rot: "[hnod, 0, 0]"}
-  hhead:       {parent: hneck, pos: [0, 0.52, 0.24], rot: "[hhead, 0, 0]"}
-  antlers:     {parent: hhead, pos: [0, 0.06, -0.02], scale: 1.4}   # the antlers' own frame: big, the stag's signature
+  hhead:       {parent: hneck, pos: [0, 0.52, 0.24], rot: "[hhead, 0, 0]", scale: 1.25}   # a bigger head: it reads at 96 px
+  antlers:     {parent: hhead, pos: [0, 0.06, -0.02], scale: 1.12}   # the antlers' own frame: big, the stag's signature
   htail:       {parent: hb, pos: [0, 1.16, -0.7], rot: "[-tail, 0, 0]"}
   fshoulder_L: {parent: hb, pos: [0.14, 0.98, 0.48]}
   hhip_L:      {parent: hb, pos: [0.14, 1.0, -0.5]}
@@ -148,16 +148,16 @@ parts:
     space: hhead
     blend: 0.05
     prims:
-      - cone: {a: [0, 0.04, -0.02], b: [0, -0.12, 0.26], r: [0.1, 0.06]}
+      - cone: {a: [0, 0.04, -0.02], b: [0, -0.07, 0.27], r: [0.1, 0.06]}
     paint:
       - material: cream                                            # a pale muzzle
         prims:
-          - sphere: {c: [0, -0.15, 0.27], r: 0.08}
+          - sphere: {c: [0, -0.1, 0.28], r: 0.075}
   stag_nose:
     material: hoof
     space: hhead
     prims:
-      - sphere: {c: [0, -0.1, 0.31], r: 0.04}
+      - sphere: {c: [0, -0.05, 0.325], r: 0.035}
   stag_ear_L:       # ears sticking out sideways under the antlers
     material: stag
     space: hhead
@@ -268,13 +268,13 @@ animations:
       - {ms: 130, set: {rear: 0.16, hnod: -0.24, hhead: -0.12, tail: 0.45, lean: -0.12, twist: -0.16, head_pitch: -0.06, squash: 0.97,
                         hand_R: [0.36, 0.34, -0.2], spear_pitch: -0.55, spear_yaw: -0.48,
                         fhoof_L: [0.17, 0.45, 0.7], hhoof_L: [0.2, 0.12, -0.56], ponytail_swing: -0.1}}
-      - {ms: 60, set: {root: [0, 0, 0.12], rear: 0.0, hnod: 0.25, hhead: 0.3, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03,
+      - {ms: 60, set: {root: [0, 0, 0.08], rear: 0.0, hnod: 0.25, hhead: 0.3, tail: 0.3, lean: 0.18, twist: 0.15, squash: 1.03,
                        hand_R: [0.22, 0.30, 0.34], spear_pitch: -0.12, spear_yaw: -0.2,
                        fhoof_L: [0.17, 0.25, 0.86], hhoof_L: [0.2, 0.12, -0.72], ponytail_swing: 0.5}}
-      - {ms: 90, event: hit, set: {root: [0, 0, 0.16], rear: -0.04, hnod: 0.4, hhead: 0.45, tail: 0.15, lean: 0.26, twist: 0.25, squash: 1.02,
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.1], rear: -0.04, hnod: 0.4, hhead: 0.45, tail: 0.15, lean: 0.26, twist: 0.25, squash: 1.02,
                                    hand_R: [0.16, 0.30, 0.5], spear_pitch: 0.1, spear_yaw: -0.08,
                                    fhoof_L: [0.17, 0.1, 0.72], hhoof_L: [0.2, 0.12, -0.74], ponytail_swing: 0.7}}
-      - {ms: 110, set: {root: [0, 0, 0.14], rear: -0.03, hnod: 0.34, hhead: 0.38, tail: -0.05, lean: 0.2, twist: 0.2,
+      - {ms: 110, set: {root: [0, 0, 0.09], rear: -0.03, hnod: 0.34, hhead: 0.38, tail: -0.05, lean: 0.2, twist: 0.2,
                         hand_R: [0.18, 0.28, 0.44], spear_pitch: 0.02, spear_yaw: -0.12, ponytail_swing: 0.5}}
       - {ms: 120, set: {root: [0, 0, 0.08], hnod: 0.15, hhead: 0.15, tail: -0.1, lean: 0.08, twist: 0.08,
                         hand_R: [0.26, 0.22, 0.26], spear_pitch: -0.55, spear_yaw: -0.25, ponytail_swing: 0.3}}
