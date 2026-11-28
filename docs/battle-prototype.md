@@ -71,14 +71,26 @@ przestanie nadążać. Renderowanie na GPU telefonu — do zmierzenia (APK z ben
 
 ## Wyniki na telefonie (Samsung Galaxy S25 Ultra, SM-S938B, Snapdragon 8 Elite, Adreno 830, 120 Hz)
 
-| jednostki | FPS | symulacja ms/tick (śr. / maks.) |
-|---:|---:|---:|
-| 200 | 120 | 8.8 / 13.1 |
-| 800 | 120 | 20.7 / 30.7 |
-| 1600 | 120 | 26.4 / 40.7 |
-| 2400 | 120 | 29.6 / 36.5 |
-| 3200 | 120 | 30.9 / 41.4 |
-| ~4900 | 20 | 50.7 (ponad budżet 50 ms) |
+Pełny benchmark po poprawce (główny wątek nie czeka na symulację), 2026-11-28:
+
+| jednostki | FPS | najgorsza klatka ms | symulacja ms (śr.) | symulacja ms (maks.) | tempo |
+|---:|---:|---:|---:|---:|---:|
+| 200 | 120 | 8.3 | 7.6 | 12.4 | 100% |
+| 400 | 120 | 8.3 | 12.3 | 18.4 | 99% |
+| 800 | 120 | 8.3 | 19.9 | 29.5 | 100% |
+| 1200 | 120 | 16.7 | 21.4 | 32.0 | 100% |
+| 1600 | 121 | 9.1 | 26.4 | 36.9 | 100% |
+| 2000 | 120 | 10.0 | 29.7 | 41.5 | 99% |
+| 2400 | 121 | 9.3 | 30.5 | 49.5 | 100% |
+| 3200 | 120 | 8.3 | 31.5 | 48.2 | 100% |
+| 4000 | 120 | 8.3 | 39.0 | 42.3 | 100% |
+| 5000 | 120 | 8.3 | 58.6 | 62.2 | **75%** |
+
+Werdykt benchmarku: **płynnie (50+ FPS, pełne tempo) do 4000 jednostek**. Przy 5000 obraz dalej 120 FPS,
+ale symulacja nie mieści się w 50 ms i bitwa zwalnia do 75% tempa.
+
+Pierwszy pomiar (przed poprawką, gdy główny wątek czekał na symulację): do 3200 jedn. 120 FPS,
+przy ~4900 jedn. cały obraz spadał do 20 FPS.
 
 Wnioski:
 - **GPU nie jest ograniczeniem** — 120 FPS (limit ekranu) do 3200 jednostek.

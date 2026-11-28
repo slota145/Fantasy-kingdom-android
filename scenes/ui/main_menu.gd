@@ -9,6 +9,10 @@ func _ready() -> void:
 	_language_button.pressed.connect(_on_language_pressed)
 	%BattleButton.pressed.connect(_open_battle.bind(&"play"))
 	%BenchmarkButton.pressed.connect(_open_battle.bind(&"benchmark"))
+	%UpdatesButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.UPDATES))
+	UpdateService.state_changed.connect(_on_update_state)
+	if UpdateService.state == UpdateService.State.IDLE:
+		UpdateService.check()   # quiet check once per session; the button shows when something is new
 	%QuitButton.pressed.connect(get_tree().quit)
 	# Android apps are closed by the system, not by an in-game button.
 	%QuitButton.visible = OS.get_name() != "Android"
@@ -19,6 +23,12 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	_language_button.text = tr("MENU_LANGUAGE") % tr("LANG_NAME")
+	var fresh := UpdateService.state in [UpdateService.State.AVAILABLE, UpdateService.State.NEEDS_APK]
+	%UpdatesButton.text = tr("MENU_UPDATES_NEW" if fresh else "MENU_UPDATES")
+
+
+func _on_update_state(_state: int) -> void:
+	_refresh()
 
 
 func _on_language_pressed() -> void:

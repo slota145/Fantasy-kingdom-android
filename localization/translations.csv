@@ -40,3 +40,19 @@ BENCH_COL_SIM_MAX,Sim max ms,Sym. maks. ms
 BENCH_COL_TEMPO,Tempo,Tempo
 BENCH_REPEAT,Run again,Powtórz test
 BENCH_PREPARING,Preparing %d units…,Przygotowuję %d jednostek…
+MENU_UPDATES,Updates,Aktualizacje
+MENU_UPDATES_NEW,Updates (new!),Aktualizacje (nowa!)
+UPD_TITLE,Game updates,Aktualizacje gry
+UPD_VERSION,"Version: build %d (APK %d)","Wersja: build %d (APK %d)"
+UPD_CHECK,Check for updates,Sprawdź aktualizacje
+UPD_CHECKING,Checking…,Sprawdzam…
+UPD_UP_TO_DATE,You have the latest version.,Masz najnowszą wersję.
+UPD_AVAILABLE,"Build %d is available (%.1f MB).","Dostępna wersja %d (%.1f MB)."
+UPD_DOWNLOAD,Download and install,Pobierz i zainstaluj
+UPD_DOWNLOADING,Downloading… %d%%,Pobieram… %d%%
+UPD_READY,Done! Restart the game to load the new version.,"Gotowe! Uruchom grę ponownie, żeby wczytać nową wersję."
+UPD_RESTART,Restart game,Uruchom ponownie
+UPD_NEEDS_APK,This version needs a new APK to be installed.,Ta wersja wymaga zainstalowania nowego APK.
+UPD_GET_APK,Download APK,Pobierz APK
+UPD_ERROR,Update failed (%s). Check your internet connection and try again.,Nie udało się (%s). Sprawdź internet i spróbuj ponownie.
+UPD_NOTES,What's new:,Co nowego:

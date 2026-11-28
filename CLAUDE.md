@@ -13,6 +13,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/spritekiln-cheatsheet.md` | przy tworzeniu/zmianie grafik postaci i propów |
 | `docs/android-build.md` | przy eksporcie/budowaniu APK |
 | `docs/game-design.md` | przy decyzjach o mechanice — punkty **[DO USTALENIA]** decyduje właściciel, nie agent |
+| `docs/updates.md` | przy wydawaniu wersji i zmianach w `project.godot`/autoloadach (aktualizacje bez nowego APK) |
 | `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), wyniki wydajności |
 
 ## Struktura repo
@@ -24,7 +25,8 @@ scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
                battle/battle.tscn — prototyp bitwy + benchmark (opis: docs/battle-prototype.md)
   main/ ui/ world/ units/ battle/
 scripts/       skrypty współdzielone
-  autoload/    singletony: EventBus (globalne sygnały), Settings (ustawienia, język), GameState (stan)
+  autoload/    singletony: Updater (ładuje pobraną aktualizację — NIE zmieniaj bez nowego APK), EventBus (globalne sygnały),
+               Settings (ustawienia, język), UpdateService (sprawdzanie/pobieranie aktualizacji), GameState (stan)
   core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = symulacja bitwy
   battle/      widok bitwy (MultiMesh)
   ui/ world/ units/
@@ -47,6 +49,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/screenshot.
                                                         # zrzut ekranu sceny (obejrzyj PNG) — sprawdzaj UI wizualnie
 godot --headless --path . -s "$PWD/tools/bench_sim.gd"   # koszt symulacji bitwy (ms/tick) dla 200..3200 jednostek
 godot --headless --path . --export-debug "Android" build/android/fantasy-kingdom-debug.apk   # APK (setup: docs/android-build.md)
+tools/release.sh [--apk] "notatki PL" "notes EN"        # wydanie aktualizacji (TYLKO na prośbę właściciela; docs/updates.md)
 spritekiln validate <spec.yaml>                         # po każdej edycji specu
 spritekiln pose <spec.yaml> --dirs all                  # szybki podgląd (obejrzyj PNG narzędziem Read)
 spritekiln render <spec.yaml> --export                  # finalny render → assets/spritekiln/<name>/
@@ -78,6 +81,8 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
    - Generatory płatne (PixelLab MCP) — tylko po zgodzie właściciela.
 8. **Commituj** `.uid` i `.import` razem z plikami. Nie commituj `.godot/`, `build/`, APK, keystore'ów.
 9. Pracuj na wskazanym branchu, małe commity z opisem po angielsku.
+10. **Aktualizacje:** zmiana w `project.godot`, `export_presets.cfg` albo `scripts/autoload/updater.gd` wymaga
+    nowego APK — wydaj ją z `tools/release.sh --apk` (szczegóły: `docs/updates.md`).
 
 ## Kierunek graficzny (ZATWIERDZONY 2026-11-28, zapisany w `spritekiln.toml` → `[style]`)
 
