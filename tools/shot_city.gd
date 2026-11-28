@@ -1,0 +1,34 @@
+extends SceneTree
+## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city   (writes /tmp/city_<tab>.png)
+func _initialize() -> void:
+	_run.call_deferred()
+func _shot(path: String) -> void:
+	for i in 40:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+func _run() -> void:
+	TranslationServer.set_locale("pl")
+	var gs: Node = root.get_node("GameState")
+	gs.campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents", "continents": 3, "ai_count": 3, "fog": false})
+	var c: Campaign = gs.campaign
+	for k in c.player()["res"]:
+		c.player()["res"][k] = 900.0
+	var cap: int = c.player()["capital"]
+	c.buildings[cap].append("stables")
+	change_scene_to_file("res://scenes/world/world_map.tscn")
+	await process_frame
+	await process_frame
+	var s := current_scene
+	var out := OS.get_cmdline_user_args()[0]
+	await _shot(out + "_panel.png")
+	for t in ["overview", "build", "recruit"]:
+		s._city.open(c, cap, t)
+		await _shot(out + "_" + t + ".png")
+	s._city._unit = "cavalry"
+	s._city._amount = 5
+	s._city._rebuild()
+	for i in 70:
+		await process_frame
+	await _shot(out + "_recruit2.png")
+	quit()

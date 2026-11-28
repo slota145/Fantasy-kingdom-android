@@ -1,0 +1,164 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a timber sawmill by a stream - open shed, round saw, water wheel, logs and planks.
+name: building_sawmill
+kind: prop
+view: topdown
+size: 96                         # shown big on a card; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: a fairytale timber sawmill - an open wooden shed on four posts with a terracotta gable roof, a big round steel saw blade on a workbench inside, a wooden water wheel turning in a blue stream along its right side, a pyramid of logs with light cut ends and a stack of planks in front
+  must_keep: [round saw blade, water wheel, blue stream, log pile with light cut ends, terracotta roof]
+  simplify: [no saw teeth or plank texture, water is one flat glossy strip, no machinery]
+  decisions: one direction (s) only; the stream runs front-to-back on the right so the wheel shows its face; a static prop with a 1-frame idle; no ground shadow ellipse; own ramps for water and pale cut wood
+
+bones:
+  mill:   {parent: root, scale: 1.25}
+  shed:   {parent: mill, pos: [-0.25, 0, -0.35]}
+  wheel:  {parent: mill, pos: [0.62, 0.36, -0.3]}
+  stream: {parent: mill, pos: [0.98, 0, 0]}
+  logs:   {parent: mill, pos: [-0.85, 0, 0.5]}
+  planks: {parent: mill, pos: [0.08, 0, 0.55], rot: [0, 0.15, 0]}
+
+ramps:
+  water:    ["#1a2a5a", "#2a4f9a", "#3a7ad0", "#5aa8ec", "#96d4fa", "#e0f6ff"]
+  cut_wood: ["#4e2a22", "#a8683e", "#d8a466", "#f0c88a", "#fae4b4", "#fff6dc"]
+
+materials:
+  wood:     {ramp: wood, finish: soft}
+  plank:    {ramp: cut_wood, finish: matte, bands: [1, 4]}
+  log_end:  {ramp: cut_wood, bands: [3, 4], outline: false}
+  roof:     {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  steel:    {ramp: steel, finish: metal}
+  gold:     {ramp: gold, finish: metal}
+  stone:    {ramp: stone, finish: matte, bands: [1, 4]}
+  water:    {ramp: water, finish: glossy}
+
+parts:
+  # --- open shed: four posts, a floor and a gable roof
+  shed_floor:
+    material: plank
+    space: shed
+    prims:
+      - box: {c: [0, 0.03, 0], half: [0.62, 0.03, 0.42]}
+  shed_posts:
+    material: wood
+    space: shed
+    prims:
+      - box: {c: [-0.56, 0.4, 0.36], half: [0.045, 0.4, 0.045]}
+      - box: {c: [0.56, 0.4, 0.36], half: [0.045, 0.4, 0.045]}
+      - box: {c: [-0.56, 0.4, -0.36], half: [0.045, 0.4, 0.045]}
+      - box: {c: [0.56, 0.4, -0.36], half: [0.045, 0.4, 0.045]}
+      - box: {c: [0, 0.78, 0.36], half: [0.6, 0.04, 0.04]}               # eave beams
+      - box: {c: [0, 0.78, -0.36], half: [0.6, 0.04, 0.04]}
+  shed_roof:
+    material: roof
+    space: shed
+    prims:
+      - extrude: {c: [0, 0.8, 0], rot: [0, 1.5708, 0], depth: 1.4,
+                  profile: {polygon: [[-0.55, -0.02], [0, 0.4], [0.55, -0.02], [0.45, -0.02], [0, 0.3], [-0.45, -0.02]]}}
+
+  # --- the saw: a workbench with a big round blade
+  bench:
+    material: wood
+    space: shed
+    prims:
+      - box: {c: [-0.1, 0.22, 0.05], half: [0.36, 0.04, 0.14]}
+      - box: {c: [-0.4, 0.1, 0.05], half: [0.04, 0.1, 0.12]}
+      - box: {c: [0.2, 0.1, 0.05], half: [0.04, 0.1, 0.12]}
+  bench_log:
+    material: plank
+    space: shed
+    prims:
+      - cylinder: {a: [-0.42, 0.33, 0.05], b: [-0.12, 0.33, 0.05], r: 0.07}
+  saw_blade:
+    material: steel
+    space: shed
+    prims:
+      - cylinder: {a: [-0.02, 0.4, 0.04], b: [-0.02, 0.4, 0.07], r: 0.24, round: 0.01}
+    paint:
+      - material: gold
+        prims:
+          - sphere: {c: [-0.02, 0.4, 0.08], r: 0.05}                      # hub
+
+  # --- water wheel: rim, spokes and paddles, axle into the shed
+  wheel_rim:
+    material: wood
+    space: wheel
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.4, r: 0.035, rot: [0, 0, 1.5708]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.03, 0.4]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [0.785, 0, 0]}
+      - box: {c: [0, 0, 0], half: [0.03, 0.4, 0.03], rot: [-0.785, 0, 0]}
+  wheel_paddles:
+    material: plank
+    space: wheel
+    prims:
+      - box: {c: [0, 0.44, 0], half: [0.1, 0.06, 0.02]}
+      - box: {c: [0, -0.44, 0], half: [0.1, 0.06, 0.02]}
+      - box: {c: [0, 0, 0.44], half: [0.1, 0.02, 0.06]}
+      - box: {c: [0, 0, -0.44], half: [0.1, 0.02, 0.06]}
+      - box: {c: [0, 0.31, 0.31], half: [0.1, 0.06, 0.02], rot: [-0.785, 0, 0]}
+      - box: {c: [0, -0.31, -0.31], half: [0.1, 0.06, 0.02], rot: [-0.785, 0, 0]}
+      - box: {c: [0, 0.31, -0.31], half: [0.1, 0.06, 0.02], rot: [0.785, 0, 0]}
+      - box: {c: [0, -0.31, 0.31], half: [0.1, 0.06, 0.02], rot: [0.785, 0, 0]}
+  wheel_axle:
+    material: steel
+    space: wheel
+    prims:
+      - cylinder: {a: [-0.3, 0, 0], b: [0.08, 0, 0], r: 0.04}
+
+  # --- the stream: a glossy blue strip between stone banks
+  stream_water:
+    material: water
+    space: stream
+    prims:
+      - box: {c: [0, 0.02, 0], half: [0.24, 0.02, 0.95], round: 0.02}
+  stream_banks:
+    material: stone
+    space: stream
+    prims:
+      - box: {c: [-0.27, 0.04, 0], half: [0.05, 0.04, 0.95], round: 0.03}
+      - box: {c: [0.27, 0.04, 0], half: [0.05, 0.04, 0.95], round: 0.03}
+
+  # --- log pile: 3 + 2 + 1 logs with pale cut ends
+  log_pile:
+    material: wood
+    space: logs
+    prims:
+      - cylinder: {a: [-0.32, 0.1, -0.2], b: [-0.32, 0.1, 0.2], r: 0.1}
+      - cylinder: {a: [-0.11, 0.1, -0.2], b: [-0.11, 0.1, 0.2], r: 0.1}
+      - cylinder: {a: [0.1, 0.1, -0.2], b: [0.1, 0.1, 0.2], r: 0.1}
+      - cylinder: {a: [-0.215, 0.28, -0.2], b: [-0.215, 0.28, 0.2], r: 0.1}
+      - cylinder: {a: [-0.005, 0.28, -0.2], b: [-0.005, 0.28, 0.2], r: 0.1}
+      - cylinder: {a: [-0.11, 0.46, -0.2], b: [-0.11, 0.46, 0.2], r: 0.1}
+    paint:
+      - material: log_end
+        prims:
+          - box: {c: [0, 0.3, 0.22], half: [0.6, 0.4, 0.03]}
+          - box: {c: [0, 0.3, -0.22], half: [0.6, 0.4, 0.03]}
+
+  # --- plank stack: three layers of boards
+  plank_stack:
+    material: plank
+    space: planks
+    prims:
+      - box: {c: [0, 0.05, 0], half: [0.4, 0.04, 0.16]}
+      - box: {c: [0.03, 0.13, 0.01], half: [0.4, 0.04, 0.15]}
+      - box: {c: [-0.02, 0.21, -0.01], half: [0.38, 0.04, 0.15]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    saw_blade: {parts: [saw_blade], min_px: 25}
+    water_wheel: {parts: [wheel_rim, wheel_paddles], min_px: 40}
+    stream: {parts: [stream_water], min_px: 40}
+    log_pile: {parts: [log_pile], min_px: 40}
+    roof: {parts: [shed_roof], min_px: 80}

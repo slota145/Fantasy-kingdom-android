@@ -1,0 +1,223 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a fairytale market square - two striped stalls, a small well, crates, barrels and sacks.
+name: building_market
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.44, 0]}
+shadow: null                     # the plaza disc is the ground
+
+brief:
+  summary: a fairytale market square - two wooden stalls with striped awnings (red/white on the left, yellow/white on the right) piled with fruit and cabbages, a small stone well with a terracotta roof in the middle front, crates, barrels and sacks around them, on a round cobbled plaza
+  must_keep: [red/white striped awning, yellow/white striped awning, well, crates and barrels, colourful goods]
+  simplify: [no cobble texture, no people, no signs or lettering, goods are small balls]
+  decisions: one direction (s) only; the stalls are turned a little towards the centre so the square does not read as a row; a static prop with a 1-frame idle; canvas and burlap ramps are local to this spec
+
+bones:
+  market:  {parent: root, scale: 1.28}
+  stall_a: {parent: market, pos: [-0.72, 0, -0.38], rot: [0, 0.38, 0]}
+  stall_b: {parent: market, pos: [0.72, 0, -0.38], rot: [0, -0.38, 0]}
+  well:    {parent: market, pos: [0, 0, 0.36]}
+
+ramps:
+  canvas: ["#3a2a4e", "#7a6a96", "#b4aace", "#ddd6ec", "#f4f0fa", "#ffffff"]
+  burlap: ["#3a2036", "#6e4a4e", "#a27a62", "#cba47a", "#e8cc9c", "#fbecc8"]
+  apple:  ["#3a0f2a", "#7a1430", "#c0242e", "#ec4438", "#ff7a5a", "#ffb08a"]
+  orange: ["#3c1a10", "#8a3a12", "#d4661a", "#f8962c", "#ffc05a", "#ffe6a0"]
+  stripe_yellow: ["#3c1a10", "#9a5a10", "#e0a018", "#fbd23a", "#ffe97a", "#fff8c8"]
+
+materials:
+  stone:   {ramp: stone, finish: matte, bands: [1, 4], crease: true}
+  paving:  {ramp: stone, finish: matte, bands: [2, 4]}
+  paving_line: {ramp: stone, bands: [2, 3], line: false}
+  wood:    {ramp: wood, finish: soft}
+  canvas:  {ramp: canvas, finish: matte, bands: [2, 4]}
+  red:     {ramp: cape, finish: matte, bands: [2, 4]}
+  yellow:  {ramp: stripe_yellow, finish: matte, bands: [2, 4]}
+  roof:    {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  water:   {ramp: cloth, finish: glossy}
+  burlap:  {ramp: burlap, finish: matte}
+  apple:   {ramp: apple, finish: glossy}
+  orange:  {ramp: orange, finish: soft}
+  cabbage: {ramp: leaf, finish: matte}
+  iron:    {ramp: steel, finish: metal}
+
+parts:
+  # --- the plaza: a low round cobbled disc
+  plaza:
+    material: paving
+    space: market
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.04, 0], r: 1.38, round: 0.02}
+    paint:
+      - material: paving_line
+        rings: {axis: y, at: [0.5, 0.88, 1.28], width: 0.05}
+
+  # --- stall A: red/white awning
+  stall_a_counter:
+    material: wood
+    space: stall_a
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.2, 0.12], half: [0.44, 0.16, 0.16]}
+      - box: {c: [0, 0.37, 0.12], half: [0.47, 0.025, 0.19]}
+  stall_a_posts:
+    material: wood
+    space: stall_a
+    prims:
+      - cylinder: {a: [0.42, 0, 0.2], b: [0.42, 0.88, 0.2], r: 0.035}
+      - cylinder: {a: [-0.42, 0, 0.2], b: [-0.42, 0.88, 0.2], r: 0.035}
+      - cylinder: {a: [0.42, 0, -0.26], b: [0.42, 1.1, -0.26], r: 0.035}
+      - cylinder: {a: [-0.42, 0, -0.26], b: [-0.42, 1.1, -0.26], r: 0.035}
+  stall_a_awning:
+    material: canvas
+    space: stall_a
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 1.04,
+                  profile: {polygon: [[-0.34, 1.12], [0.24, 0.9], [0.24, 0.76], [0.195, 0.76], [0.195, 0.86], [-0.34, 1.07]]}}
+    paint:
+      - material: red
+        stripes: {axis: x, period: 0.21, width: 0.105, offset: 0.0525}
+  stall_a_goods:
+    material: apple
+    space: stall_a
+    blend: 0.01
+    prims:
+      - sphere: {c: [-0.3, 0.44, 0.16], r: 0.07}
+      - sphere: {c: [-0.18, 0.44, 0.2], r: 0.07}
+      - sphere: {c: [-0.24, 0.5, 0.1], r: 0.07}
+      - sphere: {c: [-0.36, 0.44, 0.04], r: 0.065}
+  stall_a_oranges:
+    material: orange
+    space: stall_a
+    blend: 0.01
+    prims:
+      - sphere: {c: [0.02, 0.44, 0.18], r: 0.065}
+      - sphere: {c: [0.12, 0.44, 0.14], r: 0.065}
+      - sphere: {c: [0.06, 0.5, 0.08], r: 0.065}
+  stall_a_cabbage:
+    material: cabbage
+    space: stall_a
+    blend: 0.02
+    prims:
+      - sphere: {c: [0.3, 0.46, 0.16], r: 0.09}
+      - sphere: {c: [0.34, 0.46, 0.0], r: 0.085}
+
+  # --- stall B: yellow/white awning
+  stall_b_counter:
+    material: wood
+    space: stall_b
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.2, 0.12], half: [0.44, 0.16, 0.16]}
+      - box: {c: [0, 0.37, 0.12], half: [0.47, 0.025, 0.19]}
+  stall_b_posts:
+    material: wood
+    space: stall_b
+    prims:
+      - cylinder: {a: [0.42, 0, 0.2], b: [0.42, 0.88, 0.2], r: 0.035}
+      - cylinder: {a: [-0.42, 0, 0.2], b: [-0.42, 0.88, 0.2], r: 0.035}
+      - cylinder: {a: [0.42, 0, -0.26], b: [0.42, 1.1, -0.26], r: 0.035}
+      - cylinder: {a: [-0.42, 0, -0.26], b: [-0.42, 1.1, -0.26], r: 0.035}
+  stall_b_awning:
+    material: canvas
+    space: stall_b
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -1.5708, 0], depth: 1.04,
+                  profile: {polygon: [[-0.34, 1.12], [0.24, 0.9], [0.24, 0.76], [0.195, 0.76], [0.195, 0.86], [-0.34, 1.07]]}}
+    paint:
+      - material: yellow
+        stripes: {axis: x, period: 0.21, width: 0.105, offset: 0.0525}
+  stall_b_goods:
+    material: burlap
+    space: stall_b
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [-0.26, 0.47, 0.12], r: [0.13, 0.1, 0.12]}
+      - ellipsoid: {c: [0.0, 0.47, 0.14], r: [0.12, 0.09, 0.11]}
+  stall_b_loaves:
+    material: orange
+    space: stall_b
+    prims:
+      - ellipsoid: {c: [0.26, 0.44, 0.18], r: [0.11, 0.05, 0.06], rot: [0, 0.4, 0]}
+      - ellipsoid: {c: [0.28, 0.44, 0.04], r: [0.11, 0.05, 0.06], rot: [0, -0.3, 0]}
+
+  # --- the well in the middle front, with a little roof
+  well_ring:
+    material: stone
+    space: well
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.26, 0], r: 0.22, shell: 0.07, round: 0.01}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.22}
+  well_water:
+    material: water
+    space: well
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.17, 0], r: 0.19}
+  well_posts:
+    material: wood
+    space: well
+    prims:
+      - cylinder: {a: [0.2, 0.1, 0], b: [0.2, 0.6, 0], r: 0.03}
+      - cylinder: {a: [-0.2, 0.1, 0], b: [-0.2, 0.6, 0], r: 0.03}
+      - cylinder: {a: [-0.22, 0.46, 0], b: [0.22, 0.46, 0], r: 0.022}
+  well_roof:
+    material: roof
+    space: well
+    prims:
+      - extrude: {c: [0, 0.58, 0], depth: 0.3,
+                  profile: {polygon: [[-0.29, 0], [0, 0.22], [0.29, 0], [0.23, 0], [0, 0.16], [-0.23, 0]]}}
+
+  # --- clutter: crates on the left, barrels on the right, sacks
+  crates:
+    material: wood
+    space: market
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-1.0, 0.15, 0.42], half: [0.15, 0.15, 0.15], rot: [0, 0.3, 0], round: 0.01}
+      - box: {c: [-0.68, 0.13, 0.62], half: [0.13, 0.13, 0.13], rot: [0, -0.2, 0], round: 0.01}
+      - box: {c: [-0.98, 0.41, 0.44], half: [0.11, 0.11, 0.11], rot: [0, 0.1, 0], round: 0.01}
+    paint:
+      - material: burlap
+        stripes: {axis: y, at: [0.15, 0.13], width: 0.035}
+  crate_apples:
+    material: apple
+    space: market
+    blend: 0.01
+    prims:
+      - sphere: {c: [-0.71, 0.27, 0.6], r: 0.05}
+      - sphere: {c: [-0.64, 0.27, 0.66], r: 0.05}
+      - sphere: {c: [-0.66, 0.27, 0.56], r: 0.05}
+  barrels:
+    material: wood
+    space: market
+    prims:
+      - cylinder: {a: [0.98, 0, 0.36], b: [0.98, 0.36, 0.36], r: 0.14, round: 0.03}
+      - cylinder: {a: [0.72, 0, 0.6], b: [0.72, 0.32, 0.6], r: 0.13, round: 0.03}
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.07, 0.29, 0.06, 0.26], width: 0.035}
+  sacks:
+    material: burlap
+    space: market
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [1.06, 0.12, 0.66], r: [0.12, 0.13, 0.11]}
+      - sphere: {c: [1.06, 0.26, 0.66], r: 0.05}
+      - ellipsoid: {c: [-1.18, 0.11, 0.06], r: [0.11, 0.12, 0.1]}
+      - sphere: {c: [-1.18, 0.24, 0.06], r: 0.045}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    red_awning: {materials: [red], min_px: 25}
+    yellow_awning: {materials: [yellow], min_px: 25}
+    well: {parts: [well_ring, well_water, well_roof], min_px: 20}
+    crates_barrels: {parts: [crates, barrels], min_px: 30}
+    goods: {materials: [apple, orange, cabbage], min_px: 15}
