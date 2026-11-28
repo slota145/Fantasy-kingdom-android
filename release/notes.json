@@ -1,8 +1,8 @@
 {
- "build": 21,
+ "build": 22,
  "min_apk": 3,
  "notes": {
-  "pl": "Ulepszone jednostki! Rozbuduj koszary, stajnie albo świątynię, a odblokujesz elitarne wersje wszystkich 35 jednostek z nowym wyglądem (paladyni, archanioły, berserkerzy, trolle wojenne, arcylisze, smoki grozy, mistrzowie ostrzy, prastare enty, dwugłowe ogary...). Istniejące oddziały możesz ulepszyć za różnicę ceny. Poprawka: bitwy na telefonach ze słabszą grafiką (za duża tekstura jednostek).",
-  "en": "Unit upgrades! Upgrade barracks, stables or a temple to unlock elite versions of all 35 units with a new look (paladins, archangels, berserkers, war trolls, archliches, dread dragons, blademasters, ancient ents, two-headed hounds...). Upgrade your existing troops for the difference in price. Fix: battles on phones with weaker graphics (the unit texture was too big)."
+  "pl": "Nowa rasa: Krasnoludy (Twierdza)! Górnicy, strzelcy z rusznicami (potężny strzał z dymem), żelazne tarcze (najgrubszy pancerz), kowale run (runiczna osłona dodaje sojusznikom pancerza), jeźdźcy na baranach, żyrokoptery zrzucające bomby i czołgi parowe z armatą. Wszystkie z ulepszonymi wersjami.",
+  "en": "New race: the Dwarves (Fortress)! Miners, riflemen (a mighty shot in a puff of smoke), ironshields (the thickest armour), runesmiths (runic shields give allies armour), ram riders, gyrocopters dropping bombs and steam tanks with a cannon. All with elite versions."
  }
 }
