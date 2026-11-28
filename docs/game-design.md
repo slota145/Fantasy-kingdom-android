@@ -89,7 +89,14 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   „Rozstrzygnij” (Lanchester, `auto_battle.gd`) albo „Wstrzymaj”. Bitwy AI rozstrzygają się automatycznie.
 - **AI**: buduje, ulepsza, rekrutuje, zajmuje wolne ziemie i atakuje słabszych (agresja/trudność z ustawień).
 - **Autozapis** po każdej akcji i turze; „Kontynuuj” w menu.
-- Jeszcze nie ma: dyplomacji, wydarzeń losowych, bohaterów, bronienia się w bitwie, gdy atakuje AI (na razie automatycznie).
+- **Dzielenie i łączenie armii**: kilka armii gracza w jednej prowincji (nie łączą się same — armie AI tak),
+  „Podziel armię” (suwak na typ jednostek, „Pół na pół”), „Połącz armie w tej prowincji”; stuknięcie prowincji
+  przełącza między armiami.
+- **Obrona**: ataki AI na prowincje lub armie gracza zatrzymują koniec tury (`pending_defenses`) — okno ataku
+  z siłami i szansami → „Broń się” (bitwa jako obrońca, mury = +30% zdrowia twoich wojsk, „Odwrót” ratuje
+  ocalałych do sąsiedniej prowincji) albo „Rozstrzygnij”. Stan tury zapisuje się (`ending_turn`), więc zamknięcie
+  gry w trakcie obrony nic nie psuje.
+- Jeszcze nie ma: dyplomacji, wydarzeń losowych, bohaterów.
 
 ## [DO USTALENIA]
 

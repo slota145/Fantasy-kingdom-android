@@ -25,6 +25,9 @@ var _popup: PanelContainer
 var _popup_label: Label
 var _popup_buttons: HBoxContainer
 var _city: CityScreen
+var _split_panel: PanelContainer
+var _split_box: VBoxContainer
+var _split_sliders: Dictionary = {}
 
 
 func _ready() -> void:
@@ -46,6 +49,8 @@ func _ready() -> void:
 	selected = campaign.player()["capital"]
 	if not GameState.pending_battle.is_empty():
 		_return_from_battle()
+	elif campaign.ending_turn:
+		_continue_turn.call_deferred()   # the app was closed while the AI's attacks were being answered
 	_refresh()
 
 
@@ -57,7 +62,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy or _city.visible:
+	if _popup.visible or _busy or _city.visible or _split_panel.visible:
 		return
 	var p := view.province_at(world_pos)
 	if sel_army >= 0:
@@ -68,7 +73,12 @@ func _on_tap(world_pos: Vector2) -> void:
 			_march()   # second tap on the same target confirms
 			return
 		elif p == a["province"]:
-			_deselect_army()   # tap the army again: put it down
+			# tap the army's province again: the next of your armies there, after the last one put them down
+			var here := _player_armies(p)
+			var idx := here.find(a)
+			_deselect_army()
+			if idx >= 0 and idx < here.size() - 1:
+				sel_army = here[idx + 1]["id"]
 			selected = p
 			_refresh()
 			return
@@ -86,11 +96,23 @@ func _on_tap(world_pos: Vector2) -> void:
 	selected = p
 	sel_army = -1
 	if p >= 0:
-		var mine := campaign.army_of(0, p)
-		if not mine.is_empty():
-			sel_army = mine["id"]
+		var here := _player_armies(p)
+		for a in here:   # the first one that can still move, else the first
+			if int(a["mp"]) > 0:
+				sel_army = a["id"]
+				break
+		if sel_army < 0 and not here.is_empty():
+			sel_army = here[0]["id"]
 	_clear_plan()
 	_refresh()
+
+
+func _player_armies(p: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for a in campaign.armies_in(p):
+		if a["faction"] == 0:
+			out.append(a)
+	return out
 
 
 func _deselect_army() -> void:
@@ -203,12 +225,17 @@ func _return_from_battle() -> void:
 	if out.is_empty():
 		return
 	campaign.player()["res"]["mana"] = float(out["mana0"])
-	var def_f: int = pb["defender_faction"]
-	if def_f >= 0:
-		campaign.factions[def_f]["res"]["mana"] = float(out["mana1"])
+	var enemy_f: int = pb["attacker_faction"] if pb.get("player_defends", false) else pb["defender_faction"]
+	if enemy_f >= 0:
+		campaign.factions[enemy_f]["res"]["mana"] = float(out["mana1"])
 	var r := campaign.attack(pb["army"], pb["province"], out)
 	selected = pb["province"]
-	_after_battle.call_deferred(r)
+	if pb.get("player_defends", false):
+		_report_defense(r)
+		GameState.save_campaign()
+		_show_defense_result.call_deferred(r)
+	else:
+		_after_battle.call_deferred(r)
 
 
 func _after_battle(r: Dictionary) -> void:
@@ -293,25 +320,39 @@ func _refresh_panel() -> void:
 	if vis[p] == 0:
 		_add_text(tr("PROV_UNKNOWN"), 18, Color(0.75, 0.75, 0.8))
 		return
+	var mine := _player_armies(p)
+	for i in mine.size():
+		var army: Dictionary = mine[i]
+		var label := tr("PROV_YOUR_ARMY") % _units_text(army["units"]) if mine.size() == 1 \
+				else tr("PROV_ARMY_N") % [i + 1, _units_text(army["units"])]
+		_add_text(label, 19, Color(1.0, 0.95, 0.6) if army["id"] == sel_army else Color(0.7, 0.85, 1.0))
+		_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), Campaign.MOVE_POINTS], 16, Color(0.8, 0.85, 0.95))
+		var id: int = army["id"]
+		if army["id"] == sel_army and int(army["mp"]) > 0:
+			_add_text(tr("PROV_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
+		elif int(army["mp"]) > 0:
+			_add_button(tr("PROV_SELECT_ARMY"), func() -> void:
+				sel_army = id
+				_refresh())
+		if AutoBattle.count(army["units"]) > 1:
+			_add_button(tr("PROV_SPLIT"), func() -> void: _open_split(id))
+		if not (army["path"] as Array).is_empty():
+			var dest: int = army["path"][army["path"].size() - 1]
+			_add_text(tr("PROV_ORDER") % c.map.names[dest], 16, Color(0.8, 0.85, 0.95))
+			_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
+				c.army_by_id(id)["path"] = []
+				_refresh())
+	if mine.size() > 1:
+		_add_button(tr("PROV_MERGE_ALL"), func() -> void:
+			var into: int = sel_army if mine.any(func(x: Dictionary) -> bool: return x["id"] == sel_army) else mine[0]["id"]
+			for other in mine:
+				if other["id"] != into:
+					c.merge_armies(into, other["id"])
+			sel_army = into
+			GameState.save_campaign()
+			_refresh())
 	for army in c.armies_in(p):
-		if army["faction"] == 0:
-			_add_text(tr("PROV_YOUR_ARMY") % _units_text(army["units"]), 20, Color(0.7, 0.85, 1.0))
-			_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), Campaign.MOVE_POINTS], 17, Color(0.8, 0.85, 0.95))
-			if army["id"] == sel_army and int(army["mp"]) > 0:
-				_add_text(tr("PROV_PICK_TARGET"), 17, Color(1, 0.92, 0.5))
-			elif int(army["mp"]) > 0:
-				var id: int = army["id"]
-				_add_button(tr("PROV_SELECT_ARMY"), func() -> void:
-					sel_army = id
-					_refresh())
-			if not (army["path"] as Array).is_empty():
-				var dest: int = army["path"][army["path"].size() - 1]
-				_add_text(tr("PROV_ORDER") % c.map.names[dest], 16, Color(0.8, 0.85, 0.95))
-				var aid: int = army["id"]
-				_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
-					c.army_by_id(aid)["path"] = []
-					_refresh())
-		elif o != army["faction"]:
+		if army["faction"] != 0 and o != army["faction"]:
 			_add_text(tr("PROV_ENEMY_ARMY") % [_faction_name(army["faction"]), _units_text(army["units"])], 18, Color(1, 0.65, 0.6))
 	if o == 0:
 		_owned_panel(p)
@@ -378,26 +419,174 @@ func _cost_text(cost: Dictionary) -> String:
 	return ", ".join(parts)
 
 
+# ------------------------------------------------------------------ splitting armies
+
+## The split dialog: for each unit type a slider "how many leave"; Halve, Split, Cancel.
+func _open_split(army_id: int) -> void:
+	var a := campaign.army_by_id(army_id)
+	for n in _split_box.get_children():
+		n.queue_free()
+	_split_sliders.clear()
+	var title := Label.new()
+	title.text = tr("SPLIT_TITLE")
+	title.add_theme_font_size_override("font_size", 26)
+	_split_box.add_child(title)
+	for k: String in a["units"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var name_l := Label.new()
+		name_l.text = tr(GameData.unit(k)["plural_key"])
+		name_l.custom_minimum_size = Vector2(200, 0)
+		name_l.add_theme_font_size_override("font_size", 20)
+		row.add_child(name_l)
+		var slider := HSlider.new()
+		slider.min_value = 0
+		slider.max_value = int(a["units"][k])
+		slider.step = 1
+		slider.custom_minimum_size = Vector2(300, 48)
+		row.add_child(slider)
+		var val := Label.new()
+		val.custom_minimum_size = Vector2(120, 0)
+		val.add_theme_font_size_override("font_size", 20)
+		val.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var total: int = int(a["units"][k])
+		slider.value_changed.connect(func(v: float) -> void: val.text = "%d / %d" % [int(v), total])
+		val.text = "0 / %d" % total
+		row.add_child(val)
+		_split_sliders[k] = slider
+		_split_box.add_child(row)
+	var hint := Label.new()
+	hint.text = tr("SPLIT_HINT")
+	hint.add_theme_font_size_override("font_size", 16)
+	_split_box.add_child(hint)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 14)
+	buttons.add_child(_make_button(tr("SPLIT_HALF"), func() -> void:
+		for k: String in _split_sliders:
+			(_split_sliders[k] as HSlider).value = floor((_split_sliders[k] as HSlider).max_value / 2.0)))
+	buttons.add_child(_make_button(tr("SPLIT_DO"), func() -> void: _do_split(army_id)))
+	buttons.add_child(_make_button(tr("PROV_CANCEL"), func() -> void: _split_panel.visible = false))
+	_split_box.add_child(buttons)
+	_split_panel.visible = true
+
+
+func _do_split(army_id: int) -> void:
+	var units := {}
+	for k: String in _split_sliders:
+		units[k] = int((_split_sliders[k] as HSlider).value)
+	var new_id := campaign.split_army(army_id, units)
+	if new_id < 0:
+		return   # nothing chosen, or everyone would leave: keep the dialog open
+	_split_panel.visible = false
+	sel_army = new_id
+	GameState.save_campaign()
+	_refresh()
+
+
 # ------------------------------------------------------------------ turn, popups
 
 func _end_turn() -> void:
 	if _busy:
 		return
 	_deselect_army()
-	var events := campaign.end_turn()
+	GameState.turn_report = PackedStringArray()
+	campaign.begin_end_turn()
+	GameState.save_campaign()
+	_continue_turn()
+
+
+## Answers the AI's attacks on the player one by one (fight or auto-resolve), then finishes the turn.
+func _continue_turn() -> void:
+	while not campaign.pending_defenses.is_empty():
+		var d: Dictionary = campaign.pending_defenses[0]
+		if not campaign.defense_valid(d):
+			campaign.pending_defenses.pop_front()
+			continue
+		_defense_prompt(d)
+		return
+	_finish_turn()
+
+
+func _defense_prompt(d: Dictionary) -> void:
+	var a := campaign.army_by_id(d["army"])
+	var target: int = d["province"]
+	selected = target
+	camera.position = view.province_pos(target)
+	_refresh()
+	var ours := campaign.defenders(target, a["faction"])
+	var mine := AutoBattle.power(ours) * (1.0 + campaign.defense_bonus(target))
+	var theirs := AutoBattle.power(a["units"])
+	var ratio := mine / maxf(theirs, 0.001)
+	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
+	var lines: PackedStringArray = [tr("DEFENSE_TITLE") % [_faction_name(a["faction"]), campaign.map.names[target]],
+			tr("DEFENSE_ATTACKERS") % _units_text(a["units"]), tr("DEFENSE_OURS") % _units_text(ours)]
+	if campaign.defense_bonus(target) > 0.0:
+		lines.append(tr("DEFENSE_WALLS"))
+	lines.append(tr(odds))
+	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
+	_show_popup("\n".join(lines), [
+		[tr("DEFENSE_FIGHT"), func() -> void: _defend_fight(d)],
+		[tr("PREBATTLE_AUTO"), func() -> void: _defend_auto(d)],
+	])
+
+
+func _defend_auto(d: Dictionary) -> void:
+	_popup.visible = false
+	campaign.pending_defenses.pop_front()
+	var r := campaign.attack(d["army"], d["province"])
+	_report_defense(r)
+	GameState.save_campaign()
+	_refresh()
+	_show_defense_result(r)
+
+
+func _defend_fight(d: Dictionary) -> void:
+	campaign.pending_defenses.pop_front()
+	var a := campaign.army_by_id(d["army"])
+	GameState.pending_battle = {"army": d["army"], "province": d["province"], "attacker": a["units"].duplicate(),
+			"defender": campaign.defenders(d["province"], a["faction"]), "defense": campaign.defense_bonus(d["province"]),
+			"defender_faction": campaign.owner[d["province"]], "attacker_faction": a["faction"], "player_defends": true}
+	GameState.battle_outcome = {}
+	GameState.battle_mode = &"campaign"
+	GameState.save_campaign()
+	get_tree().change_scene_to_file(Scenes.BATTLE)
+
+
+func _report_defense(r: Dictionary) -> void:
+	if r.is_empty():
+		return
+	var where: String = campaign.map.names[r["province"]]
+	var key := "EVENT_LOST_PROVINCE" if r["won"] else "EVENT_REPELLED"
+	GameState.turn_report.append(tr(key) % [_faction_name(r["attacker"]), where])
+
+
+## The result of a defence (the player's point of view); OK carries on with the turn.
+func _show_defense_result(r: Dictionary) -> void:
+	if r.is_empty():
+		_continue_turn()
+		return
+	var where: String = campaign.map.names[r["province"]]
+	var text := (tr("DEFENSE_LOST") if r["won"] else tr("DEFENSE_HELD")) % where
+	text += "\n" + tr("BATTLE_LOSSES") % [r["defender_lost"], r["attacker_lost"]]
+	if r.has("escaped_to"):
+		text += "\n" + tr("DEFENSE_ESCAPED") % campaign.map.names[r["escaped_to"]]
+	_show_popup(text, [["OK", func() -> void:
+		_popup.visible = false
+		_continue_turn()]])
+
+
+func _finish_turn() -> void:
+	var events := campaign.finish_end_turn()
 	GameState.save_campaign()
 	_refresh()
 	var lines: PackedStringArray = [tr("TURN_BEGINS") % campaign.turn]
+	lines.append_array(GameState.turn_report)
+	GameState.turn_report = PackedStringArray()
 	var game_over := ""
 	var waiting: Array[Dictionary] = []
 	for e in events:
 		match e["type"]:
-			"battle":
-				var where: String = campaign.map.names[e["province"]]
-				if e["won"]:
-					lines.append(tr("EVENT_LOST_PROVINCE") % [_faction_name(e["attacker"]), where])
-				else:
-					lines.append(tr("EVENT_REPELLED") % [_faction_name(e["attacker"]), where])
 			"starving":
 				lines.append(tr("EVENT_STARVING"))
 			"army_waiting":
@@ -515,7 +704,7 @@ func _build_hud() -> void:
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_popup.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_popup.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_popup.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.96)))
+	_popup.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 1.0)))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
 	_popup.add_child(vb)
@@ -532,6 +721,16 @@ func _build_hud() -> void:
 	vb.add_child(_popup_buttons)
 	_popup.visible = false
 	hud.add_child(_popup)
+	_split_panel = PanelContainer.new()
+	_split_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_split_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_split_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_split_panel.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 1.0)))
+	_split_box = VBoxContainer.new()
+	_split_box.add_theme_constant_override("separation", 10)
+	_split_panel.add_child(_split_box)
+	_split_panel.visible = false
+	hud.add_child(_split_panel)
 	_city = CityScreen.new()
 	hud.add_child(_city)
 	_city.changed.connect(_refresh)

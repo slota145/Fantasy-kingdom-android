@@ -9,6 +9,8 @@ var campaign: Campaign = null
 var pending_battle: Dictionary = {}
 ## Set by the battle scene when it ends: {attacker_won, attacker_left, defender_left, mana0, mana1}
 var battle_outcome: Dictionary = {}
+## Lines for the end-of-turn summary, collected while the player answers AI attacks (also across a battle).
+var turn_report: PackedStringArray = []
 
 
 func has_save() -> bool:

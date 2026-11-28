@@ -1,8 +1,8 @@
 {
- "build": 7,
+ "build": 8,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowy ekran miasta! Stuknij swoje miasto: Miasto (podgląd, ulepszanie), Budowa (karty z grafikami 9 budynków) i Rekrutacja (animowany podgląd jednostki, statystyki, wybór ilości ×1/×5/×10 albo suwakiem).",
-  "en": "New city screen! Tap your city: City (overview, upgrade), Build (cards with art for 9 buildings) and Recruit (animated unit preview, stats, amount x1/x5/x10 or a slider)."
+  "pl": "Dzielenie i łączenie armii (suwaki, pół na pół). Obrona: gdy wróg atakuje twoją prowincję lub armię, wybierasz Broń się (bitwa jako obrońca, mury, odwrót ratuje ocalałych) albo Rozstrzygnij.",
+  "en": "Splitting and merging armies (sliders, half and half). Defence: when an enemy attacks your province or army you choose Defend (a battle as the defender, walls, retreat saves survivors) or Auto-resolve."
  }
 }

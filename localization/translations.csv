@@ -241,3 +241,18 @@ UNIT_AXE_THROWER_DESC,Throw spinning axes from a distance.,Rzucają wirującymi 
 UNIT_SHAMAN_DESC,Heal wounded orcs with green magic.,Leczą rannych orków zieloną magią.
 UNIT_WOLF_RIDER_DESC,Orcs on dire wolves — fast and fierce in the charge.,Orkowie na wielkich wilkach — szybcy i groźni w szarży.
 UNIT_TROLL_DESC,"Huge, slow and regenerating.","Ogromne, powolne i regenerujące się."
+DEFENSE_TITLE,%s attacks %s!,%s atakuje: %s!
+DEFENSE_ATTACKERS,Attackers: %s,Napastnicy: %s
+DEFENSE_OURS,Your defenders: %s,Twoi obrońcy: %s
+DEFENSE_WALLS,Your walls give the defenders +30% health.,Twoje mury dają obrońcom +30% zdrowia.
+DEFENSE_FIGHT,Defend,Broń się
+DEFENSE_HELD,You held %s!,Utrzymałeś %s!
+DEFENSE_LOST,You lost %s.,Straciłeś %s.
+DEFENSE_ESCAPED,Your survivors fled to %s.,Twoi ocaleli uciekli do: %s.
+PROV_ARMY_N,Army %d: %s,Armia %d: %s
+PROV_SPLIT,Split the army,Podziel armię
+PROV_MERGE_ALL,Merge the armies here,Połącz armie w tej prowincji
+SPLIT_TITLE,Split the army,Podziel armię
+SPLIT_HINT,Choose who leaves to form a new army; somebody must stay.,"Wybierz, kto odchodzi do nowej armii; ktoś musi zostać."
+SPLIT_HALF,Half and half,Pół na pół
+SPLIT_DO,Split,Podziel

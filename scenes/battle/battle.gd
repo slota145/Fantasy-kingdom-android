@@ -114,6 +114,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if setup.has("comp0"):
 		comp0 = _by_index(setup["comp0"])
 		comp1 = _by_index(setup["comp1"])
+		sim.hp_mult[0] = float(setup.get("hp_mult0", 1.0))
 		sim.hp_mult[1] = float(setup.get("hp_mult1", 1.0))
 		sim.mana[0] = float(setup.get("mana0", 0.0))
 		sim.mana[1] = float(setup.get("mana1", 0.0))
@@ -170,11 +171,16 @@ func _start_campaign_battle() -> void:
 	var c: Campaign = GameState.campaign
 	var total := AutoBattle.count(pb["attacker"]) + AutoBattle.count(pb["defender"])
 	var def_f: int = pb["defender_faction"]
+	var defends: bool = pb.get("player_defends", false)
+	# the player is always team 0 (left, blue); defending, they hold the walls and face the attacker's mana
+	var enemy_f: int = pb["attacker_faction"] if defends else def_f
 	start_battle(total, 360.0, {
-		"comp0": pb["attacker"], "comp1": pb["defender"],
-		"hp_mult1": 1.0 + float(pb.get("defense", 0.0)),
+		"comp0": pb["defender"] if defends else pb["attacker"],
+		"comp1": pb["attacker"] if defends else pb["defender"],
+		"hp_mult0": 1.0 + float(pb.get("defense", 0.0)) if defends else 1.0,
+		"hp_mult1": 1.0 if defends else 1.0 + float(pb.get("defense", 0.0)),
 		"mana0": float(c.player()["res"]["mana"]),
-		"mana1": float(c.factions[def_f]["res"]["mana"]) if def_f >= 0 else 0.0,
+		"mana1": float(c.factions[enemy_f]["res"]["mana"]) if enemy_f >= 0 else 0.0,
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
 	})
@@ -185,13 +191,24 @@ func _back_to_map(retreat: bool) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-	GameState.battle_outcome = {
-		"attacker_won": sim.winner == 0 and not retreat,
-		"attacker_left": sim.survivors(0),
-		"defender_left": sim.survivors(1),
-		"mana0": sim.mana[0],
-		"mana1": sim.mana[1],
-	}
+	var defends: bool = GameState.pending_battle.get("player_defends", false)
+	if defends:   # the player held team 0 as the defender; retreating saves the survivors
+		GameState.battle_outcome = {
+			"attacker_won": sim.winner == 1 or retreat,
+			"attacker_left": sim.survivors(1),
+			"defender_left": sim.survivors(0),
+			"defender_escape": retreat,
+			"mana0": sim.mana[0],
+			"mana1": sim.mana[1],
+		}
+	else:
+		GameState.battle_outcome = {
+			"attacker_won": sim.winner == 0 and not retreat,
+			"attacker_left": sim.survivors(0),
+			"defender_left": sim.survivors(1),
+			"mana0": sim.mana[0],
+			"mana1": sim.mana[1],
+		}
 	get_tree().change_scene_to_file(Scenes.GAME)
 
 

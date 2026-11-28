@@ -148,11 +148,14 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		l.size = Vector2(120, 20)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_labels.add_child(l)
+	var per_province := {}
 	for a in c.armies:
 		var p: int = a["province"]
 		if vis[p] == 0 or a["id"] == _hidden_army:
 			continue
-		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36, 24)))
+		var i: int = per_province.get(p, 0)   # several armies in one province fan out
+		per_province[p] = i + 1
+		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36 + 26 * i, 24 + 10 * i)))
 
 
 func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
