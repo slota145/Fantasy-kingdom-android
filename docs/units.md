@@ -91,6 +91,32 @@ na 6 s — walczy po stronie demonów (różowy odcień), potem wraca; po bitwie
 
 Armia startowa: Chochliki 24, Miotacze ognia 10, Rogaci wojownicy 10
 
+## Ulepszone jednostki (elita, build 21)
+
+Decyzja właściciela: ulepszenie odblokowuje **ulepszony budynek** (koszary / stajnie / świątynia — `upgrade_cost`
+w `data/buildings.json`), **jeden poziom**, a **istniejące oddziały można ulepszyć** (armia stojąca w prowincji
+z ulepszonym budynkiem, płaci się różnicę ceny). Każda jednostka ma wersję `<klucz>_elite` w `data/units.json`
+(`upgrade`/`upgrade_of`, `elite: true`, `requires.upgraded` = budynek, który trzeba ulepszyć; najtańsze jednostki
+bez budynku → koszary). Grafika: `art/specs/characters/<klucz>_elite_battle/` — `extends` specu podstawowego,
+zmienia tylko wygląd (te same klatki i eventy).
+
+Wartości generowane z jednostki podstawowej: pancerz +1, zdolności mocniejsze (leczenie ×1,3, regeneracja ×1,5,
+urok +2 s, wskrzeszanie co 0,75 czasu, trucizna/ogień +1–2/s, szarża +0,3), złoto ×1,6, reszta ×1,5. Zdrowie i
+obrażenia — mnożnik zależny od rasy, dobrany pojedynkami „ulepszone za te same pieniądze vs podstawowe”
+(`battle_ai_duel.gd -- 1 1 20 light+:light`) tak, żeby ulepszenie było mniej więcej tak samo opłacalne w każdej
+rasie (wspólny mnożnik dawał 2/20 orkom i 18/20 elfom):
+
+| rasa | zdrowie | obrażenia |
+|---|---:|---:|
+| Światło | ×1,165 | ×1,12 |
+| orkowie | ×1,4 | ×1,4 |
+| nieumarli | ×1,37 | ×1,29 |
+| elfy | ×1,24 | ×1,18 |
+| demony | ×1,4 | ×1,35 |
+
+Uwaga do pomiarów: przy armiach o równym koszcie mała przewaga daje niemal pewną wygraną (prawo kwadratów), więc
+wynik skacze np. z 4/20 do 20/20 przy zmianie zdrowia o 3% — „x/20” mówi głównie, kto ma przewagę.
+
 ## Balans ras (TYMCZASOWY)
 
 Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy AI, armie ~1200 złota,

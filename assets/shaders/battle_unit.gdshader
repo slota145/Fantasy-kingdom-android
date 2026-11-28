@@ -55,8 +55,8 @@ vec3 hsv2rgb(vec3 c) {
 void fragment() {
 	vec4 t = texture(atlas, UV);
 	vec3 rgb = t.rgb;
-	if (v_data.r > 0.5) {
-		// enemy team: royal blue cloth -> crimson (steel stays steel: it is barely saturated)
+	if (v_data.r > 0.5 && v_data.r < 1.5) {
+		// enemy team (Kingdom of Light units only): royal blue cloth -> crimson (steel stays steel: it is barely saturated)
 		vec3 hsv = rgb2hsv(rgb);
 		if (hsv.x > 0.55 && hsv.x < 0.72 && hsv.y > 0.45) {
 			hsv.x = fract(hsv.x + 0.36);

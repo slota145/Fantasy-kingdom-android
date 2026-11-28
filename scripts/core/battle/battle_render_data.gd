@@ -20,6 +20,7 @@ var kind_offset_x: PackedFloat32Array = []    # pivot correction relative to the
 var kind_offset_y: PackedFloat32Array = []
 var kind_fly: PackedByteArray = []
 var kind_axe: PackedByteArray = []   # spinning axe instead of an arrow
+var kind_recolor: PackedByteArray = []   # wears the royal blue that turns crimson on the enemy (Kingdom of Light)
 var kind_idle_cells: Array[PackedInt32Array] = []
 var kind_idle_ends: Array[PackedFloat32Array] = []
 var kind_idle_len: PackedFloat32Array = []
@@ -76,6 +77,10 @@ func set_props(terrain: BattleTerrain, first_kind: int) -> void:
 	prop_cell.resize(prop_x.size())
 	for p in prop_x.size():
 		prop_cell[p] = kind_idle[first_kind + terrain.prop_kind[p]]
+
+
+func set_recolor(recolor: PackedByteArray) -> void:
+	kind_recolor = recolor
 
 
 func set_axes(axe: PackedByteArray) -> void:
@@ -174,7 +179,11 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 5] = 1.0
 		b[p + 6] = 0.0
 		b[p + 7] = py[i] + kind_offset_y[k]
-		b[p + 8] = float(sim.team[i])
+		# 0 = team 0; 1 = team 1, its blue cloth turns crimson; 2 = team 1, nothing to recolour
+		var t := float(sim.team[i])
+		if t > 0.5 and (kind_recolor.size() <= k or kind_recolor[k] == 0):
+			t = 2.0
+		b[p + 8] = t
 		b[p + 9] = float((i * 37) % 100) / 100.0 if sim.k_structure[k] == 0 else -1.0
 		# hit flash (white); negative = a tint: -1 poisoned (green), -2 burning (orange), -3 charmed (pink)
 		var tint := clampf(sim.flash_t[i] * 8.0, 0.0, 1.0)
