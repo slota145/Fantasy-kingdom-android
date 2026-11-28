@@ -10,7 +10,7 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96
 directions: [se]
-camera: {center: [0, 1.75, 0]}
+camera: {center: [0, 2.4, 0]}
 shadow: {rx: 16, ry: 5.5, alpha: 110}
 
 brief:
