@@ -37,8 +37,16 @@ Wszystko inne (kod gry, sceny, grafiki, dane, teksty, nowe pliki i klasy) idzie 
 tools/release.sh "Opis zmian po polsku" "Changes in English"          # zwykła aktualizacja
 tools/release.sh --apk "Opis zmian po polsku" "Changes in English"    # wymaga nowego APK
 ```
-Skrypt: podbija `build` (i `apk_build` z `--apk`, oraz `version/code` APK), uruchamia `tools/check.sh`,
-eksportuje `game.pck` + APK do `build/release/N/`, robi commit „Release build N”, push, tworzy release i wgrywa pliki.
+Skrypt: podbija `build` (i `apk_build` z `--apk`, oraz `version/code` APK), zapisuje `release/notes.json`,
+uruchamia `tools/check.sh`, robi commit „Release build N” i push. Resztę robi **GitHub Actions**
+(`.github/workflows/release.yml`, ustawione za zgodą właściciela): instaluje Godota, eksportuje `game.pck` + APK
+(podpisany kluczem `android/debug.keystore`), liczy SHA-256, zapisuje `update.json` i tworzy release `build-N`.
+Sesja agenta nie może tworzyć wydań przez API — robi to workflow z `GITHUB_TOKEN`.
+Postęp: https://github.com/slota145/Fantasy-kingdom-android/actions
+
+Każdy APK (agent, CI) musi być podpisany tym samym kluczem `android/debug.keystore`, inaczej Android nie zainstaluje
+go na starszej wersji. Lokalnie: skopiuj go do `~/.local/share/godot/keystores/debug.keystore`
+albo ustaw `GODOT_ANDROID_KEYSTORE_DEBUG_PATH/_USER/_PASSWORD` (`androiddebugkey` / `android`).
 
 ## Test lokalny (bez publikowania)
 

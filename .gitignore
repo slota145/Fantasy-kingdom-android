@@ -17,6 +17,7 @@ build/
 # Android
 android/build/
 *.keystore
+!android/debug.keystore
 *.jks
 !debug.keystore.example
 

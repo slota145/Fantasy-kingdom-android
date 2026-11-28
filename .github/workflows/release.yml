@@ -1,0 +1,78 @@
+# Builds and publishes a game release for the in-game updater (docs/updates.md).
+# Set up with the owner's approval (2026-11-28). Triggered by the "Release build N" commit of tools/release.sh.
+name: release
+
+on:
+  push:
+    paths: ["release/notes.json"]
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  publish:
+    if: startsWith(github.event.head_commit.message, 'Release build')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        run: |
+          curl -sSLf -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot && rm godot.zip
+          T="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$T"
+          curl -sSLf --retry 5 -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q tpl.tpz -d tpl && mv tpl/templates/* "$T"/ && rm -rf tpl tpl.tpz
+
+      - name: Configure Android export
+        run: |
+          godot --headless --editor --quit --path . || true
+          ES="$HOME/.config/godot/editor_settings-4.7.tres"
+          sed -i "s#export/android/android_sdk_path = .*#export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"#" "$ES"
+          sed -i "s#export/android/java_sdk_path = .*#export/android/java_sdk_path = \"$JAVA_HOME_17_X64\"#" "$ES"
+          grep -E "android_sdk_path|java_sdk_path" "$ES"
+
+      - name: Import and test
+        run: |
+          godot --headless --path . --import || true
+          godot --headless --path . --import
+          godot --headless --path . -s res://tests/run_tests.gd
+
+      - name: Export pack and APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p out
+          godot --headless --path . --export-pack "Android" out/game.pck
+          godot --headless --path . --export-debug "Android" out/fantasy-kingdom.apk
+          ls -la out
+          test -s out/game.pck && test -s out/fantasy-kingdom.apk
+
+      - name: Write manifest and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BUILD=$(sed -n 's/^build=\([0-9]*\)$/\1/p' project.godot)
+          APK=$(sed -n 's/^apk_build=\([0-9]*\)$/\1/p' project.godot)
+          TAG="build-$BUILD"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG"
+          python3 - "$BUILD" "$APK" "$BASE" <<'PY'
+          import hashlib, json, os, sys
+          build, apk, base = sys.argv[1:]
+          notes = json.load(open("release/notes.json"))
+          pck = "out/game.pck"
+          json.dump({"build": int(build), "min_apk": int(apk), "pck_url": base + "/game.pck",
+                     "apk_url": base + "/fantasy-kingdom.apk",
+                     "sha256": hashlib.sha256(open(pck, "rb").read()).hexdigest(),
+                     "size": os.path.getsize(pck), "notes": notes["notes"]},
+                    open("out/update.json", "w"), ensure_ascii=False, indent=1)
+          open("out/body.md", "w").write(notes["notes"]["pl"] + "\n\n" + notes["notes"]["en"] + f"\n\nmin APK: {apk}\n")
+          PY
+          gh release create "$TAG" out/update.json out/game.pck out/fantasy-kingdom.apk \
+            --target "$GITHUB_SHA" --title "Build $BUILD" --notes-file out/body.md
