@@ -1,8 +1,8 @@
 {
- "build": 18,
+ "build": 19,
  "min_apk": 3,
  "notes": {
-  "pl": "Balans ras: Królestwo Światła silniejsze (rycerze 105 zdrowia, kapłani leczą 15), orkowie wojownicy trochę słabsi (115 zdrowia). Wszystkie pary ras wygrywają teraz ok. połowę bitew.",
-  "en": "Race balance: the Kingdom of Light is stronger (knights 105 hp, priests heal 15), orc warriors a bit weaker (115 hp). Every pair of races now wins about half of the battles."
+  "pl": "Nowa rasa: Elfy leśne (Puszcza)! Driady (leczą się w lesie), elfi łucznicy (najdalszy strzał w grze), tancerze ostrzy, druidzi, jeźdźcy na jeleniach, enty (chodzące drzewa) i leśne smoki zionące trującą chmurą, która rani także przez pancerz. Elfy najlepiej walczą w lesie.",
+  "en": "New race: the Wood Elves (Forest)! Dryads (heal in forests), elf archers (the longest shot in the game), blade dancers, druids, stag riders, ents (walking trees) and forest dragons breathing poison clouds that hurt through armour. Elves fight best in forests."
  }
 }
