@@ -1,30 +1,35 @@
 extends Node
-## Global game state (current turn, resources). Pure data + small helpers.
-## Gameplay rules live in scripts/core/, not here.
+## Session state: the running campaign and its save file (autosaved every turn).
 
-const RESOURCE_KEYS: Array[StringName] = [&"gold", &"wood", &"stone", &"food", &"mana"]
+const SAVE_PATH := "user://campaign.json"
 
-var turn: int = 1
 var battle_mode: StringName = &"play"   # &"play" or &"benchmark" (read by scenes/battle/battle.tscn)
-var resources: Dictionary = {}
+var campaign: Campaign = null
 
 
-func _ready() -> void:
-	reset()
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
 
 
-func reset() -> void:
-	turn = 1
-	resources = {&"gold": 100, &"wood": 50, &"stone": 30, &"food": 50, &"mana": 0}
+func save_campaign() -> void:
+	if campaign == null:
+		return
+	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	if f == null:
+		push_error("Cannot write save")
+		return
+	f.store_string(JSON.stringify(campaign.to_dict()))
+	f.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH + ".tmp"), ProjectSettings.globalize_path(SAVE_PATH))
 
 
-func add_resource(key: StringName, amount: int) -> void:
-	assert(key in RESOURCE_KEYS, "Unknown resource: %s" % key)
-	resources[key] = resources.get(key, 0) + amount
-	EventBus.resources_changed.emit(resources)
+func load_campaign() -> bool:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not (data is Dictionary):
+		return false
+	campaign = Campaign.from_dict(data)
+	return true
 
 
-func end_turn() -> void:
-	EventBus.turn_ended.emit(turn)
-	turn += 1
-	EventBus.turn_started.emit(turn)
+func delete_save() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))

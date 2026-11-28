@@ -56,3 +56,89 @@ UPD_NEEDS_APK,This version needs a new APK to be installed.,Ta wersja wymaga zai
 UPD_GET_APK,Download APK,Pobierz APK
 UPD_ERROR,Update failed (%s). Check your internet connection and try again.,Nie udało się (%s). Sprawdź internet i spróbuj ponownie.
 UPD_NOTES,What's new:,Co nowego:
+MENU_CONTINUE,Continue,Kontynuuj
+MENU_MENU,Menu,Menu
+SETUP_TITLE,New game,Nowa gra
+SETUP_RACE,Race,Rasa
+SETUP_COMING_SOON,%s (coming soon),%s (wkrótce)
+SETUP_SIZE,Map size,Wielkość mapy
+SETUP_SIZE_SMALL,Small (%d provinces),Mała (%d prowincji)
+SETUP_SIZE_MEDIUM,Medium (%d provinces),Średnia (%d prowincji)
+SETUP_SIZE_LARGE,Large (%d provinces),Duża (%d prowincji)
+SETUP_SIZE_HUGE,Huge (%d provinces),Ogromna (%d prowincji)
+SETUP_TYPE,Map type,Typ mapy
+SETUP_TYPE_CONTINENTS,Continents,Kontynenty
+SETUP_TYPE_PANGAEA,Pangaea (one land),Pangea (jeden ląd)
+SETUP_TYPE_ISLANDS,Archipelago,Archipelag
+SETUP_CONTINENTS,Continents,Liczba kontynentów
+SETUP_AI_COUNT,AI opponents,Przeciwnicy komputerowi
+SETUP_AGGRESSION,AI aggression,Agresja przeciwników
+SETUP_AGGRESSION_0,Peaceful,Pokojowa
+SETUP_AGGRESSION_1,Normal,Normalna
+SETUP_AGGRESSION_2,Aggressive,Agresywna
+SETUP_DIFFICULTY,Difficulty,Trudność
+SETUP_DIFFICULTY_0,Easy,Łatwa
+SETUP_DIFFICULTY_1,Normal,Normalna
+SETUP_DIFFICULTY_2,Hard,Trudna
+SETUP_FOG,Fog of war,Mgła wojny
+SETUP_SEED,Map seed,Ziarno mapy
+SETUP_RANDOM,Random,Losuj
+SETUP_MODIFIERS,Modifiers,Modyfikatory
+SETUP_START,Start,Rozpocznij
+SETUP_GENERATING,Generating the world…,Generuję świat…
+RACE_LIGHT,Kingdom of Light (humans and angels),Królestwo Światła (ludzie i anioły)
+RACE_DEMONS,Demons,Demony
+RACE_WOOD_ELVES,Wood elves,Leśne elfy
+RACE_DWARVES,Dwarves,Krasnoludy
+RACE_ORCS,Orcs,Orkowie
+RACE_UNDEAD,Undead,Nieumarli
+MOD_RICH_LANDS,Rich lands,Bogate ziemie
+MOD_RICH_LANDS_DESC,All provinces yield 50% more.,Wszystkie prowincje dają o 50% więcej.
+MOD_MAGIC_STORM,Magic storm,Burza magii
+MOD_MAGIC_STORM_DESC,Twice as much mana everywhere.,Dwa razy więcej many wszędzie.
+MOD_QUICK_START,Quick start,Szybki start
+MOD_QUICK_START_DESC,Triple starting resources and a double starting army.,Potrójne zasoby i podwójna armia na start.
+MOD_BARBARIAN_LANDS,Barbarian lands,Barbarzyńskie ziemie
+MOD_BARBARIAN_LANDS_DESC,Neutral provinces are defended by twice as many warriors.,Neutralnych prowincji broni dwa razy więcej wojowników.
+TERRAIN_PLAINS,plains,równiny
+TERRAIN_FOREST,forest,las
+TERRAIN_HILLS,hills,wzgórza
+TERRAIN_MOUNTAINS,mountains,góry
+TERRAIN_DESERT,desert,pustynia
+TERRAIN_SWAMP,swamp,bagna
+TERRAIN_SNOW,tundra,tundra
+BUILD_FARM,Farm,Farma
+BUILD_SAWMILL,Sawmill,Tartak
+BUILD_QUARRY,Quarry,Kamieniołom
+BUILD_MARKET,Market,Targ
+BUILD_MAGE_TOWER,Mage tower,Wieża magów
+BUILD_BARRACKS,Barracks,Koszary
+BUILD_WALLS,Walls,Mury
+FACTION_YOU,Your kingdom,Twoje królestwo
+FACTION_NAME,Kingdom of %s,Królestwo %s
+FACTION_NEUTRAL,Free lands,Wolne ziemie
+PROV_TERRAIN_LEVEL,"Terrain: %s · level %d","Teren: %s · poziom %d"
+PROV_CHOOSE_TARGET,Tap a highlighted neighbouring province.,Stuknij podświetloną sąsiednią prowincję.
+PROV_CANCEL,Cancel,Anuluj
+PROV_UNKNOWN,Hidden by the fog of war.,Ukryte we mgle wojny.
+PROV_DEFENDERS,Defenders: %s,Obrońcy: %s
+PROV_YOUR_ARMY,Your army: %s,Twoja armia: %s
+PROV_MARCH,March out,Wymarsz
+PROV_NO_MOVES,The army has already moved this turn.,Armia już ruszała się w tej turze.
+PROV_ENEMY_ARMY,Army of %s: %s,Armia %s: %s
+PROV_YIELD,Per turn: %s,Na turę: %s
+PROV_BUILDINGS,"Buildings (%d/%d): %s","Budynki (%d/%d): %s"
+PROV_BUILD,Build %s (%s),Zbuduj: %s (%s)
+PROV_UPGRADE,Upgrade to level %d (%s),Ulepsz do poziomu %d (%s)
+PROV_RECRUIT,Recruit %d × %s (%s),Rekrutuj %d × %s (%s)
+PROV_NEED_BARRACKS,Build barracks here to recruit.,"Zbuduj tu koszary, żeby rekrutować."
+PROV_NOBODY,nobody,nikt
+TURN_BEGINS,Turn %d begins.,Zaczyna się tura %d.
+EVENT_LOST_PROVINCE,%s took %s from you!,%s zdobyło %s!
+EVENT_REPELLED,You repelled %s at %s.,Odparłeś atak (%s) na %s.
+EVENT_STARVING,"No food! Your armies are deserting.","Brak żywności! Twoje armie dezerterują."
+GAME_VICTORY,Victory! The whole world is yours.,Zwycięstwo! Cały świat należy do ciebie.
+GAME_DEFEAT,Defeat. Your kingdom has fallen.,Porażka. Twoje królestwo upadło.
+BATTLE_WON_AT,Victory at %s!,Zwycięstwo pod %s!
+BATTLE_LOST_AT,Defeat at %s.,Porażka pod %s.
+BATTLE_LOSSES,"Losses: yours %d, enemy %d","Straty: twoje %d, wroga %d"

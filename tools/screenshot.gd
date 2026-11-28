@@ -9,8 +9,15 @@ func _initialize() -> void:
 	var out := args[1]
 	if args.size() > 2:
 		TranslationServer.set_locale(args[2])
+	if args.has("--campaign"):   # scenes that need a running campaign (the world map)
+		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents",
+				"continents": 3, "ai_count": 3, "fog": not args.has("--no-fog")})
 	root.add_child((load(scene_path) as PackedScene).instantiate())
 	var frames := int(args[3]) if args.size() > 3 else 10
+	if args.has("--turns"):   # world map: let the AI play a few turns first
+		var camp = root.get_node("GameState").campaign
+		for t in 8:
+			camp.end_turn()
 	for i in frames:
 		await process_frame
 	await RenderingServer.frame_post_draw

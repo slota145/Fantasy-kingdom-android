@@ -21,14 +21,18 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 ```
 project.godot, export_presets.cfg   konfiguracja Godota (Android / Linux / Windows)
 scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
-               start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn → main/main.tscn
+               start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn
+               → ui/new_game.tscn (ustawienia) → world/world_map.tscn (mapa kampanii; „Kontynuuj” wczytuje zapis)
                battle/battle.tscn — prototyp bitwy + benchmark (opis: docs/battle-prototype.md)
   main/ ui/ world/ units/ battle/
 scripts/       skrypty współdzielone
   autoload/    singletony: Updater (ładuje pobraną aktualizację — NIE zmieniaj bez nowego APK), EventBus (globalne sygnały),
                Settings (ustawienia, język), UpdateService (sprawdzanie/pobieranie aktualizacji), GameState (stan)
-  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = symulacja bitwy
+  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = symulacja bitwy,
+               core/world/ = kampania: map_generator, campaign (stan, ekonomia, armie, tury), campaign_ai, auto_battle
   battle/      widok bitwy (MultiMesh)
+  world/       widok mapy kampanii (WorldMapView: jeden shader + tekstury per prowincja)
+  ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map)
   ui/ world/ units/
 data/          dane balansu (JSON / .tres)
 localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commitowane)

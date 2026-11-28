@@ -1,0 +1,248 @@
+class_name WorldMapView
+extends Node2D
+## Draws a Campaign: the map (one shader quad), sea routes, castles/villages, armies and names.
+## refresh() after any change: it rewrites only the small per-province textures and the markers.
+
+const CELL_PX := 8.0
+const SHADER := preload("res://assets/shaders/world_map.gdshader")
+const CASTLE := "res://assets/spritekiln/castle_map/castle_map"
+const VILLAGE := "res://assets/spritekiln/village_map/village_map"
+const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
+
+var campaign: Campaign
+var _mat: ShaderMaterial
+var _owners_img: Image
+var _states_img: Image
+var _owners_tex: ImageTexture
+var _states_tex: ImageTexture
+var _markers: Node2D
+var _labels: Node2D
+var _routes: Node2D
+var _castle_tex: Texture2D
+var _castle_pivot: Vector2
+var _village_tex: Texture2D
+var _village_pivot: Vector2
+var _knight_tex: Texture2D
+var _knight_pivot: Vector2
+var _label_settings := LabelSettings.new()
+
+
+func setup(c: Campaign) -> void:
+	campaign = c
+	var m := c.map
+	var sprite := Sprite2D.new()
+	sprite.centered = false
+	sprite.texture = ImageTexture.create_from_image(_base_image(m))
+	sprite.scale = Vector2(CELL_PX, CELL_PX)
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	_mat.set_shader_parameter("base", sprite.texture)
+	_mat.set_shader_parameter("ids", ImageTexture.create_from_image(_id_image(m)))
+	_mat.set_shader_parameter("map_size", Vector2(m.width, m.height))
+	_owners_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
+	_states_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
+	_owners_tex = ImageTexture.create_from_image(_owners_img)
+	_states_tex = ImageTexture.create_from_image(_states_img)
+	_mat.set_shader_parameter("owners", _owners_tex)
+	_mat.set_shader_parameter("states", _states_tex)
+	sprite.material = _mat
+	add_child(sprite)
+
+	_routes = Node2D.new()
+	_routes.draw.connect(_draw_routes)
+	add_child(_routes)
+	_markers = Node2D.new()
+	_markers.y_sort_enabled = true
+	add_child(_markers)
+	_labels = Node2D.new()
+	add_child(_labels)
+	_label_settings.font_size = 15
+	_label_settings.outline_size = 5
+	_label_settings.outline_color = Color(0.1, 0.08, 0.16)
+
+	var castle := _frame(CASTLE)
+	_castle_tex = castle[0]
+	_castle_pivot = castle[1]
+	var village := _frame(VILLAGE)
+	_village_tex = village[0]
+	_village_pivot = village[1]
+	var knight := _frame(KNIGHT)
+	_knight_tex = knight[0]
+	_knight_pivot = knight[1]
+
+
+func world_size() -> Vector2:
+	return Vector2(campaign.map.width, campaign.map.height) * CELL_PX
+
+
+func province_at(world_pos: Vector2) -> int:
+	return campaign.map.cell_at(int(world_pos.x / CELL_PX), int(world_pos.y / CELL_PX))
+
+
+func province_pos(p: int) -> Vector2:
+	return (campaign.map.center[p] + Vector2(0.5, 0.5)) * CELL_PX
+
+
+## selected: province or -1; targets: provinces highlighted as move targets; vis: fog (1 = visible).
+func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray) -> void:
+	var c := campaign
+	for p in c.map.province_count:
+		var o := c.owner[p]
+		if o >= 0:
+			var col := Color(c.factions[o]["color"])
+			_owners_img.set_pixel(p, 0, Color(col.r, col.g, col.b, 1.0))
+		else:
+			_owners_img.set_pixel(p, 0, Color(0, 0, 0, 0))
+		_states_img.set_pixel(p, 0, Color(float(vis[p]), 1.0 if targets.has(p) else 0.0, 1.0 if p == selected else 0.0, 1.0))
+	_owners_tex.update(_owners_img)
+	_states_tex.update(_states_img)
+	_rebuild_markers(vis)
+	_routes.queue_redraw()
+
+
+func _rebuild_markers(vis: PackedByteArray) -> void:
+	for n in _markers.get_children():
+		n.queue_free()
+	for n in _labels.get_children():
+		n.queue_free()
+	var c := campaign
+	var capitals := {}
+	for fac in c.factions:
+		if c.owner[fac["capital"]] == fac["id"]:
+			capitals[fac["capital"]] = true
+	for p in c.map.province_count:
+		var pos := province_pos(p)
+		var s := Sprite2D.new()
+		s.centered = false
+		if capitals.has(p):
+			s.texture = _castle_tex
+			s.offset = -_castle_pivot
+			s.scale = Vector2(0.85, 0.85)
+		else:
+			s.texture = _village_tex
+			s.offset = -_village_pivot
+			s.scale = Vector2(0.95, 0.95)
+		s.position = pos
+		if vis[p] == 0:
+			s.modulate = Color(0.5, 0.48, 0.6)
+		_markers.add_child(s)
+		var l := Label.new()
+		l.text = c.map.names[p]
+		l.label_settings = _label_settings
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.position = pos + Vector2(-60, 10)
+		l.size = Vector2(120, 20)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_labels.add_child(l)
+	for a in c.armies:
+		var p: int = a["province"]
+		if vis[p] == 0:
+			continue
+		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36, 24)))
+
+
+func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
+	var root := Node2D.new()
+	root.position = pos
+	root.z_index = 1   # armies always above castles and villages
+	var col := Color(campaign.factions[a["faction"]]["color"])
+	var base := Polygon2D.new()   # faction-coloured disc under the soldier
+	var pts := PackedVector2Array()
+	for i in 12:
+		pts.append(Vector2(cos(i * TAU / 12) * 14, sin(i * TAU / 12) * 6))
+	base.polygon = pts
+	base.color = col
+	root.add_child(base)
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = _knight_tex
+	s.offset = -_knight_pivot
+	s.scale = Vector2(0.75, 0.75)
+	s.flip_h = a["faction"] != 0
+	root.add_child(s)
+	var l := Label.new()
+	l.text = str(AutoBattle.count(a["units"]))
+	l.label_settings = _label_settings
+	l.position = Vector2(8, -30)
+	l.add_theme_color_override("font_color", col.lightened(0.5))
+	root.add_child(l)
+	if int(a["moves"]) > 0 and a["faction"] == 0:
+		var dot := Polygon2D.new()   # "can still move" marker
+		dot.polygon = PackedVector2Array([Vector2(-4, -44), Vector2(4, -44), Vector2(0, -38)])
+		dot.color = Color(1.0, 0.92, 0.4)
+		root.add_child(dot)
+	return root
+
+
+func _draw_routes() -> void:
+	var m := campaign.map
+	for r in m.sea_routes:
+		var a := province_pos(r.x)
+		var b := province_pos(r.y)
+		var steps := int(a.distance_to(b) / 14.0)
+		for i in steps:
+			if i % 2 == 0:
+				_routes.draw_line(a.lerp(b, float(i) / steps), a.lerp(b, float(i + 1) / steps), Color(1, 1, 1, 0.55), 3.0)
+
+
+## First frame of a SpriteKiln export as [AtlasTexture, pivot].
+static func _frame(base_path: String) -> Array:
+	var tex := load(base_path + ".png") as Texture2D
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base_path + ".json"))
+	var fs := int(d["spritekiln"]["frame_size"])
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = Rect2(0, 0, fs, fs)
+	var pv: Dictionary = d["spritekiln"]["pivot"]
+	return [at, Vector2(float(pv["x"]), float(pv["y"]))]
+
+
+static func _id_image(m: WorldMap) -> Image:
+	var img := Image.create_empty(m.width, m.height, false, Image.FORMAT_RGB8)
+	var data := PackedByteArray()
+	data.resize(m.width * m.height * 3)
+	for i in m.cell.size():
+		var v := m.cell[i] + 1
+		data[i * 3] = v & 255
+		data[i * 3 + 1] = (v >> 8) & 255
+	img.set_data(m.width, m.height, false, Image.FORMAT_RGB8, data)
+	return img
+
+
+## Pixel-art terrain: terrain colour per province, per-cell noise and height shading, sand on coasts, sea by depth.
+static func _base_image(m: WorldMap) -> Image:
+	var w := m.width
+	var h := m.height
+	var colors := {}
+	for t: String in GameData.table("terrain"):
+		colors[t] = Color(GameData.terrain(t)["color"])
+	var data := PackedByteArray()
+	data.resize(w * h * 3)
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			var p := m.cell[i]
+			var e := m.elevation[i]
+			var n := float((x * 73856093 ^ y * 19349663) & 1023) / 1023.0
+			var c: Color
+			if p < 0:
+				var depth := clampf(-e, 0.0, 1.0)
+				c = Color("#7cc8ea").lerp(Color("#2d5fae"), clampf(depth * 2.2, 0.0, 1.0))
+				if n > 0.97:
+					c = c.lightened(0.08)
+			else:
+				var t := m.terrain[p]
+				c = colors.get(t, Color.GREEN)
+				c = c.darkened(0.08 * n) if n < 0.5 else c.lightened(0.06 * (n - 0.5))
+				if t == "mountains" and e > 0.75:
+					c = c.lerp(Color("#eeeaf2"), 0.6)
+				elif t == "forest" and n > 0.7:
+					c = c.darkened(0.18)
+				c = c.lightened(e * 0.12)
+				var coast := m.cell_at(x + 1, y) < 0 or m.cell_at(x - 1, y) < 0 or m.cell_at(x, y + 1) < 0 or m.cell_at(x, y - 1) < 0
+				if coast and t != "snow":
+					c = c.lerp(Color("#ecdca2"), 0.55)
+			data[i * 3] = int(c.r8)
+			data[i * 3 + 1] = int(c.g8)
+			data[i * 3 + 2] = int(c.b8)
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGB8, data)

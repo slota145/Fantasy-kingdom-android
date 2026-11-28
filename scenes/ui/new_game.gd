@@ -1,0 +1,204 @@
+extends Control
+## New game setup: race, map size and type, opponents, fog of war, modifiers, seed.
+## The world is generated on a worker thread while a "generating" overlay shows.
+
+const SIZES := [["SETUP_SIZE_SMALL", 30], ["SETUP_SIZE_MEDIUM", 60], ["SETUP_SIZE_LARGE", 100], ["SETUP_SIZE_HUGE", 160]]
+const MAP_TYPES := [["SETUP_TYPE_CONTINENTS", "continents"], ["SETUP_TYPE_PANGAEA", "pangaea"], ["SETUP_TYPE_ISLANDS", "islands"]]
+const LEVELS_AGGRESSION := ["SETUP_AGGRESSION_0", "SETUP_AGGRESSION_1", "SETUP_AGGRESSION_2"]
+const LEVELS_DIFFICULTY := ["SETUP_DIFFICULTY_0", "SETUP_DIFFICULTY_1", "SETUP_DIFFICULTY_2"]
+
+var _race: OptionButton
+var _size: OptionButton
+var _type: OptionButton
+var _continents: OptionButton
+var _continents_row: Control
+var _ai: OptionButton
+var _aggression: OptionButton
+var _difficulty: OptionButton
+var _fog: CheckButton
+var _seed: LineEdit
+var _mods: Dictionary = {}
+var _races: Array[String] = []
+var _overlay: Control
+var _task: int = -1
+var _result: Campaign
+
+
+func _ready() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.168627, 0.129412, 0.25098)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 40)
+	for side in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 10)
+	margin.add_child(root)
+	var title := _label("SETUP_TITLE", 34)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	var columns := HBoxContainer.new()
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_theme_constant_override("separation", 40)
+	scroll.add_child(columns)
+
+	var left := GridContainer.new()
+	left.columns = 2
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("h_separation", 16)
+	left.add_theme_constant_override("v_separation", 8)
+	columns.add_child(left)
+	_race = _option(left, "SETUP_RACE", [])
+	var races := GameData.table("races")
+	for key: String in races:
+		var r: Dictionary = races[key]
+		_races.append(key)
+		var text := tr(r["name_key"]) if r["enabled"] else tr("SETUP_COMING_SOON") % tr(r["name_key"])
+		_race.add_item(text)
+		_race.set_item_disabled(_race.item_count - 1, not r["enabled"])
+	_size = _option(left, "SETUP_SIZE", SIZES.map(func(s: Array) -> String: return tr(s[0]) % s[1]))
+	_size.select(1)
+	_type = _option(left, "SETUP_TYPE", MAP_TYPES.map(func(t: Array) -> String: return tr(t[0])))
+	_type.item_selected.connect(func(_i: int) -> void: _refresh())
+	_continents = _option(left, "SETUP_CONTINENTS", ["2", "3", "4", "5"])
+	_continents.select(1)
+	_continents_row = left.get_child(left.get_child_count() - 2)
+	_ai = _option(left, "SETUP_AI_COUNT", ["1", "2", "3", "4", "5", "6", "7"])
+	_ai.select(2)
+	_aggression = _option(left, "SETUP_AGGRESSION", LEVELS_AGGRESSION.map(func(k: String) -> String: return tr(k)))
+	_aggression.select(1)
+	_difficulty = _option(left, "SETUP_DIFFICULTY", LEVELS_DIFFICULTY.map(func(k: String) -> String: return tr(k)))
+	_difficulty.select(1)
+	left.add_child(_label("SETUP_FOG", 22))
+	_fog = CheckButton.new()
+	_fog.button_pressed = true
+	left.add_child(_fog)
+	left.add_child(_label("SETUP_SEED", 22))
+	var seed_row := HBoxContainer.new()
+	_seed = LineEdit.new()
+	_seed.custom_minimum_size = Vector2(170, 52)
+	_seed.add_theme_font_size_override("font_size", 22)
+	_seed.text = str(randi() % 1000000)
+	seed_row.add_child(_seed)
+	var dice := _button("SETUP_RANDOM", func() -> void: _seed.text = str(randi() % 1000000))
+	dice.custom_minimum_size = Vector2(120, 52)
+	seed_row.add_child(dice)
+	left.add_child(seed_row)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	columns.add_child(right)
+	right.add_child(_label("SETUP_MODIFIERS", 24))
+	var mods := GameData.table("modifiers")
+	for key: String in mods:
+		var cb := CheckBox.new()
+		cb.text = mods[key]["name_key"]
+		cb.add_theme_font_size_override("font_size", 22)
+		right.add_child(cb)
+		var desc := _label(mods[key]["desc_key"], 17)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(420, 0)
+		desc.add_theme_color_override("font_color", Color(0.78, 0.78, 0.88))
+		right.add_child(desc)
+		_mods[key] = cb
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 24)
+	root.add_child(buttons)
+	buttons.add_child(_button("MENU_BACK", func() -> void: get_tree().change_scene_to_file(Scenes.MAIN_MENU)))
+	var start := _button("SETUP_START", _start)
+	start.custom_minimum_size = Vector2(300, 64)
+	buttons.add_child(start)
+
+	_overlay = ColorRect.new()
+	(_overlay as ColorRect).color = Color(0.08, 0.06, 0.14, 0.9)
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var gen := _label("SETUP_GENERATING", 32)
+	gen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_overlay.add_child(gen)
+	_overlay.visible = false
+	add_child(_overlay)
+	_refresh()
+
+
+func _option(grid: GridContainer, key: String, items: Array) -> OptionButton:
+	grid.add_child(_label(key, 22))
+	var o := OptionButton.new()
+	o.custom_minimum_size = Vector2(300, 52)
+	o.add_theme_font_size_override("font_size", 22)
+	o.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for it: String in items:
+		o.add_item(it)
+	grid.add_child(o)
+	return o
+
+
+func _label(key: String, size: int) -> Label:
+	var l := Label.new()
+	l.text = key
+	l.add_theme_font_size_override("font_size", size)
+	return l
+
+
+func _button(key: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = key
+	b.custom_minimum_size = Vector2(220, 64)
+	b.add_theme_font_size_override("font_size", 24)
+	b.pressed.connect(cb)
+	return b
+
+
+func _refresh() -> void:
+	var is_cont: bool = MAP_TYPES[_type.selected][1] == "continents"
+	_continents.visible = is_cont
+	_continents_row.visible = is_cont
+
+
+func config() -> Dictionary:
+	var mods: Array = []
+	for k: String in _mods:
+		if (_mods[k] as CheckBox).button_pressed:
+			mods.append(k)
+	return {
+		"seed": int(_seed.text) if _seed.text.is_valid_int() else hash(_seed.text),
+		"race": _races[_race.selected],
+		"provinces": SIZES[_size.selected][1],
+		"map_type": MAP_TYPES[_type.selected][1],
+		"continents": _continents.selected + 2,
+		"ai_count": _ai.selected + 1,
+		"ai_aggression": _aggression.selected,
+		"difficulty": _difficulty.selected,
+		"fog": _fog.button_pressed,
+		"modifiers": mods,
+	}
+
+
+func _start() -> void:
+	if _task >= 0:
+		return
+	_overlay.visible = true
+	var cfg := config()
+	_task = WorkerThreadPool.add_task(func() -> void: _result = Campaign.new_game(cfg), false, "generate world")
+
+
+func _process(_delta: float) -> void:
+	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		GameState.campaign = _result
+		GameState.save_campaign()
+		get_tree().change_scene_to_file(Scenes.GAME)

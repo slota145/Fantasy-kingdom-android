@@ -1,0 +1,162 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of a faction's capital: a small fairytale castle seen from the units' camera.
+name: castle_map
+kind: prop
+view: topdown
+size: 96                         # bigger than a 64 px unit; same pitch and density as every asset
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.4, 0]}
+shadow: {rx: 39, ry: 13, alpha: 90}
+
+brief:
+  summary: a small fairytale castle - light stone curtain wall with crenellations and four round corner towers, a tall central keep tower; blue conical roofs with gold trim and finials; one red pennant on the keep
+  must_keep: [blue conical roofs, red pennant on top, crenellated light-stone walls, gate]
+  simplify: [no stone texture, windows are painted slits, no heraldry]
+  decisions: one direction (s) only - the gate faces the camera; a static prop with a 1-frame idle
+
+bones:
+  castle: {parent: root, scale: 1.18}   # the whole castle, sized to the 96 px frame
+
+materials:
+  stone: {ramp: stone, finish: matte, crease: true, edge_highlight: true}
+  roof:  {ramp: cloth, finish: matte, bands: [1, 4], edge_highlight: true}   # the knight's royal blue
+  gold:  {ramp: gold, finish: metal}
+  flag:  {ramp: cape, finish: matte, two_sided: true}
+  wood:  {ramp: wood, finish: soft}
+  slit:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- curtain wall: four boxes around the courtyard, merlons on the front and sides
+  wall:
+    material: stone
+    space: castle
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.28, 0.72], half: [0.9, 0.28, 0.08]}
+      - box: {c: [0, 0.28, -0.72], half: [0.9, 0.28, 0.08]}
+      - box: {c: [0.92, 0.28, 0], half: [0.08, 0.28, 0.72]}
+      - box: {c: [-0.92, 0.28, 0], half: [0.08, 0.28, 0.72]}
+      # merlons on the front wall
+      - box: {c: [-0.5, 0.6, 0.72], half: [0.07, 0.06, 0.09]}
+      - box: {c: [-0.22, 0.6, 0.72], half: [0.07, 0.06, 0.09]}
+      - box: {c: [0.22, 0.6, 0.72], half: [0.07, 0.06, 0.09]}
+      - box: {c: [0.5, 0.6, 0.72], half: [0.07, 0.06, 0.09]}
+      # merlons on the side walls
+      - box: {c: [0.92, 0.6, 0.28], half: [0.09, 0.06, 0.07]}
+      - box: {c: [0.92, 0.6, -0.2], half: [0.09, 0.06, 0.07]}
+      - box: {c: [-0.92, 0.6, 0.28], half: [0.09, 0.06, 0.07]}
+      - box: {c: [-0.92, 0.6, -0.2], half: [0.09, 0.06, 0.07]}
+    paint:
+      - material: wood                       # the gate: an arched wooden door in the front wall
+        prims:
+          - box: {c: [0, 0.13, 0.8], half: [0.13, 0.13, 0.1]}
+          - cylinder: {a: [0, 0.26, 0.7], b: [0, 0.26, 0.9], r: 0.13}
+
+  # --- four round corner towers
+  tower_L:
+    material: stone
+    space: castle
+    prims:
+      - cylinder: {a: [0.92, 0, 0.72], b: [0.92, 0.85, 0.72], r: 0.24}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.8], width: 0.07}
+      - material: slit
+        prims:
+          - box: {c: [0.92, 0.55, 0.98], half: [0.025, 0.07, 0.1]}
+  tower_back_L:
+    material: stone
+    space: castle
+    prims:
+      - cylinder: {a: [0.92, 0, -0.72], b: [0.92, 0.85, -0.72], r: 0.24}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.8], width: 0.07}
+  roof_L:
+    material: roof
+    space: castle
+    prims:
+      - revolve: {c: [0.92, 0.85, 0.72], profile: {polygon: [[-0.32, 0], [0.32, 0], [0.2, 0.14], [0, 0.6], [-0.2, 0.14]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.88], width: 0.06}
+  roof_back_L:
+    material: roof
+    space: castle
+    prims:
+      - revolve: {c: [0.92, 0.85, -0.72], profile: {polygon: [[-0.32, 0], [0.32, 0], [0.2, 0.14], [0, 0.6], [-0.2, 0.14]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.88], width: 0.06}
+  finial_L:
+    material: gold
+    space: castle
+    prims:
+      - sphere: {c: [0.92, 1.46, 0.72], r: 0.045}
+      - sphere: {c: [0.92, 1.46, -0.72], r: 0.045}
+
+  # --- the keep: a block with merlons and a tall round tower
+  keep:
+    material: stone
+    space: castle
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.5, -0.2], half: [0.5, 0.5, 0.36]}
+      - box: {c: [-0.38, 1.06, 0.12], half: [0.07, 0.06, 0.06]}
+      - box: {c: [0.38, 1.06, 0.12], half: [0.07, 0.06, 0.06]}
+      - box: {c: [-0.38, 1.06, -0.5], half: [0.07, 0.06, 0.06]}
+      - box: {c: [0.38, 1.06, -0.5], half: [0.07, 0.06, 0.06]}
+    paint:
+      - material: slit
+        prims:
+          - box: {c: [-0.25, 0.72, 0.16], half: [0.03, 0.08, 0.06]}
+          - box: {c: [0.25, 0.72, 0.16], half: [0.03, 0.08, 0.06]}
+  keep_tower:
+    material: stone
+    space: castle
+    prims:
+      - cylinder: {a: [0, 0.9, -0.2], b: [0, 1.7, -0.2], r: 0.28}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.64], width: 0.07}
+      - material: slit
+        prims:
+          - box: {c: [0, 1.35, 0.1], half: [0.035, 0.09, 0.1]}
+  keep_roof:
+    material: roof
+    space: castle
+    prims:
+      - revolve: {c: [0, 1.7, -0.2], profile: {polygon: [[-0.38, 0], [0.38, 0], [0.23, 0.17], [0, 0.78], [-0.23, 0.17]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.73], width: 0.06}
+  keep_finial:
+    material: gold
+    space: castle
+    prims:
+      - sphere: {c: [0, 2.48, -0.2], r: 0.05}
+
+  # --- the pennant on the keep
+  flagpole:
+    material: wood
+    space: castle
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 2.48, -0.2], b: [0, 2.9, -0.2], r: 0.02}
+  pennant:
+    material: flag
+    space: castle
+    prims:
+      - extrude: {c: [0, 0, -0.2], rot: [0, 0.35, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 2.9], [0.5, 2.79], [0.02, 2.64]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    blue_roofs: {materials: [roof], min_px: 60}
+    red_pennant: {parts: [pennant], min_px: 8}
+    gate: {materials: [wood], min_px: 10}

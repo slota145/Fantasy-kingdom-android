@@ -15,3 +15,8 @@ ramps:
   fx_core: ["#ffffff"]
   fx_mid:  ["#fff6c8"]
   fx_tail: ["#ffd070"]
+  # map props (castle_map, village_map), 2026-11-28: light stone, plaster, terracotta roofs, foliage
+  stone:   ["#2a2444", "#4e4672", "#7c74a0", "#aaa4c6", "#d6d2e6", "#f6f4fa"]
+  plaster: ["#3a2036", "#7a5064", "#b8907e", "#e2c49e", "#f6e4c2", "#fff8ea"]
+  roof:    ["#3a0f2a", "#7a1e32", "#c0402e", "#e86c38", "#f89c56", "#ffcc88"]
+  leaf:    ["#1a2244", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]

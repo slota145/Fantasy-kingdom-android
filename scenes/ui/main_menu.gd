@@ -5,7 +5,9 @@ extends Control
 
 
 func _ready() -> void:
-	%NewGameButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.GAME))
+	%NewGameButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.NEW_GAME))
+	%ContinueButton.visible = GameState.has_save()
+	%ContinueButton.pressed.connect(_continue)
 	_language_button.pressed.connect(_on_language_pressed)
 	%BattleButton.pressed.connect(_open_battle.bind(&"play"))
 	%BenchmarkButton.pressed.connect(_open_battle.bind(&"benchmark"))
@@ -18,7 +20,7 @@ func _ready() -> void:
 	%QuitButton.visible = OS.get_name() != "Android"
 	EventBus.locale_changed.connect(func(_l: String) -> void: _refresh())
 	_refresh()
-	%NewGameButton.grab_focus()
+	(%ContinueButton if GameState.has_save() else %NewGameButton).grab_focus()
 
 
 func _refresh() -> void:
@@ -38,3 +40,8 @@ func _on_language_pressed() -> void:
 func _open_battle(mode: StringName) -> void:
 	GameState.battle_mode = mode
 	get_tree().change_scene_to_file(Scenes.BATTLE)
+
+
+func _continue() -> void:
+	if GameState.load_campaign():
+		get_tree().change_scene_to_file(Scenes.GAME)

@@ -4,9 +4,9 @@ extends RefCounted
 ## through a uniform grid rebuilt every tick, the step is fixed (TICK) and the result depends only on
 ## the seed and the casts, so the same code renders a battle, auto-resolves one and runs in tests.
 ##
-## Hot loops copy a packed array to a local, write the local and assign it back: GDScript packed arrays
-## are copy-on-write, so writing through a local without assigning back would change only the copy.
-## Arrays that helpers (_damage) write during a loop (hp, alive, flash_t, death_t) are never held in locals.
+## Hot loops read and write packed arrays through locals (faster than member access). In Godot 4.7 packed
+## arrays are shared by reference (assignment and arguments do not copy), so a write through a local is a
+## write to the member; the trailing `px = x` style assignments are harmless no-ops kept for clarity.
 
 const TICK := 1.0 / 20.0
 const CELL := 32.0
@@ -501,7 +501,6 @@ func _update_projectiles() -> void:
 
 
 func _remove_projectile(i: int) -> void:
-	# packed arrays are values: each one is written through its member, not through a loop variable
 	var last := proj_count - 1
 	pr_sx[i] = pr_sx[last]
 	pr_sx.resize(last)

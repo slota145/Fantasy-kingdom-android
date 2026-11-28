@@ -1,0 +1,9 @@
+{
+  "_comment": "Playable races. enabled = has units and can be chosen; the others are shown as coming soon. AI factions use enabled races (with their own colours) until more exist.",
+  "light":      {"name_key": "RACE_LIGHT",      "enabled": true,  "color": "#3f6fe0"},
+  "demons":     {"name_key": "RACE_DEMONS",     "enabled": false, "color": "#c4302b"},
+  "wood_elves": {"name_key": "RACE_WOOD_ELVES", "enabled": false, "color": "#2f9b4f"},
+  "dwarves":    {"name_key": "RACE_DWARVES",    "enabled": false, "color": "#c98a2b"},
+  "orcs":       {"name_key": "RACE_ORCS",       "enabled": false, "color": "#6b8f23"},
+  "undead":     {"name_key": "RACE_UNDEAD",     "enabled": false, "color": "#7a4fb0"}
+}

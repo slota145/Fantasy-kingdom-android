@@ -38,6 +38,9 @@ Agenci nie mają edytora, więc piszą `.tscn` tekstowo:
 
 ## Konwencje GDScript w tym projekcie
 
+- **Tablice `Packed*Array` są w Godot 4.7 współdzielone przez referencję** (sprawdzone): `var y := x`,
+  argument funkcji i element `Array` wskazują na te same dane — zapis przez nie zmienia oryginał.
+  Kopia tylko jawnie: `x.duplicate()`.
 - Statyczne typowanie wszędzie: `var hp: int = 10`, `func f(a: int) -> void:`.
 - Taby do wcięć. `snake_case` dla plików, funkcji, zmiennych; `PascalCase` dla `class_name` i węzłów; `UPPER_CASE` stałe.
 - Prywatne: prefiks `_`. Sygnały w czasie przeszłym: `turn_ended`, `unit_moved`.

@@ -70,6 +70,21 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
 - **Dyplomacja: tak. Mgła wojny: przełącznik w opcjach. Wydarzenia losowe: tak.**
 - **Gra darmowa**; rozważane open source (licencja do ustalenia).
 
+## Stan implementacji (2026-11-28)
+
+- **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
+  szlaki morskie łączą lądy. Deterministyczna z ziarna — zapis gry przechowuje tylko stan, mapa odtwarza się z ustawień.
+- **Ekran nowej gry**: rasa (na razie grywalne tylko Królestwo Światła, reszta „wkrótce”), wielkość mapy, typ,
+  liczba kontynentów, przeciwnicy, agresja, trudność, mgła wojny, modyfikatory (bogate ziemie, burza magii,
+  szybki start, barbarzyńskie ziemie), ziarno.
+- **Ekonomia**: 5 zasobów, dochód z terenu + budynków × poziom prowincji, bonus stolicy, utrzymanie wojska;
+  7 budynków (`data/buildings.json`), ulepszanie prowincji do poziomu 3 (więcej slotów i dochodu).
+- **Armie**: rekrutacja w koszarach (po 10), 1 ruch na turę do sąsiedniej prowincji; bitwa rozstrzygana od razu
+  (prawo Lanchestera, `auto_battle.gd`), mury +30% obrony.
+- **AI**: buduje, ulepsza, rekrutuje, zajmuje wolne ziemie i atakuje słabszych (agresja/trudność z ustawień).
+- **Autozapis** po każdej akcji i turze; „Kontynuuj” w menu.
+- Jeszcze nie ma: dyplomacji, wydarzeń losowych, oglądania bitwy z mapy (BattleSim), bohaterów.
+
 ## [DO USTALENIA]
 
 1. Bohaterowie — czy armią dowodzi bohater (poziomy, umiejętności, przedmioty, mana do czarów w bitwie)?

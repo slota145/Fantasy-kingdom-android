@@ -1,0 +1,115 @@
+class_name CampaignAI
+extends RefCounted
+## A simple opponent: builds, upgrades, recruits, expands into neutral land and attacks weaker neighbours.
+## config.ai_aggression (0 peaceful … 2 aggressive) sets how readily it attacks other factions;
+## config.difficulty scales its income (Campaign.income) and how much stronger it wants to be to attack.
+
+const BUILD_PREFERENCE := {"plains": "farm", "forest": "sawmill", "hills": "quarry", "mountains": "quarry",
+		"desert": "market", "swamp": "farm", "snow": "mage_tower"}
+
+
+static func play(c: Campaign, f: int) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	_economy(c, f)
+	var aggression: float = [0.15, 0.5, 0.9][clampi(int(c.config.get("ai_aggression", 1)), 0, 2)]
+	var needed_edge: float = [1.5, 1.25, 1.05][clampi(int(c.config.get("difficulty", 1)), 0, 2)]
+	for a in c.armies.duplicate():
+		if a["faction"] != f or not c.armies.has(a) or int(a["moves"]) <= 0:
+			continue
+		var target := _choose_target(c, a, aggression, needed_edge)
+		if target < 0:
+			target = _step_to_frontier(c, a)
+		if target < 0:
+			continue
+		var r := c.move_army(a["id"], target)
+		if r.get("type", "") == "battle" and (r["defender"] == 0 or c.owner[target] == 0 and r["won"]):
+			events.append(r)   # the player wants to hear about attacks on them
+	return events
+
+
+static func _economy(c: Campaign, f: int) -> void:
+	var owned: Array[int] = []
+	for p in c.map.province_count:
+		if c.owner[p] == f:
+			owned.append(p)
+	if owned.is_empty():
+		return
+	var inc := c.income(f)
+	# keep food positive: farms first when starving
+	var capital: int = c.factions[f]["capital"]
+	if c.owner[capital] != f:
+		capital = owned[0]
+	# recruit while rich, alternating knights and archers
+	var tries := 0
+	while tries < 4 and inc["food"] > 2.0 and float(c.factions[f]["res"]["gold"]) > 220.0:
+		tries += 1
+		var p := capital if c.can_recruit(capital) else -1
+		if p < 0:
+			for q in owned:
+				if c.can_recruit(q):
+					p = q
+					break
+		if p < 0:
+			break
+		var kind := "knight" if c.rng.randf() < 0.65 else "archer"
+		if not c.recruit(f, p, kind):
+			break
+		inc = c.income(f)
+	# build one thing per turn
+	var options: Array[int] = owned.duplicate()
+	for i in range(options.size() - 1, 0, -1):   # shuffle with the campaign rng (Array.shuffle is not seeded)
+		var j := c.rng.randi_range(0, i)
+		var tmp := options[i]
+		options[i] = options[j]
+		options[j] = tmp
+	for p in options:
+		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
+		if c.build_options(p).has(want) and c.build(f, p, want):
+			break
+		if not c.can_recruit(p) and c.rng.randf() < 0.15 and c.build(f, p, "barracks"):
+			break
+	if c.rng.randf() < 0.3:
+		c.upgrade(f, capital)
+
+
+static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed_edge: float) -> int:
+	var f: int = a["faction"]
+	var mine := AutoBattle.power(a["units"])
+	var best := -1
+	var best_score := 0.0
+	for q in c.map.neighbors[a["province"]]:
+		if c.owner[q] == f and c.defenders(q, f).is_empty():
+			continue
+		var enemy := c.owner[q] != -1
+		if enemy and c.rng.randf() > aggression:
+			continue
+		var theirs := AutoBattle.power(c.defenders(q, f)) * (1.0 + c.defense_bonus(q))
+		if mine < theirs * needed_edge:
+			continue
+		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + c.level[q] * 0.1 + c.rng.randf() * 0.2
+		if score > best_score:
+			best_score = score
+			best = q
+	return best
+
+
+## Moves an idle army one step towards the nearest province it does not own.
+static func _step_to_frontier(c: Campaign, a: Dictionary) -> int:
+	var f: int = a["faction"]
+	var start: int = a["province"]
+	var prev := {start: -1}
+	var queue: Array[int] = [start]
+	var head := 0
+	while head < queue.size():
+		var p := queue[head]
+		head += 1
+		if c.owner[p] != f:
+			var step := p
+			while prev[step] != start:
+				step = prev[step]
+			return step if c.owner[step] == f else -1   # never walk into an unbeatable province
+		for q in c.map.neighbors[p]:
+			if not prev.has(q):
+				prev[q] = p
+				queue.append(q)
+	return -1

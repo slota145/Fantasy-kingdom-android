@@ -1,0 +1,148 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Strategic-map marker of an ordinary province: a small village seen from the units' camera.
+name: village_map
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map marker, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.34, 0]}
+shadow: null                     # each building sits on the map; a single ellipse would read as a blob
+
+brief:
+  summary: a small fairytale village - three plaster-and-timber cottages with warm terracotta and red gable roofs, a stone well with blue water and a round green tree
+  must_keep: [warm roofs, cream plaster walls, tree, well]
+  simplify: [no tiles or thatch texture, no fences, no paths, windows are painted warm squares]
+  decisions: one direction (s) only; houses turned to different angles so the cluster does not read as a grid; a static prop with a 1-frame idle; no ground shadow ellipse (each house has its own contact shade)
+
+bones:
+  village: {parent: root, scale: 1.12}                                        # the whole cluster, sized to the frame
+  house_a: {parent: village, pos: [-0.48, 0, -0.32], rot: [0, 0.55, 0]}   # biggest, ridge along its x
+  house_b: {parent: village, pos: [0.48, 0, -0.42], rot: [0, -0.5, 0]}    # gable end towards the camera
+  house_c: {parent: village, pos: [0.05, 0, 0.42], rot: [0, 0.35, 0]}     # small cottage in front
+  well:    {parent: village, pos: [-0.66, 0, 0.42]}
+  tree:    {parent: village, pos: [0.74, 0, 0.28]}
+
+materials:
+  plaster: {ramp: plaster, finish: matte, crease: true}
+  roof:    {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  roof_red: {ramp: cape, finish: matte, edge_highlight: true}
+  wood:    {ramp: wood, finish: soft}
+  stone:   {ramp: stone, finish: matte, bands: [1, 4]}
+  window:  {ramp: gold, bands: [3, 4], outline: false, line: false}
+  water:   {ramp: cloth, finish: glossy}
+  leaf:    {ramp: leaf, finish: matte}
+
+parts:
+  # --- house A: long cottage, ridge along x, chimney
+  house_a_body:
+    material: plaster
+    space: house_a
+    prims:
+      - box: {c: [0, 0.2, 0], half: [0.32, 0.2, 0.22]}
+      - extrude: {c: [0, 0.38, 0], rot: [0, 1.5708, 0], depth: 0.64,
+                  profile: {polygon: [[-0.22, 0], [0, 0.2], [0.22, 0]]}}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [0.1, 0.12, 0.25], half: [0.06, 0.12, 0.06]}       # door
+          - box: {c: [0.33, 0.2, 0.23], half: [0.04, 0.22, 0.04]}       # corner posts
+          - box: {c: [-0.33, 0.2, 0.23], half: [0.04, 0.22, 0.04]}
+      - material: window
+        prims:
+          - box: {c: [-0.15, 0.22, 0.25], half: [0.055, 0.05, 0.05]}
+  house_a_roof:
+    material: roof
+    space: house_a
+    prims:
+      - extrude: {c: [0, 0.38, 0], rot: [0, 1.5708, 0], depth: 0.76,
+                  profile: {polygon: [[-0.3, 0], [0, 0.28], [0.3, 0], [0.22, 0], [0, 0.2], [-0.22, 0]]}}
+  house_a_chimney:
+    material: stone
+    space: house_a
+    prims:
+      - box: {c: [-0.18, 0.62, -0.06], half: [0.05, 0.1, 0.05]}
+
+  # --- house B: gable end towards the camera
+  house_b_body:
+    material: plaster
+    space: house_b
+    prims:
+      - box: {c: [0, 0.19, 0], half: [0.22, 0.19, 0.28]}
+      - extrude: {c: [0, 0.38, 0], depth: 0.56, profile: {polygon: [[-0.22, 0], [0.22, 0], [0, 0.2]]}}
+    paint:
+      - material: wood
+        stripes: {axis: y, at: [0.385], width: 0.045}                    # the gable beam
+      - material: wood
+        prims:
+          - box: {c: [0, 0.12, 0.3], half: [0.06, 0.12, 0.05]}          # door
+      - material: window
+        prims:
+          - box: {c: [0, 0.47, 0.3], half: [0.04, 0.04, 0.05]}          # gable window
+  house_b_roof:
+    material: roof_red
+    space: house_b
+    prims:
+      - extrude: {c: [0, 0.37, -0.01], depth: 0.66,
+                  profile: {polygon: [[-0.29, 0], [0, 0.28], [0.29, 0], [0.21, 0], [0, 0.2], [-0.21, 0]]}}
+
+  # --- house C: small cottage in front
+  house_c_body:
+    material: plaster
+    space: house_c
+    prims:
+      - box: {c: [0, 0.16, 0], half: [0.24, 0.16, 0.17]}
+      - extrude: {c: [0, 0.31, 0], rot: [0, 1.5708, 0], depth: 0.48,
+                  profile: {polygon: [[-0.17, 0], [0, 0.17], [0.17, 0]]}}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [-0.08, 0.1, 0.2], half: [0.05, 0.1, 0.05]}
+      - material: window
+        prims:
+          - box: {c: [0.1, 0.18, 0.2], half: [0.05, 0.045, 0.05]}
+  house_c_roof:
+    material: roof
+    space: house_c
+    prims:
+      - extrude: {c: [0, 0.31, 0], rot: [0, 1.5708, 0], depth: 0.58,
+                  profile: {polygon: [[-0.24, 0], [0, 0.23], [0.24, 0], [0.17, 0], [0, 0.16], [-0.17, 0]]}}
+
+  # --- the well: a stone ring with blue water
+  well_ring:
+    material: stone
+    space: well
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.2, 0], r: 0.14, shell: 0.06}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.16}                                 # open at the top
+  well_water:
+    material: water
+    space: well
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.11, 0], r: 0.12}
+
+  # --- the tree: a trunk and a round crown in three clumps
+  tree_trunk:
+    material: wood
+    space: tree
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.3, 0], r: 0.05}
+  tree_crown:
+    material: leaf
+    space: tree
+    blend: 0.05
+    prims:
+      - sphere: {c: [0, 0.45, 0], r: 0.21}
+      - sphere: {c: [-0.12, 0.36, 0.06], r: 0.14}
+      - sphere: {c: [0.12, 0.38, 0.04], r: 0.14}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    warm_roofs: {materials: [roof, roof_red], min_px: 60}
+    tree: {parts: [tree_crown], min_px: 15}
+    well: {parts: [well_ring, well_water], min_px: 6}

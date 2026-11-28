@@ -1,0 +1,7 @@
+{
+  "_comment": "Optional game modifiers chosen on the new-game screen.",
+  "rich_lands":      {"name_key": "MOD_RICH_LANDS",      "desc_key": "MOD_RICH_LANDS_DESC"},
+  "magic_storm":     {"name_key": "MOD_MAGIC_STORM",     "desc_key": "MOD_MAGIC_STORM_DESC"},
+  "quick_start":     {"name_key": "MOD_QUICK_START",     "desc_key": "MOD_QUICK_START_DESC"},
+  "barbarian_lands": {"name_key": "MOD_BARBARIAN_LANDS", "desc_key": "MOD_BARBARIAN_LANDS_DESC"}
+}
