@@ -13,7 +13,7 @@ shadow: {rx: 8, ry: 3, alpha: 120}
 
 brief:
   summary: a small lanky goblin of the orc horde - yellow-green skin, huge pointed ears, an oversized bald head, a ragged rust-leather vest and a brown loincloth, red war-paint stripes, a crude short spear with a dark-iron head
-  head: bald oversized head with a pointed chin and two huge pointed ears sweeping out and up (they break the circle in every direction); glowing yellow eyes only (minimal face), no nose, no mouth
+  head: bald oversized head with a pointed chin and two huge pointed ears sweeping out and up (they break the circle in every direction); glowing red eyes only (minimal face), no nose, no mouth
   must_keep: [big pointed ears, yellow-green skin, spear]
   simplify: [no teeth or nose, no stitching on the vest, the loincloth as two flaps, the spear as a plain shaft with a leaf head]
   decisions: no royal blue anywhere (the game recolours it to the enemy team; orcs keep their own colours); body scaled through the pelvis bone, head scale kept at 1.2 so it is about 1.8x the body's proportion; hunched forward (lean) with bent knees; the attack is a two-handed-feel spear jab with the right hand (the game only needs `hit`); eyes are an emissive red (complementary to the green skin, a yellow eye vanished on it) so the face reads at 30 px
@@ -21,9 +21,9 @@ brief:
 remove: [animations.walk, use.sword, use.hair, parts.coat]
 
 ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
-  gob_skin: ["#2a1840", "#3f5a2a", "#7ca52d", "#b2d040", "#dcec7a", "#f4fcc0"]
+  gob_skin: ["#301840", "#3f5a2a", "#7ca52d", "#b2d040", "#dcec7a", "#f4fcc0"]
   rust:     ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
-  iron:     ["#1e1630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]
+  iron:     ["#261630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]
   eye:      ["#3a0f2a", "#a81e34", "#ff3a2a", "#ff9a7a"]
 
 materials:
