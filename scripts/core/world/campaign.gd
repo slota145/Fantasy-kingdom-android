@@ -8,6 +8,7 @@ const MAX_LEVEL := 3
 const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
 const START_ARMY := {"knight": 20, "archer": 10}
 const RECRUIT_BATCH := 10
+const MOVE_POINTS := 3
 const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1}   # the court and its lands
 
 var config: Dictionary = {}
@@ -18,7 +19,7 @@ var owner: PackedInt32Array = []        # faction id or -1 (neutral)
 var level: PackedInt32Array = []
 var buildings: Array = []               # per province: Array of building keys
 var garrison: PackedInt32Array = []     # neutral defenders (knights)
-var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, moves}
+var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
 var rng := RandomNumberGenerator.new()
 var winner: int = -1                    # faction id once only one is left
@@ -251,7 +252,7 @@ func recruit(f: int, p: int, kind: String, count: int = RECRUIT_BATCH) -> bool:
 	var a := army_of(f, p)
 	if a.is_empty():
 		_add_army(f, p, {kind: count})
-		armies[armies.size() - 1]["moves"] = 0
+		armies[armies.size() - 1]["mp"] = 0   # fresh recruits march next turn
 	else:
 		a["units"][kind] = int(a["units"].get(kind, 0)) + count
 	return true
@@ -260,7 +261,7 @@ func recruit(f: int, p: int, kind: String, count: int = RECRUIT_BATCH) -> bool:
 # ------------------------------------------------------------------ armies
 
 func _add_army(f: int, p: int, units: Dictionary) -> Dictionary:
-	var a := {"id": next_army_id, "faction": f, "province": p, "units": units.duplicate(), "moves": 1}
+	var a := {"id": next_army_id, "faction": f, "province": p, "units": units.duplicate(), "mp": MOVE_POINTS, "path": []}
 	next_army_id += 1
 	armies.append(a)
 	return a
@@ -307,24 +308,150 @@ func defense_bonus(p: int) -> float:
 	return float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
 
 
+## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
+func step_cost(from: int, to: int) -> int:
+	var c := int(GameData.terrain(map.terrain[to]).get("move", 1))
+	return c + (1 if map.is_sea_route(from, to) else 0)
+
+
+## f can walk into p without a fight: it owns p and no other faction's army stands there.
+func is_friendly(f: int, p: int) -> bool:
+	return owner[p] == f and defenders(p, f).is_empty()
+
+
+## Cheapest route for faction f from `from` to `to`. It runs through f's own provinces; only the last step may
+## enter a foreign one (that step is a battle). Returns the provinces after `from`, empty if unreachable.
+func find_path(f: int, from: int, to: int) -> PackedInt32Array:
+	var dist := {from: 0}
+	var prev := {}
+	var open: Array[int] = [from]
+	while not open.is_empty():
+		var best := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[best]]:
+				best = i
+		var u: int = open[best]
+		open.remove_at(best)
+		if u == to:
+			break
+		if u != from and not is_friendly(f, u):
+			continue   # a battle ends the march: no passing through
+		for v in map.neighbors[u]:
+			var d: int = dist[u] + step_cost(u, v)
+			if not dist.has(v) or d < dist[v]:
+				dist[v] = d
+				prev[v] = u
+				if not open.has(v):
+					open.append(v)
+	if not prev.has(to):
+		return PackedInt32Array()
+	var path: PackedInt32Array = []
+	var p := to
+	while p != from:
+		path.insert(0, p)
+		p = prev[p]
+	return path
+
+
+## Provinces the army can reach this turn with its points (province -> points used).
+func reachable(army: Dictionary) -> Dictionary:
+	var f: int = army["faction"]
+	var start: int = army["province"]
+	var mp: int = army["mp"]
+	var dist := {start: 0}
+	var open: Array[int] = [start]
+	while not open.is_empty():
+		var u: int = open.pop_back()
+		if u != start and not is_friendly(f, u):
+			continue
+		for v in map.neighbors[u]:
+			var d: int = dist[u] + step_cost(u, v)
+			if d <= mp and (not dist.has(v) or d < dist[v]):
+				dist[v] = d
+				open.append(v)
+	dist.erase(start)
+	return dist
+
+
+## For each step of `path`: in which turn the army gets there (0 = this turn).
+func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	var left: int = army["mp"]
+	var turn := 0
+	var from: int = army["province"]
+	for p in path:
+		var cost := step_cost(from, p)
+		if cost > left:
+			turn += 1
+			left = MOVE_POINTS
+		left -= cost
+		out.append(turn)
+		from = p
+	return out
+
+
 func can_move(army: Dictionary, target: int) -> bool:
-	return not army.is_empty() and int(army["moves"]) > 0 and map.are_neighbors(army["province"], target)
+	return not army.is_empty() and map.are_neighbors(army["province"], target) \
+			and int(army["mp"]) >= step_cost(army["province"], target)
 
 
-## Moves an army one step; entering another faction's or a neutral province is a battle.
-## Returns {type: "move"} or {type: "battle", won, province, defender, attacker_lost, defender_lost}.
+## Gives an army a route and marches it as far as it can this turn (the rest continues next turns).
+func order(army_id: int, path: PackedInt32Array) -> Dictionary:
+	var a := army_by_id(army_id)
+	if a.is_empty():
+		return {}
+	a["path"] = Array(path)
+	return advance(army_id)
+
+
+## Marches along the army's route through friendly provinces. Stops when out of points, at the end, or in
+## front of a foreign province: then "battle" is that province (if the army has the points to attack it).
+## Returns {moved: [provinces walked], battle: province or -1, army: id}.
+func advance(army_id: int) -> Dictionary:
+	var a := army_by_id(army_id)
+	var walked: Array[int] = []
+	var battle := -1
+	while not a.is_empty() and not (a["path"] as Array).is_empty():
+		var nxt: int = a["path"][0]
+		var cost := step_cost(a["province"], nxt)
+		if int(a["mp"]) < cost:
+			break
+		if not is_friendly(a["faction"], nxt):
+			battle = nxt
+			break
+		a["mp"] = int(a["mp"]) - cost
+		(a["path"] as Array).pop_front()
+		walked.append(nxt)
+		a = _enter(a, nxt)
+	return {"moved": walked, "battle": battle, "army": a.get("id", army_id)}
+
+
+## One step (AI, tests): walk into a friendly neighbour, or attack a foreign one (auto-resolved).
 func move_army(army_id: int, target: int) -> Dictionary:
 	var a := army_by_id(army_id)
 	if not can_move(a, target):
 		return {}
-	var f: int = a["faction"]
-	a["moves"] = int(a["moves"]) - 1
-	if owner[target] == f and defenders(target, f).is_empty():
+	if is_friendly(a["faction"], target):
+		a["mp"] = int(a["mp"]) - step_cost(a["province"], target)
+		a["path"] = []
 		_enter(a, target)
 		return {"type": "move", "province": target}
+	return attack(army_id, target)
+
+
+## Attacks a neighbouring foreign province. `outcome` comes from a watched battle
+## ({attacker_won, attacker_left, defender_left}); empty = auto-resolve. Attacking uses up the army's turn.
+## Returns {type: "battle", won, province, attacker, defender, attacker_lost, defender_lost}.
+func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
+	var a := army_by_id(army_id)
+	if not can_move(a, target):
+		return {}
+	var f: int = a["faction"]
 	var def_units := defenders(target, f)
 	var def_faction := owner[target]
-	var r := AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng)
+	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng)
+	a["mp"] = 0
+	a["path"] = []
 	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,
 			"defender": def_faction, "attacker_lost": AutoBattle.count(a["units"]) - AutoBattle.count(r["attacker_left"]),
 			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
@@ -334,9 +461,11 @@ func move_army(army_id: int, target: int) -> Dictionary:
 				armies.erase(other)
 		garrison[target] = 0
 		a["units"] = r["attacker_left"]
-		if owner[target] != f:
+		if AutoBattle.count(a["units"]) == 0:
+			armies.erase(a)   # a pyrrhic victory: nobody left to hold the province
+		else:
 			owner[target] = f
-		_enter(a, target)
+			_enter(a, target)
 	else:
 		a["units"] = r["attacker_left"]
 		if AutoBattle.count(a["units"]) == 0:
@@ -351,15 +480,17 @@ func move_army(army_id: int, target: int) -> Dictionary:
 	return result
 
 
-func _enter(a: Dictionary, target: int) -> void:
+## Puts the army into `target`, merging it with the faction's army already there. Returns the army that is there.
+func _enter(a: Dictionary, target: int) -> Dictionary:
 	var there := army_of(a["faction"], target)
-	if not there.is_empty() and there != a:
+	if not there.is_empty() and there["id"] != a["id"]:
 		for k: String in a["units"]:
 			there["units"][k] = int(there["units"].get(k, 0)) + int(a["units"][k])
-		there["moves"] = mini(int(there["moves"]), int(a["moves"]))
+		there["mp"] = mini(int(there["mp"]), int(a["mp"]))
 		armies.erase(a)
-	else:
-		a["province"] = target
+		return there
+	a["province"] = target
+	return a
 
 
 func _update_alive() -> void:
@@ -397,8 +528,14 @@ func end_turn() -> Array[Dictionary]:
 			if fac["player"]:
 				events.append({"type": "starving"})
 	for a in armies:
-		a["moves"] = 1
+		a["mp"] = MOVE_POINTS
 	turn += 1
+	# the player's standing orders continue: march through own land, stop at the border to ask
+	for a in armies.duplicate():
+		if a["faction"] == 0 and armies.has(a) and not (a["path"] as Array).is_empty():
+			var r := advance(a["id"])
+			if r["battle"] >= 0:
+				events.append({"type": "army_waiting", "army": r["army"], "province": r["battle"]})
 	_update_alive()
 	if winner != -1:
 		events.append({"type": "victory" if winner == 0 else "defeat"})
@@ -439,7 +576,7 @@ func visible_to(f: int) -> PackedByteArray:
 # ------------------------------------------------------------------ save / load
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
+	return {"version": 2, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner}
 
@@ -461,7 +598,12 @@ static func from_dict(d: Dictionary) -> Campaign:
 		a["id"] = int(a["id"])
 		a["faction"] = int(a["faction"])
 		a["province"] = int(a["province"])
-		a["moves"] = int(a["moves"])
+		a["mp"] = int(a.get("mp", a.get("moves", 1) * MOVE_POINTS))
+		a.erase("moves")
+		var path: Array = []
+		for p in a.get("path", []):
+			path.append(int(p))
+		a["path"] = path
 		for k: String in a["units"]:
 			a["units"][k] = int(a["units"][k])
 		c.armies.append(a)

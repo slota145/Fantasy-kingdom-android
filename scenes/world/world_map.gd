@@ -1,6 +1,9 @@
 extends Node2D
-## The strategic map screen: tap a province to see it in the side panel; build, upgrade, recruit there;
-## march an army to a neighbouring province (battles auto-resolve); end the turn. Autosaves after actions.
+## The strategic map screen.
+## Tap a province: its panel (build, upgrade, recruit). Tap your army: it is selected and the provinces it
+## reaches this turn light up. Tap any province: the route is drawn (numbers = turn of arrival); tap it again
+## or press the button to march. Long routes continue by themselves next turns through your own land; at a
+## foreign province the army stops and you choose: fight the battle yourself, auto-resolve, or hold back.
 
 const PANEL_W := 420.0
 
@@ -8,8 +11,11 @@ var campaign: Campaign
 var view: WorldMapView
 var camera: TouchCamera
 var selected: int = -1
-var moving_army: int = -1
+var sel_army: int = -1
+var plan_target: int = -1
+var plan_path := PackedInt32Array()
 
+var _busy: bool = false
 var _top: HBoxContainer
 var _res_labels: Dictionary = {}
 var _turn_label: Label
@@ -37,6 +43,8 @@ func _ready() -> void:
 	camera.tapped.connect(_on_tap)
 	_build_hud()
 	selected = campaign.player()["capital"]
+	if not GameState.pending_battle.is_empty():
+		_return_from_battle()
 	_refresh()
 
 
@@ -48,23 +56,169 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible:
+	if _popup.visible or _busy:
 		return
 	var p := view.province_at(world_pos)
-	if moving_army >= 0:
-		var a := campaign.army_by_id(moving_army)
-		if p >= 0 and campaign.can_move(a, p):
-			var r := campaign.move_army(moving_army, p)
-			moving_army = -1
-			selected = p
-			GameState.save_campaign()
-			_refresh()
-			if r.get("type", "") == "battle":
-				_show_battle(r)
+	if sel_army >= 0:
+		var a := campaign.army_by_id(sel_army)
+		if a.is_empty():
+			_deselect_army()
+		elif p >= 0 and p == plan_target:
+			_march()   # second tap on the same target confirms
 			return
-		moving_army = -1
+		elif p == a["province"]:
+			_deselect_army()   # tap the army again: put it down
+			selected = p
+			_refresh()
+			return
+		elif p >= 0:
+			var path := campaign.find_path(0, a["province"], p)
+			selected = p
+			if path.is_empty():
+				plan_target = -1
+				plan_path = PackedInt32Array()
+			else:
+				plan_target = p
+				plan_path = path
+			_refresh()
+			return
 	selected = p
+	sel_army = -1
+	if p >= 0:
+		var mine := campaign.army_of(0, p)
+		if not mine.is_empty():
+			sel_army = mine["id"]
+	_clear_plan()
 	_refresh()
+
+
+func _deselect_army() -> void:
+	sel_army = -1
+	_clear_plan()
+
+
+func _clear_plan() -> void:
+	plan_target = -1
+	plan_path = PackedInt32Array()
+
+
+## Cycles through your armies that can still move and centres the camera on the next one.
+func _next_army() -> void:
+	var ready: Array[Dictionary] = []
+	for a in campaign.armies:
+		if a["faction"] == 0 and int(a["mp"]) > 0:
+			ready.append(a)
+	if ready.is_empty():
+		return
+	var idx := 0
+	for i in ready.size():
+		if ready[i]["id"] == sel_army:
+			idx = (i + 1) % ready.size()
+	var a: Dictionary = ready[idx]
+	sel_army = a["id"]
+	selected = a["province"]
+	_clear_plan()
+	camera.position = view.province_pos(selected)
+	_refresh()
+
+
+# ------------------------------------------------------------------ marching and battles
+
+func _march() -> void:
+	if sel_army < 0 or plan_path.is_empty():
+		return
+	var a := campaign.army_by_id(sel_army)
+	var start: int = a["province"]
+	var snapshot := a.duplicate(true)
+	var r := campaign.order(sel_army, plan_path)
+	sel_army = r.get("army", sel_army)
+	_clear_plan()
+	var walked: Array = r.get("moved", [])
+	if not walked.is_empty():
+		_busy = true
+		var pts := PackedVector2Array([view.province_pos(start)])
+		for p: int in walked:
+			pts.append(view.province_pos(p))
+		view.refresh(selected, PackedInt32Array(), _visibility(), -1, sel_army)
+		await view.animate_army(snapshot, pts)
+		_busy = false
+		selected = walked[walked.size() - 1]
+	GameState.save_campaign()
+	_refresh()
+	if r.get("battle", -1) >= 0:
+		_pre_battle(sel_army, r["battle"])
+
+
+func _pre_battle(army_id: int, target: int) -> void:
+	var a := campaign.army_by_id(army_id)
+	var def := campaign.defenders(target, 0)
+	var mine := AutoBattle.power(a["units"])
+	var theirs := AutoBattle.power(def) * (1.0 + campaign.defense_bonus(target))
+	var ratio := mine / maxf(theirs, 0.001)
+	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
+	var lines: PackedStringArray = [tr("PREBATTLE_TITLE") % campaign.map.names[target],
+			tr("PREBATTLE_YOURS") % _units_text(a["units"]),
+			tr("PREBATTLE_THEIRS") % [_faction_name(campaign.owner[target]), _units_text(def)]]
+	if campaign.defense_bonus(target) > 0.0:
+		lines.append(tr("PREBATTLE_WALLS"))
+	lines.append(tr(odds))
+	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
+	_show_popup("\n".join(lines), [
+		[tr("PREBATTLE_FIGHT"), func() -> void: _fight(army_id, target)],
+		[tr("PREBATTLE_AUTO"), func() -> void: _auto_battle(army_id, target)],
+		[tr("PREBATTLE_HOLD"), func() -> void:
+			var held := campaign.army_by_id(army_id)
+			if not held.is_empty():
+				held["path"] = []
+			_popup.visible = false
+			_refresh()],
+	])
+
+
+func _fight(army_id: int, target: int) -> void:
+	var a := campaign.army_by_id(army_id)
+	GameState.pending_battle = {"army": army_id, "province": target, "attacker": a["units"].duplicate(),
+			"defender": campaign.defenders(target, 0), "defense": campaign.defense_bonus(target),
+			"defender_faction": campaign.owner[target]}
+	GameState.battle_outcome = {}
+	GameState.battle_mode = &"campaign"
+	GameState.save_campaign()
+	get_tree().change_scene_to_file(Scenes.BATTLE)
+
+
+func _auto_battle(army_id: int, target: int) -> void:
+	_popup.visible = false
+	var r := campaign.attack(army_id, target)
+	_after_battle(r)
+
+
+## Back from a battle the player fought: apply its outcome (or nothing, if the app was closed mid-battle).
+func _return_from_battle() -> void:
+	var pb := GameState.pending_battle
+	var out := GameState.battle_outcome
+	GameState.pending_battle = {}
+	GameState.battle_outcome = {}
+	GameState.battle_mode = &"play"
+	if out.is_empty():
+		return
+	campaign.player()["res"]["mana"] = float(out["mana0"])
+	var def_f: int = pb["defender_faction"]
+	if def_f >= 0:
+		campaign.factions[def_f]["res"]["mana"] = float(out["mana1"])
+	var r := campaign.attack(pb["army"], pb["province"], out)
+	selected = pb["province"]
+	_after_battle.call_deferred(r)
+
+
+func _after_battle(r: Dictionary) -> void:
+	if r.is_empty():
+		return
+	sel_army = -1
+	if r["won"]:
+		selected = r["province"]
+	GameState.save_campaign()
+	_refresh()
+	_show_battle(r)
 
 
 # ------------------------------------------------------------------ refresh
@@ -79,12 +233,22 @@ func _visibility() -> PackedByteArray:
 
 
 func _refresh() -> void:
-	var targets: PackedInt32Array = []
-	if moving_army >= 0:
-		var a := campaign.army_by_id(moving_army)
-		for q in campaign.map.neighbors[a["province"]]:
-			targets.append(q)
-	view.refresh(selected, targets, _visibility())
+	var reach: PackedInt32Array = []
+	var a := campaign.army_by_id(sel_army) if sel_army >= 0 else {}
+	if not a.is_empty():
+		for p: int in campaign.reachable(a):
+			reach.append(p)
+		if plan_target >= 0:
+			var pts := PackedVector2Array([view.province_pos(a["province"])])
+			for p in plan_path:
+				pts.append(view.province_pos(p))
+			view.set_plan(pts, campaign.path_turns(a, plan_path), not campaign.is_friendly(0, plan_target))
+		else:
+			view.clear_plan()
+	else:
+		sel_army = -1
+		view.clear_plan()
+	view.refresh(selected, reach, _visibility(), sel_army)
 	_refresh_top()
 	_refresh_panel()
 
@@ -94,7 +258,7 @@ func _refresh_top() -> void:
 	var res: Dictionary = campaign.player()["res"]
 	for k in Campaign.RESOURCES:
 		var d := int(round(inc[k]))
-		(_res_labels[k] as Label).text = "%s %d (%s%d)" % [tr("RES_" + k.to_upper()), int(res[k]), "+" if d >= 0 else "", d]
+		(_res_labels[k] as Label).text = "%s %d %s%d" % [tr("RES_" + k.to_upper()), int(res[k]), "+" if d >= 0 else "", d]
 		(_res_labels[k] as Label).add_theme_color_override("font_color", Color(1, 0.6, 0.55) if d < 0 else Color.WHITE)
 	_turn_label.text = tr("HUD_TURN") % campaign.turn
 
@@ -117,32 +281,61 @@ func _refresh_panel() -> void:
 	var p := selected
 	var vis := _visibility()
 	var o := c.owner[p]
-	_add_text(c.map.names[p], 28, Color.WHITE, false)
-	var owner_label := _add_text(_faction_name(o), 20, Color(c.factions[o]["color"]).lightened(0.3) if o >= 0 else Color(0.8, 0.8, 0.85), false)
-	owner_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_add_text(c.map.names[p], 28, Color.WHITE)
+	_add_text(_faction_name(o), 20, Color(c.factions[o]["color"]).lightened(0.3) if o >= 0 else Color(0.8, 0.8, 0.85))
 	_add_text(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 18)
-	if moving_army >= 0:
-		_add_text(tr("PROV_CHOOSE_TARGET"), 20, Color(1, 0.92, 0.5))
-		_add_button(tr("PROV_CANCEL"), func() -> void: moving_army = -1; _refresh())
+	var a := c.army_by_id(sel_army) if sel_army >= 0 else {}
+	if not a.is_empty() and p != a["province"]:
+		_route_panel(a, p)
 		return
 	if vis[p] == 0:
 		_add_text(tr("PROV_UNKNOWN"), 18, Color(0.75, 0.75, 0.8))
 		return
+	for army in c.armies_in(p):
+		if army["faction"] == 0:
+			_add_text(tr("PROV_YOUR_ARMY") % _units_text(army["units"]), 20, Color(0.7, 0.85, 1.0))
+			_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), Campaign.MOVE_POINTS], 17, Color(0.8, 0.85, 0.95))
+			if army["id"] == sel_army and int(army["mp"]) > 0:
+				_add_text(tr("PROV_PICK_TARGET"), 17, Color(1, 0.92, 0.5))
+			elif int(army["mp"]) > 0:
+				var id: int = army["id"]
+				_add_button(tr("PROV_SELECT_ARMY"), func() -> void:
+					sel_army = id
+					_refresh())
+			if not (army["path"] as Array).is_empty():
+				var dest: int = army["path"][army["path"].size() - 1]
+				_add_text(tr("PROV_ORDER") % c.map.names[dest], 16, Color(0.8, 0.85, 0.95))
+				var aid: int = army["id"]
+				_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
+					c.army_by_id(aid)["path"] = []
+					_refresh())
+		elif o != army["faction"]:
+			_add_text(tr("PROV_ENEMY_ARMY") % [_faction_name(army["faction"]), _units_text(army["units"])], 18, Color(1, 0.65, 0.6))
 	if o == 0:
 		_owned_panel(p)
 	else:
-		var def := c.defenders(p, 0)
-		_add_text(tr("PROV_DEFENDERS") % _units_text(def), 18)
-	for a in c.armies_in(p):
-		if a["faction"] == 0:
-			_add_text(tr("PROV_YOUR_ARMY") % _units_text(a["units"]), 20, Color(0.7, 0.85, 1.0))
-			if int(a["moves"]) > 0:
-				var id: int = a["id"]
-				_add_button(tr("PROV_MARCH"), func() -> void: moving_army = id; _refresh())
-			else:
-				_add_text(tr("PROV_NO_MOVES"), 16, Color(0.75, 0.75, 0.8))
-		elif o != a["faction"]:
-			_add_text(tr("PROV_ENEMY_ARMY") % [_faction_name(a["faction"]), _units_text(a["units"])], 18, Color(1, 0.65, 0.6))
+		_add_text(tr("PROV_DEFENDERS") % _units_text(c.defenders(p, 0)), 18)
+
+
+## Panel while an army is selected and another province is tapped: the route and the march button.
+func _route_panel(a: Dictionary, p: int) -> void:
+	if plan_target != p or plan_path.is_empty():
+		_add_text(tr("ROUTE_NONE"), 18, Color(1, 0.7, 0.6))
+		_add_button(tr("PROV_CANCEL"), func() -> void:
+			_deselect_army()
+			_refresh())
+		return
+	var turns := campaign.path_turns(a, plan_path)
+	var last_turn: int = turns[turns.size() - 1]
+	var hostile := not campaign.is_friendly(0, p)
+	if hostile and _visibility()[p] == 1:
+		_add_text(tr("PROV_DEFENDERS") % _units_text(campaign.defenders(p, 0)), 18)
+	_add_text(tr("ROUTE_NOW") if last_turn == 0 else tr("ROUTE_TURNS") % (last_turn + 1), 18, Color(0.75, 1.0, 0.7))
+	_add_button(tr("ROUTE_ATTACK") if hostile else tr("ROUTE_MARCH"), _march)
+	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
+	_add_button(tr("PROV_CANCEL"), func() -> void:
+		_clear_plan()
+		_refresh())
 
 
 func _owned_panel(p: int) -> void:
@@ -188,7 +381,7 @@ func _units_text(units: Dictionary) -> String:
 		return tr("PROV_NOBODY")
 	var parts: PackedStringArray = []
 	for k: String in units:
-		parts.append("%d %s" % [int(units[k]), tr(GameData.unit(k).get("name_key", k))])
+		parts.append("%s: %d" % [tr(GameData.unit(k).get("plural_key", k)), int(units[k])])
 	return ", ".join(parts)
 
 
@@ -202,12 +395,15 @@ func _cost_text(cost: Dictionary) -> String:
 # ------------------------------------------------------------------ turn, popups
 
 func _end_turn() -> void:
-	moving_army = -1
+	if _busy:
+		return
+	_deselect_army()
 	var events := campaign.end_turn()
 	GameState.save_campaign()
 	_refresh()
 	var lines: PackedStringArray = [tr("TURN_BEGINS") % campaign.turn]
 	var game_over := ""
+	var waiting: Array[Dictionary] = []
 	for e in events:
 		match e["type"]:
 			"battle":
@@ -218,34 +414,54 @@ func _end_turn() -> void:
 					lines.append(tr("EVENT_REPELLED") % [_faction_name(e["attacker"]), where])
 			"starving":
 				lines.append(tr("EVENT_STARVING"))
+			"army_waiting":
+				lines.append(tr("EVENT_ARMY_WAITING") % campaign.map.names[e["province"]])
+				waiting.append(e)
 			"victory", "defeat":
 				game_over = e["type"]
 	if game_over != "":
 		GameState.delete_save()
-		_show_popup(tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT"), true)
+		_show_popup(tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT"), [[tr("MENU_BACK"), _to_menu]])
 	elif lines.size() > 1:
-		_show_popup("\n".join(lines), false)
+		var buttons: Array = [["OK", _close_popup]]
+		if not waiting.is_empty():
+			var w: Dictionary = waiting[0]
+			buttons.push_front([tr("EVENT_DECIDE"), func() -> void:
+				_popup.visible = false
+				selected = campaign.army_by_id(w["army"]).get("province", selected)
+				camera.position = view.province_pos(selected)
+				_pre_battle(w["army"], w["province"])])
+		_show_popup("\n".join(lines), buttons)
 
 
 func _show_battle(r: Dictionary) -> void:
 	var where: String = campaign.map.names[r["province"]]
 	var head := tr("BATTLE_WON_AT") % where if r["won"] else tr("BATTLE_LOST_AT") % where
 	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]]
-	_show_popup(text, campaign.winner == 0)
 	if campaign.winner == 0:
 		GameState.delete_save()
-		_popup_label.text += "\n\n" + tr("GAME_VICTORY")
+		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])
+	else:
+		_show_popup(text, [["OK", _close_popup]])
 
 
-func _show_popup(text: String, to_menu: bool) -> void:
+## buttons: [[text, callable], ...]
+func _show_popup(text: String, buttons: Array) -> void:
 	_popup_label.text = text
 	for n in _popup_buttons.get_children():
 		n.queue_free()
-	if to_menu:
-		_popup_buttons.add_child(_make_button(tr("MENU_BACK"), func() -> void: get_tree().change_scene_to_file(Scenes.MAIN_MENU)))
-	else:
-		_popup_buttons.add_child(_make_button("OK", func() -> void: _popup.visible = false))
+	for b: Array in buttons:
+		_popup_buttons.add_child(_make_button(b[0], b[1]))
 	_popup.visible = true
+
+
+func _close_popup() -> void:
+	_popup.visible = false
+
+
+func _to_menu() -> void:
+	GameState.save_campaign()
+	get_tree().change_scene_to_file(Scenes.MAIN_MENU)
 
 
 # ------------------------------------------------------------------ HUD building
@@ -258,14 +474,12 @@ func _build_hud() -> void:
 	bar.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.88)))
 	hud.add_child(bar)
 	_top = HBoxContainer.new()
-	_top.add_theme_constant_override("separation", 18)
+	_top.add_theme_constant_override("separation", 12)
 	bar.add_child(_top)
-	_top.add_child(_make_button(tr("MENU_MENU"), func() -> void:
-		GameState.save_campaign()
-		get_tree().change_scene_to_file(Scenes.MAIN_MENU)))
+	_top.add_child(_make_button(tr("MENU_MENU"), _to_menu))
 	for k in Campaign.RESOURCES:
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 18)
+		l.add_theme_font_size_override("font_size", 17)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_res_labels[k] = l
@@ -300,8 +514,21 @@ func _build_hud() -> void:
 	_panel_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(_panel_box)
 
+	# "next army": bottom-left, under the thumb
+	var next := _make_button(tr("HUD_NEXT_ARMY"), _next_army)
+	next.custom_minimum_size = Vector2(210, 64)
+	next.anchor_top = 1.0
+	next.anchor_bottom = 1.0
+	next.offset_left = 12
+	next.offset_top = -76
+	next.offset_bottom = -12
+	next.offset_right = 222
+	hud.add_child(next)
+
 	_popup = PanelContainer.new()
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_popup.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_popup.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_popup.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.96)))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
@@ -315,6 +542,7 @@ func _build_hud() -> void:
 	vb.add_child(_popup_label)
 	_popup_buttons = HBoxContainer.new()
 	_popup_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	_popup_buttons.add_theme_constant_override("separation", 14)
 	vb.add_child(_popup_buttons)
 	_popup.visible = false
 	hud.add_child(_popup)

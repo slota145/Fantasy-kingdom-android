@@ -1,6 +1,6 @@
 extends SceneTree
-## Drives the world map UI headless: select capital, march to a neutral neighbour, end turns.
-## godot --headless --path . -s res://tests/e2e_world_ui.gd
+## Drives the world map UI headless: tap the army, tap a neutral neighbour twice (plan + confirm),
+## auto-resolve the battle, end turns. godot --headless --path . -s res://tests/e2e_world_ui.gd
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -21,13 +21,19 @@ func _run() -> void:
 		if c.owner[q] == -1:
 			target = q
 	scene._on_tap(scene.view.province_pos(cap))
-	scene.moving_army = army["id"]
-	scene._refresh()
+	print("E2E army selected=", scene.sel_army == army["id"], " reachable=", c.reachable(army).size())
 	scene._on_tap(scene.view.province_pos(target))
-	print("E2E conquered=", c.owner[target] == 0, " popup=", scene._popup.visible, " text=", scene._popup_label.text.replace("\n", " | "))
+	print("E2E plan=", scene.plan_path)
+	scene._on_tap(scene.view.province_pos(target))   # confirm
+	for i in 30:
+		await process_frame
+	print("E2E prebattle popup=", scene._popup.visible, " text=", scene._popup_label.text.replace("\n", " | "))
+	scene._auto_battle(army["id"], target)
+	await process_frame
+	print("E2E conquered=", c.owner[target] == 0, " result=", scene._popup_label.text.replace("\n", " | "))
 	scene._popup.visible = false
 	for t in 5:
 		scene._end_turn()
 		scene._popup.visible = false
-	print("E2E turn=", c.turn, " gold=", int(c.player()["res"]["gold"]), " provinces=", Array(c.owner).count(0))
+	print("E2E turn=", c.turn, " provinces=", Array(c.owner).count(0))
 	quit()

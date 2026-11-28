@@ -5,6 +5,10 @@ const SAVE_PATH := "user://campaign.json"
 
 var battle_mode: StringName = &"play"   # &"play" or &"benchmark" (read by scenes/battle/battle.tscn)
 var campaign: Campaign = null
+## A battle the player chose to fight from the map: {army, province, attacker, defender, defense, defender_faction}
+var pending_battle: Dictionary = {}
+## Set by the battle scene when it ends: {attacker_won, attacker_left, defender_left, mana0, mana1}
+var battle_outcome: Dictionary = {}
 
 
 func has_save() -> bool:

@@ -79,6 +79,9 @@ var ticks: int = 0
 var alive_count: PackedInt32Array = [0, 0]
 var mana: PackedFloat32Array = [60.0, 60.0]
 var winner: int = -1
+var mana_max: float = MANA_MAX         # campaign battles: the kingdom's mana, no regeneration
+var mana_regen: float = MANA_REGEN
+var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 %)
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 
 const MANA_MAX := 100.0
@@ -138,7 +141,7 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	py.append(y)
 	prev_x.append(x)
 	prev_y.append(y)
-	hp.append(k_hp[unit_kind])
+	hp.append(k_hp[unit_kind] * hp_mult[unit_team])
 	cooldown.append(rng.randf() * k_cd[unit_kind])
 	anim_t.append(0.0)
 	death_t.append(0.0)
@@ -197,7 +200,7 @@ func cast(spell: StringName, at: Vector2, caster_team: int = 0) -> bool:
 		&"heal":
 			for i in _units_in_radius(at, s["radius"]):
 				if team[i] == caster_team:
-					hp[i] = minf(hp[i] + s["amount"], k_hp[kind[i]])
+					hp[i] = minf(hp[i] + s["amount"], k_hp[kind[i]] * hp_mult[team[i]])
 			fx_events.append({"spell": spell, "pos": at, "radius": s["radius"]})
 		&"lightning":
 			var points: Array[Vector2] = [at]
@@ -224,7 +227,7 @@ func step() -> void:
 	time += TICK
 	ticks += 1
 	for t in 2:
-		mana[t] = minf(mana[t] + MANA_REGEN * TICK, MANA_MAX)
+		mana[t] = minf(mana[t] + mana_regen * TICK, maxf(mana_max, mana[t]))
 	prev_x = px.duplicate()
 	prev_y = py.duplicate()
 	_rebuild_grid()
@@ -528,3 +531,13 @@ func _update_winner() -> void:
 		winner = 0
 	elif alive_count[0] <= 0:
 		winner = 1
+
+
+## Living soldiers of a team by unit type name ({"knight": 12, ...}).
+func survivors(of_team: int) -> Dictionary:
+	var out := {}
+	for i in count:
+		if alive[i] == 1 and team[i] == of_team:
+			var k := kind_names[kind[i]]
+			out[k] = int(out.get(k, 0)) + 1
+	return out

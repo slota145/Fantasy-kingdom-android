@@ -47,7 +47,7 @@ func test_conquer_neutral_neighbour() -> String:
 	var r := c.move_army(army["id"], target)
 	if not r.get("won", false) or c.owner[target] != 0:
 		return "200 knights should take a neutral province: %s" % r
-	return "" if c.army_of(0, target).size() > 0 and int(c.army_of(0, target)["moves"]) == 0 else "army should be there with no moves left"
+	return "" if c.army_of(0, target).size() > 0 and int(c.army_of(0, target)["mp"]) == 0 else "army should be there with no points left"
 
 
 func test_ai_plays_many_turns() -> String:
@@ -72,3 +72,45 @@ func test_save_load_roundtrip() -> String:
 	c.end_turn()
 	d.end_turn()
 	return "" if d.owner == c.owner else "the game must continue the same after loading"
+
+
+func test_orders_cross_own_land_and_stop_at_border() -> String:
+	var c := _game(21)
+	var cap: int = c.player()["capital"]
+	# give the player a chain of provinces: capital -> a -> b, then a foreign province behind b
+	var a := -1
+	var b := -1
+	var beyond := -1
+	for x in c.map.neighbors[cap]:
+		for y in c.map.neighbors[x]:
+			if y == cap or c.map.neighbors[cap].has(y):
+				continue
+			for z in c.map.neighbors[y]:
+				if z != x and z != cap and not c.map.neighbors[cap].has(z) and not c.map.neighbors[x].has(z) and c.owner[z] != 0:
+					a = x
+					b = y
+					beyond = z
+	if beyond < 0:
+		return ""
+	c.owner[a] = 0
+	c.owner[b] = 0
+	c.owner[beyond] = -1
+	c.garrison[beyond] = 3
+	var army := c.army_of(0, cap)
+	var path := c.find_path(0, cap, beyond)
+	if path.is_empty() or path[path.size() - 1] != beyond:
+		return "no path to a province two steps behind own land"
+	army["mp"] = 99
+	var r := c.order(army["id"], path)
+	if r["battle"] != beyond:
+		return "army should stop in front of the foreign province, got %s" % r
+	var here := c.army_by_id(r["army"])
+	return "" if here["province"] == path[path.size() - 2] else "army should stand next to the target"
+
+
+func test_path_turns_split_long_marches() -> String:
+	var c := _game(22)
+	var army := c.army_of(0, c.player()["capital"])
+	army["mp"] = 3
+	var turns := c.path_turns(army, PackedInt32Array([army["province"], army["province"], army["province"], army["province"]]))
+	return "" if turns[0] == 0 and turns[turns.size() - 1] >= 1 else "4+ steps cannot all fit in one turn: %s" % turns
