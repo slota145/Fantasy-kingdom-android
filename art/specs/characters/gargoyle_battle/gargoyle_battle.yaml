@@ -9,7 +9,7 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0, 1.55, 0]}
+camera: {center: [0, 1.92, 0]}
 shadow: {rx: 18, ry: 6, alpha: 100}
 
 brief:
@@ -23,7 +23,7 @@ remove: [animations.walk, use.sword, use.hair, parts.coat, parts.belt]
 
 ramps:   # this asset only (the shared palette is not edited); grey-violet stone, darkest tones violet, never black or blue
   gstone:   ["#241a2e", "#3e3248", "#5c5064", "#7e7486", "#a49aa8", "#cac2cc"]
-  gwing:    ["#1e1626", "#30263a", "#463a4e", "#5e5066", "#786a7e", "#958aa0"]
+  gwing:    ["#1a1220", "#2a2034", "#3c3046", "#52445c", "#6a5c72", "#857890"]
   horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
   crack:    ["#7a2410", "#d0501a", "#ff8a2a", "#ffc45a"]
   demoneye: ["#8a3a0a", "#ff9a20", "#ffe060", "#fff6b0"]
@@ -34,7 +34,7 @@ materials:
   leather: {ramp: horn, finish: soft}
   ink: {ramp: demoneye, emissive: true, band: 2, outline: false}   # nothing blue
   stone: {ramp: gstone, finish: matte, gamma: 0.9}
-  wingstone: {ramp: gwing, finish: matte, two_sided: true}
+  wingstone: {ramp: gwing, finish: matte, two_sided: true, gamma: 1.4}
   wingbone: {ramp: gstone, finish: matte}
   horn: {ramp: horn, finish: soft}
   crack: {ramp: crack, emissive: true, band: 1, outline: false}
@@ -48,18 +48,18 @@ channels:
   wing_bend: 0      # outer wing raise relative to the inner: lags in the flap
   tail: 0           # tail raise
   tail_sway: 0      # tail side to side
-  hand_L: [0.40, -0.18, 0.30]
+  hand_L: [0.40, -0.12, 0.40]
   foot_L: [0.20, 0.42, 0.02]   # tucked under the body (the IK target adds `hover`)
 
 bones:
   torso_rot:  {pos: "[0, 0.9 + hover + bob, 0]"}
   pelvis:     {scale: "[1.25/sqrt(squash), 1.25*squash, 1.25/sqrt(squash)]"}   # a heavy, stocky trunk
   headbase:   {pos: [0, 0.66, 0.16], rot: "[lean*0.15 - 0.05, twist, roll]"}  # the face looks ahead, not down the hunch
-  head:       {scale: 1.55}
+  head:       {scale: 1.75}
   shoulder_L: {pos: [0.30, 0.52, 0.02]}
   hip_L:      {pos: [0.14, -0.02, 0.0]}
   wingbase:   {parent: pelvis, pos: [0, 0.50, -0.14]}
-  wing_L:     {parent: wingbase, pos: [0.12, 0.02, 0.0], rot: "[0.2, wing_sweep, wing_flap]"}
+  wing_L:     {parent: wingbase, pos: [0.12, 0.02, 0.0], rot: "[0.2, wing_sweep, wing_flap]", scale: 0.9}
   wingout_L:  {parent: wing_L, pos: [0.60, 0.03, 0.06], rot: "[0, 0.2, wing_bend]"}
   gtail:      {parent: pelvis, pos: [0, -0.02, -0.16], rot: "[tail - 0.4, tail_sway, 0]"}
 
@@ -106,7 +106,7 @@ parts:
     material: horn
     space: head
     prims:
-      - tube: {pts: [[0.09, 0.20, 0.02], [0.19, 0.26, -0.02], [0.24, 0.38, -0.10], [0.20, 0.48, -0.20]], r: [0.045, 0.012]}
+      - tube: {pts: [[0.08, 0.20, 0.02], [0.17, 0.24, -0.02], [0.21, 0.32, -0.10], [0.16, 0.38, -0.18]], r: [0.05, 0.014]}
   eye_L:
     material: eyes
     space: head
@@ -116,9 +116,9 @@ parts:
     material: stone
     blend: 0.05
     prims:
-      - sphere: {c: "@shoulder_L", r: 0.13}
-      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.12, 0.09]}
-      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.10, 0.08]}
+      - sphere: {c: "@shoulder_L", r: 0.15}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.14, 0.10]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.11, 0.095]}
     paint:
       - material: crack
         prims:
@@ -127,21 +127,25 @@ parts:
     material: stone
     space: wrist_L
     prims:
-      - sphere: {c: [0, 0, 0.06], r: 0.085}
+      - sphere: {c: [0, 0, 0.06], r: 0.10}
   claw_L:           # three horn claws
     material: horn
     space: wrist_L
     priority: 2
     prims:
-      - cone: {a: [0.04, -0.01, 0.10], b: [0.06, -0.06, 0.20], r: [0.026, 0.006]}
-      - cone: {a: [0.0, -0.01, 0.12], b: [0.0, -0.07, 0.22], r: [0.026, 0.006]}
-      - cone: {a: [-0.04, -0.01, 0.10], b: [-0.06, -0.06, 0.20], r: [0.026, 0.006]}
+      - cone: {a: [0.05, -0.01, 0.11], b: [0.08, -0.08, 0.24], r: [0.032, 0.008]}
+      - cone: {a: [0.0, -0.01, 0.13], b: [0.0, -0.09, 0.27], r: [0.032, 0.008]}
+      - cone: {a: [-0.05, -0.01, 0.11], b: [-0.08, -0.08, 0.24], r: [0.032, 0.008]}
   leg_L:
     material: stone
     blend: 0.05
     prims:
       - cone: {a: "@hip_L", b: "@knee_L", r: [0.14, 0.10]}
       - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.07]}
+    paint:
+      - material: crack              # a crack down the thigh
+        prims:
+          - box: {c: {between: ["@hip_L", "@knee_L"], t: 0.5}, half: [0.015, 0.2, 0.015], rot: [0.3, 0, 0.5]}
   boot_L:           # a stone foot with three horn talons
     material: stone
     space: sole_L
@@ -188,10 +192,6 @@ parts:
       - membrane: {hub: [0.20, 0.0, -0.18], th: 0.035, scallop: [2, 3, 4], scallop_depth: 0.35,
                    ring: [[-0.02, 0.0, 0.03], [0.40, 0.02, 0.04], [0.82, 0, -0.08], [0.58, 0, -0.44],
                           [0.24, 0, -0.52], [0.0, 0, -0.42]]}
-    paint:
-      - material: crack              # one faint crack across the outer wing
-        prims:
-          - box: {c: [0.36, 0, -0.18], half: [0.16, 0.08, 0.014], rot: [0, 0.5, 0]}
   wingfinger_L:
     material: wingbone
     space: wingout_L
@@ -221,34 +221,34 @@ animations:
       head_pitch: "-0.04*sin(p - 1.2)"
       tail: "0.12*sin(p - 1.6)"
       tail_sway: "0.10*sin(p - 2.0)"
-      hand_L: "[0.40, -0.18 + 0.03*sin(p - 1.4), 0.30]"
-      hand_R: "[0.40, -0.18 + 0.03*sin(p - 1.4), 0.30]"
+      hand_L: "[0.40, -0.12 + 0.03*sin(p - 1.4), 0.40]"
+      hand_R: "[0.40, -0.12 + 0.03*sin(p - 1.4), 0.40]"
       foot_L: "[0.20, 0.42 + 0.03*sin(p - 1.8), 0.02]"
       foot_R: "[0.20, 0.42 + 0.03*sin(p - 1.8), 0.02]"
       coat: 0
   attack:           # rear up, wings and claws high -> dive forward and down, both claws rake (hit) -> recover
     loop: false
     keys:
-      - {ms: 90, set: {lean: 0.15, wing_flap: 0.6, wing_bend: 0.2, hover: 0.66, head_pitch: -0.08,
+      - {ms: 90, set: {lean: 0.22, wing_flap: 0.5, wing_bend: 0.15, hover: 0.64, head_pitch: -0.08,
                        hand_L: [0.44, 0.10, 0.10], hand_R: [0.44, 0.10, 0.10], tail: 0.1}}
-      - {ms: 160, event: windup, set: {lean: -0.08, wing_flap: 0.8, wing_bend: 0.3, wing_sweep: 0.35, hover: 0.74, root: [0, 0, -0.08],
+      - {ms: 160, event: windup, set: {lean: 0.12, wing_flap: 0.45, wing_bend: 0.2, wing_sweep: 0.2, hover: 0.64, root: [0, 0, -0.04],
                                        head_pitch: -0.15, squash: 0.97, hand_L: [0.46, 0.40, -0.10], hand_R: [0.46, 0.40, -0.10],
                                        foot_L: [0.20, 0.36, 0.10], foot_R: [0.20, 0.36, 0.10], tail: 0.2}}
-      - {ms: 60, set: {lean: 0.55, wing_flap: 0.10, wing_bend: -0.2, wing_sweep: 0.2, hover: 0.5, root: [0, 0, 0.16],
+      - {ms: 60, set: {lean: 0.55, wing_flap: 0.10, wing_bend: -0.2, wing_sweep: 0.2, hover: 0.5, root: [0, 0, 0.10],
                        head_pitch: 0.0, squash: 1.04, hand_L: [0.38, 0.20, 0.52], hand_R: [0.38, 0.20, 0.52],
                        foot_L: [0.20, 0.40, -0.12], foot_R: [0.20, 0.40, -0.12], tail: -0.1,
                        smear_y: 1.75, smear_z: 0.45, smear_r: 0.5, smear_a0: 0.2, smear_a1: 1.3, smear_w: 0.09}}
-      - {ms: 100, event: hit, set: {lean: 0.70, wing_flap: -0.10, wing_bend: -0.3, wing_sweep: 0.05, hover: 0.42, root: [0, 0, 0.24],
+      - {ms: 100, event: hit, set: {lean: 0.70, wing_flap: -0.10, wing_bend: -0.3, wing_sweep: 0.05, hover: 0.44, root: [0, 0, 0.14],
                                     head_pitch: 0.05, squash: 1.02, hand_L: [0.32, -0.20, 0.56], hand_R: [0.32, -0.20, 0.56],
                                     foot_L: [0.20, 0.42, -0.16], foot_R: [0.20, 0.42, -0.16], tail: -0.15,
                                     smear_y: 1.5, smear_z: 0.55, smear_r: 0.5, smear_a0: -0.4, smear_a1: 1.2, smear_w: 0.10, smear_fade: 0.8}}
-      - {ms: 110, set: {lean: 0.62, wing_flap: 0.05, wing_bend: -0.1, hover: 0.45, root: [0, 0, 0.22],
+      - {ms: 110, set: {lean: 0.62, wing_flap: 0.05, wing_bend: -0.1, hover: 0.46, root: [0, 0, 0.13],
                         hand_L: [0.34, -0.26, 0.48], hand_R: [0.34, -0.26, 0.48], tail: -0.08,
                         foot_L: [0.20, 0.42, -0.10], foot_R: [0.20, 0.42, -0.10]}}
-      - {ms: 120, set: {lean: 0.40, wing_flap: 0.55, wing_bend: 0.15, hover: 0.56, root: [0, 0, 0.12],
+      - {ms: 120, set: {lean: 0.40, wing_flap: 0.55, wing_bend: 0.15, hover: 0.56, root: [0, 0, 0.07],
                         hand_L: [0.40, -0.20, 0.36], hand_R: [0.40, -0.20, 0.36], tail: 0.05}}
       - {ms: 110, set: {lean: 0.32, wing_flap: 0.40, wing_bend: 0.05, hover: 0.6, root: [0, 0, 0.02],
-                        hand_L: [0.40, -0.18, 0.30], hand_R: [0.40, -0.18, 0.30]}}
+                        hand_L: [0.40, -0.12, 0.40], hand_R: [0.40, -0.12, 0.40]}}
 
 timing: {attack: {hit: 310ms, total: 750ms}}
 

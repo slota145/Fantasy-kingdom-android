@@ -43,8 +43,8 @@ channels:
   root: [0, 0, 0]
   hbob: 0            # body up/down
   hpitch: 0          # body pitch (+: front down)
-  neck_pitch: 0.12   # + lowers the head
-  head_pitch: 0
+  neck_pitch: 0.06   # + lowers the head
+  head_pitch: -0.14
   jaw: 0.15          # lower jaw opening (radians)
   tail_lift: 0.0     # + raises the tail
   tail_sway: 0
@@ -93,20 +93,20 @@ parts:
     material: brass
     space: hneck
     prims:
-      - torus: {c: [0, 0.04, 0.08], R: 0.2, r: 0.045, rot: [1.05, 0, 0]}
+      - torus: {c: [0, 0.04, 0.08], R: 0.21, r: 0.055, rot: [1.05, 0, 0]}
   collar_spike_L:    # spikes standing out of the collar (top, upper side, side)
     material: brass
     space: hneck
     priority: 2
     prims:
-      - cone: {a: [0.14, 0.12, 0.06], b: [0.25, 0.22, 0.03], r: [0.04, 0.006]}
-      - cone: {a: [0.2, -0.02, 0.1], b: [0.33, -0.04, 0.08], r: [0.04, 0.006]}
+      - cone: {a: [0.14, 0.13, 0.06], b: [0.27, 0.27, 0.02], r: [0.05, 0.008]}
+      - cone: {a: [0.21, -0.01, 0.1], b: [0.37, -0.03, 0.08], r: [0.05, 0.008]}
   collar_spike:
     material: brass
     space: hneck
     priority: 2
     prims:
-      - cone: {a: [0, 0.2, 0.02], b: [0, 0.34, -0.03], r: [0.04, 0.006]}
+      - cone: {a: [0, 0.21, 0.02], b: [0, 0.38, -0.04], r: [0.05, 0.008]}
   head:
     material: fur
     space: hhead
@@ -160,7 +160,7 @@ parts:
     material: eye
     space: hhead
     prims:
-      - extrude: {c: [0.085, 0.06, 0.13], rot: [0, 0.6, 0], depth: 0.04, profile: {rect: [0.032, 0.022], round: 0.008}}
+      - extrude: {c: [0.085, 0.06, 0.13], rot: [0, 0.6, 0], depth: 0.04, profile: {rect: [0.036, 0.024], round: 0.008}}
   flames:            # the ridge of fire along the spine: tongues leaning back, yellow at the root, orange tips
     material: flame
     space: hound
@@ -231,8 +231,8 @@ animations:
     ms: 130
     channels:
       hbob: "0.02*sin(p)"
-      neck_pitch: "0.12 + 0.04*sin(p - 0.6)"
-      head_pitch: "-0.03*sin(p - 0.6)"
+      neck_pitch: "0.06 + 0.04*sin(p - 0.6)"
+      head_pitch: "-0.14 - 0.03*sin(p - 0.6)"
       jaw: "0.15 + 0.05*sin(p)"
       tail_lift: "0.08*sin(p - 1.0)"
       tail_sway: "0.3*sin(p - 1.2)"
@@ -243,24 +243,23 @@ animations:
     keys:
       - {ms: 80, set: {flick: 0}}
       - ms: 130
-        set: {root: [0, 0, -0.05], hbob: -0.06, hpitch: -0.08, neck_pitch: -0.25, head_pitch: 0.1, jaw: 0.08, flick: 1.2, blaze: 0.9,
+        set: {root: [0, 0, -0.05], hbob: -0.06, hpitch: -0.08, neck_pitch: -0.25, head_pitch: -0.02, jaw: 0.08, flick: 1.2, blaze: 0.9,
               tail_lift: -0.1, wfoot_L: [0.17, 0, 0.44], whfoot_L: [0.17, 0, -0.46]}
       - ms: 170
-        event: windup
-        set: {root: [0, 0, -0.08], hbob: -0.1, hpitch: -0.12, neck_pitch: -0.32, head_pitch: 0.12, jaw: 0.12, flick: 2.4, blaze: 0.85,
+        set: {root: [0, 0, -0.08], hbob: -0.1, hpitch: -0.12, neck_pitch: -0.32, head_pitch: 0.00, jaw: 0.12, flick: 2.4, blaze: 0.85,
               tail_lift: -0.15, wfoot_L: [0.17, 0.06, 0.46], whfoot_L: [0.17, 0, -0.42]}
       - ms: 60             # spring: stretched forward, jaw gaping, the flames blown back
-        set: {root: [0, 0, 0.14], hbob: 0.05, hpitch: 0.08, neck_pitch: -0.05, head_pitch: -0.25, jaw: 0.75, flick: 3.6, blaze: 1.2,
+        set: {root: [0, 0, 0.14], hbob: 0.05, hpitch: 0.08, neck_pitch: -0.12, head_pitch: -0.5, jaw: 1.0, flick: 3.6, blaze: 1.2,
               tail_lift: 0.35, wfoot_L: [0.17, 0.12, 0.58], whfoot_L: [0.17, 0.02, -0.66]}
       - ms: 110
         event: hit         # the jaws snap shut on the target
-        set: {root: [0, 0, 0.22], hbob: 0.0, hpitch: 0.1, neck_pitch: 0.15, head_pitch: 0.0, jaw: 0.08, flick: 4.8, blaze: 1.25,
+        set: {root: [0, 0, 0.22], hbob: 0.0, hpitch: 0.1, neck_pitch: 0.15, head_pitch: -0.12, jaw: 0.08, flick: 4.8, blaze: 1.25,
               tail_lift: 0.4, wfoot_L: [0.17, 0.02, 0.5], whfoot_L: [0.17, 0, -0.68]}
       - ms: 120
-        set: {root: [0, 0, 0.17], hbob: -0.03, hpitch: 0.06, neck_pitch: 0.12, head_pitch: 0.0, jaw: 0.25, flick: 6.0, blaze: 1.1,
+        set: {root: [0, 0, 0.17], hbob: -0.03, hpitch: 0.06, neck_pitch: 0.12, head_pitch: -0.12, jaw: 0.25, flick: 6.0, blaze: 1.1,
               tail_lift: 0.25, wfoot_L: [0.17, 0, 0.54], whfoot_L: [0.17, 0.05, -0.58]}
       - ms: 140
-        set: {root: [0, 0, 0.05], hbob: 0.0, hpitch: 0.02, neck_pitch: 0.12, jaw: 0.15, flick: 7.2, tail_lift: 0.08,
+        set: {root: [0, 0, 0.05], hbob: 0.0, hpitch: 0.02, neck_pitch: 0.06, jaw: 0.15, flick: 7.2, tail_lift: 0.08,
               wfoot_L: [0.17, 0, 0.44], whfoot_L: [0.17, 0, -0.52]}
 
 sockets:

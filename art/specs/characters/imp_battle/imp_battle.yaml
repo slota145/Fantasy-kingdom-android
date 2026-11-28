@@ -58,7 +58,7 @@ bones:
   head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.25}
   # the fork hangs from the fist but keeps its own orientation: upright at rest, level in the jab
   spear:     {parent: wrist_R, inherit_rot: false, pos: [0, 0, 0], rot: "[fork_pitch, twist*0.2, fork_splay]"}
-  wing_L:    {parent: pelvis, pos: [0.09, 0.48, -0.14], rot: "[0.1 - 0.15*wing, -0.35 + 0.2*wing, 0.45 + 0.3*wing]"}
+  wing_L:    {parent: pelvis, pos: [0.09, 0.5, -0.14], inherit_scale: false, scale: 0.85, rot: "[0.1 - 0.15*wing, -0.4 + 0.2*wing, 0.3 + 0.3*wing]"}
   tailbase:  {parent: pelvis, pos: [0, 0.02, -0.15], rot: "[0, 0.5*tail, 0]"}
 
 ik:
@@ -104,7 +104,7 @@ parts:
   eye_L:            # a little bigger than the template's: the imp's eyes are its face
     material: eye
     prims:
-      - extrude: {c: [0.08, 0.12, 0.095], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.024, 0.04], round: 0.008}}
+      - extrude: {c: [0.062, 0.14, 0.105], rot: [0, 0.45, 0], depth: 0.05, profile: {rect: [0.026, 0.04], round: 0.008}}
   wingarm_L:        # the wing's leading edge: a short charcoal arm with a hooked tip
     material: wing
     space: wing_L
@@ -116,16 +116,16 @@ parts:
     prims:
       - membrane: {hub: [0.12, 0.04, 0], th: 0.04, scallop: [2, 3, 4], scallop_depth: 0.6,
                    ring: [[0, 0.02, 0], [0.2, 0.22, 0], [0.46, 0.3, 0], [0.4, -0.02, 0], [0.22, -0.12, 0], [0.02, -0.1, 0]]}
-  tail:             # a long thin tail curling out behind, with a spade tip
+  tail:             # a long thin tail curling out behind to the right (it shows beside the body in se), spade tip
     material: skin
     space: tailbase
     prims:
-      - tube: {pts: [[0, 0, 0], [0, -0.12, -0.18], [0.1, 0.0, -0.38], [0.16, 0.18, -0.42]], r: [0.04, 0.018]}
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.14, -0.16], [-0.2, -0.04, -0.34], [-0.32, 0.16, -0.36]], r: [0.045, 0.02]}
   tail_tip:
     material: skin
     space: tailbase
     prims:
-      - extrude: {c: [0.17, 0.22, -0.42], rot: [0, 1.2, -0.3], depth: 0.07, round: 0.015,
+      - extrude: {c: [-0.33, 0.2, -0.36], rot: [0, -0.6, 0.35], depth: 0.07, round: 0.015,
                   profile: {polygon: [[0, 0.08], [0.055, -0.01], [0.015, -0.03], [0, -0.05], [-0.015, -0.03], [-0.055, -0.01]]}}
   arm_L:            # thin bare arms
     material: skin
@@ -171,9 +171,9 @@ animations:
   attack:           # a quick jabbing stab: cock back, thrust, hold, recover; `hit` when the prongs land
     loop: false
     keys:
-      - {ms: 80, set: {fork_pitch: 0.8, hand_R: [0.30, 0.14, 0.04], hand_L: [0.2, 0.14, 0.18], twist: -0.25, squash: 0.97, head_pitch: -0.25, tail: -0.3, wing: 0.3}}
+      - {ms: 80, set: {fork_pitch: 0.8, hand_R: [0.30, 0.14, 0.04], hand_L: [0.2, 0.14, 0.18], twist: -0.25, squash: 0.97, head_pitch: -0.25, tail: 0.1, wing: 0.3}}
       - {ms: 140, set: {fork_pitch: 1.4, hand_R: [0.28, 0.2, -0.14], hand_L: [0.18, 0.22, 0.24], twist: -0.5, lean: 0.1,
-                        bob: -0.03, squash: 0.93, head_pitch: -0.3, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.08], tail: -0.6, wing: 0.6}}
+                        bob: -0.03, squash: 0.93, head_pitch: -0.3, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.08], tail: 0.9, wing: 0.6}}
       - {ms: 50, set: {root: [0, 0, 0.04], fork_pitch: 1.5, hand_R: [0.16, 0.22, 0.38], hand_L: [0.24, 0.1, 0.0], twist: 0.3, lean: 0.32,
                        squash: 1.05, head_pitch: -0.35, foot_L: [0.12, 0, 0.2], foot_R: [0.12, 0, -0.12], tail: 0.3, wing: -0.2}}
       - {ms: 90, event: hit, set: {root: [0, 0, 0.07], fork_pitch: 1.5, hand_R: [0.1, 0.22, 0.44], hand_L: [0.26, 0.08, -0.04], twist: 0.45,
