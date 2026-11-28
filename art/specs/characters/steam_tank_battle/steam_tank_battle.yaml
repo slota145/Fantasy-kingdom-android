@@ -1,0 +1,337 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant dwarven steam tank (Fortress dwarves, big ground machine, ranged). A rig of its own (no humanoid
+# template): the hull bone rides on six wheels whose axles hang from the root. Frame 96 at the shared density
+# (0.04): it is physically big, not zoomed; only `se` is rendered, the game flips it and hops it while it moves.
+# upgrade idea: a longer war-wagon with brass-plated wheel guards, twin smokestacks, a second cannon in a rotating brass turret and glowing gold runes along the armour.
+name: steam_tank_battle
+kind: character
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.040, center: [0, 1.32, 0.0]}
+snap: [root, hull]            # the engine chug moves the hull in whole pixels (no boiling)
+shadow: {rx: 30, ry: 11, alpha: 120}
+
+brief:
+  summary: "an original dwarven steam war-wagon - a long riveted warm-iron casemate with sloped sides and brass bands on a dark iron chassis, six big spoked wheels (wooden spokes, iron tyres, brass hubs), a copper boiler drum across the back with a tall iron smokestack crowned in brass that puffs grey smoke, a heavy brass mantlet at the front holding a short stubby bronze cannon with iron bands and a flared muzzle, a red pennant on a pole at the back, and a dwarf commander with goggles standing in a round brass hatch on top"
+  head: "dwarf commander: a dark iron helmet with a brass rim (a nose guard dropped: under the goggles it is a 1 px lump), big round brass goggles with pale lenses on the brow (the lenses are the eyes: minimal face), a big chestnut beard with a moustache and two braids with brass rings, a deep red coat"
+  must_keep: [six spoked wheels, tall smokestack with smoke, stubby front cannon, riveted iron and brass hull, bearded commander in the hatch]
+  simplify: [no gears, pistons or chains, rivets as a paint grid, spokes as three crossed bars per wheel, smoke as a few round puffs, the commander shown from the chest up]
+  decisions: "ORIGINAL design (a casemate wagon with a cross-mounted boiler drum, not any existing game's tank); battle variant renders only `se`; DWARF unit, so no royal blue: the iron is the warm grey of the dwarf army with violet shadows, the smoke violet-grey; the pennant and the commander's coat are the dwarves' deep red; idle = the engine chugs (the hull bobs a pixel twice a loop), the wheels rock a little, smoke rises from the stack and the commander looks around; attack = the gun lifts, the hull braces, FIRE (`release`: muzzle flash, recoil, the hull rocks back on its wheels), a muzzle smoke cloud grows and drifts, then everything settles"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:     ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  darkiron: ["#1e1426", "#2e2436", "#433848", "#5a4e5c", "#7a6c78", "#9a8c96"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  copper:   ["#2e1428", "#5e2a2a", "#94462e", "#c46a3c", "#e6955a", "#fcc690"]
+  bronze:   ["#2e1a24", "#5a3426", "#87562e", "#b07c3c", "#d4a45a", "#f0d090"]
+  beard:    ["#2e1420", "#52241e", "#7a3a22", "#9e5228", "#c07038", "#dc9a58"]
+  lens:     ["#3a2436", "#84708a", "#cfc6d4", "#f6f2f4", "#ffffff"]
+  smoke:    ["#3a2e44", "#5a5062", "#7e7684", "#a49ca8", "#c8c2cc", "#e8e4ec"]
+  flash:    ["#7a2a10", "#e06a20", "#ffb030", "#ffe070", "#fff8d0"]
+
+materials:
+  iron: {ramp: iron, finish: metal, crease: true}
+  darkiron: {ramp: darkiron, finish: metal}
+  brass: {ramp: brass, finish: metal}
+  copper: {ramp: copper, finish: metal}
+  bronze: {ramp: bronze, finish: metal}
+  wood: {ramp: wood, finish: matte}
+  red: {ramp: cape, finish: matte}
+  skin: {ramp: skin, finish: soft}
+  beard: {ramp: beard, finish: matte}
+  lens: {ramp: lens, finish: glossy, outline: false}
+  smoke: {ramp: smoke, finish: matte, bands: [2, 5]}
+  flash: {ramp: flash, emissive: true, band: 2, outline: false, glow: {color: "#ffb030", mix: 0.45, radius: 1}}
+  flash_core: {ramp: flash, emissive: true, band: 4, outline: false}
+
+channels:
+  root: [0, 0, 0]
+  hull_y: 0         # hull height offset (the engine chug, the recoil jolt)
+  hpitch: 0         # hull pitch (+: nose down)
+  wheel: 0          # wheel turn (radians)
+  gun_elev: 0       # cannon raise (radians)
+  recoil: 0         # barrel slides back (world units)
+  flash: 0          # > 0.5: muzzle flash
+  smoke: 0          # muzzle smoke cloud phase 0..1 (0 and 1: none)
+  puff: 0           # stack smoke phase 0..1 (loops)
+  head_yaw: 0
+  head_y: 0         # commander ducks into the hatch (-)
+
+bones:
+  hull:      {parent: root, pos: "[0, 0.68 + hull_y, 0]", rot: "[hpitch, 0, 0]"}
+  gun:       {parent: hull, pos: [0, 0.3, 1.0], rot: "[-gun_elev, 0, 0]"}
+  stack:     {parent: hull, pos: [0, 1.64, -0.66]}
+  head:      {parent: hull, pos: "[0, 0.78 + head_y, 0.08]", rot: "[-0.2, head_yaw, 0]", scale: 1.5}
+  wf_L:      {parent: root, pos: [0.64, 0.41, 0.72], rot: "[wheel, 0, 0]"}
+  wm_L:      {parent: root, pos: [0.64, 0.41, 0.0], rot: "[wheel, 0, 0]"}
+  wb_L:      {parent: root, pos: [0.64, 0.41, -0.72], rot: "[wheel, 0, 0]"}
+
+parts:
+  # ---------------- the wagon ----------------
+  chassis:                # dark iron frame between the wheels
+    material: darkiron
+    space: hull
+    prims:
+      - box: {c: [0, -0.06, 0], half: [0.5, 0.16, 1.05], round: 0.05}
+  axle_L:
+    material: darkiron
+    space: root
+    prims:
+      - cylinder: {a: [0.4, 0.41, 0.72], b: [0.66, 0.41, 0.72], r: 0.05}
+      - cylinder: {a: [0.4, 0.41, 0.0], b: [0.66, 0.41, 0.0], r: 0.05}
+      - cylinder: {a: [0.4, 0.41, -0.72], b: [0.66, 0.41, -0.72], r: 0.05}
+  casemate:               # the riveted armoured body: a sloped-side cross-section along the wagon
+    material: iron
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.1, -0.05], depth: 1.9, round: 0.04,
+                  profile: {polygon: [[-0.6, 0.0], [0.6, 0.0], [0.52, 0.36], [0.3, 0.5], [-0.3, 0.5], [-0.52, 0.36]]}}
+    cut:
+      - plane: {n: [0, 0.75, 0.66], c: [0, 0.38, 0.72]}      # the sloped glacis at the front
+      - plane: {n: [0, 0.75, -0.66], c: [0, 0.4, -0.78]}     # the bevelled back
+    paint:
+      - material: brass
+        stripes: {axis: z, at: [-0.5, 0.15, 0.6], width: 0.06}
+      - material: brass
+        grid: {axes: [z, y], spacing: [0.2, 0.16], r: 0.024, offset: [0.05, 0.03]}
+  boiler:                 # copper boiler drum across the back
+    material: copper
+    space: hull
+    prims:
+      - cylinder: {a: [-0.42, 0.66, -0.66], b: [0.42, 0.66, -0.66], r: 0.24, round: 0.05}
+    paint:
+      - material: brass
+        stripes: {axis: x, at: [-0.26, 0.0, 0.26], width: 0.05}
+  smokestack:             # tall iron stack with a brass crown
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [0, 0.8, -0.66], b: [0, 1.5, -0.66], r: 0.1}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [1.05, 1.3], width: 0.045}
+  stack_crown:
+    material: brass
+    space: hull
+    prims:
+      - cone: {a: [0, 1.46, -0.66], b: [0, 1.62, -0.66], r: [0.1, 0.17]}
+  stack_smoke:            # grey smoke puffs rising from the stack, each grows and fades over the loop
+    material: smoke
+    space: stack
+    floating: true
+    prims:
+      - sphere: {c: "[0.02*puff, 0.06 + 0.55*puff, -0.18*puff]", r: "0.05 + 0.13*sin(pi*puff)"}
+      - sphere: {c: "[0.02*((puff + 0.5) - floor(puff + 0.5)), 0.06 + 0.55*((puff + 0.5) - floor(puff + 0.5)), -0.18*((puff + 0.5) - floor(puff + 0.5))]",
+                 r: "0.05 + 0.13*sin(pi*((puff + 0.5) - floor(puff + 0.5)))"}
+  mantlet:                # dark iron gun mantlet on the glacis, with a brass collar round the barrel
+    material: darkiron
+    space: hull
+    prims:
+      - sphere: {c: [0, 0.3, 0.86], r: 0.21}
+    paint:
+      - material: brass
+        rings: {axis: z, at: [0.13], width: 0.05}
+  gun:                    # short stubby bronze cannon with iron bands and a flared muzzle
+    material: bronze
+    space: gun
+    blend: 0.02
+    prims:
+      - cylinder: {a: "[0, 0, 0.0 - recoil]", b: "[0, 0, 0.5 - recoil]", r: 0.12, round: 0.02}
+      - cone: {a: "[0, 0, 0.42 - recoil]", b: "[0, 0, 0.56 - recoil]", r: [0.12, 0.155]}
+    paint:
+      - material: darkiron
+        stripes: {axis: z, at: ["0.16 - recoil", "0.4 - recoil"], width: 0.05}
+  gun_bore:
+    material: darkiron
+    space: gun
+    prims:
+      - cylinder: {a: "[0, 0, 0.5 - recoil]", b: "[0, 0, 0.575 - recoil]", r: 0.085}
+  hatch:                  # round brass hatch ring and its lid standing open behind
+    material: brass
+    space: hull
+    prims:
+      - torus: {c: [0, 0.5, 0.08], R: 0.21, r: 0.045}
+      - extrude: {c: [0, 0.66, -0.17], rot: [-0.35, 0, 0], depth: 0.05, round: 0.015, profile: {circle: 0.19}}
+  pennant_pole:
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [-0.42, 0.4, -0.86], b: [-0.42, 1.36, -0.86], r: 0.025}
+  pennant:                # deep red pennant
+    material: red
+    space: hull
+    prims:
+      - extrude: {c: [-0.42, 1.2, -1.02], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[-0.16, 0.15], [0.18, 0.1], [0.06, 0.02], [0.18, -0.06], [-0.16, -0.1]]}}
+  wheel_f_L:              # iron tyre and brass hub
+    material: darkiron
+    space: wf_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.35, r: 0.06, rot: [0, 0, 1.5708]}
+  wheel_m_L:
+    material: darkiron
+    space: wm_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.35, r: 0.06, rot: [0, 0, 1.5708]}
+  wheel_b_L:
+    material: darkiron
+    space: wb_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.35, r: 0.06, rot: [0, 0, 1.5708]}
+  spokes_f_L:             # wooden spokes: three crossed bars
+    material: wood
+    space: wf_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [1.0472, 0, 0]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [2.0944, 0, 0]}
+  spokes_m_L:
+    material: wood
+    space: wm_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [1.0472, 0, 0]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [2.0944, 0, 0]}
+  spokes_b_L:
+    material: wood
+    space: wb_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [1.0472, 0, 0]}
+      - box: {c: [0, 0, 0], half: [0.028, 0.34, 0.04], rot: [2.0944, 0, 0]}
+  hub_L:
+    material: brass
+    space: root
+    prims:
+      - cylinder: {a: [0.62, 0.41, 0.72], b: [0.72, 0.41, 0.72], r: 0.075, round: 0.02}
+      - cylinder: {a: [0.62, 0.41, 0.0], b: [0.72, 0.41, 0.0], r: 0.075, round: 0.02}
+      - cylinder: {a: [0.62, 0.41, -0.72], b: [0.72, 0.41, -0.72], r: 0.075, round: 0.02}
+  muzzle_flash:           # on the release frame
+    material: flash
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: "[0, 0, 0.86 - recoil]", r: [0.26, 0.24, 0.34]}
+      - cone: {a: "[0, 0, 0.8 - recoil]", b: "[0.34, 0.16, 1.06 - recoil]", r: [0.1, 0.025]}
+      - cone: {a: "[0, 0, 0.8 - recoil]", b: "[-0.34, 0.14, 1.04 - recoil]", r: [0.1, 0.025]}
+      - cone: {a: "[0, 0, 0.9 - recoil]", b: "[0, 0.05, 1.3 - recoil]", r: [0.12, 0.03]}
+  muzzle_flash_core:
+    material: flash_core
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: "[0, 0, 0.78 - recoil]", r: 0.15}
+  gun_smoke:              # the muzzle smoke cloud: grows, drifts forward and up, then thins out
+    material: smoke
+    space: gun
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[0, 0.1*smoke, 0.75 + 0.35*smoke]", r: "0.08 + 0.2*sin(pi*smoke)"}
+      - sphere: {c: "[0.2*smoke, 0.05 + 0.2*smoke, 0.7 + 0.2*smoke]", r: "0.06 + 0.15*sin(pi*smoke)"}
+      - sphere: {c: "[-0.22*smoke, 0.08 + 0.25*smoke, 0.68 + 0.15*smoke]", r: "0.05 + 0.14*sin(pi*smoke)"}
+  # ---------------- the commander ----------------
+  commander:              # deep red coat, chest and broad shoulders out of the hatch
+    material: red
+    space: hull
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: "[0, 0.6 + head_y, 0.08]", r: [0.21, 0.16, 0.16]}
+      - ellipsoid: {c: "[0, 0.71 + head_y, 0.07]", r: [0.24, 0.08, 0.13]}
+  head:
+    material: skin
+    space: head
+    blend: 0.035
+    prims:
+      - ellipsoid: {c: [0, 0.165, -0.02], r: [0.14, 0.13, 0.14]}
+      - ellipsoid: {c: [0, 0.1, 0.04], r: [0.11, 0.1, 0.095]}
+  nose:                   # the big dwarf nose under the goggles
+    material: skin
+    space: head
+    line: false
+    prims:
+      - sphere: {c: [0, 0.088, 0.14], r: 0.042}
+  helmet:                 # dark iron helmet with a brass rim (dark, so the head parts from the light hull)
+    material: darkiron
+    space: head
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.205, -0.03], r: [0.155, 0.135, 0.158]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.15}
+  helmet_rim:
+    material: brass
+    space: head
+    prims:
+      - torus: {c: [0, 0.16, -0.03], R: 0.152, r: 0.022}
+  goggle_L:               # big round brass goggles on the brow: their pale lenses are the eyes
+    material: brass
+    space: head
+    prims:
+      - cylinder: {a: [0.062, 0.14, 0.1], b: [0.066, 0.142, 0.175], r: 0.06, round: 0.012}
+  lens_L:
+    material: lens
+    space: head
+    prims:
+      - cylinder: {a: [0.066, 0.142, 0.165], b: [0.067, 0.142, 0.185], r: 0.044}
+  beard:                  # the big chestnut beard and moustache
+    material: beard
+    space: head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.02, 0.08], r: [0.15, 0.12, 0.09]}
+      - ellipsoid: {c: [0, -0.1, 0.09], r: [0.115, 0.11, 0.075]}
+  moustache:
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.0, 0.06, 0.16], [0.09, 0.07, 0.15], [0.15, 0.03, 0.1]], r: [0.032, 0.02]}
+      - tube: {pts: [[0.0, 0.06, 0.16], [-0.09, 0.07, 0.15], [-0.15, 0.03, 0.1]], r: [0.032, 0.02]}
+  braid_L:
+    material: beard
+    space: head
+    prims:
+      - tube: {pts: [[0.06, -0.12, 0.12], [0.07, -0.22, 0.15], [0.06, -0.32, 0.15]], r: [0.032, 0.022]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.27], width: 0.04}
+
+sockets:
+  muzzle: {bone: gun, offset: [0, 0, 0.72]}   # where the game spawns the cannonball on `release`
+
+animations:
+  idle:              # the engine chugs, the wheels rock, smoke rises from the stack, the commander looks around
+    frames: 6
+    ms: 130
+    channels:
+      hull_y: "0.025*abs(sin(p))"
+      wheel: "0.05*sin(p)"
+      puff: "t"
+      head_yaw: "0.25*sin(p)"
+  attack:            # lift the gun -> brace -> FIRE (`release`): flash, recoil, the hull rocks back -> smoke drifts -> settle
+    loop: false
+    keys:
+      - {ms: 110, set: {gun_elev: 0.06, head_y: -0.03, puff: 0.15, hull_y: 0.01}}
+      - {ms: 130, set: {gun_elev: 0.12, hpitch: 0.02, hull_y: -0.02, head_y: -0.06, puff: 0.3}}
+      - {ms: 80, event: release, set: {gun_elev: 0.14, flash: 1, recoil: 0.14, hpitch: -0.07, hull_y: 0.03, root: [0, 0, -0.06],
+                                       wheel: -0.15, smoke: 0.12, head_y: -0.08, puff: 0.45}}
+      - {ms: 110, set: {gun_elev: 0.12, recoil: 0.16, hpitch: -0.05, hull_y: 0.02, root: [0, 0, -0.09], wheel: -0.22, smoke: 0.38,
+                        head_y: -0.06, puff: 0.6}}
+      - {ms: 130, set: {gun_elev: 0.08, recoil: 0.09, hpitch: 0.03, hull_y: -0.01, root: [0, 0, -0.07], wheel: -0.18, smoke: 0.62,
+                        head_y: -0.02, puff: 0.75}}
+      - {ms: 130, set: {gun_elev: 0.03, recoil: 0.03, hpitch: -0.01, root: [0, 0, -0.03], wheel: -0.08, smoke: 0.84, puff: 0.9}}
+      - {ms: 110, set: {wheel: 0, puff: 1.0}}
+
+timing: {attack: {release: 240ms, total: 800ms}}
+
+review:
+  keep:
+    wheels: {parts: [wheel_f_L, wheel_m_L, wheel_b_L, wheel_f_R, wheel_m_R, wheel_b_R, spokes_f_L, spokes_m_L, spokes_b_L, spokes_f_R, spokes_m_R, spokes_b_R], min_px: 120}
+    smokestack: {parts: [smokestack, stack_crown], min_px: 25}
+    cannon: {parts: [gun, gun_bore, mantlet], min_px: 25}
+    hull: {parts: [casemate, chassis, boiler], min_px: 500}
+    commander: {parts: [head, helmet, beard, braid_L, braid_R, goggle_L, goggle_R, lens_L, lens_R], min_px: 40}
