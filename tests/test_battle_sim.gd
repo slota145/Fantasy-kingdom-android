@@ -347,3 +347,22 @@ func test_burning_cleave_hits_around() -> String:
 	if sim.hp[b] >= sim.k_hp[0]:
 		return "the blow should also hit the soldier beside the target"
 	return "" if sim.on_fire[b] == 1 and sim.poison_t[b] > 0.0 else "the blow should set it on fire"
+
+
+func test_runic_shield_adds_armour() -> String:
+	var sim := _sim()
+	var smith := sim.add_unit_type("smith", {"hp": 70, "damage": 0, "range": 150, "radius": 10, "speed": 0,
+			"cooldown": 1.0, "shield": 5, "shield_time": 3, "shield_radius": 60, "hit_event": "cast"}, _sheet())
+	sim.add_unit(smith, 0, 300, 350)
+	var a := sim.add_unit(0, 0, 400, 350)
+	var b := sim.add_unit(0, 0, 420, 370)
+	sim.hp[a] = 50.0   # wounded: the smith goes for it
+	sim.add_unit(0, 1, 1100, 650)   # an enemy far away keeps the battle going
+	sim.k_speed[0] = 0.0
+	for t in int(2.0 / BattleSim.TICK):
+		sim.step()
+	if sim.shield_t[a] <= 0.0 or sim.shield_t[b] <= 0.0:
+		return "the wounded soldier and its neighbour should be shielded"
+	var before := sim.hp[b]
+	sim._damage(b, 20.0)   # armour 4 + shield 5: 11 gets through
+	return "" if absf(before - sim.hp[b] - 11.0) < 0.01 else "the shield should stop 9 of 20 (lost %.1f)" % (before - sim.hp[b])

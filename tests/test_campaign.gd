@@ -118,8 +118,11 @@ func test_path_turns_split_long_marches() -> String:
 
 func test_races_and_recruit_requirements() -> String:
 	var c := _game(31)
-	if c.factions[0]["race"] != "light" or not c.factions.any(func(f: Dictionary) -> bool: return f["race"] == "orcs"):
-		return "player should be Light and at least one AI should be orcs"
+	var ai_races := {}
+	for f in range(1, c.factions.size()):
+		ai_races[c.factions[f]["race"]] = true
+	if c.factions[0]["race"] != "light" or ai_races.has("light") or ai_races.size() != c.factions.size() - 1:
+		return "player should be Light and the AIs other, different races (%s)" % ai_races.keys()
 	var cap: int = c.player()["capital"]
 	c.player()["res"]["gold"] = 9999.0
 	c.player()["res"]["food"] = 9999.0

@@ -92,7 +92,8 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	render_data.set_recolor(recolor)
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
-		axes.append({"axe": 1, "orb": 3, "breath": 4, "fireball": 5}.get(GameData.unit(k).get("missile", "arrow"), 0))   # missile look
+		axes.append({"axe": 1, "orb": 3, "breath": 4, "fireball": 5, "bullet": 6, "bomb": 7, "shell": 8}.get(
+				GameData.unit(k).get("missile", "arrow"), 0))   # missile look
 	render_data.set_axes(axes)
 
 	_unit_mat = ShaderMaterial.new()
@@ -174,7 +175,8 @@ func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
-		fx["life"] = 0.8 if e["spell"] == &"raise" or e["spell"] == &"charm" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
+		fx["life"] = 0.8 if e["spell"] == &"raise" or e["spell"] == &"charm" or e["spell"] == &"runes" \
+				else 0.9 if e["spell"] == &"smoke" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
 		_fx.append(fx)
 	if _fx.size() > MAX_FX:
 		_fx = _fx.slice(_fx.size() - MAX_FX)
@@ -221,6 +223,20 @@ func _draw() -> void:
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
 				draw_line(fx["from"], fx["to"], Color(1, 1, 1, 0.85 * (1.0 - k)), 2.0)
 				draw_circle(fx["to"], 7.0 * (1.0 - k) + 3.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)))
+			&"smoke":   # black powder: grey puffs drifting up from the muzzle
+				var p: Vector2 = fx["pos"]
+				for n in 3:
+					draw_circle(p + Vector2(float(n - 1) * 5.0, -10.0 * k - float(n) * 3.0), 4.0 + 5.0 * k,
+							Color(0.82, 0.8, 0.84, 0.55 * (1.0 - k)))
+			&"runes":   # golden runes rising in a ring: the runic shield
+				var p: Vector2 = fx["pos"]
+				var r: float = fx["radius"]
+				draw_arc(p, r, 0, TAU, 32, Color(1.0, 0.82, 0.35, 0.7 * (1.0 - k)), 2.0)
+				for n in 6:
+					var a := float(n) * TAU / 6.0
+					var q := p + Vector2(cos(a) * r, sin(a) * r * 0.55 - 14.0 * k)
+					draw_line(q - Vector2(0, 4), q + Vector2(0, 4), Color(1.0, 0.9, 0.5, 1.0 - k), 2.0)
+					draw_line(q - Vector2(3, 0), q + Vector2(2, -3), Color(1.0, 0.9, 0.5, 1.0 - k), 2.0)
 			&"charm":   # a little rising heart of pink light
 				var p: Vector2 = fx["pos"] - Vector2(0, 16.0 * k)
 				var col := Color(1.0, 0.45, 0.8, 1.0 - k)

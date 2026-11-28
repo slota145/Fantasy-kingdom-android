@@ -15,7 +15,23 @@ void vertex() {
 void fragment() {
 	vec2 p = floor(vec2(UV.x * 24.0, UV.y * 12.0)) + 0.5;   // pixels
 	vec4 c = vec4(0.0);
-	if (v_kind > 4.5) {
+	if (v_kind > 7.5) {
+		// cannon shell: a dark iron ball with a highlight
+		vec2 q = p - vec2(15.0, 6.0);
+		float r2 = dot(q, q);
+		if (r2 < 16.0) { c = vec4(0.22, 0.2, 0.28, 1.0); }
+		if (dot(q - vec2(-1.0, -1.5), q - vec2(-1.0, -1.5)) < 2.0) { c = vec4(0.6, 0.58, 0.66, 1.0); }
+	} else if (v_kind > 6.5) {
+		// bomb: a round black bomb with a glowing fuse
+		vec2 q = p - vec2(12.0, 7.0);
+		if (dot(q, q) < 12.0) { c = vec4(0.18, 0.16, 0.24, 1.0); }
+		if (abs(p.x - 14.0) < 1.0 && p.y > 1.0 && p.y < 4.5) { c = vec4(1.0, 0.75, 0.3, 1.0); }
+	} else if (v_kind > 5.5) {
+		// musket ball: a tiny dark pellet with a short smoke streak
+		vec2 q = p - vec2(16.0, 6.0);
+		if (dot(q, q) < 3.0) { c = vec4(0.25, 0.22, 0.3, 1.0); }
+		if (c.a == 0.0 && p.x > 7.0 && p.x < 15.0 && abs(p.y - 6.0) < 0.8) { c = vec4(0.85, 0.85, 0.9, 0.35); }
+	} else if (v_kind > 4.5) {
 		// fireball: a yellow core in orange flames with a red trail
 		vec2 q = p - vec2(16.0, 6.0);
 		float r2 = dot(q, q);

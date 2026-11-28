@@ -383,7 +383,7 @@ func _fill_stats() -> void:
 	var lines: PackedStringArray = [tr("STAT_HP") % int(u["hp"])]
 	if float(u.get("heal", 0)) > 0.0:
 		lines.append(tr("STAT_HEAL") % int(u["heal"]))
-	elif String(u.get("raise", "")) != "" or float(u.get("charm_time", 0)) > 0.0:
+	elif String(u.get("raise", "")) != "" or float(u.get("charm_time", 0)) > 0.0 or float(u.get("shield", 0)) > 0.0:
 		pass   # necromancers and succubi do not fight: their ability says what they do
 	else:
 		lines.append(tr("STAT_DAMAGE") % int(u["damage"]))
@@ -407,6 +407,8 @@ func _fill_stats() -> void:
 		ab.append(tr("ABILITY_BURN") % [float(u["burn"]), float(u["burn_time"])])
 	if float(u.get("charm_time", 0)) > 0.0:
 		ab.append(tr("ABILITY_CHARM") % float(u["charm_time"]))
+	if float(u.get("shield", 0)) > 0.0:
+		ab.append(tr("ABILITY_SHIELD") % [int(u["shield"]), float(u["shield_time"])])
 	if float(u.get("regen_forest", 0)) > 0.0:
 		ab.append(tr("ABILITY_REGEN_FOREST") % float(u["regen_forest"]))
 	if float(u.get("poison", 0)) > 0.0:

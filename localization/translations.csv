@@ -583,3 +583,47 @@ REQ_UPGRADED,upgraded %s,ulepszone: %s
 CITY_UPGRADE_UNITS,Upgrade %d × %s → %s (%s),Ulepsz %d × %s → %s (%s)
 CITY_UPGRADE_HINT,Upgrade the units of your army here for the difference in price.,Ulepsz jednostki armii stojącej tutaj za różnicę w cenie.
 UNIT_ELITE_TAG,elite,elita
+UNIT_MINER_ELITE,Veteran miner,Weteran górnik
+UNIT_MINER_ELITE_PLURAL,Veteran miners,Weterani górnicy
+UNIT_MINER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_RIFLEMAN_ELITE,Long rifleman,Strzelec wyborowy
+UNIT_RIFLEMAN_ELITE_PLURAL,Long riflemen,Strzelcy wyborowi
+UNIT_RIFLEMAN_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_IRONSHIELD_ELITE,Ironwall,Żelazny mur
+UNIT_IRONSHIELD_ELITE_PLURAL,Ironwalls,Żelazne mury
+UNIT_IRONSHIELD_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_RUNESMITH_ELITE,Runelord,Władca run
+UNIT_RUNESMITH_ELITE_PLURAL,Runelords,Władcy run
+UNIT_RUNESMITH_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_RAM_RIDER_ELITE,Ram lord,Pan baranów
+UNIT_RAM_RIDER_ELITE_PLURAL,Ram lords,Panowie baranów
+UNIT_RAM_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_GYROCOPTER_ELITE,War gyrocopter,Żyrokopter bojowy
+UNIT_GYROCOPTER_ELITE_PLURAL,War gyrocopters,Żyrokoptery bojowe
+UNIT_GYROCOPTER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_STEAM_TANK_ELITE,Steam juggernaut,Parowy kolos
+UNIT_STEAM_TANK_ELITE_PLURAL,Steam juggernauts,Parowe kolosy
+UNIT_STEAM_TANK_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_MINER,Miner,Górnik
+UNIT_MINER_PLURAL,Miners,Górnicy
+UNIT_MINER_DESC,Cheap but tough dwarves with pickaxes.,"Tani, ale twardzi krasnoludowie z kilofami."
+UNIT_RIFLEMAN,Rifleman,Strzelec z rusznicą
+UNIT_RIFLEMAN_PLURAL,Riflemen,Strzelcy z rusznicami
+UNIT_RIFLEMAN_DESC,"A mighty shot, a long reload.","Potężny strzał, długie przeładowanie."
+UNIT_IRONSHIELD,Ironshield,Żelazna tarcza
+UNIT_IRONSHIELD_PLURAL,Ironshields,Żelazne tarcze
+UNIT_IRONSHIELD_DESC,The thickest armour of any infantry. Slow.,Najgrubszy pancerz wśród piechoty. Powolni.
+UNIT_RUNESMITH,Runesmith,Kowal run
+UNIT_RUNESMITH_PLURAL,Runesmiths,Kowale run
+UNIT_RUNESMITH_DESC,Runic shields: extra armour for the allies around the wounded.,Runiczne osłony: dodatkowy pancerz dla sojuszników wokół rannych.
+UNIT_RAM_RIDER,Ram rider,Jeździec na baranie
+UNIT_RAM_RIDER_PLURAL,Ram riders,Jeźdźcy na baranach
+UNIT_RAM_RIDER_DESC,Tough riders whose rams butt hard.,"Wytrzymali jeźdźcy, których barany mocno bodą."
+UNIT_GYROCOPTER,Gyrocopter,Żyrokopter
+UNIT_GYROCOPTER_PLURAL,Gyrocopters,Żyrokoptery
+UNIT_GYROCOPTER_DESC,Flying machines dropping bombs that burst.,Latające machiny zrzucające wybuchające bomby.
+UNIT_STEAM_TANK,Steam tank,Czołg parowy
+UNIT_STEAM_TANK_PLURAL,Steam tanks,Czołgi parowe
+UNIT_STEAM_TANK_DESC,A slow armoured war machine whose cannon shells burst.,"Powolna pancerna machina, której pociski armatnie wybuchają."
+FACTION_FORTRESS,Fortress of %s,Twierdza %s
+ABILITY_SHIELD,runic shield (+%d armour for %.0f s),runiczna osłona (+%d pancerza na %.0f s)

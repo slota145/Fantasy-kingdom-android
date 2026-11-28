@@ -65,8 +65,24 @@
  },
  "dwarves": {
   "name_key": "RACE_DWARVES",
-  "enabled": false,
-  "color": "#c98a2b"
+  "enabled": true,
+  "color": "#c98a2b",
+  "units": [
+   "miner",
+   "rifleman",
+   "ironshield",
+   "runesmith",
+   "ram_rider",
+   "gyrocopter",
+   "steam_tank"
+  ],
+  "start_army": {
+   "miner": 20,
+   "rifleman": 8,
+   "ironshield": 10
+  },
+  "faction_key": "FACTION_FORTRESS",
+  "marker_unit": "ironshield"
  },
  "orcs": {
   "name_key": "RACE_ORCS",
