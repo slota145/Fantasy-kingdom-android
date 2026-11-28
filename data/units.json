@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight.",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level.",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -408,6 +408,29 @@
     "stables"
    ],
    "level": 2
+  }
+ },
+ "gate": {
+  "name_key": "UNIT_GATE",
+  "plural_key": "UNIT_GATE",
+  "sheet": "res://assets/spritekiln/gate/gate",
+  "race": "none",
+  "hp": 2500,
+  "damage": 0,
+  "armor": 8,
+  "range": 0,
+  "radius": 34,
+  "speed": 0,
+  "cooldown": 99,
+  "hit_event": "hit",
+  "structure": true,
+  "cost": {},
+  "upkeep": {},
+  "requires": {
+   "buildings": [
+    "walls"
+   ],
+   "level": 1
   }
  }
 }

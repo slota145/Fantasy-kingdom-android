@@ -1,8 +1,8 @@
 {
- "build": 14,
+ "build": 15,
  "min_apk": 3,
  "notes": {
-  "pl": "Teren na polu bitwy! Las (spowalnia, zatrzymuje część strzał), wzgórza (mocniejsze ciosy, łucznicy strzelają dalej), rzeki z brodami (przejście tylko brodem), skały i bajora — zależnie od prowincji. Nowe grafiki drzew, skał i krzaków. AI zajmuje wzgórza i chowa łuczników w lesie.",
-  "en": "Battlefield terrain! Woods (slow, stop some arrows), hills (harder blows, archers shoot further), rivers with fords (cross only at a ford), rocks and pools — depending on the province. New trees, rocks and bushes. The AI takes hills and hides archers in woods."
+  "pl": "Oblężenia! Gdy prowincja ma mury, bitwa toczy się pod zamkiem: mur z basztami, brama do rozbicia (im wyższy poziom miasta, tym mocniejsza), blanki dla łuczników (strzelają dalej i chowają się za kamieniem). Latający przelatują nad murem. AI broni się za murami, dopóki stoi brama.",
+  "en": "Sieges! When a province has walls, the battle is fought at the castle: a wall with towers, a gate to break (stronger in bigger cities), ramparts for archers (longer range, cover behind stone). Flyers pass over the wall. The AI defends behind the walls while the gate stands."
  }
 }

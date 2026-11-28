@@ -114,7 +114,8 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
 - **AI bitewna** (build 13): dowódca wg trudności kampanii, przycisk „Auto” dla gracza — opis i pomiary w
   `docs/battle-prototype.md`.
 - **Teren pola bitwy** (build 14): las, wzgórza, rzeka z brodami, skały, bajora — zależnie od prowincji
-  (`docs/battle-prototype.md`). Jeszcze nie: mury zamku na polu bitwy.
+  (`docs/battle-prototype.md`).
+- **Oblężenia** (build 15): mury prowincji stoją na polu bitwy — mur, brama do rozbicia, blanki dla łuczników.
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]

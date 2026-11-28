@@ -15,10 +15,18 @@ const HILL := 2
 const WATER := 3
 const FORD := 4
 const ROCK := 5
+const RAMPART := 6   # the walkway right behind a castle wall: like a hill for archers, and cover
+const WALL := 7      # castle wall (and the gate while it stands)
 
-const SPEED := [1.0, 0.65, 0.85, 0.0, 0.5, 0.0]   # by type (ground units)
+const SPEED := [1.0, 0.65, 0.85, 0.0, 0.5, 0.0, 1.0, 0.0]   # by type (ground units)
+const BLOCKS: PackedByteArray = [0, 0, 0, 1, 0, 1, 0, 1]   # impassable types
 const SPEED_RIDER_FOREST := 0.45                  # fast riders in a forest
 const FOREST_COVER := 0.35                        # chance a missile at a unit in a forest is stopped
+const RAMPART_COVER := 0.5                        # ... at a unit on the ramparts
+const WALL_HALF := 12.0                           # half thickness of a castle wall
+const RAMPART_DEPTH := 80.0                       # the walkway behind it
+const GATE_HALF := 34.0                           # half height of the gate opening
+const WALL_SEG_STEP := 32.0                       # screen px between wall segment sprites
 const HILL_DAMAGE := 1.2
 const HILL_RANGE := 1.2
 
@@ -26,7 +34,9 @@ const PROP_OAK := 0
 const PROP_PINE := 1
 const PROP_ROCK := 2
 const PROP_BUSH := 3
-const PROP_NAMES: PackedStringArray = ["tree_oak", "tree_pine", "rock", "bush"]
+const PROP_WALL := 4
+const PROP_TOWER := 5
+const PROP_NAMES: PackedStringArray = ["tree_oak", "tree_pine", "rock", "bush", "wall_segment", "wall_tower"]
 
 var width: float
 var height: float
@@ -37,6 +47,10 @@ var cells := PackedByteArray()
 var river_x := PackedFloat32Array()
 var river_half: float = 0.0
 var fords: Array[Vector2] = []
+## A castle wall instead of a river: the same routing (river_x = the wall line, the gate = the only "ford").
+var wall := false
+var wall_side: float = 1.0      # +1: the defenders are right of the wall, -1: left
+var gate_y: float = 0.0
 ## Decorations: position (ground point) and PROP_* kind.
 var prop_x := PackedFloat32Array()
 var prop_y := PackedFloat32Array()
@@ -58,8 +72,7 @@ func at(x: float, y: float) -> int:
 
 
 func passable(x: float, y: float) -> bool:
-	var t := at(x, y)
-	return t != WATER and t != ROCK
+	return BLOCKS[at(x, y)] == 0
 
 
 func has_river() -> bool:
@@ -97,7 +110,7 @@ func route(from: Vector2, goal: Vector2) -> Vector2:
 		# in the water or on the ford: across to the goal's bank, staying within the ford
 		var fx := river_at(fy)
 		var out_side := side_goal if side_goal != 0.0 else 1.0
-		if absf(from.y - fy) < 4.0 or at(from.x, from.y) == FORD:
+		if absf(from.y - fy) < 4.0 or at(from.x, from.y) == FORD or BLOCKS[at(from.x, from.y)] == 0:
 			return Vector2(fx + out_side * (river_half + 30.0), fy)
 		return Vector2(from.x, fy)
 	var ey := clampf(from.y, best.x + margin, best.y - margin)
@@ -130,13 +143,18 @@ func nearest_of(p: Vector2, kind: int, radius: float) -> Vector2:
 ## `cfg` = the "battle" block of a terrain type: forest (share of the field), groves (count), hills (count),
 ## rocks (count), river (chance), ponds (count of shallow, slow pools), trees ("oak", "pine" or "mixed"),
 ## bushes (count). `zones` = deployment rects: no rocks or water there.
-static func generate(seed_value: int, field_w: float, field_h: float, cfg: Dictionary, zones: Array[Rect2]) -> BattleTerrain:
+## `wall_x` >= 0: a siege — a castle wall along x = wall_x with a gate in the middle; `wall_side` = +1 when
+## the defenders stand right of it. No river then.
+static func generate(seed_value: int, field_w: float, field_h: float, cfg: Dictionary, zones: Array[Rect2],
+		wall_x: float = -1.0, side: float = 1.0) -> BattleTerrain:
 	var t := BattleTerrain.new(field_w, field_h)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	t._forests(rng, float(cfg.get("forest", 0.0)), int(cfg.get("groves", 0)))
 	t._hills(rng, int(cfg.get("hills", 0)))
-	if rng.randf() < float(cfg.get("river", 0.0)):
+	if wall_x >= 0.0:
+		t._wall(wall_x, side)
+	elif rng.randf() < float(cfg.get("river", 0.0)):
 		t._river(rng, zones)
 	t._ponds(rng, int(cfg.get("ponds", 0)), zones)
 	t._rocks(rng, int(cfg.get("rocks", 0)), zones)
@@ -220,11 +238,57 @@ func _river(rng: RandomNumberGenerator, zones: Array[Rect2]) -> void:
 				cells[gy * gw + gx] = FORD if ford else WATER
 
 
+## The castle wall: a band of WALL from top to bottom, the gate (WALL until it falls) in the middle,
+## ramparts behind it, the ground in front cleared; segments and towers as decorations.
+func _wall(x0: float, side: float) -> void:
+	wall = true
+	wall_side = side
+	river_half = WALL_HALF
+	river_x.resize(gh)
+	river_x.fill(x0)
+	gate_y = height * 0.5
+	fords = [Vector2(gate_y - GATE_HALF, gate_y + GATE_HALF)]
+	for gy in gh:
+		for gx in gw:
+			var dx := ((gx + 0.5) * CELL - x0) * side   # > 0: inside (the defenders' side)
+			var i := gy * gw + gx
+			if absf(dx) <= WALL_HALF:
+				cells[i] = WALL
+			elif dx > 0.0 and dx <= WALL_HALF + RAMPART_DEPTH:
+				cells[i] = RAMPART
+			elif dx < 0.0 and dx > -90.0 and cells[i] == FOREST:
+				cells[i] = OPEN   # a cleared field in front of the wall
+	# segments every WALL_SEG_STEP from the gate outwards (the gate sprite spans ±28 px, a tower drum ±12 px)
+	var top := 30.0
+	var bottom := height - 20.0
+	for dir: float in [-1.0, 1.0]:
+		var y := gate_y + dir * 44.0
+		var end := top + 26.0 if dir < 0.0 else bottom - 26.0
+		while (y - end) * dir <= WALL_SEG_STEP * 0.5:
+			_add_prop(x0, y, PROP_WALL)
+			y += dir * WALL_SEG_STEP
+		if (y - dir * WALL_SEG_STEP - end) * dir < -4.0:
+			_add_prop(x0, end, PROP_WALL)   # close the last gap at the tower
+	_add_prop(x0, top, PROP_TOWER)
+	_add_prop(x0, bottom, PROP_TOWER)
+
+
+## The gate has fallen: its opening can be walked through.
+func open_gate() -> void:
+	for gy in gh:
+		var y := (gy + 0.5) * CELL
+		if y < gate_y - GATE_HALF or y > gate_y + GATE_HALF:
+			continue
+		for gx in gw:
+			if absf((gx + 0.5) * CELL - river_x[gy]) <= WALL_HALF:
+				cells[gy * gw + gx] = OPEN
+
+
 ## Shallow pools (swamps): slow but passable, kept out of the deployment zones.
 func _ponds(rng: RandomNumberGenerator, count: int, zones: Array[Rect2]) -> void:
 	for p in count:
 		var c := Vector2(rng.randf_range(0.1, 0.9) * width, rng.randf_range(0.1, 0.9) * height)
-		if _in_zones(c, zones, 80.0):
+		if _in_zones(c, zones, 80.0) or (has_river() and absf(c.x - river_at(c.y)) < river_half + 160.0):
 			continue
 		_blob(c, rng.randf_range(50.0, 100.0), FORD, rng)
 
@@ -256,7 +320,7 @@ func _trees(rng: RandomNumberGenerator, kind: String) -> void:
 		for gx in range(0, gw, step):
 			var x := (gx + rng.randf_range(0.0, step)) * CELL
 			var y := (gy + rng.randf_range(0.0, step)) * CELL
-			if at(x, y) != FOREST or rng.randf() < 0.3:
+			if at(x, y) != FOREST or rng.randf() < 0.3 or (wall and absf(x - river_at(y)) < 110.0):
 				continue
 			var pine := kind == "pine" or (kind == "mixed" and rng.randf() < 0.45)
 			_add_prop(x, y, PROP_PINE if pine else PROP_OAK)
@@ -266,7 +330,7 @@ func _bushes(rng: RandomNumberGenerator, count: int) -> void:
 	for b in count:
 		var x := rng.randf_range(0.03, 0.97) * width
 		var y := rng.randf_range(0.03, 0.97) * height
-		if at(x, y) == OPEN or at(x, y) == HILL:
+		if (at(x, y) == OPEN or at(x, y) == HILL) and not (wall and absf(x - river_at(y)) < 110.0):
 			_add_prop(x, y, PROP_BUSH)
 
 
@@ -294,4 +358,15 @@ func to_mask_image() -> Image:
 		bytes[i * 4 + 1] = 255 if t == HILL else 0
 		bytes[i * 4 + 2] = 255 if t == WATER else 0
 		bytes[i * 4 + 3] = 255 if t == FORD else 0
+	return Image.create_from_data(gw, gh, false, Image.FORMAT_RGBA8, bytes)
+
+
+## Second mask set: R = stone under the wall and the gate, G = ramparts.
+func to_mask2_image() -> Image:
+	var bytes := PackedByteArray()
+	bytes.resize(gw * gh * 4)
+	for i in gw * gh:
+		var t := cells[i]
+		bytes[i * 4] = 255 if t == WALL else 0
+		bytes[i * 4 + 1] = 255 if t == RAMPART else 0
 	return Image.create_from_data(gw, gh, false, Image.FORMAT_RGBA8, bytes)

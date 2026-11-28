@@ -65,7 +65,12 @@ func _init(battle: BattleSim, ai_team: int, ai_level: int = 1, defender: bool = 
 			mine += pw * sim.hp_mult[team]
 		else:
 			theirs += pw * sim.hp_mult[1 - team]
-	defensive = level > 0 and (mine < theirs * 0.8 or (defender and mine < theirs * 1.3))
+	defensive = level > 0 and (mine < theirs * 0.8 or (defender and mine < theirs * 1.3) or _behind_walls())
+
+
+## Our gate stands: we defend a castle (wait behind the walls while it holds).
+func _behind_walls() -> bool:
+	return sim.gate_standing() and sim.team[sim.gate] == team
 
 
 ## One soldier's fighting value (like the campaign's auto-resolve).
@@ -141,7 +146,8 @@ func think() -> void:
 		if contact_time < 0.0 and _c[s].distance_to(_c[nearest[s]]) < CONTACT_DIST:
 			contact_time = sim.time
 	var fighting := contact_time >= 0.0
-	var waiting: bool = tactics["wait"] and defensive and not fighting and sim.time < WAIT_LIMIT
+	var walls := _behind_walls()
+	var waiting: bool = tactics["wait"] and defensive and ((not fighting and sim.time < WAIT_LIMIT) or walls)
 
 	# the line moves at the pace of its rearmost melee squad
 	var rear := INF
@@ -210,8 +216,13 @@ func _take_ground(s: int, ranged: bool) -> void:
 func _better_ground(p: Vector2, radius: float, ranged: bool) -> Vector2:
 	if sim.terrain == null or not tactics["ground"]:
 		return p
-	if sim.terrain.at(p.x, p.y) == BattleTerrain.HILL:
+	var here := sim.terrain.at(p.x, p.y)
+	if here == BattleTerrain.HILL or here == BattleTerrain.RAMPART:
 		return p
+	if ranged and sim.terrain.wall and _behind_walls():   # archers of a castle: up on the ramparts
+		var rampart := sim.terrain.nearest_of(p, BattleTerrain.RAMPART, 700.0)
+		if rampart != Vector2.INF:
+			return rampart
 	var hill := sim.terrain.nearest_of(p, BattleTerrain.HILL, radius)
 	if hill != Vector2.INF:
 		return hill

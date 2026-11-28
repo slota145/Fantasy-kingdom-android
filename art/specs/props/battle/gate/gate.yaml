@@ -1,0 +1,103 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battlefield prop: the gatehouse in the middle of a north-south run of wall_segment pieces. Two squat round
+# towers (north and south, along the model's z = the screen's vertical) hold a heavy wooden gate between them;
+# the doors face east and west (the model's +x/-x, the screen's right and left), where the armies come from.
+name: gate
+kind: prop
+view: topdown
+size: 128                        # 96 cannot hold 3.7 units of footprint (57 px of screen y) plus 2.5 units of height (49 px)
+directions: [s]                  # same camera direction as wall_segment
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.25, 0]}   # pivot (centre of the footprint, under the gate) in the frame
+shadow: {rx: 17, ry: 28, alpha: 90}
+
+brief:
+  summary: a squat gatehouse in the wall line - two round light grey-lilac stone towers with crenellated tops, north and south, and between them a heavy brown wooden gate whose planked top, protruding door leaves and iron bands and studs show from above
+  must_keep: [grey-lilac stone, two crenellated towers, wooden gate between them, iron bands]
+  simplify: [no stone texture, arrow slits are painted, no portcullis, no arch]
+  decisions: one direction (s) like the wall segment; the doors face east/west and are seen edge-on from this camera, so the wood reads through the gate's planked top (between the towers, about 12 px of screen y is not hidden by the south tower) and through the door leaves sticking 2 px out of the wall line on both sides, iron bands as dark stripes over the top and the leaves; the gate top sits at 2.2, a little above the wall's merlons, so more of it shows; towers 2.5 units to the merlon tops (about 1.4x a human), flat crenellated tops (no roofs) so they stay squat and do not hide the gate; frame 128 instead of 96 (footprint 3.7 units along z + height do not fit 96); pivot at the centre of the gate; the wall_segment pieces meet the towers' outer ends at z = +-1.84 (about 28 px of screen y above and below the pivot)
+
+bones:
+  tower_s: {parent: root, pos: [0, 0, 1.2]}     # the south tower (screen bottom)
+  tower_n: {parent: root, pos: [0, 0, -1.2]}    # the north tower (screen top)
+
+materials:
+  stone: {ramp: stone, finish: matte, bands: [1, 3], gamma: 2.0, crease: true, edge_highlight: true}
+  walk:  {ramp: stone, finish: matte, bands: [1, 2], gamma: 2.0, line: false}
+  wood:  {ramp: wood, finish: soft, bands: [1, 4], crease: true}
+  plank: {ramp: wood, finish: soft, bands: [1, 2], line: false}        # dark seams between the planks
+  iron:  {ramp: steel, finish: metal, bands: [1, 2]}       # dark blue-grey iron
+  slit:  {ramp: slit, outline: false, line: false}
+
+parts:
+  tower_S: &tower                # the south tower: a drum on a sloped plinth
+    material: stone
+    space: tower_s
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - revolve: {c: [0, 0, 0], profile: {polygon: [[-0.64, 0], [0.64, 0], [0.55, 0.7], [-0.55, 0.7]]}}   # sloped plinth
+      - cylinder: {a: [0, 0, 0], b: [0, 2.15, 0], r: 0.54}
+      - revolve: {c: [0, 1.9, 0], profile: {polygon: [[-0.54, 0], [0.54, 0], [0.63, 0.13], [0.63, 0.35], [-0.63, 0.35], [-0.63, 0.13]]}}
+    cut:
+      - cylinder: {a: [0, 2.17, 0], b: [0, 2.8, 0], r: 0.52}
+    paint:
+      - material: walk
+        prims:
+          - cylinder: {a: [0, 2.13, 0], b: [0, 2.21, 0], r: 0.53}
+      - material: slit
+        prims:
+          - box: {c: [0.0, 1.3, 0.54], half: [0.035, 0.12, 0.08]}
+  merlons_S: &merlons            # 8 merlons around the ring
+    material: stone
+    space: tower_s
+    prims:
+      - box: {c: [0.0, 2.35, 0.58], half: [0.1, 0.1, 0.05], rot: [0, 0.0, 0]}
+      - box: {c: [0.41, 2.35, 0.41], half: [0.1, 0.1, 0.05], rot: [0, 0.785, 0]}
+      - box: {c: [0.58, 2.35, 0.0], half: [0.1, 0.1, 0.05], rot: [0, 1.571, 0]}
+      - box: {c: [0.41, 2.35, -0.41], half: [0.1, 0.1, 0.05], rot: [0, 2.356, 0]}
+      - box: {c: [0.0, 2.35, -0.58], half: [0.1, 0.1, 0.05], rot: [0, 3.142, 0]}
+      - box: {c: [-0.41, 2.35, -0.41], half: [0.1, 0.1, 0.05], rot: [0, 3.927, 0]}
+      - box: {c: [-0.58, 2.35, 0.0], half: [0.1, 0.1, 0.05], rot: [0, 4.712, 0]}
+      - box: {c: [-0.41, 2.35, 0.41], half: [0.1, 0.1, 0.05], rot: [0, 5.498, 0]}
+  tower_N:
+    <<: *tower
+    space: tower_n
+  merlons_N:
+    <<: *merlons
+    space: tower_n
+
+  gate:                          # the heavy wooden gate between the towers: a planked top over two thick door leaves
+    material: wood
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 1.1, 0], half: [0.44, 1.1, 0.66]}                  # the gate body, between the towers
+      - box: {c: [0.47, 1.0, 0], half: [0.05, 1.0, 0.64]}               # east door leaf, 2 px proud of the wall line
+      - box: {c: [-0.47, 1.0, 0], half: [0.05, 1.0, 0.64]}              # west door leaf
+    paint:
+      - material: plank
+        stripes: {axis: z, at: [-0.4, -0.2, 0.0, 0.2, 0.4], width: 0.045}   # seams between planks running across the gate
+      - material: iron
+        stripes: {axis: x, at: [-0.27, 0.27], width: 0.07}                # two iron straps along the top
+      - material: iron
+        stripes: {axis: y, at: [0.45, 1.5], width: 0.08}                  # iron bands across the door leaves
+      - material: iron
+        grid: {axes: [x, z], spacing: [0.27, 0.2], r: 0.035, offset: [0, 0.1]}   # stud heads on the top
+  beam_L:                        # a heavy lintel beam over each door leaf, the gate's edge
+    material: wood
+    prims:
+      - box: {c: [0.44, 2.18, 0], half: [0.08, 0.06, 0.66]}
+    paint:
+      - material: iron
+        stripes: {axis: z, at: [-0.45, 0.45], width: 0.06}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone: {materials: [stone], min_px: 500}
+    towers: {parts: [tower_S, tower_N], min_px: 300}
+    merlons: {parts: [merlons_S, merlons_N], min_px: 40}
+    wooden_gate: {materials: [wood, plank], min_px: 120}
+    iron_bands: {materials: [iron], min_px: 15}
