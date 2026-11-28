@@ -308,3 +308,16 @@ OFFER_REFUSE,Refuse,Odrzuć
 OFFER_ACCEPTED_PEACE,Peace with %s.,Pokój z: %s.
 OFFER_ACCEPTED_ALLIANCE,Alliance with %s.,Sojusz z: %s.
 OFFER_ACCEPTED_TRADE,Trade agreement with %s.,Umowa handlowa z: %s.
+UNIT_WYVERN_RIDER,Wyvern rider,Jeździec wiwerny
+UNIT_WYVERN_RIDER_PLURAL,Wyvern riders,Jeźdźcy wiwern
+UNIT_WYVERN_RIDER_DESC,Orcs on wyverns: they fly over the battle and dive at their prey.,Orkowie na wiwernach: przelatują nad bitwą i nurkują na ofiarę.
+DEPLOY_HINT,"Deploy your army: drag squads inside the blue zone; tap one to split or merge it.","Rozstaw wojska: przeciągaj oddziały w niebieskiej strefie; stuknij oddział, by go podzielić lub scalić."
+DEPLOY_FIGHT,Fight!,Do boju!
+SQUAD_SPLIT,Split,Podziel
+SQUAD_MERGE,Merge,Scal
+ORDER_ADVANCE,Advance,Naprzód
+ORDER_HOLD,Hold,Stój
+ORDER_GOTO,Go there,Idź tutaj
+ORDER_GOTO_ARMED,Tap the place…,Stuknij miejsce…
+ORDER_STATE_ADVANCE,advancing,naciera
+ORDER_STATE_HOLD,holding,trzyma pozycję

@@ -1,8 +1,8 @@
 {
- "build": 9,
+ "build": 10,
  "min_apk": 3,
  "notes": {
-  "pl": "Dyplomacja! Wojna, pokój, sojusze i umowy handlowe. Gra zaczyna się w pokoju, przeciwnicy mają opinię o tobie (z powodami), wypowiadają wojny, proponują pokój, sojusz i handel. Możesz dawać prezenty. Sojusznicy pomagają w wojnach i dzielą widok.",
-  "en": "Diplomacy! War, peace, alliances and trade agreements. The game starts at peace; opponents have an opinion of you (with reasons), declare wars, offer peace, alliances and trade. You can give gifts. Allies help in wars and share vision."
+  "pl": "Rozstawienie przed bitwą: przeciągaj oddziały, dziel je i scalaj. Rozkazy w bitwie: Naprzód, Stój, Idź tutaj. Większe pole bitwy, walka w szeregach zamiast kupy, widoczne strzały i topory z efektami trafień, promienie leczenia. Nowa jednostka orków: jeździec wiwerny.",
+  "en": "Deployment before battle: drag squads, split and merge them. Orders in battle: Advance, Hold, Go there. A bigger battlefield, fighting in ranks instead of a blob, visible arrows and axes with hit effects, healing beams. New orc unit: the wyvern rider."
  }
 }

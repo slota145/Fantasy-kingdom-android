@@ -1,0 +1,335 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant orc wyvern rider, the orcs' counterpart of the griffin rider: a BIG flying unit, frame 96 at the
+# shared density (0.04), one direction (se, flipped by the game). A flyer: it hovers about 0.6 above the ground
+# (its ground shadow stays on the ground); `idle` is a seamless wing-flap loop that the game also plays while it moves.
+# The rider is the humanoid template seated at the base of the wyvern's neck: its torso_rot hangs from the
+# wyvern's body bone `wbody`, the legs straddle the shoulders (leg IK in wbody space).
+name: wyvern_rider_battle
+extends: humanoid
+size: 96
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [-0.2, 1.7, -0.1]}
+shadow: {rx: 20, ry: 7, alpha: 110}
+
+brief:
+  summary: an orc wyvern rider - a two-legged dragon in dark olive swamp-green scales with a pale bone-yellow belly, big leathery bat wings with a dull red membrane, a long neck, a horned reptilian head with an open toothy jaw, a long tail ending in a bone barb - ridden by a green-skinned orc in rust leather and bone armour with an iron spear
+  head: "orc: square jaw, short chin, pointed ears, two white tusks from the lower jaw, a dark plum mohawk ending in a topknot, dark red eyes only (minimal face). Wyvern: a long flat reptile skull with a tapering snout, a separate lower jaw hanging open, bone teeth top and bottom, a red mouth, two swept-back bone horns plus a cheek spike, glowing yellow eyes"
+  must_keep: [big red bat wings, horned wyvern head with open toothy jaw, long barbed tail, green orc rider with spear]
+  simplify: [no individual scales (one olive mass, a pale belly painted on), three wing fingers per wing, no reins or stirrups, claws as three short bone toes]
+  decisions: "battle variant renders only `se`; ORC unit, so no royal blue anywhere (the template's steel, cloth and ink are remapped to warm iron, leather and dark red); the wyvern's olive is darker and greyer than the orc's bright yellow-green skin so the rider stands out; the wings are an inner membrane on the arm and an outer one on the hand (the hand lags in the flap) with dark finger bones and a scalloped trailing edge; red war paint as stripes on the orc's arms; hovering is the `wbody` bone raised, the root (and the shadow) stay on the ground; attack is a diving lunge: rear up with the wings high, then pitch down, the neck shoots forward and the jaw snaps shut while the spear stabs"
+
+remove: [animations.walk, use.sword, parts.coat, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet, never black, never blue
+  orc:      ["#2a1a30", "#284034", "#3a6a38", "#5c9440", "#8cbc52", "#c4e07e"]
+  scale:    ["#1e1428", "#2c2632", "#3c4236", "#535c3a", "#6e7646", "#8e9258"]
+  belly:    ["#2a1a28", "#5e4a3c", "#8e7a58", "#b8a676", "#d8cc98", "#f0e8c0"]
+  membrane: ["#2a1024", "#481828", "#6a2230", "#8c3036", "#a8443e", "#c4604c"]
+  bone:     ["#3a2030", "#6e5048", "#a88e74", "#d4c09a", "#efe4c4", "#fffaea"]
+  iron:     ["#2a2030", "#4a4048", "#6e6668", "#948c88", "#bfb8ae", "#ebe6dc"]
+  hair:     ["#1a1220", "#2a1c2e", "#3e2a40", "#563a54", "#6e4c68"]
+  fur_dark: ["#22162a", "#33243a", "#4a3644", "#634c52", "#7e6460", "#9a7e70"]
+  red_ink:  ["#3a0f1a", "#5a1424"]
+  warpaint: ["#3a0f1a", "#6e1424", "#a81e2c", "#c8302e", "#e04a3a"]
+  yellow:   ["#5a2a08", "#e0a020", "#fff07a"]
+
+materials:
+  skin: {ramp: orc, gamma: 0.75, finish: soft}
+  cloth: {ramp: leather}           # nothing should use it; never the template's blue
+  leather: {ramp: leather, finish: soft}
+  trousers: {ramp: fur_dark, finish: matte}
+  steel: {ramp: iron, finish: metal}   # the spear kit's head and ferrule
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  bone: {ramp: bone, finish: soft}
+  hair: {ramp: hair, finish: matte}
+  ink: {ramp: red_ink, emissive: true, band: 0, outline: false}
+  warpaint: {ramp: warpaint, finish: soft}
+  scale: {ramp: scale, finish: soft}
+  belly: {ramp: belly, finish: soft}
+  wingbone: {ramp: scale, finish: soft}
+  membrane: {ramp: membrane, finish: matte, two_sided: true}
+  mouth: {ramp: cape, bands: [1, 3], line: false}
+  wyv_eye: {ramp: yellow, emissive: true, band: 2, outline: false}
+
+channels:
+  # the wyvern
+  hover: 0          # extra height of the wyvern's body (world units; the shadow stays on the ground)
+  wpitch: 0         # body pitch (+: nose down, a dive)
+  neck_pitch: 0     # neck lean (+: forward and down)
+  whead_pitch: 0    # head pitch (+: snout down)
+  jaw: 0.35         # lower jaw opening (radians)
+  wing_flap: 0.35   # wing raise at the shoulder (radians, +: up)
+  wing_sweep: 0.15  # wing sweep back at the shoulder (radians)
+  wing_bend: 0      # hand raise relative to the arm (radians): the outer wing lags in the flap
+  hleg: 0.45        # leg swing (+: feet trail back)
+  tail: 0           # tail raise (radians)
+  tail_sway: 0      # tail side to side
+  # the rider
+  spear_pitch: -0.3 # lean of the spear forward (0: upright, 1.5: level, a thrust)
+  foot_L: [0.30, -0.16, 0.06]   # rider's foot, in wbody space: at the wyvern's shoulder
+  hand_L: [0.20, 0.06, 0.28]
+  hand_R: [0.32, 0.16, 0.18]
+  lean: 0.05
+
+bones:
+  wbody:     {parent: root, pos: "[0, 1.15 + hover, 0]", rot: "[wpitch, 0, 0]", scale: 1.3}   # the wyvern is big; the rider keeps human size
+  torso_rot: {parent: wbody, pos: "[0, 0.26 + bob, -0.04]", rot: "[lean, twist, roll]", inherit_scale: false}
+  wneck:     {parent: wbody, pos: [0, 0.12, 0.30], rot: "[neck_pitch - 0.15, 0, 0]"}
+  whead:     {parent: wneck, pos: [0, 0.66, 0.44], rot: "[whead_pitch + 0.12 - wpitch*0.5, 0, 0]", scale: 1.35}
+  wjaw:      {parent: whead, pos: [0, -0.05, 0.03], rot: "[jaw, 0, 0]"}
+  wing_L:    {parent: wbody, pos: [0.20, 0.20, 0.10], rot: "[0.2, wing_sweep, wing_flap]"}   # trailing edge lifted a little: the wing shows its face
+  wingout_L: {parent: wing_L, pos: [0.60, 0.03, 0.06], rot: "[0, 0.2, wing_bend]"}
+  hleg_L:    {parent: wbody, pos: [0.17, -0.12, -0.12], rot: "[hleg, 0, 0]"}
+  wtail:     {parent: wbody, pos: [0, 0.02, -0.44], rot: "[tail - 0.55, tail_sway + 0.5, 0]"}
+  lance:     {parent: torso_rot, at: wrist_R, rot: "[0, 0, 0.5 - 0.4*clamp(spear_pitch, 0, 1)]"}   # leans out, clear of the face
+
+ik:
+  leg_L: {space: wbody, target: "foot_L + [0, 0.08, -0.02]", pole: [0.5, 0, 1.0], pole_space: wbody}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 2}}
+  # the spear hangs from `lance`: at the right fist, turned with the rider's torso, so spear_pitch alone takes it
+  # from upright (0) to a forward thrust (about 1.5)
+  - {kit: spear, as: spear, at: lance, with: {length: 1.35, butt: 0.45, head: 0.28, width: 0.12, tilt: 0, splay: 0, cheat: 0, pitch: spear_pitch}}
+
+parts:
+  # ---------------- the rider ----------------
+  torso:            # rust leather vest with bone rib-plates across the chest
+    material: leather
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.3, 0.42], width: 0.045}
+  belt: {material: bone}
+  arm_L:            # green arms with red war paint bands
+    material: skin
+    paint:
+      - material: warpaint
+        prims:
+          - sphere: {c: "@elbow_L", r: 0.05}
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.45}, r: 0.045}
+  leg_L: {material: trousers}
+  tusk_L:            # white tusks from the lower jaw, standing up past the lip
+    material: bone
+    space: head
+    priority: 2
+    prims:
+      - cone: {a: [0.05, 0.03, 0.12], b: [0.085, 0.13, 0.165], r: [0.03, 0.013]}
+  mohawk:            # a dark plum crest from brow to crown, ending in a topknot tail down the back
+    material: hair
+    space: head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.29, -0.01], r: [0.038, 0.035, 0.16], rot: [0.2, 0, 0]}
+      - tube: {pts: [[0, 0.28, -0.12], [0, 0.31, -0.23], [0, 0.18, -0.25], [0, 0.05, -0.23]], r: [0.045, 0.022]}
+  pauldron:          # one bone pauldron on the left shoulder, with a spike
+    material: bone
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.02, 0.04, 0], rot: [0, 0, -0.5], profile: {bezier: [[-0.15, 0], [0, 0.13], [0.15, 0], [0, 0.08]]}}
+      - tube: {pts: [[0.04, 0.12, 0], [0.09, 0.22, -0.02], [0.12, 0.3, -0.06]], r: [0.04, 0.008]}
+
+  # ---------------- the wyvern ----------------
+  wbody:            # a lean reptile body: deep chest, tapering into the tail
+    material: scale
+    space: wbody
+    blend: 0.10
+    prims:
+      - ellipsoid: {c: [0, 0.02, 0.12], r: [0.24, 0.24, 0.28]}     # chest
+      - ellipsoid: {c: [0, -0.01, -0.22], r: [0.20, 0.20, 0.32]}   # belly and hips
+    paint:
+      - material: belly                                            # pale belly and throat
+        prims:
+          - ellipsoid: {c: [0, -0.24, 0.0], r: [0.3, 0.16, 0.6]}
+  saddle:           # rust leather saddle at the base of the neck
+    material: leather
+    space: wbody
+    prims:
+      - ellipsoid: {c: [0, 0.16, 0.02], r: [0.215, 0.07, 0.2]}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.10}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.12], width: 0.04}
+  wneck:            # a long neck curving up and forward
+    material: scale
+    space: wneck
+    blend: 0.06
+    prims:
+      - tube: {pts: [[0, -0.04, -0.06], [0, 0.30, 0.08], [0, 0.56, 0.26], [0, 0.68, 0.46]], r: [0.15, 0.085]}
+    paint:
+      - material: belly
+        prims:
+          - ellipsoid: {c: [0, 0.24, 0.26], r: [0.2, 0.46, 0.1], rot: [-0.45, 0, 0]}
+  spines:           # bone ridge spikes along the top of the neck and back
+    material: bone
+    space: wneck
+    priority: 2
+    prims:
+      - cone: {a: [0, 0.64, 0.36], b: [0, 0.72, 0.26], r: [0.03, 0.006]}
+      - cone: {a: [0, 0.50, 0.18], b: [0, 0.58, 0.08], r: [0.035, 0.006]}
+      - cone: {a: [0, 0.32, 0.02], b: [0, 0.40, -0.09], r: [0.04, 0.006]}
+  wskull:           # long flat skull with a tapering snout
+    material: scale
+    space: whead
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.03, 0.0], r: [0.12, 0.10, 0.14]}
+      - cone: {a: [0, 0.02, 0.08], b: [0, -0.01, 0.34], r: [0.085, 0.05]}
+      - ellipsoid: {c: [0, 0.07, 0.07], r: [0.10, 0.04, 0.09]}     # brow ridge
+  wmouth:           # the red inside, seen while the jaw is open
+    material: mouth
+    space: whead
+    prims:
+      - ellipsoid: {c: [0, -0.05, 0.18], r: [0.06, 0.035, 0.14]}
+  wjaw:             # lower jaw, pale underneath
+    material: belly
+    space: wjaw
+    blend: 0.03
+    prims:
+      - cone: {a: [0, -0.01, -0.02], b: [0, -0.03, 0.28], r: [0.07, 0.035]}
+  tooth_L:          # upper teeth, pointing down
+    material: bone
+    space: whead
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.045, -0.03, 0.31], b: [0.045, -0.10, 0.315], r: [0.02, 0.006]}
+      - cone: {a: [0.06, -0.03, 0.21], b: [0.06, -0.09, 0.215], r: [0.018, 0.006]}
+  ltooth_L:         # lower teeth, pointing up
+    material: bone
+    space: wjaw
+    priority: 2
+    min_cover: 1
+    prims:
+      - cone: {a: [0.04, -0.01, 0.24], b: [0.04, 0.05, 0.235], r: [0.018, 0.006]}
+  horn_L:           # swept-back bone horns
+    material: bone
+    space: whead
+    prims:
+      - tube: {pts: [[0.05, 0.09, -0.02], [0.09, 0.17, -0.10], [0.10, 0.21, -0.22]], r: [0.042, 0.012]}
+  cheekspike_L:     # a short spike behind the jaw
+    material: bone
+    space: whead
+    prims:
+      - cone: {a: [0.09, -0.03, -0.04], b: [0.16, -0.06, -0.16], r: [0.03, 0.008]}
+  weye_L:
+    material: wyv_eye
+    space: whead
+    prims:
+      - extrude: {c: [0.092, 0.065, 0.08], rot: [0, 0.8, 0], depth: 0.04, profile: {rect: [0.03, 0.02], round: 0.008}}
+  wthigh_L:         # legs tucked under, hanging while it hovers
+    material: scale
+    space: hleg_L
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0.02, -0.06, 0.02], r: [0.09, 0.15, 0.13]}
+      - cone: {a: [0.03, -0.16, 0.0], b: [0.03, -0.34, -0.10], r: [0.065, 0.045]}
+  wclaw_L:
+    material: bone
+    space: hleg_L
+    blend: 0.02
+    prims:
+      - cone: {a: [0.03, -0.34, -0.10], b: [0.03, -0.42, -0.02], r: [0.04, 0.03]}
+      - cone: {a: [0.03, -0.42, -0.02], b: [0.07, -0.47, 0.06], r: [0.026, 0.01]}
+      - cone: {a: [0.03, -0.42, -0.02], b: [-0.02, -0.48, 0.06], r: [0.026, 0.01]}
+  wtail:            # long tail tapering to a barb
+    material: scale
+    space: wtail
+    prims:
+      - tube: {pts: [[0, 0, 0.08], [0, -0.04, -0.36], [0.06, -0.12, -0.70], [-0.12, -0.10, -1.0]], r: [0.15, 0.03]}
+  tailbarb:         # a bone arrowhead barb at the tip, laid flat so it shows from above
+    material: bone
+    space: wtail
+    prims:
+      - extrude: {c: [-0.14, -0.10, -1.06], rot: [1.5708, 0.3, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[0, -0.16], [0.10, 0.0], [0.03, 0.02], [0, 0.07], [-0.03, 0.02], [-0.10, 0.0]]}}
+
+  # --- the wings: inner (arm) and outer (hand) membranes with finger bones; the hand lags in the flap ---
+  wingarm_L:        # the arm along the leading edge
+    material: wingbone
+    space: wing_L
+    prims:
+      - tube: {pts: [[-0.04, 0, 0.02], [0.30, 0.04, 0.10], [0.62, 0.03, 0.06]], r: [0.065, 0.04]}
+  wingin_L:
+    material: membrane
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.28, 0.0, -0.12], th: 0.03, scallop: [3, 4], scallop_depth: 0.35,
+                   ring: [[-0.02, 0, 0.04], [0.30, 0.03, 0.09], [0.62, 0.03, 0.05], [0.62, 0, -0.40],
+                          [0.32, 0, -0.44], [0.02, 0, -0.30]]}
+  wingout_L:
+    material: membrane
+    space: wingout_L
+    prims:
+      - membrane: {hub: [0.20, 0.0, -0.18], th: 0.03, scallop: [2, 3, 4], scallop_depth: 0.4,
+                   ring: [[-0.02, 0.0, 0.03], [0.40, 0.02, 0.04], [0.88, 0, -0.08], [0.62, 0, -0.46],
+                          [0.26, 0, -0.56], [0.0, 0, -0.44]]}
+  wingfinger_L:     # the hand's finger bones and a thumb claw at the wrist
+    material: wingbone
+    space: wingout_L
+    prims:
+      - tube: {pts: [[-0.02, 0.01, 0.03], [0.44, 0.02, 0.04], [0.88, 0, -0.08]], r: [0.045, 0.015]}
+      - tube: {pts: [[0, 0, 0], [0.32, 0.01, -0.22], [0.62, 0, -0.46]], r: [0.03, 0.012]}
+      - tube: {pts: [[0, 0, 0], [0.14, 0.01, -0.28], [0.26, 0, -0.56]], r: [0.03, 0.012]}
+  wingthumb_L:
+    material: bone
+    space: wingout_L
+    prims:
+      - cone: {a: [0.0, 0.03, 0.04], b: [0.06, 0.10, 0.14], r: [0.03, 0.008]}
+
+animations:
+  idle:             # wing-flap loop, played while it hovers and while it moves
+    frames: 6
+    ms: 100
+    channels:
+      wing_flap: "0.26 + 0.50*sin(p)"
+      wing_bend: "0.40*sin(p - 1.0)"
+      wing_sweep: "0.15 - 0.10*cos(p)"
+      hover: "-0.05*sin(p - 0.6)"
+      bob: "0.015*sin(p - 1.4)"
+      neck_pitch: "0.05*sin(p - 1.0)"
+      whead_pitch: "-0.05*sin(p - 1.2)"
+      jaw: "0.35 + 0.05*sin(p - 1.4)"
+      tail: "0.12*sin(p - 1.6)"
+      tail_sway: "0.10*sin(p - 2.0)"
+      hleg: "0.45 + 0.08*sin(p - 1.4)"
+      hand_R: "[0.32, 0.16 + 0.015*sin(p - 1.8), 0.18]"
+      coat: 0
+  attack:           # rear up, wings high -> dive: the neck shoots forward, the jaw snaps and the spear stabs -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {wpitch: -0.12, wing_flap: 0.62, wing_bend: 0.2, hover: 0.03, neck_pitch: -0.2, whead_pitch: -0.1, jaw: 0.5,
+                       hand_R: [0.30, 0.26, 0.05], spear_pitch: -0.55}}
+      - {ms: 130, event: windup, set: {wpitch: -0.22, wing_flap: 0.75, wing_bend: 0.30, wing_sweep: 0.35, hover: 0.06, root: [0, 0, -0.08],
+                                       neck_pitch: -0.35, whead_pitch: -0.15, jaw: 0.75, hleg: 0.25, tail: 0.1, lean: -0.1,
+                                       hand_R: [0.30, 0.32, -0.12], spear_pitch: -0.8}}
+      - {ms: 60, set: {wpitch: 0.20, wing_flap: 0.12, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.02, root: [0, 0, 0.12],
+                       neck_pitch: 0.30, whead_pitch: 0.0, jaw: 0.9, hleg: 0.6, tail: -0.05, lean: 0.15,
+                       hand_R: [0.22, 0.25, 0.45], spear_pitch: 1.1}}
+      - {ms: 100, event: hit, set: {wpitch: 0.30, wing_flap: -0.08, wing_bend: -0.3, wing_sweep: 0.05, hover: -0.05, root: [0, 0, 0.20],
+                                    neck_pitch: 0.55, whead_pitch: 0.1, jaw: 0.05, hleg: 0.7, tail: -0.12, lean: 0.25,
+                                    hand_R: [0.14, 0.18, 0.62], spear_pitch: 1.5}}
+      - {ms: 100, set: {wpitch: 0.26, wing_flap: 0.0, wing_bend: -0.1, hover: -0.04, root: [0, 0, 0.19],
+                        neck_pitch: 0.5, whead_pitch: 0.08, jaw: 0.1, hleg: 0.65, tail: -0.05, lean: 0.2,
+                        hand_R: [0.16, 0.18, 0.58], spear_pitch: 1.4}}
+      - {ms: 110, set: {wpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.12],
+                        neck_pitch: 0.25, whead_pitch: 0.0, jaw: 0.25, hleg: 0.55, tail: 0.0, lean: 0.1,
+                        hand_R: [0.24, 0.18, 0.36], spear_pitch: 0.7}}
+      - {ms: 110, set: {wpitch: -0.04, wing_flap: 0.65, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
+                        neck_pitch: 0.05, jaw: 0.3, tail: 0.05, hand_R: [0.28, 0.16, 0.22], spear_pitch: 0.2}}
+      - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], hand_R: [0.32, 0.16, 0.18]}}
+
+timing: {attack: {hit: 280ms, total: 800ms}}
+
+sockets:
+  hit: {bone: wjaw, offset: [0, 0, 0.3]}   # where the bite and the thrust land
+
+review:
+  keep:
+    wings: {parts: [wingin_L, wingin_R, wingout_L, wingout_R, wingarm_L, wingarm_R, wingfinger_L, wingfinger_R], min_px: 120}
+    wyvern_head: {parts: [wskull, wjaw, horn_L, horn_R, tooth_L, tooth_R], min_px: 30}
+    barbed_tail: {parts: [wtail, tailbarb], min_px: 25}
+    orc_rider: {materials: [skin], min_px: 25}
+    spear: {parts: [spear_shaft, spear_head], min_px: 10}

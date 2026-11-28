@@ -40,6 +40,7 @@ func _run() -> void:
 	await process_frame
 	var battle := current_scene
 	print("E2E battle defends=", battle.campaign_mode, " allies=", battle.sim.alive_count[0], " enemies=", battle.sim.alive_count[1])
+	battle._start_fight()   # skip the deployment
 	battle._speed = 4.0
 	var t0 := Time.get_ticks_msec()
 	while not battle.sim.is_over() and Time.get_ticks_msec() - t0 < 90000:

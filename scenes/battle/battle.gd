@@ -14,7 +14,7 @@ const PLAYABLE_FPS := 30.0
 # test battles and the benchmark: Kingdom of Light vs Orcs in these proportions
 const TEST_ARMY_LIGHT := {"peasant": 0.25, "archer": 0.2, "knight": 0.25, "cavalry": 0.1, "priest": 0.05,
 		"griffin_rider": 0.08, "angel": 0.07}
-const TEST_ARMY_ORCS := {"goblin": 0.3, "orc_warrior": 0.3, "axe_thrower": 0.2, "shaman": 0.05, "wolf_rider": 0.1,
+const TEST_ARMY_ORCS := {"goblin": 0.28, "orc_warrior": 0.27, "axe_thrower": 0.2, "shaman": 0.05, "wolf_rider": 0.1, "wyvern_rider": 0.05,
 		"troll": 0.05}
 const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lightning": "SPELL_LIGHTNING"}
 
@@ -23,6 +23,22 @@ var data: BattleRenderData
 var view: BattleView
 var benchmark: bool = false
 var campaign_mode: bool = false
+## Before the fight: the player drags squads around their zone, splits and merges them, then presses Fight.
+var deploying: bool = false
+var zones: Array[Rect2] = []
+
+# squads (deployment and orders)
+var _sel_squad: int = -1
+var _drag_squad: int = -1
+var _drag_offset := Vector2.ZERO
+var _goto_armed: bool = false
+var _pending_orders: Array[Dictionary] = []
+var _overlay: Node2D
+var _bottom: HBoxContainer
+var _deploy_bar: HBoxContainer
+var _deploy_label: Label
+var _squad_bar: HBoxContainer
+var _squad_label: Label
 
 var _task: int = -1
 var _acc: float = 0.0
@@ -82,6 +98,10 @@ func _ready() -> void:
 	add_child(_ground)
 	_camera = Camera2D.new()
 	add_child(_camera)
+	_overlay = Node2D.new()
+	_overlay.z_index = 3
+	_overlay.draw.connect(_draw_overlay)
+	add_child(_overlay)
 	_build_hud()
 	if benchmark:
 		_next_bench_stage()
@@ -104,8 +124,9 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-	var w := clampf(sqrt(float(total)) * 70.0 + 900.0, 1600.0, 5200.0)
-	var h := w * 0.55
+	# a bigger field than the armies need, with a deployment zone on each side
+	var w := clampf(sqrt(float(total)) * 90.0 + 1500.0, 2300.0, 6000.0)
+	var h := w * 0.48
 	sim = BattleSim.new(randi(), w, h)
 	sim.load_unit_types(UNITS_JSON)
 	var per_side := total / 2
@@ -121,8 +142,16 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		sim.mana_regen = float(setup.get("regen", 0.0))
 		sim.mana_max = maxf(maxf(sim.mana[0], sim.mana[1]), 1.0)
 	_ground.material.set_shader_parameter("ground", setup.get("ground", Color(0.45, 0.68, 0.36)))
-	sim.spawn_army(0, comp0, Vector2(w * 0.5 - gap * 0.5, h * 0.5))
-	sim.spawn_army(1, comp1, Vector2(w * 0.5 + gap * 0.5, h * 0.5))
+	zones = [Rect2(w * 0.08, h * 0.06, w * 0.3, h * 0.88), Rect2(w * 0.62, h * 0.06, w * 0.3, h * 0.88)]
+	if benchmark:   # the benchmark wants the armies to clash fast
+		zones = [Rect2(w * 0.5 - gap * 0.5 - w * 0.2, h * 0.06, w * 0.2, h * 0.88), Rect2(w * 0.5 + gap * 0.5, h * 0.06, w * 0.2, h * 0.88)]
+	sim.spawn_layout(0, comp0, zones[0])
+	sim.spawn_layout(1, comp1, zones[1])
+	deploying = not benchmark
+	_sel_squad = -1
+	_drag_squad = -1
+	_goto_armed = false
+	_pending_orders.clear()
 	data = BattleRenderData.new()
 	if view != null:
 		view.queue_free()
@@ -141,6 +170,16 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	_acc = 0.0
 	_result_panel.visible = false
 	_fit_camera(benchmark)
+	if deploying:   # start looking at your own army
+		var sum := Vector2.ZERO
+		var n := 0
+		for id in sim.squad_count:
+			if sim.sq_team[id] == 0:
+				sum += sim.squad_center(id)
+				n += 1
+		_camera.position = sum / maxi(n, 1) + Vector2(120, 0)
+		_camera.zoom = Vector2.ONE * 0.75
+	_update_phase_ui()
 	_refresh_hud()
 
 
@@ -225,6 +264,10 @@ func _fit_camera(whole_field: bool) -> void:
 func _process(delta: float) -> void:
 	if sim == null:
 		return
+	if deploying:
+		view.set_interp(1.0)
+		_overlay.queue_redraw()
+		return
 	_acc += delta * _speed
 	if _acc >= BattleSim.TICK and not _bench_loading:
 		if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
@@ -249,6 +292,8 @@ func _process(delta: float) -> void:
 			elif not benchmark and not _result_panel.visible:
 				_show_result()
 	view.set_interp(clampf(_acc / BattleSim.TICK, 0.0, 1.0))
+	if _sel_squad >= 0:
+		_overlay.queue_redraw()
 	if benchmark:
 		_bench_process(delta)
 
@@ -259,9 +304,13 @@ func _work() -> void:
 	_mutex.lock()
 	var casts := _pending_casts
 	_pending_casts = []
+	var orders := _pending_orders
+	_pending_orders = []
 	_mutex.unlock()
 	for c in casts:
 		sim.cast(c["spell"], c["pos"], c["team"])
+	for o in orders:
+		sim.order_squad(o["squad"], o["order"], o["point"])
 	if sim.ticks % 120 == 60:
 		_enemy_cast()
 	sim.step()
@@ -301,11 +350,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				_tap_start = t.position
 				_tap_time = Time.get_ticks_msec()
 				_tap_valid = true
+				if deploying:   # grab a squad to drag it
+					var world := get_canvas_transform().affine_inverse() * t.position
+					var sq := _squad_at(world)
+					if sq >= 0:
+						_drag_squad = sq
+						_drag_offset = sim.squad_center(sq) - world
+						_select_squad(sq)
 			else:
 				_tap_valid = false
 				_pinch_dist = _touch_distance()
 		else:
 			_touches.erase(t.index)
+			_drag_squad = -1
 			if _tap_valid and _touches.is_empty() and t.position.distance_to(_tap_start) < 14.0 \
 					and Time.get_ticks_msec() - _tap_time < 400:
 				_on_tap(t.position)
@@ -316,6 +373,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touches.size() == 1:
 			if d.position.distance_to(_tap_start) >= 14.0:
 				_tap_valid = false
+			if _drag_squad >= 0:
+				var world := get_canvas_transform().affine_inverse() * d.position
+				_place_squad(_drag_squad, world + _drag_offset)
+				return
 			_camera.position -= d.relative / _camera.zoom
 		elif _touches.size() == 2:
 			var dist := _touch_distance()
@@ -352,11 +413,171 @@ func _clamp_camera() -> void:
 
 
 func _on_tap(screen_pos: Vector2) -> void:
-	if _selected_spell == &"" or benchmark or sim.is_over():
+	if benchmark or sim.is_over():
 		return
 	var world := get_canvas_transform().affine_inverse() * screen_pos
-	_queue_cast(_selected_spell, world)
-	_select_spell(&"")
+	if not deploying and _selected_spell != &"":
+		_queue_cast(_selected_spell, world)
+		_select_spell(&"")
+		return
+	if not deploying and _goto_armed and _sel_squad >= 0:
+		_queue_order(_sel_squad, BattleSim.ORDER_HOLD, world)
+		_goto_armed = false
+		_update_squad_bar()
+		return
+	if deploying:
+		return   # deployment selects on press (see the drag)
+	_select_squad(_squad_at(world))
+
+
+# ------------------------------------------------------------------ squads: deployment and orders
+
+## The player's squad under a world point (the smallest box wins), or -1.
+func _squad_at(world: Vector2) -> int:
+	var best := -1
+	var best_area := INF
+	for id in sim.squad_count:
+		if sim.sq_team[id] != 0:
+			continue
+		var r := sim.squad_rect(id)
+		if r.size != Vector2.ZERO and r.grow(10.0).has_point(world) and r.get_area() < best_area:
+			best = id
+			best_area = r.get_area()
+	return best
+
+
+## Moves a squad during deployment, keeping it inside the player's zone.
+func _place_squad(id: int, center: Vector2) -> void:
+	var r := sim.squad_rect(id)
+	var half := r.size * 0.5
+	var z: Rect2 = zones[0]
+	var c := Vector2(clampf(center.x, z.position.x + half.x, z.end.x - half.x),
+			clampf(center.y, z.position.y + half.y, z.end.y - half.y))
+	sim.reform(id, c)
+	_redeploy()
+
+
+func _redeploy() -> void:
+	data.build(sim)
+	view.upload(data)
+	_overlay.queue_redraw()
+
+
+func _select_squad(id: int) -> void:
+	_sel_squad = id
+	_goto_armed = false
+	_update_squad_bar()
+	_overlay.queue_redraw()
+
+
+func _split_selected() -> void:
+	if _sel_squad < 0:
+		return
+	var nid := sim.split_squad(_sel_squad)
+	if nid >= 0:
+		_place_squad(nid, sim.squad_center(nid))
+		_place_squad(_sel_squad, sim.squad_center(_sel_squad))
+	_update_squad_bar()
+
+
+## Merges the selected squad with the nearest other squad of the same unit type.
+func _merge_selected() -> void:
+	if _sel_squad < 0:
+		return
+	var here := sim.squad_center(_sel_squad)
+	var best := -1
+	var best_d := INF
+	for id in sim.squad_count:
+		if id != _sel_squad and sim.sq_team[id] == 0 and sim.sq_kind[id] == sim.sq_kind[_sel_squad] \
+				and not sim.squad_units(id).is_empty():
+			var d := sim.squad_center(id).distance_to(here)
+			if d < best_d:
+				best_d = d
+				best = id
+	if best >= 0 and sim.merge_squads(_sel_squad, best):
+		_place_squad(_sel_squad, sim.squad_center(_sel_squad))
+	_update_squad_bar()
+
+
+func _queue_order(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
+	_mutex.lock()
+	_pending_orders.append({"squad": id, "order": order, "point": point})
+	_mutex.unlock()
+
+
+func _start_fight() -> void:
+	deploying = false
+	_sel_squad = -1
+	_acc = 0.0
+	_update_phase_ui()
+	_overlay.queue_redraw()
+
+
+func _update_phase_ui() -> void:
+	if _bottom == null:
+		return
+	_bottom.visible = not benchmark and not deploying
+	_deploy_bar.visible = deploying
+	_update_squad_bar()
+
+
+func _update_squad_bar() -> void:
+	if _squad_bar == null:
+		return
+	var live := _sel_squad >= 0 and not sim.squad_units(_sel_squad).is_empty()
+	_squad_bar.visible = live
+	if not live:
+		return
+	for n in _squad_bar.get_children():
+		if n != _squad_label:
+			n.queue_free()
+	var kind := sim.kind_names[sim.sq_kind[_sel_squad]]
+	_squad_label.text = "%s: %d" % [tr(GameData.unit(kind).get("plural_key", kind)), sim.squad_units(_sel_squad).size()]
+	if deploying:
+		_squad_bar.add_child(_button("SQUAD_SPLIT", _split_selected))
+		_squad_bar.add_child(_button("SQUAD_MERGE", _merge_selected))
+	else:
+		var hold := sim.sq_order[_sel_squad] == BattleSim.ORDER_HOLD
+		var adv := _button("ORDER_ADVANCE", func() -> void:
+			_queue_order(_sel_squad, BattleSim.ORDER_ADVANCE)
+			_goto_armed = false
+			_update_squad_bar.call_deferred())
+		_squad_bar.add_child(adv)
+		_squad_bar.add_child(_button("ORDER_HOLD", func() -> void:
+			_queue_order(_sel_squad, BattleSim.ORDER_HOLD)
+			_goto_armed = false
+			_update_squad_bar.call_deferred()))
+		var go := _button("ORDER_GOTO_ARMED" if _goto_armed else "ORDER_GOTO", func() -> void:
+			_goto_armed = not _goto_armed
+			_update_squad_bar())
+		_squad_bar.add_child(go)
+		_squad_label.text += "  ·  " + tr("ORDER_STATE_HOLD" if hold else "ORDER_STATE_ADVANCE")
+	_squad_bar.add_child(_button("✕", func() -> void: _select_squad(-1)))
+
+
+## Deployment zones, squad boxes with names, the selected squad and its post.
+func _draw_overlay() -> void:
+	if sim == null or benchmark:
+		return
+	var font := ThemeDB.fallback_font
+	if deploying:
+		_overlay.draw_rect(zones[0], Color(0.4, 0.6, 1.0, 0.12))
+		_overlay.draw_rect(zones[0], Color(0.5, 0.7, 1.0, 0.6), false, 4.0)
+		_overlay.draw_rect(zones[1], Color(1.0, 0.4, 0.35, 0.08))
+		_overlay.draw_rect(zones[1], Color(1.0, 0.5, 0.45, 0.4), false, 4.0)
+	for id in sim.squad_count:
+		if sim.sq_team[id] != 0 or (not deploying and id != _sel_squad):
+			continue
+		var r := sim.squad_rect(id)
+		if r.size == Vector2.ZERO:
+			continue
+		var sel := id == _sel_squad
+		_overlay.draw_rect(r, Color(1.0, 0.92, 0.4, 0.95) if sel else Color(1, 1, 1, 0.45), false, 4.0 if sel else 2.0)
+		var kind := sim.kind_names[sim.sq_kind[id]]
+		var txt := "%s %d" % [tr(GameData.unit(kind).get("plural_key", kind)), sim.squad_units(id).size()]
+		_overlay.draw_string_outline(font, r.position + Vector2(2, -8), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.1, 0.08, 0.16))
+		_overlay.draw_string(font, r.position + Vector2(2, -8), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+				Color(1.0, 0.95, 0.6) if sel else Color.WHITE)
 
 
 # ------------------------------------------------------------------ HUD
@@ -406,7 +627,32 @@ func _build_hud() -> void:
 	_perf_label = _label(18)
 	top.add_child(_perf_label)
 
+	# the selected squad's bar (split/merge while deploying, orders during the fight)
+	_squad_bar = HBoxContainer.new()
+	_squad_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_squad_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_squad_bar.add_theme_constant_override("separation", 12)
+	_squad_label = _label(22)
+	_squad_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_squad_bar.add_child(_squad_label)
+	_squad_bar.visible = false
+	column.add_child(_squad_bar)
+	# deployment: a hint and the Fight button
+	_deploy_bar = HBoxContainer.new()
+	_deploy_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_deploy_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_deploy_bar.add_theme_constant_override("separation", 20)
+	_deploy_label = _label(20)
+	_deploy_label.text = "DEPLOY_HINT"
+	_deploy_bar.add_child(_deploy_label)
+	var fight := _button("DEPLOY_FIGHT", _start_fight)
+	fight.custom_minimum_size = Vector2(260, 72)
+	fight.add_theme_font_size_override("font_size", 28)
+	_deploy_bar.add_child(fight)
+	_deploy_bar.visible = false
+	column.add_child(_deploy_bar)
 	var bottom := HBoxContainer.new()
+	_bottom = bottom
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_theme_constant_override("separation", 16)
