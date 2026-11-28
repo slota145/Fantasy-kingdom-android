@@ -1,8 +1,8 @@
 {
- "build": 10,
+ "build": 11,
  "min_apk": 3,
  "notes": {
-  "pl": "Rozstawienie przed bitwą: przeciągaj oddziały, dziel je i scalaj. Rozkazy w bitwie: Naprzód, Stój, Idź tutaj. Większe pole bitwy, walka w szeregach zamiast kupy, widoczne strzały i topory z efektami trafień, promienie leczenia. Nowa jednostka orków: jeździec wiwerny.",
-  "en": "Deployment before battle: drag squads, split and merge them. Orders in battle: Advance, Hold, Go there. A bigger battlefield, fighting in ranks instead of a blob, visible arrows and axes with hit effects, healing beams. New orc unit: the wyvern rider."
+  "pl": "Stolica ma teraz miejsce na wszystkie budynki.",
+  "en": "The capital now has room for every building."
  }
 }

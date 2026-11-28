@@ -78,7 +78,7 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   liczba kontynentów, przeciwnicy, agresja, trudność, mgła wojny, modyfikatory (bogate ziemie, burza magii,
   szybki start, barbarzyńskie ziemie), ziarno.
 - **Ekonomia**: 5 zasobów, dochód z terenu + budynków × poziom prowincji, bonus stolicy, utrzymanie wojska;
-  7 budynków (`data/buildings.json`), ulepszanie prowincji do poziomu 3 (więcej slotów i dochodu).
+  9 budynków (`data/buildings.json`), ulepszanie prowincji do poziomu 3 (więcej slotów i dochodu); **stolica ma miejsce na wszystkie budynki**, inne prowincje poziom + 1.
 - **Armie i ruch**: rekrutacja w koszarach (po 10). Każda armia ma 3 punkty ruchu na turę (góry/bagna kosztują 2,
   szlak morski +1). Stuknij armię → podświetlenie zasięgu; stuknij cel → trasa z numerami tur; drugie stuknięcie
   potwierdza. Armie maszerują przez własne ziemie (rozkazy wielotur kontynuują się same), zatrzymują się przed obcą

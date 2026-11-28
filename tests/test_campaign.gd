@@ -223,3 +223,20 @@ func test_ai_declares_wars_over_time() -> String:
 		if c.diplomacy.relations[k]["state"] == Diplomacy.WAR:
 			wars += 1
 	return "" if wars > 0 else "aggressive AIs should start at least one war in 40 turns"
+
+
+
+func test_capital_has_room_for_every_building() -> String:
+	var c := _game(61)
+	var cap: int = c.player()["capital"]
+	for k in c.player()["res"]:
+		c.player()["res"][k] = 99999.0
+	for b: String in GameData.table("buildings"):
+		c.build(0, cap, b)
+	if (c.buildings[cap] as Array).size() != GameData.table("buildings").size():
+		return "the capital should take every building (has %s)" % [c.buildings[cap]]
+	var other := -1
+	for q in c.map.neighbors[cap]:
+		other = q
+	c.owner[other] = 0
+	return "" if c.slots(other) == c.level[other] + 1 else "other provinces keep level + 1 slots"
