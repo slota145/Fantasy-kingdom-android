@@ -195,8 +195,8 @@ animations:
       - {ms: 70, set: {hand_R: [0.66, -0.36, 0.36], club_tilt: 0.7, club_roll: -0.3}}
       - {ms: 130, set: {hand_R: [0.264, 0.36, 0.54], hand_L: [0.06, 0.264, 0.54], club_tilt: 1.6, club_roll: 0,
                         lean: 0.15, squash: 0.97, bob: -0.02, head_pitch: -0.08}}
-      - {ms: 170, event: windup, set: {hand_R: [0.144, 1.32, -0.24], hand_L: [0, 1.248, -0.24], club_tilt: 2.8, club_roll: 0,
-                                       lean: -0.14, squash: 0.94, bob: -0.06, head_pitch: -0.18,
+      - {ms: 170, event: windup, set: {hand_R: [0.144, 1.08, -0.36], hand_L: [0, 1.01, -0.36], club_tilt: 3.8, club_roll: 0,
+                                       lean: -0.06, squash: 0.94, bob: -0.06, head_pitch: -0.18,
                                        foot_L: [0.324, 0, 0.192], foot_R: [0.324, 0, -0.12]}}
       - {ms: 50, set: {root: [0, 0, 0.072], hand_R: [0.144, 0.864, 0.864], hand_L: [0, 0.792, 0.84], club_tilt: 1.9, club_roll: 0,
                        lean: 0.40, squash: 1.05, head_pitch: -0.05,

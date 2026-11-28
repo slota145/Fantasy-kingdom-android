@@ -8,7 +8,7 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
 camera: {center: [0, 1.08, 0]}  # headroom for the axe raised over the head
-shadow: {rx: 12, ry: 4, alpha: 120}
+shadow: {rx: 13, ry: 4.5, alpha: 120}
 
 brief:
   summary: a broad, muscular orc warrior of the horde - green skin, bone tusks, a dark topknot, one dark-iron pauldron on the left shoulder, a crossed rust-leather harness on the bare chest, a rust leather kilt over brown trousers, red war-paint stripes on the arms, a big crude iron axe
@@ -42,20 +42,21 @@ materials:
   eye: {ramp: eye, emissive: true, band: 2, outline: false}
 
 channels:           # defaults = the battle stance (attack keys fall back to them)
-  axe_pitch: 0.5    # the axe's lean from upright towards the front (world-aligned, see bones.axe); + forward/down
+  axe_pitch: 0.1    # the axe's lean from upright towards the front (world-aligned, see bones.axe); + forward/down
+  axe_splay: 0.25   # its lean out of the body, to the right side
   lean: 0.12
   head_pitch: -0.15
-  hand_L: [0.38, 0.04, 0.06]
-  hand_R: [0.38, 0.1, 0.2]
+  hand_L: [0.42, 0.04, 0.06]
+  hand_R: [0.42, 0.14, 0.2]
   foot_L: [0.17, 0, 0.04]
   foot_R: [0.17, 0, -0.02]
 
 bones:
-  pelvis:    {parent: torso_rot, scale: "[1.25/sqrt(squash), squash, 1.15/sqrt(squash)]"}
+  pelvis:    {parent: torso_rot, scale: "[1.35/sqrt(squash), squash, 1.15/sqrt(squash)]"}
   head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.2}
   # the kit's axe follows the hand frame, which turns with the forearm; here it hangs from the fist but keeps its
   # own orientation, so the chop stays in the body's plane
-  axe:       {parent: wrist_R, inherit_rot: false, pos: [0, 0, 0], rot: "[axe_pitch, twist*0.5, 0]"}
+  axe:       {parent: wrist_R, inherit_rot: false, pos: [0, 0, 0], rot: "[axe_pitch, twist*0.5, axe_splay]"}
 
 ik:
   arm_L: {lengths: [0.3, 0.29]}
@@ -102,7 +103,7 @@ parts:
     space: head
     min_cover: 1
     prims:
-      - cone: {a: [0.055, 0.045, 0.09], b: [0.075, 0.135, 0.13], r: [0.03, 0.012]}
+      - cone: {a: [0.055, 0.04, 0.09], b: [0.08, 0.16, 0.135], r: [0.036, 0.014]}
   topknot:          # a dark tail of hair tied on the crown, falling back
     material: hair
     space: head
@@ -162,7 +163,7 @@ animations:
       bob: "0.025*sin(p)"
       squash: "1 + 0.015*sin(p)"
       head_pitch: "-0.15 - 0.04*sin(p - 0.5)"
-      hand_L: "[0.38, 0.04 + 0.02*sin(p - 0.6), 0.06]"
-      hand_R: "[0.38, 0.1 + 0.02*sin(p - 0.6), 0.2]"
-      axe_pitch: "0.5 + 0.03*sin(p - 0.9)"
+      hand_L: "[0.42, 0.04 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.42, 0.14 + 0.02*sin(p - 0.6), 0.2]"
+      axe_pitch: "0.1 + 0.03*sin(p - 0.9)"
       coat: "0.12*sin(p - 1.0)"

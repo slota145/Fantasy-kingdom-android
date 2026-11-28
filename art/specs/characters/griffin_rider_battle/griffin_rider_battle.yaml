@@ -201,7 +201,7 @@ animations:
     frames: 6
     ms: 100
     channels:
-      wing_flap: "0.22 + 0.50*sin(p)"
+      wing_flap: "0.26 + 0.46*sin(p)"
       wing_bend: "0.40*sin(p - 1.0)"
       wing_sweep: "0.15 - 0.10*cos(p)"
       hover: "-0.05*sin(p - 0.6)"
@@ -215,10 +215,10 @@ animations:
     loop: false
     keys:
       - {ms: 90, set: {gpitch: -0.15, wing_flap: 0.8, wing_bend: 0.2, hover: 0.06, claw: 0.0, ghead_pitch: -0.1,
-                       hand_R: [0.30, 0.30, 0.05], spear_pitch: -0.1}}
+                       hand_R: [0.30, 0.24, 0.05], spear_pitch: -0.55}}
       - {ms: 130, event: windup, set: {gpitch: -0.30, wing_flap: 0.90, wing_bend: 0.30, wing_sweep: 0.3, hover: 0.12, root: [0, 0, -0.08],
                                        claw: -0.2, hleg: 0.2, ghead_pitch: -0.15, tail: 0.3, lean: -0.1,
-                                       hand_R: [0.28, 0.42, -0.10], spear_pitch: 0.3}}
+                                       hand_R: [0.30, 0.30, -0.12], spear_pitch: -0.8}}
       - {ms: 60, set: {gpitch: 0.20, wing_flap: 0.1, wing_bend: -0.2, wing_sweep: 0.2, hover: -0.04, root: [0, 0, 0.18],
                        claw: 0.9, hleg: 0.5, ghead_pitch: 0.15, tail: 0.0, lean: 0.15,
                        hand_R: [0.22, 0.25, 0.45], spear_pitch: 1.1}}
@@ -231,7 +231,7 @@ animations:
       - {ms: 110, set: {gpitch: 0.08, wing_flap: 0.55, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.18],
                         claw: 0.6, hleg: 0.45, ghead_pitch: 0.05, tail: 0.15, lean: 0.1,
                         hand_R: [0.24, 0.18, 0.36], spear_pitch: 0.7}}
-      - {ms: 110, set: {gpitch: -0.04, wing_flap: 0.75, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
+      - {ms: 110, set: {gpitch: -0.04, wing_flap: 0.65, wing_bend: 0.2, hover: 0.04, root: [0, 0, 0.07],
                         claw: 0.3, ghead_pitch: -0.03, tail: 0.2, hand_R: [0.28, 0.14, 0.22], spear_pitch: 0.2}}
       - {ms: 100, set: {wing_flap: 0.35, wing_bend: 0.1, hover: 0.0, root: [0, 0, 0.0], hand_R: [0.30, 0.12, 0.16]}}
 
