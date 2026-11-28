@@ -118,13 +118,10 @@ FACTION_YOU,Your kingdom,Twoje królestwo
 FACTION_NAME,Kingdom of %s,Królestwo %s
 FACTION_NEUTRAL,Free lands,Wolne ziemie
 PROV_TERRAIN_LEVEL,"Terrain: %s · level %d","Teren: %s · poziom %d"
-PROV_CHOOSE_TARGET,Tap a highlighted neighbouring province.,Stuknij podświetloną sąsiednią prowincję.
 PROV_CANCEL,Cancel,Anuluj
 PROV_UNKNOWN,Hidden by the fog of war.,Ukryte we mgle wojny.
 PROV_DEFENDERS,Defenders: %s,Obrońcy: %s
 PROV_YOUR_ARMY,Your army: %s,Twoja armia: %s
-PROV_MARCH,March out,Wymarsz
-PROV_NO_MOVES,The army has already moved this turn.,Armia już ruszała się w tej turze.
 PROV_ENEMY_ARMY,Army of %s: %s,Armia %s: %s
 PROV_YIELD,Per turn: %s,Na turę: %s
 PROV_BUILDINGS,"Buildings (%d/%d): %s","Budynki (%d/%d): %s"
@@ -142,3 +139,32 @@ GAME_DEFEAT,Defeat. Your kingdom has fallen.,Porażka. Twoje królestwo upadło.
 BATTLE_WON_AT,Victory at %s!,Zwycięstwo pod %s!
 BATTLE_LOST_AT,Defeat at %s.,Porażka pod %s.
 BATTLE_LOSSES,"Losses: yours %d, enemy %d","Straty: twoje %d, wroga %d"
+BATTLE_RETREAT,Retreat,Odwrót
+BATTLE_TO_MAP,Back to the map,Wróć na mapę
+PREBATTLE_TITLE,Battle for %s,Bitwa o %s
+PREBATTLE_YOURS,Your army: %s,Twoja armia: %s
+PREBATTLE_THEIRS,Defenders (%s): %s,Obrońcy (%s): %s
+PREBATTLE_WALLS,The province has walls: defenders +30% health.,Prowincja ma mury: obrońcy +30% zdrowia.
+PREBATTLE_MANA,Kingdom mana for spells: %d,Mana królestwa na czary: %d
+PREBATTLE_FIGHT,Fight,Walcz
+PREBATTLE_AUTO,Auto-resolve,Rozstrzygnij
+PREBATTLE_HOLD,Hold back,Wstrzymaj
+ODDS_GOOD,Your chances: good.,Twoje szanse: dobre.
+ODDS_EVEN,Your chances: even.,Twoje szanse: wyrównane.
+ODDS_BAD,Your chances: poor.,Twoje szanse: marne.
+PROV_MOVE_POINTS,Movement: %d / %d,Ruch: %d / %d
+PROV_PICK_TARGET,Selected — tap a province on the map to plan the march.,"Wybrana — stuknij prowincję na mapie, by zaplanować marsz."
+PROV_SELECT_ARMY,Select army,Wybierz armię
+PROV_ORDER,Marching to %s.,Maszeruje do: %s.
+PROV_CANCEL_ORDER,Cancel the march,Odwołaj marsz
+ROUTE_NONE,"No route: armies march through your own land, so conquer the provinces on the way first.","Brak trasy: armie maszerują przez twoje ziemie, najpierw zdobądź prowincje po drodze."
+ROUTE_NOW,Reached this turn.,Dotrze w tej turze.
+ROUTE_TURNS,Reached in %d turns.,Dotrze za %d tur(y).
+ROUTE_ATTACK,Attack,Atakuj
+ROUTE_MARCH,March,Maszeruj
+ROUTE_HINT,Tip: tapping the target again also confirms.,Wskazówka: drugie stuknięcie celu też potwierdza.
+HUD_NEXT_ARMY,Next army,Następna armia
+EVENT_ARMY_WAITING,Your army reached the border of %s and awaits orders.,Twoja armia dotarła do granic %s i czeka na rozkaz.
+EVENT_DECIDE,Decide,Zdecyduj
+UNIT_KNIGHT_PLURAL,Knights,Rycerze
+UNIT_ARCHER_PLURAL,Archers,Łucznicy

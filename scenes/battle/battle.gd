@@ -1,7 +1,8 @@
 extends Node2D
 ## Battle prototype: a BattleSim stepped on a worker thread, drawn by BattleView, with spells cast by
 ## tapping, camera drag/pinch, and a benchmark mode that raises the unit count until the frame rate drops.
-## GameState.battle_mode: &"play" (test battle) or &"benchmark".
+## GameState.battle_mode: &"play" (test battle), &"benchmark", or &"campaign" (GameState.pending_battle from
+## the map: the armies' real units, the kingdom's mana for spells; the outcome goes back to the map).
 
 const UNITS_JSON := "res://data/units.json"
 const BENCH_SIZES: PackedInt32Array = [200, 400, 800, 1200, 1600, 2000, 2400, 3200, 4000, 5000]
@@ -16,6 +17,7 @@ var sim: BattleSim
 var data: BattleRenderData
 var view: BattleView
 var benchmark: bool = false
+var campaign_mode: bool = false
 
 var _task: int = -1
 var _acc: float = 0.0
@@ -68,6 +70,7 @@ var _bench_rows: Array[Dictionary] = []
 
 func _ready() -> void:
 	benchmark = GameState.battle_mode == &"benchmark" or OS.get_cmdline_user_args().has("--benchmark")
+	campaign_mode = GameState.battle_mode == &"campaign" and not GameState.pending_battle.is_empty()
 	_ground = ColorRect.new()
 	_ground.color = Color(0.45, 0.68, 0.36)
 	_ground.material = _ground_material()
@@ -77,6 +80,8 @@ func _ready() -> void:
 	_build_hud()
 	if benchmark:
 		_next_bench_stage()
+	elif campaign_mode:
+		_start_campaign_battle()
 	else:
 		start_battle(PLAY_SIZES[_play_size_index], 420.0)
 
@@ -89,7 +94,8 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ battle lifecycle
 
-func start_battle(total: int, gap: float) -> void:
+## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color).
+func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -100,9 +106,19 @@ func start_battle(total: int, gap: float) -> void:
 	var knight := sim.kind_index("knight")
 	var archer := sim.kind_index("archer")
 	var per_side := total / 2
-	var comp := {knight: per_side - per_side / 4, archer: per_side / 4}
-	sim.spawn_army(0, comp, Vector2(w * 0.5 - gap * 0.5, h * 0.5))
-	sim.spawn_army(1, comp, Vector2(w * 0.5 + gap * 0.5, h * 0.5))
+	var comp0 := {knight: per_side - per_side / 4, archer: per_side / 4}
+	var comp1 := comp0
+	if setup.has("comp0"):
+		comp0 = _by_index(setup["comp0"])
+		comp1 = _by_index(setup["comp1"])
+		sim.hp_mult[1] = float(setup.get("hp_mult1", 1.0))
+		sim.mana[0] = float(setup.get("mana0", 0.0))
+		sim.mana[1] = float(setup.get("mana1", 0.0))
+		sim.mana_regen = float(setup.get("regen", 0.0))
+		sim.mana_max = maxf(maxf(sim.mana[0], sim.mana[1]), 1.0)
+	_ground.material.set_shader_parameter("ground", setup.get("ground", Color(0.45, 0.68, 0.36)))
+	sim.spawn_army(0, comp0, Vector2(w * 0.5 - gap * 0.5, h * 0.5))
+	sim.spawn_army(1, comp1, Vector2(w * 0.5 + gap * 0.5, h * 0.5))
 	data = BattleRenderData.new()
 	if view != null:
 		view.queue_free()
@@ -122,6 +138,46 @@ func start_battle(total: int, gap: float) -> void:
 	_result_panel.visible = false
 	_fit_camera(benchmark)
 	_refresh_hud()
+
+
+func _by_index(units: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in units:
+		var i := sim.kind_index(k)
+		if i >= 0 and int(units[k]) > 0:
+			out[i] = int(units[k])
+	return out
+
+
+## A battle sent from the campaign map (GameState.pending_battle).
+func _start_campaign_battle() -> void:
+	var pb: Dictionary = GameState.pending_battle
+	var c: Campaign = GameState.campaign
+	var total := AutoBattle.count(pb["attacker"]) + AutoBattle.count(pb["defender"])
+	var def_f: int = pb["defender_faction"]
+	start_battle(total, 360.0, {
+		"comp0": pb["attacker"], "comp1": pb["defender"],
+		"hp_mult1": 1.0 + float(pb.get("defense", 0.0)),
+		"mana0": float(c.player()["res"]["mana"]),
+		"mana1": float(c.factions[def_f]["res"]["mana"]) if def_f >= 0 else 0.0,
+		"regen": 0.0,
+		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
+	})
+
+
+## Ends a campaign battle (won, lost or retreated) and returns to the map with the outcome.
+func _back_to_map(retreat: bool) -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	GameState.battle_outcome = {
+		"attacker_won": sim.winner == 0 and not retreat,
+		"attacker_left": sim.survivors(0),
+		"defender_left": sim.survivors(1),
+		"mana0": sim.mana[0],
+		"mana1": sim.mana[1],
+	}
+	get_tree().change_scene_to_file(Scenes.GAME)
 
 
 func _fit_camera(whole_field: bool) -> void:
@@ -294,7 +350,11 @@ func _build_hud() -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(gap)
-	var back := _button("MENU_BACK", func() -> void: get_tree().change_scene_to_file(Scenes.MAIN_MENU))
+	var back := _button("BATTLE_RETREAT" if campaign_mode else "MENU_BACK", func() -> void:
+		if campaign_mode:
+			_back_to_map(true)
+		else:
+			get_tree().change_scene_to_file(Scenes.MAIN_MENU))
 	top.add_child(back)
 	_allies_label = _label(24)
 	_allies_label.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0))
@@ -304,7 +364,7 @@ func _build_hud() -> void:
 	top.add_child(_enemies_label)
 	_mana_bar = ProgressBar.new()
 	_mana_bar.custom_minimum_size = Vector2(220, 28)
-	_mana_bar.max_value = BattleSim.MANA_MAX
+	_mana_bar.max_value = BattleSim.MANA_MAX   # campaign battles: set to the kingdom's mana in _refresh_hud
 	_mana_bar.show_percentage = false
 	_mana_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var mana_fill := StyleBoxFlat.new()
@@ -330,6 +390,8 @@ func _build_hud() -> void:
 	bottom.add_child(_speed_button)
 	_size_button = _button("", _cycle_size)
 	_size_button.custom_minimum_size = Vector2(230, 72)
+	_size_button.visible = not campaign_mode
+	_speed_button.visible = true
 	bottom.add_child(_size_button)
 	bottom.visible = not benchmark
 
@@ -341,7 +403,10 @@ func _build_hud() -> void:
 	_result_label = _label(44)
 	_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_result_label)
-	vb.add_child(_button("BATTLE_RESTART", func() -> void: start_battle(PLAY_SIZES[_play_size_index], 420.0)))
+	if campaign_mode:
+		vb.add_child(_button("BATTLE_TO_MAP", func() -> void: _back_to_map(false)))
+	else:
+		vb.add_child(_button("BATTLE_RESTART", func() -> void: start_battle(PLAY_SIZES[_play_size_index], 420.0)))
 	_result_panel.visible = false
 	_hud.add_child(_result_panel)
 
@@ -383,6 +448,7 @@ func _cycle_size() -> void:
 func _refresh_hud() -> void:
 	_allies_label.text = tr("BATTLE_ALLIES") % sim.alive_count[0]
 	_enemies_label.text = tr("BATTLE_ENEMIES") % sim.alive_count[1]
+	_mana_bar.max_value = sim.mana_max if campaign_mode else BattleSim.MANA_MAX
 	_mana_bar.value = sim.mana[0]
 	_perf_label.text = "%d FPS · sim %.1f ms" % [Engine.get_frames_per_second(), _work_ms]
 	_speed_button.text = tr("BATTLE_SPEED") % ("%dx" % int(_speed))
@@ -580,15 +646,16 @@ static func _ground_material() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type canvas_item;
-// cheap pixel-art grass: 4 px blocks of slightly varied green
+// cheap pixel-art ground: 4 px blocks of slightly varied `ground` colour (the province's terrain)
+uniform vec3 ground : source_color = vec3(0.45, 0.68, 0.36);
 varying vec2 world;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() { world = VERTEX; }
 void fragment() {
 	vec2 cell = floor(world / 4.0);
 	float n = h(cell);
-	vec3 c = mix(vec3(0.42, 0.66, 0.34), vec3(0.50, 0.74, 0.38), step(0.55, n));
-	c = mix(c, vec3(0.36, 0.58, 0.30), step(0.93, n));
+	vec3 c = mix(ground * 0.93, ground * 1.06, step(0.55, n));
+	c = mix(c, ground * 0.82, step(0.93, n));
 	COLOR = vec4(c, 1.0);
 }
 """

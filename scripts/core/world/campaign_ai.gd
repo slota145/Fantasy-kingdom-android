@@ -14,16 +14,23 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 	var aggression: float = [0.15, 0.5, 0.9][clampi(int(c.config.get("ai_aggression", 1)), 0, 2)]
 	var needed_edge: float = [1.5, 1.25, 1.05][clampi(int(c.config.get("difficulty", 1)), 0, 2)]
 	for a in c.armies.duplicate():
-		if a["faction"] != f or not c.armies.has(a) or int(a["moves"]) <= 0:
+		if a["faction"] != f or not c.armies.has(a):
 			continue
-		var target := _choose_target(c, a, aggression, needed_edge)
-		if target < 0:
-			target = _step_to_frontier(c, a)
-		if target < 0:
-			continue
-		var r := c.move_army(a["id"], target)
-		if r.get("type", "") == "battle" and (r["defender"] == 0 or c.owner[target] == 0 and r["won"]):
-			events.append(r)   # the player wants to hear about attacks on them
+		var army: Dictionary = a
+		for step in 6:   # walk while it has points; an attack ends its turn
+			if army.is_empty() or int(army["mp"]) <= 0:
+				break
+			var target := _choose_target(c, army, aggression, needed_edge)
+			if target >= 0:
+				var r := c.attack(army["id"], target)
+				if r.get("defender", -2) == 0:
+					events.append(r)   # the player wants to hear about attacks on them
+				break
+			var next := _step_to_frontier(c, army)
+			if next < 0 or not c.can_move(army, next):
+				break
+			c.move_army(army["id"], next)
+			army = c.army_of(f, next)
 	return events
 
 
@@ -78,7 +85,7 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 	var best := -1
 	var best_score := 0.0
 	for q in c.map.neighbors[a["province"]]:
-		if c.owner[q] == f and c.defenders(q, f).is_empty():
+		if c.is_friendly(f, q) or not c.can_move(a, q):
 			continue
 		var enemy := c.owner[q] != -1
 		if enemy and c.rng.randf() > aggression:

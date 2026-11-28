@@ -25,6 +25,12 @@ var _village_pivot: Vector2
 var _knight_tex: Texture2D
 var _knight_pivot: Vector2
 var _label_settings := LabelSettings.new()
+var _plan: Node2D
+var _plan_points := PackedVector2Array()
+var _plan_turns := PackedInt32Array()
+var _plan_hostile := false
+var _hidden_army: int = -1
+var _selected_army: int = -1
 
 
 func setup(c: Campaign) -> void:
@@ -56,6 +62,10 @@ func setup(c: Campaign) -> void:
 	add_child(_markers)
 	_labels = Node2D.new()
 	add_child(_labels)
+	_plan = Node2D.new()
+	_plan.z_index = 2
+	_plan.draw.connect(_draw_plan)
+	add_child(_plan)
 	_label_settings.font_size = 15
 	_label_settings.outline_size = 5
 	_label_settings.outline_color = Color(0.1, 0.08, 0.16)
@@ -83,8 +93,12 @@ func province_pos(p: int) -> Vector2:
 	return (campaign.map.center[p] + Vector2(0.5, 0.5)) * CELL_PX
 
 
-## selected: province or -1; targets: provinces highlighted as move targets; vis: fog (1 = visible).
-func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray) -> void:
+## selected: province or -1; targets: provinces highlighted (reachable this turn); vis: fog (1 = visible);
+## selected_army: drawn with a ring; hidden_army: not drawn (it is being animated).
+func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, selected_army: int = -1,
+		hidden_army: int = -1) -> void:
+	_selected_army = selected_army
+	_hidden_army = hidden_army
 	var c := campaign
 	for p in c.map.province_count:
 		var o := c.owner[p]
@@ -136,7 +150,7 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		_labels.add_child(l)
 	for a in c.armies:
 		var p: int = a["province"]
-		if vis[p] == 0:
+		if vis[p] == 0 or a["id"] == _hidden_army:
 			continue
 		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36, 24)))
 
@@ -146,11 +160,13 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	root.position = pos
 	root.z_index = 1   # armies always above castles and villages
 	var col := Color(campaign.factions[a["faction"]]["color"])
+	if a["id"] == _selected_army:
+		var ring := Polygon2D.new()   # selection ring
+		ring.polygon = _ellipse(22, 10)
+		ring.color = Color(1.0, 0.95, 0.55, 0.9)
+		root.add_child(ring)
 	var base := Polygon2D.new()   # faction-coloured disc under the soldier
-	var pts := PackedVector2Array()
-	for i in 12:
-		pts.append(Vector2(cos(i * TAU / 12) * 14, sin(i * TAU / 12) * 6))
-	base.polygon = pts
+	base.polygon = _ellipse(14, 6)
 	base.color = col
 	root.add_child(base)
 	var s := Sprite2D.new()
@@ -166,12 +182,60 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	l.position = Vector2(8, -30)
 	l.add_theme_color_override("font_color", col.lightened(0.5))
 	root.add_child(l)
-	if int(a["moves"]) > 0 and a["faction"] == 0:
+	if int(a["mp"]) > 0 and a["faction"] == 0:
 		var dot := Polygon2D.new()   # "can still move" marker
 		dot.polygon = PackedVector2Array([Vector2(-4, -44), Vector2(4, -44), Vector2(0, -38)])
 		dot.color = Color(1.0, 0.92, 0.4)
 		root.add_child(dot)
 	return root
+
+
+static func _ellipse(rx: float, ry: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 16:
+		pts.append(Vector2(cos(i * TAU / 16) * rx, sin(i * TAU / 16) * ry))
+	return pts
+
+
+## The planned march: points from the army through each step; turns[i] = turn of step i (0 = now).
+func set_plan(points: PackedVector2Array, turns: PackedInt32Array, hostile_end: bool) -> void:
+	_plan_points = points
+	_plan_turns = turns
+	_plan_hostile = hostile_end
+	_plan.queue_redraw()
+
+
+func clear_plan() -> void:
+	set_plan(PackedVector2Array(), PackedInt32Array(), false)
+
+
+func _draw_plan() -> void:
+	if _plan_points.size() < 2:
+		return
+	for i in range(1, _plan_points.size()):
+		var now := _plan_turns[i - 1] == 0
+		var col := Color(0.55, 1.0, 0.5) if now else Color(1.0, 1.0, 1.0, 0.85)
+		_plan.draw_line(_plan_points[i - 1], _plan_points[i], Color(0.1, 0.08, 0.16, 0.6), 9.0)
+		_plan.draw_line(_plan_points[i - 1], _plan_points[i], col, 5.0)
+		_plan.draw_circle(_plan_points[i], 8.0, col)
+		if _plan_turns[i - 1] > 0 and (i == _plan_points.size() - 1 or _plan_turns[i] != _plan_turns[i - 1]):
+			_plan.draw_string(ThemeDB.fallback_font, _plan_points[i] + Vector2(10, -10), str(_plan_turns[i - 1] + 1),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	var end := _plan_points[_plan_points.size() - 1]
+	if _plan_hostile:   # crossed swords: this step is a battle
+		_plan.draw_line(end + Vector2(-12, -12), end + Vector2(12, 12), Color(1, 0.3, 0.25), 5.0)
+		_plan.draw_line(end + Vector2(12, -12), end + Vector2(-12, 12), Color(1, 0.3, 0.25), 5.0)
+
+
+## Walks a temporary army marker through `points` (one step per 0.2 s); await the returned signal.
+func animate_army(a: Dictionary, points: PackedVector2Array) -> Signal:
+	var marker := _army_marker(a, points[0] + Vector2(36, 24))
+	_markers.add_child(marker)
+	var tw := create_tween()
+	for i in range(1, points.size()):
+		tw.tween_property(marker, "position", points[i] + Vector2(36, 24), 0.2)
+	tw.tween_callback(marker.queue_free)
+	return tw.finished
 
 
 func _draw_routes() -> void:

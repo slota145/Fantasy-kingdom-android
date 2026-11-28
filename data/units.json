@@ -19,7 +19,8 @@
     "upkeep": {
       "gold": 0.2,
       "food": 0.2
-    }
+    },
+    "plural_key": "UNIT_KNIGHT_PLURAL"
   },
   "archer": {
     "name_key": "UNIT_ARCHER",
@@ -41,6 +42,7 @@
     "upkeep": {
       "gold": 0.2,
       "food": 0.15
-    }
+    },
+    "plural_key": "UNIT_ARCHER_PLURAL"
   }
 }

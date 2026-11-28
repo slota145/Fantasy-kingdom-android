@@ -79,15 +79,21 @@ Heksy (jak Cywilizacja) dają więcej taktyki ruchu, ale małe pola na telefonie
   szybki start, barbarzyńskie ziemie), ziarno.
 - **Ekonomia**: 5 zasobów, dochód z terenu + budynków × poziom prowincji, bonus stolicy, utrzymanie wojska;
   7 budynków (`data/buildings.json`), ulepszanie prowincji do poziomu 3 (więcej slotów i dochodu).
-- **Armie**: rekrutacja w koszarach (po 10), 1 ruch na turę do sąsiedniej prowincji; bitwa rozstrzygana od razu
-  (prawo Lanchestera, `auto_battle.gd`), mury +30% obrony.
+- **Armie i ruch**: rekrutacja w koszarach (po 10). Każda armia ma 3 punkty ruchu na turę (góry/bagna kosztują 2,
+  szlak morski +1). Stuknij armię → podświetlenie zasięgu; stuknij cel → trasa z numerami tur; drugie stuknięcie
+  potwierdza. Armie maszerują przez własne ziemie (rozkazy wielotur kontynuują się same), zatrzymują się przed obcą
+  prowincją. „Następna armia” przełącza między armiami z ruchem.
+- **Bitwy z mapy** (decyzja: czary rzuca królestwo — wariant B): przed atakiem okno z siłami i szansami →
+  „Walcz” (prawdziwa bitwa BattleSim ze składem obu armii; czary płacone maną królestwa, bez regeneracji;
+  mury = obrońcy +30% zdrowia; teren prowincji = kolor pola bitwy; „Odwrót” kończy bitwę przegraną z ocalałymi),
+  „Rozstrzygnij” (Lanchester, `auto_battle.gd`) albo „Wstrzymaj”. Bitwy AI rozstrzygają się automatycznie.
 - **AI**: buduje, ulepsza, rekrutuje, zajmuje wolne ziemie i atakuje słabszych (agresja/trudność z ustawień).
 - **Autozapis** po każdej akcji i turze; „Kontynuuj” w menu.
-- Jeszcze nie ma: dyplomacji, wydarzeń losowych, oglądania bitwy z mapy (BattleSim), bohaterów.
+- Jeszcze nie ma: dyplomacji, wydarzeń losowych, bohaterów, bronienia się w bitwie, gdy atakuje AI (na razie automatycznie).
 
 ## [DO USTALENIA]
 
-1. Bohaterowie — czy armią dowodzi bohater (poziomy, umiejętności, przedmioty, mana do czarów w bitwie)?
+1. Bohaterowie — na razie NIE (wariant B: czary z many królestwa); do ewentualnego dodania później.
 2. Tryby: kampania fabularna, sandbox na losowej mapie, multiplayer (hot-seat / asynchroniczny)?
 3. Warunki zwycięstwa.
 4. Licencja (jeśli open source): kod i grafiki osobno.
