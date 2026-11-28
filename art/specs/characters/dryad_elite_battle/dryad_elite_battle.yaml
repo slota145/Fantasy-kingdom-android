@@ -1,0 +1,68 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of dryad: an elder dryad grown taller, her leaf hair turned autumn gold and red with a crown of blossoms, thorny bark ridges on the shoulders and glowing amber sap in the cracks of her arms.
+# Elite battle variant: inherits skeleton, parts, clips and the `hit` event from the base; only the look changes.
+name: dryad_elite_battle
+extends: ../dryad_battle/dryad_battle.yaml
+
+brief:
+  summary: the elder dryad - the same bark-skinned forest spirit, a little taller, with autumn gold-and-red leaf hair, a crown of pink-white blossoms, thorny bark ridges on the shoulders and glowing amber sap veins down the arms
+  head: as the dryad, the leaf locks now autumn gold fading to red, a ring of blossoms crowning the head; glowing amber eyes only
+  must_keep: [bark-brown wooden skin, autumn leaf hair, blossom crown, vine dress, twig claws, amber sap veins]
+  simplify: [blossoms as 2 px dots in a ring, thorns as short cones on the shoulders, sap as painted emissive bands]
+  decisions: no royal blue; autumn hair from a gold-to-red ramp of its own; the dress keeps its green so the unit still reads as the dryad
+
+ramps:
+  autumn_hair: ["#4a1430", "#8a2a2e", "#c8502a", "#ec8a2c", "#f8c040", "#fff0a0"]
+  sap:         ["#7a3a10", "#f0a028", "#ffd860", "#fff6c0"]
+
+materials:
+  hair: {ramp: autumn_hair, finish: matte, bands: [1, 4]}
+  sap: {ramp: sap, emissive: true, band: 2, outline: false}
+
+bones:
+  root: {scale: 1.07}
+
+parts:
+  arm_L:            # bark arms; the vines now split by glowing amber sap cracks
+    paint:
+      - material: vine
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.45}, r: 0.085}
+      - material: sap
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.85}, r: 0.06}
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.55}, r: 0.06}
+  thorns_L:         # thorny bark ridges rising from the shoulder
+    material: bark
+    space: shoulder_L
+    blend: 0.02
+    prims:
+      - cone: {a: [0.0, 0.03, 0.0], b: [0.03, 0.16, -0.02], r: [0.045, 0.008]}
+      - cone: {a: [0.04, 0.02, 0.04], b: [0.10, 0.12, 0.05], r: [0.035, 0.008]}
+      - cone: {a: [0.03, 0.02, -0.05], b: [0.08, 0.11, -0.10], r: [0.035, 0.008]}
+  flowers:          # a crown of blossoms ringing the head
+    material: flower
+    space: head
+    min_cover: 1
+    floating: true
+    prims:
+      - sphere: {c: [0.16, 0.20, 0.06], r: 0.034}
+      - sphere: {c: [0.06, 0.25, 0.14], r: 0.034}
+      - sphere: {c: [-0.06, 0.25, 0.14], r: 0.034}
+      - sphere: {c: [-0.16, 0.20, 0.06], r: 0.034}
+      - sphere: {c: [-0.15, 0.22, -0.08], r: 0.032}
+      - sphere: {c: [0.15, 0.22, -0.08], r: 0.032}
+      - sphere: {c: [0.0, 0.27, -0.14], r: 0.032}
+  blossom_core:     # golden centres of the front blossoms
+    material: sap
+    space: head
+    floating: true
+    prims:
+      - sphere: {c: [0.07, 0.26, 0.165], r: 0.014}
+      - sphere: {c: [-0.07, 0.26, 0.165], r: 0.014}
+
+review:
+  keep:
+    blossom_crown: {parts: [flowers], min_px: 4}
+    sap_veins: {parts: [arm_L, arm_R], min_px: 6}

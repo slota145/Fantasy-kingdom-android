@@ -17,6 +17,7 @@ var factions: Array[Dictionary] = []    # {id, race, color, player, alive, res: 
 var owner: PackedInt32Array = []        # faction id or -1 (neutral)
 var level: PackedInt32Array = []
 var buildings: Array = []               # per province: Array of building keys
+var upgraded: Array = []                # per province: Array of upgraded building keys (elite units)
 var garrison: PackedInt32Array = []     # neutral defenders (knights)
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
@@ -47,6 +48,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.garrison.resize(n)
 	for p in n:
 		c.buildings.append([])
+		c.upgraded.append([])
 		var g := float(GameData.terrain(c.map.terrain[p]).get("garrison", 8))
 		if c.has_modifier("barbarian_lands"):
 			g *= 2.0
@@ -275,12 +277,70 @@ func recruit_cost(kind: String, count: int) -> Dictionary:
 	return out
 
 
-## Unit types faction f can raise (its race's list, cheapest first).
+## Unit types faction f can raise (its race's list, cheapest first, each followed by its elite version).
 func roster(f: int) -> Array[String]:
 	var out: Array[String] = []
 	for k: String in GameData.table("races").get(factions[f]["race"], {}).get("units", []):
 		out.append(k)
+		var elite := String(GameData.unit(k).get("upgrade", ""))
+		if elite != "":
+			out.append(elite)
 	return out
+
+
+# ------------------------------------------------------------------ building upgrades and elite units
+
+func can_upgrade_building(p: int, b: String) -> bool:
+	return (buildings[p] as Array).has(b) and not (upgraded[p] as Array).has(b) \
+			and not GameData.building(b).get("upgrade_cost", {}).is_empty()
+
+
+func upgrade_building(f: int, p: int, b: String) -> bool:
+	var cost: Dictionary = GameData.building(b).get("upgrade_cost", {})
+	if owner[p] != f or not can_upgrade_building(p, b) or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	(upgraded[p] as Array).append(b)
+	return true
+
+
+func is_upgraded(p: int, b: String) -> bool:
+	return (upgraded[p] as Array).has(b)
+
+
+## What upgrading n soldiers of `kind` to its elite version costs: the difference in price.
+func unit_upgrade_cost(kind: String, n: int) -> Dictionary:
+	var elite := String(GameData.unit(kind).get("upgrade", ""))
+	var out := {}
+	if elite == "":
+		return out
+	var a: Dictionary = GameData.unit(kind).get("cost", {})
+	var b: Dictionary = GameData.unit(elite).get("cost", {})
+	for k: String in b:
+		var diff := (float(b[k]) - float(a.get(k, 0))) * n
+		if diff > 0.0:
+			out[k] = diff
+	return out
+
+
+## Upgrades n soldiers of `kind` in army `army_id` (in a province of f where the elite can be raised).
+func upgrade_units(army_id: int, kind: String, n: int) -> bool:
+	var a := army_by_id(army_id)
+	var elite := String(GameData.unit(kind).get("upgrade", ""))
+	if a.is_empty() or elite == "" or n <= 0:
+		return false
+	var f: int = a["faction"]
+	var p: int = a["province"]
+	n = mini(n, int(a["units"].get(kind, 0)))
+	var cost := unit_upgrade_cost(kind, n)
+	if n <= 0 or owner[p] != f or not recruit_missing(p, elite).is_empty() or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	a["units"][kind] = int(a["units"][kind]) - n
+	if int(a["units"][kind]) == 0:
+		a["units"].erase(kind)
+	a["units"][elite] = int(a["units"].get(elite, 0)) + n
+	return true
 
 
 ## What province p still lacks to raise `kind`: [missing building keys..., "level:N"]; empty = can recruit.
@@ -290,6 +350,9 @@ func recruit_missing(p: int, kind: String) -> Array[String]:
 	for b: String in req.get("buildings", []):
 		if not (buildings[p] as Array).has(b):
 			out.append(b)
+	for b: String in req.get("upgraded", []):
+		if not (upgraded[p] as Array).has(b):
+			out.append("upgraded:" + b)
 	if level[p] < int(req.get("level", 1)):
 		out.append("level:%d" % int(req.get("level", 1)))
 	return out
@@ -772,7 +835,7 @@ func visible_to(f: int) -> PackedByteArray:
 
 func to_dict() -> Dictionary:
 	return {"version": 2, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
-			"level": Array(level), "buildings": buildings, "garrison": Array(garrison), "armies": armies,
+			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict()}
@@ -790,6 +853,11 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.owner = PackedInt32Array(d["owner"])
 	c.level = PackedInt32Array(d["level"])
 	c.buildings = d["buildings"]
+	c.upgraded = d.get("upgraded", [])
+	if c.upgraded.size() != c.buildings.size():   # saves from before building upgrades
+		c.upgraded = []
+		for p in c.buildings.size():
+			c.upgraded.append([])
 	c.garrison = PackedInt32Array(d["garrison"])
 	for a: Dictionary in d["armies"]:
 		a["id"] = int(a["id"])

@@ -245,8 +245,8 @@ func test_capital_has_room_for_every_building() -> String:
 func test_undead_are_playable_and_raise_in_auto_battles() -> String:
 	var c := Campaign.new_game({"seed": 5, "provinces": 40, "map_type": "continents", "continents": 2,
 			"ai_count": 3, "ai_aggression": 1, "difficulty": 1, "race": "undead", "modifiers": []})
-	if c.player()["race"] != "undead" or c.roster(0).size() != 7:
-		return "the player should lead the undead with 7 units"
+	if c.player()["race"] != "undead" or c.roster(0).size() != 14:   # 7 units and their elites
+		return "the player should lead the undead with 7 units and 7 elites"
 	var races := {}
 	for fac in c.factions:
 		races[fac["race"]] = true
@@ -256,3 +256,46 @@ func test_undead_are_playable_and_raise_in_auto_battles() -> String:
 	if not r["attacker_won"]:
 		return "60 knights should beat 80 peasants"
 	return "" if int(r["attacker_left"].get("skeleton", 0)) > 0 else "necromancers should raise skeletons"
+
+
+func test_upgraded_barracks_unlock_elites_and_upgrade_soldiers() -> String:
+	var c := _game(71)
+	var cap: int = c.player()["capital"]
+	for k in c.player()["res"]:
+		c.player()["res"][k] = 99999.0
+	if not c.recruit_missing(cap, "knight_elite").has("upgraded:barracks"):
+		return "paladins need upgraded barracks"
+	if c.recruit(0, cap, "knight_elite", 5):
+		return "no paladins before the upgrade"
+	if not c.upgrade_building(0, cap, "barracks") or not c.is_upgraded(cap, "barracks"):
+		return "the barracks should upgrade"
+	if c.upgrade_building(0, cap, "farm"):
+		return "a farm has no upgrade"
+	var army := c.army_of(0, cap)
+	army["units"]["knight"] = 20
+	var gold: float = c.player()["res"]["gold"]
+	var diff: float = float(GameData.unit("knight_elite")["cost"]["gold"]) - float(GameData.unit("knight")["cost"]["gold"])
+	if not c.upgrade_units(army["id"], "knight", 8):
+		return "8 knights should become paladins"
+	if int(army["units"]["knight"]) != 12 or int(army["units"]["knight_elite"]) != 8:
+		return "wrong counts after the upgrade: %s" % army["units"]
+	if absf(gold - float(c.player()["res"]["gold"]) - diff * 8) > 0.01:
+		return "the upgrade costs the difference in price"
+	var c2 := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	if not c2.is_upgraded(cap, "barracks"):
+		return "the upgrade should survive a save"
+	return "" if c2.recruit(0, cap, "knight_elite", 5) else "paladins can be recruited after the upgrade"
+
+
+func test_every_unit_has_an_elite() -> String:
+	for race: String in GameData.table("races"):
+		var r: Dictionary = GameData.table("races")[race]
+		if not r["enabled"]:
+			continue
+		for k: String in r["units"]:
+			var e := String(GameData.unit(k).get("upgrade", ""))
+			if e == "" or GameData.unit(e).get("upgrade_of", "") != k:
+				return "%s has no elite version" % k
+			if GameData.unit(e)["hp"] <= GameData.unit(k)["hp"]:
+				return "%s should be stronger than %s" % [e, k]
+	return ""

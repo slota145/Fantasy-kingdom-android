@@ -472,3 +472,114 @@ FACTION_ABYSS,Abyss of %s,Otchłań %s
 ABILITY_BURN,sets on fire (%.0f hp/s for %.0f s),podpala (%.0f zdrowia/s przez %.0f s)
 ABILITY_CHARM,charms an enemy for %.0f s,oczarowuje wroga na %.0f s
 ABILITY_CLEAVE,blows hit all around (radius %d),ciosy trafiają wszystkich wokół (promień %d)
+UNIT_PEASANT_ELITE,Halberdier,Halabardnik
+UNIT_PEASANT_ELITE_PLURAL,Halberdiers,Halabardnicy
+UNIT_PEASANT_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ARCHER_ELITE,Royal marksman,Strzelec królewski
+UNIT_ARCHER_ELITE_PLURAL,Royal marksmen,Strzelcy królewscy
+UNIT_ARCHER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_KNIGHT_ELITE,Paladin,Paladyn
+UNIT_KNIGHT_ELITE_PLURAL,Paladins,Paladyni
+UNIT_KNIGHT_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_CAVALRY_ELITE,Horse guard,Gwardzista konny
+UNIT_CAVALRY_ELITE_PLURAL,Horse guards,Gwardia konna
+UNIT_CAVALRY_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_PRIEST_ELITE,High priest,Arcykapłan
+UNIT_PRIEST_ELITE_PLURAL,High priests,Arcykapłani
+UNIT_PRIEST_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_GRIFFIN_RIDER_ELITE,Griffin knight,Rycerz gryfa
+UNIT_GRIFFIN_RIDER_ELITE_PLURAL,Griffin knights,Rycerze gryfów
+UNIT_GRIFFIN_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ANGEL_ELITE,Archangel,Archanioł
+UNIT_ANGEL_ELITE_PLURAL,Archangels,Archanioły
+UNIT_ANGEL_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_GOBLIN_ELITE,Hobgoblin,Hobgoblin
+UNIT_GOBLIN_ELITE_PLURAL,Hobgoblins,Hobgobliny
+UNIT_GOBLIN_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ORC_WARRIOR_ELITE,Berserker,Berserker
+UNIT_ORC_WARRIOR_ELITE_PLURAL,Berserkers,Berserkerzy
+UNIT_ORC_WARRIOR_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_AXE_THROWER_ELITE,Headhunter,Łowca głów
+UNIT_AXE_THROWER_ELITE_PLURAL,Headhunters,Łowcy głów
+UNIT_AXE_THROWER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_SHAMAN_ELITE,Great shaman,Wielki szaman
+UNIT_SHAMAN_ELITE_PLURAL,Great shamans,Wielcy szamani
+UNIT_SHAMAN_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_WOLF_RIDER_ELITE,Warg rider,Jeździec warga
+UNIT_WOLF_RIDER_ELITE_PLURAL,Warg riders,Jeźdźcy wargów
+UNIT_WOLF_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_WYVERN_RIDER_ELITE,Wyvern lord,Pan wiwern
+UNIT_WYVERN_RIDER_ELITE_PLURAL,Wyvern lords,Panowie wiwern
+UNIT_WYVERN_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_TROLL_ELITE,War troll,Troll wojenny
+UNIT_TROLL_ELITE_PLURAL,War trolls,Trolle wojenne
+UNIT_TROLL_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_SKELETON_ELITE,Bone champion,Kościany czempion
+UNIT_SKELETON_ELITE_PLURAL,Bone champions,Kościani czempioni
+UNIT_SKELETON_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_SKELETON_ARCHER_ELITE,Skeleton marksman,Kościany strzelec
+UNIT_SKELETON_ARCHER_ELITE_PLURAL,Skeleton marksmen,Kościani strzelcy
+UNIT_SKELETON_ARCHER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ZOMBIE_ELITE,Plague brute,Zarazowy osiłek
+UNIT_ZOMBIE_ELITE_PLURAL,Plague brutes,Zarazowe osiłki
+UNIT_ZOMBIE_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_DEATH_KNIGHT_ELITE,Death lord,Władca śmierci
+UNIT_DEATH_KNIGHT_ELITE_PLURAL,Death lords,Władcy śmierci
+UNIT_DEATH_KNIGHT_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_NECROMANCER_ELITE,Archnecromancer,Arcynekromanta
+UNIT_NECROMANCER_ELITE_PLURAL,Archnecromancers,Arcynekromanci
+UNIT_NECROMANCER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_LICH_ELITE,Archlich,Arcylisz
+UNIT_LICH_ELITE_PLURAL,Archliches,Arcylisze
+UNIT_LICH_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_BONE_DRAGON_ELITE,Dread dragon,Smok grozy
+UNIT_BONE_DRAGON_ELITE_PLURAL,Dread dragons,Smoki grozy
+UNIT_BONE_DRAGON_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_DRYAD_ELITE,Elder dryad,Starsza driada
+UNIT_DRYAD_ELITE_PLURAL,Elder dryads,Starsze driady
+UNIT_DRYAD_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ELF_ARCHER_ELITE,Forest warden,Strażnik puszczy
+UNIT_ELF_ARCHER_ELITE_PLURAL,Forest wardens,Strażnicy puszczy
+UNIT_ELF_ARCHER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_BLADE_DANCER_ELITE,Blademaster,Mistrz ostrzy
+UNIT_BLADE_DANCER_ELITE_PLURAL,Blademasters,Mistrzowie ostrzy
+UNIT_BLADE_DANCER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_DRUID_ELITE,Archdruid,Arcydruid
+UNIT_DRUID_ELITE_PLURAL,Archdruids,Arcydruidzi
+UNIT_DRUID_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_STAG_RIDER_ELITE,Stag lord,Pan jeleni
+UNIT_STAG_RIDER_ELITE_PLURAL,Stag lords,Panowie jeleni
+UNIT_STAG_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ENT_ELITE,Ancient ent,Prastary ent
+UNIT_ENT_ELITE_PLURAL,Ancient ents,Prastare enty
+UNIT_ENT_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_FOREST_DRAGON_ELITE,Ancient forest dragon,Prastary leśny smok
+UNIT_FOREST_DRAGON_ELITE_PLURAL,Ancient forest dragons,Prastare leśne smoki
+UNIT_FOREST_DRAGON_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_IMP_ELITE,Fiend,Bies
+UNIT_IMP_ELITE_PLURAL,Fiends,Biesy
+UNIT_IMP_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_FIRE_HURLER_ELITE,Flamecaller,Przywoływacz płomieni
+UNIT_FIRE_HURLER_ELITE_PLURAL,Flamecallers,Przywoływacze płomieni
+UNIT_FIRE_HURLER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_HORNED_WARRIOR_ELITE,Horned champion,Rogaty czempion
+UNIT_HORNED_WARRIOR_ELITE_PLURAL,Horned champions,Rogaci czempioni
+UNIT_HORNED_WARRIOR_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_SUCCUBUS_ELITE,Archenchantress,Arcyczarodziejka
+UNIT_SUCCUBUS_ELITE_PLURAL,Archenchantresses,Arcyczarodziejki
+UNIT_SUCCUBUS_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_HELLHOUND_ELITE,Two-headed hound,Dwugłowy ogar
+UNIT_HELLHOUND_ELITE_PLURAL,Two-headed hounds,Dwugłowe ogary
+UNIT_HELLHOUND_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_GARGOYLE_ELITE,Obsidian gargoyle,Obsydianowy gargulec
+UNIT_GARGOYLE_ELITE_PLURAL,Obsidian gargoyles,Obsydianowe gargulce
+UNIT_GARGOYLE_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_ABYSS_LORD_ELITE,Abyss archlord,Arcywładca otchłani
+UNIT_ABYSS_LORD_ELITE_PLURAL,Abyss archlords,Arcywładcy otchłani
+UNIT_ABYSS_LORD_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+CITY_UPGRADE_BUILDING,Upgrade (%s),Ulepsz (%s)
+CITY_UPGRADED,Upgraded: elite units,Ulepszone: jednostki elitarne
+REQ_UPGRADED,upgraded %s,ulepszone: %s
+CITY_UPGRADE_UNITS,Upgrade %d × %s → %s (%s),Ulepsz %d × %s → %s (%s)
+CITY_UPGRADE_HINT,Upgrade the units of your army here for the difference in price.,Ulepsz jednostki armii stojącej tutaj za różnicę w cenie.
+UNIT_ELITE_TAG,elite,elita
