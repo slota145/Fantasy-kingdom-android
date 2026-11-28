@@ -1,0 +1,185 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant necromancer, the undead (Necropolis) spellcaster that raises the dead (mass real-time battle).
+# upgrade idea: archnecromancer: a taller hood with a bone crown, a ribcage-shaped bone pauldron, and the staff skull wreathed in a ring of green ghost-fire
+# In battle units do not walk: the game hops the sprite procedurally and flips it horizontally for left/right,
+# so only `se` is rendered.
+name: necromancer_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.12, 0]}   # headroom for the raised skull staff and its flash
+
+brief:
+  summary: a gaunt undead-army mage - a long hooded dark plum robe with aged-ivory bone trim (hem, cuffs, mantle edge, belt), pale grey gaunt hands, and a dark wooden staff topped by an ivory skull with glowing green eyes
+  head: a deep plum hood with a soft point leaning back, the face sunk in its shadow, only two glowing green eyes showing (minimal face); no hair (hidden by the cowl), no nose
+  must_keep: [skull staff with green eyes, plum hooded robe, bone trim]
+  simplify: [no runes or embroidery, the trim as painted ivory bands, the skull as a cranium and a jaw with two green dots]
+  decisions: battle variant renders only `se` (the game flips it); no royal blue anywhere (the template's blue cloth and blue ink are remapped to the robe and a violet ink) so the team recolour never touches it; robe, bone, gaunt skin and ghost-green are spec ramps; the staff bone follows the fist but takes its angle from the torso (as the priest's) so the skull keeps facing forward when raised; the cast is a green flash (rays and a ring of ghost-green) around the skull
+
+remove: [animations.walk, use.sword, use.hair]
+
+ramps:   # this asset only: bright, shadows going violet, never black
+  robe:  ["#1a1028", "#2e183e", "#482656", "#623872", "#80528e", "#a272ac"]   # dark desaturated plum (hue ~0.82)
+  bone:  ["#3a2438", "#6e5260", "#a8927e", "#d2c0a0", "#f0e6c8"]              # aged ivory, warm
+  gaunt: ["#2e2040", "#5a4a6a", "#8e84a0", "#b4b0c0", "#d6d4dc", "#eeecf2"]   # pale grey-lilac dead skin
+  ghost: ["#173a34", "#1f7a52", "#3cc46e", "#7dff9a", "#c4ffd2", "#f0fff4"]   # the undead's green glow
+  vink:  ["#1e1028", "#2e1a3a"]                                              # violet ink (not the blue band)
+
+materials:
+  skin: {ramp: gaunt, gamma: 0.75}
+  cloth: {ramp: robe, finish: matte}      # the template's blue cloth (legs) becomes robe
+  robe: {ramp: robe, finish: matte}
+  hood: {ramp: robe, finish: matte}
+  bone: {ramp: bone, finish: soft}
+  leather: {ramp: robe, bands: [0, 2]}    # boots: the darkest plum
+  wood: {ramp: wood, finish: matte, bands: [1, 4]}   # a dark gnarled staff, brown against the plum robe
+  ink: {ramp: vink, emissive: true, band: 0, outline: false}
+  eye: {ramp: ghost, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  skull_eye: {ramp: ghost, emissive: true, band: 3}
+  ghost: {ramp: ghost, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  ghost_core: {ramp: ghost, emissive: true, band: 4}
+  fx_tail: {ramp: ghost, emissive: true, band: 2}
+  fx_mid: {ramp: ghost, emissive: true, band: 3}
+  fx_core: {ramp: ghost, emissive: true, band: 5}
+
+channels:
+  staff_pitch: -0.15 # lean of the staff in the torso's frame: 0 upright, + tips the skull forward
+  staff_yaw: 0      # turn of the staff (and its skull) about the vertical
+  staff_splay: 0.32 # sideways lean (+ tips the skull out to the right)
+  burst: 0          # > 0: a green flash around the skull (0..1.5 grows the rays and the ring)
+
+bones:
+  # the staff follows the right fist but takes its angle from the torso (not the forearm), so the skull keeps
+  # facing forward when the arm is raised for the cast
+  staff: {parent: torso_rot, at: wrist_R, pos: [0, 0, 0], rot: "[staff_pitch, staff_yaw, staff_splay]"}
+  skull: {parent: staff_top, rot: [-0.3, -0.6, 0]}   # the skull turned to look at the camera (se) and tipped up
+
+use:
+  - {kit: hood, as: hood, at: head, with: {size: 0.93, depth: 0.4, tip: 0.2, tilt: -0.15}}
+  - {kit: staff, as: staff, at: wrist_R, with: {length: 1.12, butt: 0.8, thick: 0.065, orb: 0}, materials: {steel: bone}}
+
+parts:
+  torso:            # gaunt: narrower than the template
+    material: robe
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.17, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.15, 0.16, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.22, 0.15, 0.13]}
+  coat:             # the robe's skirt, down to the feet, an ivory hem
+    material: robe
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.78, -0.03], r: [0.18, 0.29]}
+    cut: []
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [-0.74], width: 0.07}
+      - material: bone   # a bone strip down the front opening
+        prims:
+          - box: {c: [0, -0.35, 0.3], half: [0.03, 0.4, 0.3]}
+  belt: {material: bone}
+  hood_mantle:      # the mantle with an ivory edge
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.49], width: 0.05}
+  arm_L:            # plum sleeve, wide ivory cuff
+    material: robe
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.08}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.07, 0.065]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.065, 0.075]}
+    paint:
+      - material: bone
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.78}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.1, 0.1]}
+  pauldron_L:       # an ivory bone shoulder plate over the mantle with one short spike: it breaks the column of the robe
+    material: bone
+    space: shoulder_L
+    blend: 0.02
+    prims:
+      - revolve: {c: [0.06, 0.06, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.15, 0], [0, 0.13], [0.15, 0], [0, 0.07]]}}
+      - tube: {pts: [[0.1, 0.13, 0], [0.16, 0.22, -0.01], [0.22, 0.3, -0.03]], r: [0.045, 0.012]}
+  hand_L:           # bony gaunt hand
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.05}
+  eye_L: {material: eye}
+  staff_collar: {material: bone}
+  staff_claw:       # the skull instead of the kit's claw: an ivory cranium and jaw facing forward
+    material: bone
+    space: skull
+    priority: 2
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0.16, 0], r: 0.14}
+      - ellipsoid: {c: [0, 0.06, 0.05], r: [0.09, 0.065, 0.09]}
+  staff_skull_socket_L:   # a dark eye socket...
+    material: ink
+    space: skull
+    priority: 3
+    prims:
+      - sphere: {c: [0.058, 0.15, 0.105], r: 0.045}
+  staff_skull_eye_L:      # ...with a green spark in it
+    material: skull_eye
+    space: skull
+    priority: 4
+    prims:
+      - sphere: {c: [0.06, 0.15, 0.135], r: 0.024}
+  burst_rays:       # the cast: green rays shooting out of the skull
+    material: fx_mid
+    space: staff_top
+    when: "burst > 0"
+    floating: true
+    blend: 0.02
+    prims:
+      - cone: {a: "[0.203*(1 + 0.25*burst), 0.13 + 0.084*(1 + 0.25*burst), 0.02]", b: "[0.203*(1.35 + 0.75*burst), 0.13 + 0.084*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[0.084*(1 + 0.25*burst), 0.13 + 0.203*(1 + 0.25*burst), 0.02]", b: "[0.084*(1.35 + 0.75*burst), 0.13 + 0.203*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.084*(1 + 0.25*burst), 0.13 + 0.203*(1 + 0.25*burst), 0.02]", b: "[-0.084*(1.35 + 0.75*burst), 0.13 + 0.203*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.203*(1 + 0.25*burst), 0.13 + 0.084*(1 + 0.25*burst), 0.02]", b: "[-0.203*(1.35 + 0.75*burst), 0.13 + 0.084*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.203*(1 + 0.25*burst), 0.13 + -0.084*(1 + 0.25*burst), 0.02]", b: "[-0.203*(1.35 + 0.75*burst), 0.13 + -0.084*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[0.203*(1 + 0.25*burst), 0.13 + -0.084*(1 + 0.25*burst), 0.02]", b: "[0.203*(1.35 + 0.75*burst), 0.13 + -0.084*(1.35 + 0.75*burst), 0.02]", r: [0.03, 0.008]}
+  burst_ring:       # the cast: a ring of ghost-fire widening around the skull
+    material: fx_tail
+    space: staff_top
+    when: "burst > 0.3"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.13, 0], R: "0.22 + 0.14*burst", r: 0.022, rot: [1.5708, 0, 0]}
+  burst_glow:       # the cast: the skull flares green
+    material: ghost
+    space: staff_top
+    when: "burst > 0"
+    floating: true
+    prims:
+      - sphere: {c: [0, 0.13, -0.02], r: "0.12 + 0.03*burst"}
+
+animations:
+  idle:
+    channels:
+      staff_pitch: "-0.15 + 0.03*sin(p - 0.6)"
+  attack:           # raise the skull staff -> green flash (`cast`, the dead rise) -> lower it
+    loop: false
+    keys:
+      - {ms: 100, set: {staff_pitch: -0.12, hand_R: [0.26, 0.16, 0.18], hand_L: [0.18, 0.22, 0.20], head_pitch: 0.05}}
+      - {ms: 150, set: {staff_pitch: -0.02, staff_splay: 0.42, hand_R: [0.26, 0.12, 0.20], hand_L: [0.10, 0.30, 0.24], lean: 0.12, squash: 0.95, bob: -0.04,
+                        head_pitch: 0.14, coat: -0.2}}
+      - {ms: 120, set: {staff_pitch: -0.22, hand_R: [0.24, 0.40, 0.14], hand_L: [0.34, 0.28, 0.12], lean: -0.06, squash: 1.03, bob: 0.01,
+                        head_pitch: -0.08, coat: 0.2}}
+      - {ms: 80, event: cast, set: {staff_pitch: -0.12, hand_R: [0.26, 0.49, 0.12], hand_L: [0.42, 0.40, 0.14], lean: -0.06, squash: 1.05, bob: 0.02,
+                                    head_pitch: -0.14, coat: 0.3, burst: 0.35, staff_splay: 0.42}}
+      - {ms: 100, set: {staff_pitch: -0.12, hand_R: [0.26, 0.49, 0.12], hand_L: [0.43, 0.41, 0.14], lean: -0.06, squash: 1.03, bob: 0.02,
+                        head_pitch: -0.14, coat: 0.2, burst: 0.85, staff_splay: 0.42}}
+      - {ms: 100, set: {staff_pitch: -0.14, hand_R: [0.27, 0.46, 0.13], hand_L: [0.42, 0.38, 0.14], lean: -0.05, squash: 1.01, bob: 0.01,
+                        head_pitch: -0.1, coat: 0.1, burst: 1.1, staff_splay: 0.42}}
+      - {ms: 110, set: {staff_pitch: -0.15, hand_R: [0.27, 0.26, 0.16], hand_L: [0.36, 0.18, 0.10], lean: 0.0, head_pitch: -0.03}}
+      - {ms: 90, set: {staff_pitch: -0.15, hand_R: [0.30, 0.11, 0.16], hand_L: [0.33, 0.07, 0.06]}}
+
+sockets:
+  cast: {bone: staff_top, offset: [0, 0.13, 0]}   # the skull's centre: the raise-dead flash
+
+timing: {attack: {cast: 370ms, total: 850ms}}
+
+review:
+  keep:
+    skull_staff: {parts: [staff_claw, staff_skull_eye_L, staff_skull_eye_R, staff_shaft], min_px: 14}
+    plum_robe: {materials: [robe], min_px: 120}
+    bone_trim: {materials: [bone], min_px: 20}

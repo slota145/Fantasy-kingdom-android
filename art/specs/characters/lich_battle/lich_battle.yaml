@@ -1,0 +1,241 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant lich, the undead (Necropolis) sorcerer king: a skeleton in flowing plum robes with gold trim,
+# a gold crown and a staff with a green orb. It LEVITATES about 0.5 above the ground (the torso is lifted, the
+# root and its ground shadow stay down) and has no legs under the robe; `idle` is a seamless hover/robe-flutter
+# loop the game also plays while it moves (no hop). Only `se` is rendered; the game flips it.
+# upgrade idea: lich lord: a taller spiked crown with a green gem, a second orbiting green skull and a ragged cape of green ghost-fire trailing from the robe's hem.
+name: lich_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.3, 0]}   # lifted: the lich floats
+
+brief:
+  summary: a skeletal sorcerer king of the Necropolis - an ivory skull with a gold crown and green glowing eyes, flowing tattered dark plum robes with gold trim and a high flared collar behind the head, bony hands, a dark wooden staff topped by a glowing green orb; it floats above the ground, the ragged robe hem trailing, no legs
+  head: "a bare ivory skull (no hair): a rounded cranium, a face plane with cheekbones, a separate jaw (the inner line between them reads as the jaw line), two dark violet eye sockets painted on, a green glowing dot in each (minimal face); a gold crown with five points sits on the cranium and breaks the round outline, the high collar frames the skull from behind"
+  must_keep: [crowned skull with green eyes, plum robe with gold trim, staff with green orb, levitating (shadow apart from the robe)]
+  simplify: [no visible legs or feet (robe ends in ragged strips), ribs as two bone bands in the open chest of the robe, hands as bone fists, no rings or jewels except the crown's gem]
+  decisions: "battle variant renders only `se`; UNDEAD race: aged ivory bone, desaturated plum robe (hue about 0.82, far from the royal-blue team band), gold trim, green ghost glow for eyes, orb and magic - no royal blue anywhere (the template's cloth, steel and ink are remapped); hovering is the torso bone lifted 0.5 by a `hover` channel, the root and shadow stay on the ground; the template's legs and boots are removed (a levitating robe); the kit staff's blue magic is replaced by the green glow; attack: gather (staff drawn back, left claw raised, a violet aura round the orb) -> thrust the staff forward -> a green bolt with a violet halo leaves the orb at `release`"
+
+remove: [animations.walk, use.sword, use.hair, use.head, parts.leg_L, parts.boot_L]
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet, never black, never blue
+  bone:   ["#3a2240", "#6a4a58", "#a08870", "#c8b490", "#e2d4ae", "#f0e6c8"]
+  robe:   ["#180c22", "#2e1838", "#462650", "#603666", "#7c4c80", "#9a6a98"]
+  socket: ["#1a0e24", "#2a1838"]
+  glow:   ["#0e3a2a", "#1f7a4a", "#3ac46a", "#7dff9a", "#c8ffd4", "#f0fff4"]
+  hex:    ["#2a1040", "#6a2a9a", "#a050d8", "#d090ff"]
+  darkwood: ["#1e1024", "#3a2232", "#563444", "#744a52", "#946660", "#b08670"]
+
+materials:
+  skin: {ramp: bone, finish: soft}        # nothing should use it: the skull and hands are `bone`
+  cloth: {ramp: robe, finish: matte}      # never the template's blue
+  steel: {ramp: gold, finish: metal}      # the staff kit's collar
+  leather: {ramp: robe, finish: matte}
+  ink: {ramp: socket, emissive: true, band: 0, outline: false}
+  bone: {ramp: bone, finish: soft}
+  robe: {ramp: robe, finish: matte}
+  gold: {ramp: gold, finish: metal}
+  socket: {ramp: socket, emissive: true, band: 1, outline: false, line: false}
+  eye: {ramp: glow, emissive: true, band: 3, outline: false}
+  magic: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  bolt_core: {ramp: glow, emissive: true, band: 4, glow: {color: "#7dff9a", mix: 0.6, radius: 1}}
+  hexfx: {ramp: hex, emissive: true, band: 2, glow: {color: "#a050d8", mix: 0.4, radius: 1}}
+  wood: {ramp: darkwood, finish: matte, bands: [2, 5]}
+
+channels:
+  hover: 0          # extra height above the 0.5 float (world units; the shadow stays on the ground)
+  staff_pitch: -0.12 # lean of the staff in the torso's frame: 0 upright, + tips the orb forward (1.4: level, a thrust)
+  staff_splay: 0.3  # sideways lean (+ tips the orb out to the right)
+  hem: 0            # extra flutter of the ragged hem strips (-1..1)
+  aura: 0           # > 0: a violet hex aura round the orb (the gather)
+  bolt: 0           # > 0: the green bolt, flying forward from the orb (0..2.5)
+  hand_L: [0.30, 0.16, 0.14]
+  hand_R: [0.28, 0.14, 0.18]
+
+bones:
+  head: {scale: 1.35}            # the skull is the face of the unit: a bit bigger than the template's 1.25
+  torso_rot: {parent: root, pos: "[0, 0.84 + 0.5 + hover + bob, 0]", rot: "[lean, twist, roll]"}
+  # the staff follows the right fist but takes its angle from the torso, so the thrust is one channel
+  staff: {parent: torso_rot, at: wrist_R, pos: [0, 0, 0], rot: "[staff_pitch, 0, staff_splay]"}
+  hembase: {parent: coatbase, rot: "[-hem*0.12, 0, 0]"}
+
+use:
+  - {kit: staff, as: staff, at: wrist_R, with: {length: 0.95, butt: 0.55, thick: 0.065, orb: 0.085}}
+
+parts:
+  # ---------------- the skull and crown ----------------
+  skull:
+    material: bone
+    space: head
+    blend: 0.035
+    prims:
+      - ellipsoid: {c: [0, 0.175, -0.02], r: [0.14, 0.13, 0.145]}     # cranium
+      - ellipsoid: {c: [0, 0.115, 0.045], r: [0.1, 0.1, 0.092]}       # face plane
+      - ellipsoid: {c: [0.065, 0.095, 0.045], r: [0.055, 0.045, 0.065]}   # cheekbones
+      - ellipsoid: {c: [-0.065, 0.095, 0.045], r: [0.055, 0.045, 0.065]}
+    paint:
+      - material: socket          # two dark eye sockets
+        prims:
+          - ellipsoid: {c: [0.05, 0.148, 0.13], r: [0.045, 0.042, 0.07]}
+          - ellipsoid: {c: [-0.05, 0.148, 0.13], r: [0.045, 0.042, 0.07]}
+  jaw:              # a separate jaw: its inner line against the skull is the jaw line
+    material: bone
+    space: head
+    blend: 0.02
+    prims:
+      - cone: {a: [0, 0.075, 0.0], b: [0, 0.025, 0.085], r: [0.08, 0.04], elongate: [0.015, 0.01, 0]}
+  eye_L:            # a green glowing dot in each socket
+    material: eye
+    space: head
+    prims:
+      - sphere: {c: [0.05, 0.15, 0.122], r: 0.021}
+  crown:            # a gold band round the cranium with five points
+    material: gold
+    space: head
+    blend: 0.015
+    prims:
+      - revolve: {c: [0, 0.26, -0.03], rot: [-0.15, 0, 0],
+                  profile: {polygon: [[0.09, 0], [0.122, 0], [0.126, 0.04], [0.095, 0.04]]}}
+      - cone: {a: [0, 0.29, 0.09], b: [0, 0.37, 0.1], r: [0.028, 0.006]}
+      - cone: {a: [0.1, 0.295, 0.04], b: [0.115, 0.37, 0.05], r: [0.026, 0.006]}
+      - cone: {a: [-0.1, 0.295, 0.04], b: [-0.115, 0.37, 0.05], r: [0.026, 0.006]}
+      - cone: {a: [0.085, 0.285, -0.12], b: [0.1, 0.355, -0.135], r: [0.026, 0.006]}
+      - cone: {a: [-0.085, 0.285, -0.12], b: [-0.1, 0.355, -0.135], r: [0.026, 0.006]}
+  crown_gem:        # a green gem in the front of the crown
+    material: magic
+    space: head
+    prims:
+      - sphere: {c: [0, 0.285, 0.1], r: 0.024}
+  neck:
+    material: bone
+
+  # ---------------- the robe ----------------
+  torso:            # plum robe, open at the chest over two bone rib bands, gold trim on the opening
+    material: robe
+    paint:
+      - material: bone
+        prims:
+          - extrude: {c: [0, 0.42, 0.2], depth: 0.3, profile: {polygon: [[-0.09, 0.14], [0.09, 0.14], [0, -0.12]]}}
+      - material: robe
+        stripes: {axis: y, at: [0.36, 0.45], width: 0.04}
+      - material: gold
+        prims:
+          - box: {c: [0.06, 0.46, 0.2], half: [0.028, 0.15, 0.2], rot: [0, 0, 0.36]}
+          - box: {c: [-0.06, 0.46, 0.2], half: [0.028, 0.15, 0.2], rot: [0, 0, -0.36]}
+          - box: {c: [0, 0.16, 0.2], half: [0.028, 0.16, 0.2]}
+  belt: {material: gold}
+  mantle:           # a high flared collar behind the skull, gold-edged
+    material: robe
+    space: pelvis
+    prims:
+      - revolve: {c: [0, 0.56, -0.01], angle: [1.75, 4.53],
+                  profile: {polygon: [[0.17, 0], [0.21, 0], [0.31, 0.32], [0.27, 0.32]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.87], width: 0.04}
+  coat:             # the long skirt, flaring, its hem cut into ragged strips; no legs under it
+    material: robe
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.62, -0.08], r: [0.20, 0.28]}
+    cut: []
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0, -0.3, 0.3], half: [0.028, 0.36, 0.2]}
+      - material: gold
+        stripes: {axis: y, at: [-0.56], width: 0.045}
+  hem_rags:         # ragged strips hanging below the hem, fluttering
+    material: robe
+    space: hembase
+    blend: 0.02
+    prims:
+      - cone: {a: [0.20, -0.58, 0.13], b: [0.15, -0.88, 0.08], r: [0.08, 0.018]}
+      - cone: {a: [-0.1, -0.58, 0.22], b: [-0.06, -0.82, 0.16], r: [0.075, 0.018]}
+      - cone: {a: [0.06, -0.58, 0.23], b: [0.04, -0.96, 0.14], r: [0.08, 0.018]}
+      - cone: {a: [-0.22, -0.58, 0.06], b: [-0.16, -0.90, 0.02], r: [0.08, 0.018]}
+      - cone: {a: [0.25, -0.58, -0.08], b: [0.18, -0.84, -0.1], r: [0.075, 0.018]}
+      - cone: {a: [-0.18, -0.58, -0.24], b: [-0.12, -0.92, -0.2], r: [0.08, 0.018]}
+      - cone: {a: [0.1, -0.58, -0.27], b: [0.07, -0.86, -0.22], r: [0.08, 0.018]}
+  arm_L:            # wide plum sleeves with a gold cuff
+    material: robe
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.09}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.08, 0.075]}
+      - cone: {a: "@elbow_L", b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.075, 0.105]}
+    paint:
+      - material: gold
+        prims:
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.92}, r: 0.06}
+  hand_L:           # bony fists
+    material: bone
+    prims:
+      - sphere: {c: [0, 0, 0.045], r: 0.05}
+
+  # ---------------- the magic ----------------
+  aura:             # the gather: a violet hex swirl round the orb
+    material: hexfx
+    space: staff_top
+    when: "aura > 0"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.115, 0], R: "0.11 + 0.05*aura", r: 0.02, rot: [1.5708, 0, 0.5]}
+  bolt_halo:        # the bolt: a violet comet tail behind a green core, flying on from the orb along the staff
+    material: hexfx
+    space: staff_top
+    when: "bolt > 0"
+    floating: true
+    prims:
+      - cone: {a: "[0, 0.2 + 0.32*bolt, 0]", b: "[0, 0.2 + 0.32*bolt - 0.08 - 0.1*min(bolt, 1), 0]", r: [0.08, 0.025]}
+  bolt_core:
+    material: bolt_core
+    space: staff_top
+    when: "bolt > 0"
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: "[0, 0.21 + 0.32*bolt, 0]", r: 0.085}
+
+animations:
+  idle:             # hover loop: the body rises and sinks, the robe and the rags lag behind
+    frames: 6
+    ms: 100
+    channels:
+      hover: "0.045*sin(p)"
+      squash: "1 + 0.012*sin(p - 0.8)"
+      coat: "0.35*sin(p - 1.2)"
+      hem: "0.8*sin(p - 2.0)"
+      head_pitch: "-0.04*sin(p - 0.6)"
+      hand_L: "[0.30, 0.16 + 0.025*sin(p - 0.9), 0.14]"
+      hand_R: "[0.28, 0.14 + 0.02*sin(p - 0.9), 0.18]"
+      staff_pitch: "-0.12 + 0.03*sin(p - 1.0)"
+  attack:           # gather (staff back, claw up, aura) -> thrust the staff -> the bolt leaves (`release`) -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {staff_pitch: -0.25, hand_R: [0.28, 0.20, 0.10], hand_L: [0.32, 0.26, 0.18], hem: 0.3, coat: -0.1}}
+      - {ms: 140, event: windup, set: {staff_pitch: -0.45, hand_R: [0.30, 0.34, -0.06], hand_L: [0.38, 0.46, 0.26], lean: -0.12, hover: 0.06,
+                                       squash: 0.97, head_pitch: -0.1, aura: 0.4, coat: -0.3, hem: 0.6}}
+      - {ms: 120, set: {staff_pitch: -0.5, hand_R: [0.30, 0.38, -0.10], hand_L: [0.40, 0.50, 0.28], lean: -0.15, hover: 0.08,
+                        squash: 0.96, head_pitch: -0.12, aura: 1.0, coat: -0.4, hem: 0.8}}
+      - {ms: 60, set: {staff_pitch: 0.75, hand_R: [0.26, 0.36, 0.36], hand_L: [0.36, 0.20, 0.06], lean: 0.18, hover: 0.0, root: [0, 0, 0.05],
+                       squash: 1.04, head_pitch: 0.08, aura: 0.6, coat: 0.4, hem: -0.2}}
+      - {ms: 100, event: release, set: {staff_pitch: 1.05, hand_R: [0.22, 0.38, 0.48], hand_L: [0.36, 0.14, 0.0], lean: 0.25, hover: -0.02, root: [0, 0, 0.08],
+                                        squash: 1.03, head_pitch: 0.1, bolt: 0.5, coat: 0.6, hem: -0.6}}
+      - {ms: 100, set: {staff_pitch: 1.0, hand_R: [0.22, 0.37, 0.46], hand_L: [0.35, 0.14, 0.02], lean: 0.22, hover: -0.02, root: [0, 0, 0.08],
+                        head_pitch: 0.08, bolt: 1.6, coat: 0.5, hem: -0.8}}
+      - {ms: 110, set: {staff_pitch: 0.5, hand_R: [0.26, 0.22, 0.30], hand_L: [0.32, 0.15, 0.10], lean: 0.1, root: [0, 0, 0.04], coat: 0.2, hem: -0.3}}
+      - {ms: 100, set: {staff_pitch: -0.1, hand_R: [0.28, 0.15, 0.19], hand_L: [0.30, 0.16, 0.14], coat: -0.05, hem: 0.2}}
+
+timing: {attack: {release: 410ms, total: 820ms}}
+
+sockets:
+  release: {bone: staff_top, offset: [0, 0.2, 0]}   # where the bolt leaves the orb
+
+review:
+  keep:
+    crowned_skull: {parts: [skull, jaw, crown, eye_L, eye_R], min_px: 40}
+    green_eyes: {parts: [eye_L, eye_R], min_px: 2}
+    plum_robe: {materials: [robe], min_px: 150}
+    gold_trim: {materials: [gold], min_px: 20}
+    green_orb_staff: {parts: [staff_orb, staff_shaft, staff_claw], min_px: 14}
