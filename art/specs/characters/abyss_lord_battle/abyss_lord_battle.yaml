@@ -9,7 +9,7 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0, 1.50, 0]}
+camera: {center: [0, 1.60, 0]}
 shadow: {rx: 26, ry: 9, alpha: 120}
 
 brief:
@@ -49,33 +49,33 @@ materials:
 
 channels:
   lean: 0.14
-  hand_L: [0.60, -0.62, 0.30]
-  hand_R: [0.66, -0.30, 0.40]
+  hand_L: [0.12, -0.04, 0.52]    # both fists on the pommel of the sword planted in front
+  hand_R: [0.12, -0.10, 0.52]
   foot_L: [0.30, 0, 0.04]
-  sword_tilt: 0.6            # sword about the fist's x (troll's club values): ~0.95 rests it point-down at the foot
-  sword_roll: -0.5           # sword about the fist's z: leans it out to the demon's right
+  sword_tilt: 2.98           # sword about the torso's x: 0 up, 1.57 forward, pi straight down (planted point-down)
+  sword_roll: 0              # sword about the torso's z: leans it to the side
   flame: 0                   # flicker of the mane and the sword's flames (-1..1)
-  wing_spread: 0.45          # wing raise at the shoulder (radians)
-  wing_sweep: 0.55           # wing sweep back (radians)
+  wing_spread: 0.08          # wing raise at the shoulder (radians)
+  wing_sweep: 0.20           # wing sweep back (radians)
   tail: 0
   tail_sway: 0
 
 bones:
-  torso_rot: {pos: "[0, 1.30 + bob, 0]"}
-  pelvis:    {scale: "[1.25/sqrt(squash), 1.25*squash, 1.25/sqrt(squash)]"}
+  torso_rot: {pos: "[0, 1.18 + bob, 0]"}
+  pelvis:    {scale: "[1.15/sqrt(squash), 1.15*squash, 1.15/sqrt(squash)]"}
   headbase:  {pos: [0, 1.04, 0.24], rot: "[lean*0.2 - 0.05, twist, roll]"}
-  head:      {scale: 2.0}
+  head:      {scale: 1.9}
   shoulder_L: {pos: [0.46, 0.74, 0.0]}
   hip_L:      {pos: [0.20, -0.04, 0.0]}
-  fsword:     {parent: wrist_R, pos: [0, 0, 0.11], rot: "[sword_tilt, 0, sword_roll]", scale: 1.0}
+  fsword:     {parent: torso_rot, at: wrist_R, rot: "[sword_tilt, 0, sword_roll]", scale: 0.88}   # turns with the torso, not the forearm
   wingbase:   {parent: pelvis, pos: [0, 0.66, -0.26]}
-  wing_L:     {parent: wingbase, pos: [0.16, 0.02, 0.0], rot: "[0.3, wing_sweep, wing_spread]", scale: 1.05}
-  wingout_L:  {parent: wing_L, pos: [0.60, 0.03, 0.06], rot: "[0, 0.25, 0.35]"}
+  wing_L:     {parent: wingbase, pos: [0.16, 0.02, 0.0], rot: "[0.3, wing_sweep, wing_spread]", scale: 0.9}
+  wingout_L:  {parent: wing_L, pos: [0.60, 0.03, 0.06], rot: "[0, 0.25, 0.2]"}
   dtail:      {parent: pelvis, pos: [0, -0.04, -0.30], rot: "[tail - 0.7, tail_sway, 0]"}
 
 ik:
-  arm_L: {lengths: [0.66, 0.64], pole: [0.4, 0.0, -1.0]}
-  leg_L: {lengths: [0.68, 0.64], target: "foot_L + [0, 0.14, -0.02]", pole: [0.35, 0, 1.0]}
+  arm_L: {lengths: [0.60, 0.58], pole: [0.4, 0.0, -1.0]}
+  leg_L: {lengths: [0.62, 0.58], target: "foot_L + [0, 0.14, -0.02]", pole: [0.35, 0, 1.0]}
 
 use:
   - {kit: head, as: head, at: head, with: {width: 1.1, jaw: 1, chin: 0.7, nose: 0, ears: 2}}
@@ -114,7 +114,7 @@ parts:
     material: horn
     space: head
     prims:
-      - tube: {pts: [[0.09, 0.22, 0.02], [0.27, 0.27, 0.0], [0.35, 0.42, 0.06], [0.27, 0.56, 0.15]], r: [0.072, 0.016]}
+      - tube: {pts: [[0.08, 0.25, -0.03], [0.26, 0.29, -0.04], [0.35, 0.43, 0.03], [0.28, 0.56, 0.13]], r: [0.072, 0.016]}
   mane:             # a mane of flame tongues from the crown down the back of the neck
     material: fire
     space: head
@@ -271,26 +271,26 @@ parts:
     priority: 2
     prims:
       - extrude: {c: [0, 0.62, 0], depth: 0.05, round: 0.01,
-                  profile: {polygon: [[-0.085, -0.46], [0.085, -0.46], [0.10, 0.30], [0, 0.58], [-0.10, 0.30]]}}
+                  profile: {polygon: [[-0.12, -0.46], [0.12, -0.46], [0.14, 0.30], [0, 0.58], [-0.14, 0.30]]}}
     paint:
       - material: fire               # the burning edges
         prims:
-          - extrude: {c: [0.09, 0.62, 0], depth: 0.2, profile: {polygon: [[-0.012, -0.46], [0.03, -0.46], [0.03, 0.30], [-0.09, 0.58], [-0.012, 0.30]]}}
-          - extrude: {c: [-0.09, 0.62, 0], depth: 0.2, profile: {polygon: [[-0.03, -0.46], [0.012, -0.46], [0.012, 0.30], [0.09, 0.58], [-0.03, 0.30]]}}
+          - extrude: {c: [0.13, 0.62, 0], depth: 0.2, profile: {polygon: [[-0.02, -0.46], [0.03, -0.46], [0.03, 0.30], [-0.13, 0.58], [-0.02, 0.30]]}}
+          - extrude: {c: [-0.13, 0.62, 0], depth: 0.2, profile: {polygon: [[-0.03, -0.46], [0.02, -0.46], [0.02, 0.30], [0.13, 0.58], [-0.03, 0.30]]}}
   sword_flames:     # tongues of fire off the blade
     material: fire
     space: fsword
     floating: true
     prims:
-      - cone: {a: [0.09, 0.50, 0], b: "[0.17, 0.62 + 0.03*flame, 0.0]", r: [0.04, 0.01]}
-      - cone: {a: [-0.09, 0.78, 0], b: "[-0.17, 0.90 - 0.03*flame, 0.0]", r: [0.04, 0.01]}
-      - cone: {a: [0.09, 0.98, 0], b: "[0.16, 1.10 - 0.03*flame, 0.0]", r: [0.035, 0.01]}
+      - cone: {a: [0.13, 0.50, 0], b: "[0.22, 0.62 + 0.03*flame, 0.0]", r: [0.04, 0.01]}
+      - cone: {a: [-0.13, 0.78, 0], b: "[-0.22, 0.90 - 0.03*flame, 0.0]", r: [0.04, 0.01]}
+      - cone: {a: [0.12, 0.98, 0], b: "[0.20, 1.10 - 0.03*flame, 0.0]", r: [0.035, 0.01]}
   sword_guard:
     material: brass
     space: fsword
     prims:
       - extrude: {c: [0, 0.13, 0], depth: 0.07, round: 0.012,
-                  profile: {polygon: [[-0.22, 0.05], [-0.10, 0.0], [0.10, 0.0], [0.22, 0.05], [0.12, -0.04], [-0.12, -0.04]]}}
+                  profile: {polygon: [[-0.26, 0.06], [-0.12, 0.0], [0.12, 0.0], [0.26, 0.06], [0.14, -0.05], [-0.14, -0.05]]}}
       - sphere: {c: [0, -0.15, 0], r: 0.05}
   sword_grip:
     material: armour
@@ -309,9 +309,9 @@ animations:
       bob: "0.035*sin(p)"
       squash: "1 + 0.012*sin(p)"
       head_pitch: "-0.05*sin(p - 0.5)"
-      hand_L: "[0.60, -0.62 + 0.03*sin(p - 0.6), 0.30]"
-      hand_R: "[0.66, -0.30 + 0.02*sin(p - 0.6), 0.40]"
-      wing_spread: "0.45 + 0.06*sin(p - 1.0)"
+      hand_L: "[0.12, -0.04 + 0.02*sin(p - 0.6), 0.52]"
+      hand_R: "[0.12, -0.10 + 0.02*sin(p - 0.6), 0.52]"
+      wing_spread: "0.08 + 0.06*sin(p - 1.0)"
       tail: "0.08*sin(p - 1.4)"
       tail_sway: "0.10*sin(p - 2.0)"
       flame: "sin(2*p)"
@@ -319,26 +319,26 @@ animations:
   attack:           # two-handed overhead sword slam: lift -> held windup over the head -> slam -> recover; `hit` on the slam
     loop: false
     keys:
-      - {ms: 70, set: {hand_R: [0.62, -0.30, 0.40], sword_tilt: 0.7, sword_roll: -0.2, flame: 0.5}}
-      - {ms: 130, set: {hand_R: [0.24, 0.58, 0.40], hand_L: [0.06, 0.52, 0.42], sword_tilt: 2.2, sword_roll: 0,
-                        lean: 0.02, squash: 0.97, bob: -0.02, head_pitch: -0.08, wing_spread: 0.6, flame: -0.5}}
-      - {ms: 170, event: windup, set: {hand_R: [0.14, 1.02, -0.30], hand_L: [0, 0.96, -0.30], sword_tilt: 3.8, sword_roll: 0,
-                                       lean: -0.10, squash: 0.94, bob: -0.06, head_pitch: -0.16, wing_spread: 0.7, flame: 1,
+      - {ms: 70, set: {hand_R: [0.36, -0.06, 0.50], hand_L: [0.26, -0.02, 0.50], sword_tilt: 2.6, sword_roll: 0, flame: 0.5}}
+      - {ms: 130, set: {hand_R: [0.24, 0.58, 0.40], hand_L: [0.06, 0.52, 0.42], sword_tilt: 0.3, sword_roll: 0,
+                        lean: 0.02, squash: 0.97, bob: -0.02, head_pitch: -0.08, wing_spread: 0.2, flame: -0.5}}
+      - {ms: 170, event: windup, set: {hand_R: [0.14, 0.86, -0.24], hand_L: [0, 0.80, -0.24], sword_tilt: -1.5, sword_roll: 0,
+                                       lean: -0.10, squash: 0.94, bob: -0.06, head_pitch: -0.16, wing_spread: 0.25, flame: 1,
                                        foot_L: [0.30, 0, 0.18], foot_R: [0.30, 0, -0.10]}}
-      - {ms: 50, set: {root: [0, 0, 0.07], hand_R: [0.14, 1.02, 0.56], hand_L: [0, 0.96, 0.56], sword_tilt: -0.3, sword_roll: 0,
-                       lean: 0.15, squash: 1.05, head_pitch: -0.05, wing_spread: 0.5, flame: -1,
+      - {ms: 50, set: {root: [0, 0, 0.07], hand_R: [0.14, 0.86, 0.50], hand_L: [0, 0.80, 0.50], sword_tilt: 0.6, sword_roll: 0,
+                       lean: 0.15, squash: 1.05, head_pitch: -0.05, wing_spread: 0.1, flame: -1,
                        foot_L: [0.30, 0, 0.22], foot_R: [0.30, 0, -0.10],
-                       smear_y: 2.2, smear_z: 0.4, smear_r: 1.2, smear_a0: -0.2, smear_a1: 1.2, smear_w: 0.12}}
-      - {ms: 110, event: hit, set: {root: [0, 0, 0.15], hand_R: [0.14, 0.02, 0.76], hand_L: [0, -0.02, 0.70], sword_tilt: 0.9, sword_roll: 0,
-                                    lean: 0.50, squash: 0.92, bob: -0.10, head_pitch: 0.05, wing_spread: 0.35, flame: 1,
+                       smear_y: 1.9, smear_z: 0.3, smear_r: 1.1, smear_a0: -0.2, smear_a1: 1.2, smear_w: 0.12}}
+      - {ms: 110, event: hit, set: {root: [0, 0, 0.08], hand_R: [0.14, 0.06, 0.72], hand_L: [0, 0.02, 0.66], sword_tilt: 1.55, sword_roll: 0,
+                                    lean: 0.50, squash: 0.92, bob: -0.10, head_pitch: 0.05, wing_spread: -0.02, flame: 1,
                                     foot_L: [0.30, 0, 0.24], foot_R: [0.30, 0, -0.10],
-                                    smear_y: 1.6, smear_z: 0.6, smear_r: 1.1, smear_a0: 0.4, smear_a1: 1.5, smear_w: 0.12, smear_fade: 0.8}}
-      - {ms: 130, set: {root: [0, 0, 0.15], hand_R: [0.15, 0, 0.74], hand_L: [0.01, -0.04, 0.70], sword_tilt: 0.95, sword_roll: 0,
-                        lean: 0.46, squash: 0.96, bob: -0.07, head_pitch: 0.02, wing_spread: 0.4, flame: -1,
+                                    smear_y: 1.6, smear_z: 0.4, smear_r: 1.0, smear_a0: 0.4, smear_a1: 1.5, smear_w: 0.12, smear_fade: 0.8}}
+      - {ms: 130, set: {root: [0, 0, 0.08], hand_R: [0.15, 0.04, 0.70], hand_L: [0.01, 0.0, 0.66], sword_tilt: 1.6, sword_roll: 0,
+                        lean: 0.46, squash: 0.96, bob: -0.07, head_pitch: 0.02, wing_spread: 0.0, flame: -1,
                         foot_L: [0.30, 0, 0.24], foot_R: [0.30, 0, -0.10]}}
-      - {ms: 120, set: {root: [0, 0, 0.08], hand_R: [0.46, -0.28, 0.56], hand_L: [0.34, -0.50, 0.50], sword_tilt: 0.6, sword_roll: -0.15,
+      - {ms: 120, set: {root: [0, 0, 0.04], hand_R: [0.26, -0.12, 0.60], hand_L: [0.20, -0.08, 0.58], sword_tilt: 2.4, sword_roll: 0,
                         lean: 0.30, foot_L: [0.30, 0, 0.14], foot_R: [0.30, 0, -0.03], flame: 0.5}}
-      - {ms: 100, set: {root: [0, 0, 0.02], hand_R: [0.64, -0.32, 0.40], sword_tilt: 0.9, sword_roll: -0.3, flame: -0.5}}
+      - {ms: 100, set: {root: [0, 0, 0.02], hand_R: [0.14, -0.09, 0.54], hand_L: [0.13, -0.03, 0.54], sword_tilt: 2.98, sword_roll: 0, flame: -0.5}}
 
 timing: {attack: {hit: 420ms, total: 880ms}}
 

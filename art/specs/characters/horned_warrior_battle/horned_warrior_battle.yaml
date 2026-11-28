@@ -8,7 +8,7 @@ name: horned_warrior_battle
 extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
-camera: {center: [0.1, 0.86, 0.1]}  # headroom for the cleaver raised over the head
+camera: {center: [0.1, 1.0, 0.1]}  # headroom for the cleaver raised over the head
 shadow: {rx: 13, ry: 4.5, alpha: 120}
 
 brief:
@@ -101,7 +101,7 @@ parts:
     material: horn
     space: head
     prims:
-      - tube: {pts: [[0.1, 0.2, 0.0], [0.3, 0.24, -0.04], [0.36, 0.4, -0.02], [0.3, 0.52, 0.08]], r: [0.06, 0.012]}
+      - tube: {pts: [[0.1, 0.2, 0.0], [0.3, 0.24, -0.04], [0.36, 0.38, -0.02], [0.31, 0.47, 0.08]], r: [0.06, 0.012]}
   eye_L:
     material: eye
     prims:
@@ -145,17 +145,17 @@ parts:
     prims:
       - cone: {a: [0, 0.2, 0.01], b: [0, -0.02, 0.0], r: [0.085, 0.08]}
       - ellipsoid: {c: [0, -0.04, 0.05], r: [0.08, 0.05, 0.12]}
-  tail:             # a thick tail hanging behind, curling up at the end into a spade tip
+  tail:             # a thick tail hanging behind to the ground, the spade tip flicking out to the right (it shows in se)
     material: skin
     space: tailbase
     prims:
-      - tube: {pts: [[0, 0, 0], [0, -0.42, -0.1], [-0.06, -0.52, -0.34], [-0.12, -0.26, -0.42]], r: [0.06, 0.025]}
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.45, -0.12], [-0.12, -0.8, -0.24], [-0.3, -0.72, -0.28]], r: [0.06, 0.025]}
   tail_tip:
     material: skin
     space: tailbase
     prims:
-      - extrude: {c: [-0.125, -0.2, -0.42], rot: [0, -0.9, 0.2], depth: 0.07, round: 0.015,
-                  profile: {polygon: [[0, 0.09], [0.06, -0.01], [0.015, -0.035], [0, -0.06], [-0.015, -0.035], [-0.06, -0.01]]}}
+      - extrude: {c: [-0.32, -0.68, -0.28], rot: [0, -0.5, 0.8], depth: 0.05, round: 0.015,
+                  profile: {polygon: [[0, 0.1], [0.055, -0.03], [0.015, -0.01], [0, -0.04], [-0.015, -0.01], [-0.055, -0.03]]}}
   # --- the cleaver: grip and pommel in the fist, a brass guard, a broad charcoal blade with a glowing edge (+z) ---
   cleaver_grip:
     material: leather
@@ -201,19 +201,18 @@ animations:
   attack:           # a heavy two-handed overhead cleave: raise, hold high, cleave down, follow through, recover; `hit` on impact
     loop: false
     keys:
-      - {ms: 90, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], cl_pitch: -0.8, cl_roll: 0.2, twist: -0.15, head_pitch: -0.2, tail: -0.2}}
-      - {ms: 200, set: {hand_R: [0.14, 0.72, -0.1], hand_L: [0.04, 0.68, -0.06], cl_pitch: -2.6, cl_roll: 0, cl_splay: 0.1, twist: -0.2,
+      - {ms: 90, set: {hand_R: [0.3, 0.5, 0.18], hand_L: [0.2, 0.45, 0.22], cl_pitch: -0.4, cl_roll: -0.6, twist: -0.15, head_pitch: -0.2, tail: -0.2}}
+      - {ms: 200, set: {hand_R: [0.14, 0.64, -0.08], hand_L: [0.04, 0.6, -0.04], cl_pitch: -1.3, cl_roll: 1.1, cl_splay: 0.15, twist: -0.2,
                         lean: -0.06, squash: 1.02, head_pitch: -0.28, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.08], coat: -0.3, tail: -0.5}}
-      - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.12, 0.66, 0.36], hand_L: [0.02, 0.64, 0.34], cl_pitch: 0.4, cl_roll: 0, cl_splay: 0.1,
-                       twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3, tail: 0.1,
-                       smear_w: 0.1, smear_a0: -1.4, smear_a1: 0.2, smear_r: 0.8, smear_y: 1.2, smear_z: 0.2}}
+      - {ms: 50, set: {root: [0, 0, 0.03], hand_R: [0.12, 0.66, 0.36], hand_L: [0.02, 0.64, 0.34], cl_pitch: 0.9, cl_roll: -0.3, cl_splay: 0.1,
+                       twist: 0.1, lean: 0.22, squash: 0.97, head_pitch: -0.2, foot_L: [0.17, 0, 0.18], foot_R: [0.17, 0, -0.1], coat: 0.3, tail: 0.1}}
       - {ms: 100, event: hit, set: {root: [0, 0, 0.04], hand_R: [0.1, 0.16, 0.3], hand_L: [0.0, 0.2, 0.28], cl_pitch: 2.4, cl_roll: 0, cl_splay: 0.1,
-                                    twist: 0.15, lean: 0.3, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6, tail: 0.5}}
+                                    twist: 0.15, lean: 0.3, bob: -0.06, squash: 0.92, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.6, tail: 0.25}}
       - {ms: 130, set: {root: [0, 0, 0.04], hand_R: [0.12, 0.12, 0.28], hand_L: [0.02, 0.16, 0.26], cl_pitch: 2.45, cl_roll: 0, cl_splay: 0.1,
-                        twist: 0.18, lean: 0.32, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3, tail: 0.6}}
-      - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], cl_pitch: 0.8, cl_roll: 0.3, cl_splay: 0.2,
+                        twist: 0.18, lean: 0.32, bob: -0.07, squash: 0.94, head_pitch: -0.1, foot_L: [0.17, 0, 0.2], foot_R: [0.17, 0, -0.12], coat: 0.3, tail: 0.3}}
+      - {ms: 120, set: {root: [0, 0, 0.02], hand_R: [0.3, 0.24, 0.32], hand_L: [0.3, 0.1, 0.2], cl_pitch: 0.8, cl_roll: -0.4, cl_splay: 0.0,
                         twist: 0.08, lean: 0.25, bob: -0.03, foot_L: [0.17, 0, 0.12], foot_R: [0.17, 0, -0.06], tail: 0.3}}
-      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], cl_pitch: 0.0, cl_roll: 0.45, coat: -0.1}}
+      - {ms: 130, set: {root: [0, 0, 0.01], hand_R: [0.41, 0.2, 0.27], cl_pitch: 1.8, cl_roll: -0.7, cl_splay: -0.2, coat: -0.1}}
 
 timing: {attack: {hit: 340ms, total: 820ms}}
 
