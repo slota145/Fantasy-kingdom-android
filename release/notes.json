@@ -1,8 +1,8 @@
 {
- "build": 6,
+ "build": 7,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowe jednostki! Królestwo Światła: chłopi z widłami, kawaleria, kapłani, jeźdźcy gryfów i anioły. Nowa rasa przeciwników: orkowie (gobliny, wojownicy, miotacze toporów, szamani, wilczy jeźdźcy, trolle). Leczenie, szarża, latanie, nowe budynki: stajnie i świątynia.",
-  "en": "New units! Kingdom of Light: peasants with pitchforks, cavalry, priests, griffin riders and angels. New enemy race: orcs (goblins, warriors, axe throwers, shamans, wolf riders, trolls). Healing, charges, flying, new buildings: stables and temple."
+  "pl": "Nowy ekran miasta! Stuknij swoje miasto: Miasto (podgląd, ulepszanie), Budowa (karty z grafikami 9 budynków) i Rekrutacja (animowany podgląd jednostki, statystyki, wybór ilości ×1/×5/×10 albo suwakiem).",
+  "en": "New city screen! Tap your city: City (overview, upgrade), Build (cards with art for 9 buildings) and Recruit (animated unit preview, stats, amount x1/x5/x10 or a slider)."
  }
 }

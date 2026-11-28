@@ -1,0 +1,172 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a white marble temple of light - columned portico, gold-trimmed pediment and dome, a glowing sun.
+name: building_temple
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.1, 0]}
+shadow: {rx: 40, ry: 12, alpha: 80}
+
+brief:
+  summary: a white marble temple of light - a three-step base with wide front steps, a portico of white columns around a marble cella with a golden door, a triangular pediment with a gold raking cornice and a glowing golden sun emblem, and behind it a white dome with gold ribs crowned by a glowing sun finial
+  must_keep: [white marble columns, gold-trimmed triangular pediment, glowing golden sun emblem, steps in front, dome]
+  simplify: [no fluting, no friezes or statues, no marble veins]
+  decisions: one direction (s) only - the portico faces the camera; a static prop with a 1-frame idle; marble and sun ramps are local to this spec; the sun emblem and the finial are emissive
+
+bones:
+  temple: {parent: root, scale: 0.97}
+
+ramps:
+  marble: ["#3a2a4e", "#76688e", "#b6aac6", "#e2dcea", "#f6f3f8", "#ffffff"]
+  sky:    ["#24205a", "#3a4a9a", "#5a7cc8", "#86aee6", "#b8d4f6", "#e6f2ff"]
+  sun:    ["#8a4a12", "#cf8a1c", "#f2bd3a", "#fde27a", "#fff8cf", "#ffffff"]
+
+materials:
+  marble: {ramp: marble, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  column: {ramp: marble, finish: soft}
+  gold:   {ramp: gold, finish: metal}
+  door:   {ramp: gold, finish: metal, bands: [1, 4]}
+  roof:   {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  tympanum: {ramp: cloth, bands: [2, 3], outline: false}
+  sun:    {ramp: sun, emissive: true, band: 3, glow: {color: "#fde27a", mix: 0.45, radius: 2}}
+
+parts:
+  # --- the three-step base and the front stairs
+  base:
+    material: marble
+    space: temple
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.06, 0.02], half: [1.5, 0.06, 1.12]}
+      - box: {c: [0, 0.18, -0.02], half: [1.4, 0.06, 1.02]}
+      - box: {c: [0, 0.3, -0.06], half: [1.3, 0.06, 0.92]}
+  stairs:
+    material: marble
+    space: temple
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.06, 1.24], half: [0.6, 0.06, 0.12]}
+      - box: {c: [0, 0.18, 1.12], half: [0.6, 0.06, 0.12]}
+      - box: {c: [0, 0.3, 1.0], half: [0.6, 0.06, 0.12]}
+
+  # --- the cella behind the columns
+  cella:
+    material: marble
+    space: temple
+    prims:
+      - box: {c: [0, 0.86, -0.3], half: [0.82, 0.5, 0.5]}
+    paint:
+      - material: door
+        prims:
+          - box: {c: [0, 0.68, 0.22], half: [0.2, 0.32, 0.06]}
+          - cylinder: {a: [0, 1.0, 0.14], b: [0, 1.0, 0.3], r: 0.2}
+
+  # --- columns: six in front, three more down each side
+  columns:
+    material: column
+    space: temple
+    prims:
+      - cylinder: {a: [-1.1, 0.36, 0.7], b: [-1.1, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [-0.66, 0.36, 0.7], b: [-0.66, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [-0.22, 0.36, 0.7], b: [-0.22, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [0.22, 0.36, 0.7], b: [0.22, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [0.66, 0.36, 0.7], b: [0.66, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [1.1, 0.36, 0.7], b: [1.1, 1.3, 0.7], r: 0.085}
+      - cylinder: {a: [1.1, 0.36, 0.22], b: [1.1, 1.3, 0.22], r: 0.085}
+      - cylinder: {a: [1.1, 0.36, -0.26], b: [1.1, 1.3, -0.26], r: 0.085}
+      - cylinder: {a: [1.1, 0.36, -0.74], b: [1.1, 1.3, -0.74], r: 0.085}
+      - cylinder: {a: [-1.1, 0.36, 0.22], b: [-1.1, 1.3, 0.22], r: 0.085}
+      - cylinder: {a: [-1.1, 0.36, -0.26], b: [-1.1, 1.3, -0.26], r: 0.085}
+      - cylinder: {a: [-1.1, 0.36, -0.74], b: [-1.1, 1.3, -0.74], r: 0.085}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.25], width: 0.045}
+
+  # --- entablature, pediment roof and its gold cornice
+  entablature:
+    material: marble
+    space: temple
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 1.38, -0.02], half: [1.26, 0.08, 0.9]}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.33], width: 0.045}
+  roof:
+    material: roof
+    space: temple
+    prims:
+      - extrude: {c: [0, 1.46, -0.02], depth: 1.86,
+                  profile: {polygon: [[-1.34, 0], [0, 0.62], [1.34, 0]]}}
+    paint:
+      - material: gold                         # ridge
+        stripes: {axis: x, at: [0], width: 0.07}
+      - material: tympanum                     # the pediment's face, behind the sun
+        prims:
+          - box: {c: [0, 1.75, 0.95], half: [1.4, 0.35, 0.06]}
+  cornice:
+    material: gold
+    space: temple
+    prims:
+      - extrude: {c: [0, 1.46, 0.92], depth: 0.07,
+                  profile: {polygon: [[-1.44, -0.03], [0, 0.67], [1.44, -0.03], [1.26, -0.03], [0, 0.56], [-1.26, -0.03]]}}
+
+  # --- the glowing sun on the pediment
+  sun_emblem:
+    material: sun
+    space: temple
+    prims:
+      - cylinder: {a: [0, 1.72, 0.92], b: [0, 1.72, 1.0], r: 0.11}
+      - extrude: {c: [0, 1.72, 0.96], depth: 0.05,
+                  profile: {polygon: [[0, 0.25], [0.06, 0.1], [0.17, 0.17], [0.1, 0.06], [0.25, 0], [0.1, -0.06], [0.17, -0.17], [0.06, -0.1],
+                                      [0, -0.25], [-0.06, -0.1], [-0.17, -0.17], [-0.1, -0.06], [-0.25, 0], [-0.1, 0.06], [-0.17, 0.17], [-0.06, 0.1]]}}
+
+  # --- the dome behind the portico
+  drum:
+    material: marble
+    space: temple
+    prims:
+      - cylinder: {a: [0, 1.5, -0.42], b: [0, 1.96, -0.42], r: 0.64}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.92], width: 0.045}
+  dome:
+    material: marble
+    space: temple
+    prims:
+      - revolve: {c: [0, 1.96, -0.42], profile: {bezier: [[-0.68, 0], [-0.68, 0.56], [0, 0.66], [0.68, 0.56], [0.68, 0], [0, 0]]}}
+    paint:
+      - material: gold                         # ribs
+        prims:
+          - box: {c: [0, 2.25, -0.42], half: [0.035, 0.42, 0.8]}
+          - box: {c: [0, 2.2, -0.42], half: [0.8, 0.42, 0.035]}
+          - box: {c: [0, 2.25, -0.42], half: [0.035, 0.42, 0.8], rot: [0, 0.785, 0]}
+          - box: {c: [0, 2.25, -0.42], half: [0.035, 0.42, 0.8], rot: [0, -0.785, 0]}
+  lantern:
+    material: gold
+    space: temple
+    prims:
+      - cylinder: {a: [0, 2.52, -0.42], b: [0, 2.64, -0.42], r: 0.08}
+      - cone: {a: [0, 2.64, -0.42], b: [0, 2.72, -0.42], r: [0.04, 0.02]}
+  sun_finial:
+    material: sun
+    space: temple
+    prims:
+      - cylinder: {a: [0, 2.92, -0.46], b: [0, 2.92, -0.38], r: 0.09}
+      - extrude: {c: [0, 2.92, -0.42], depth: 0.05,
+                  profile: {polygon: [[0, 0.22], [0.05, 0.09], [0.15, 0.15], [0.09, 0.05], [0.22, 0], [0.09, -0.05], [0.15, -0.15], [0.05, -0.09],
+                                      [0, -0.22], [-0.05, -0.09], [-0.15, -0.15], [-0.09, -0.05], [-0.22, 0], [-0.09, 0.05], [-0.15, 0.15], [-0.05, 0.09]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    marble_columns: {parts: [columns], min_px: 60}
+    gold_pediment: {parts: [cornice], min_px: 25}
+    sun_emblem: {materials: [sun], min_px: 20}
+    steps: {parts: [base, stairs], min_px: 120}
+    dome: {parts: [dome, drum], min_px: 80}

@@ -1,0 +1,156 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a farm - farmhouse, barn, a field of golden wheat, a fence and a haystack.
+name: building_farm
+kind: prop
+view: topdown
+size: 96                         # shown big on a card; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.55, 0]}
+shadow: null                     # every building sits on its own; the field is the ground
+
+brief:
+  summary: a fairytale farm - a cream plaster farmhouse with a terracotta roof and a chimney, a tall wooden barn with a red gable roof and a white-framed door, a field of golden wheat rows on brown soil in front, a low wooden fence along the field and a round haystack
+  must_keep: [golden wheat rows, red barn roof, terracotta farmhouse roof, wooden fence, haystack]
+  simplify: [no tiles or plank texture, windows are painted warm squares, wheat rows are ridges not single stalks]
+  decisions: one direction (s) only; buildings at the back, field in front so the wheat reads; a static prop with a 1-frame idle; no ground shadow ellipse; wheat uses its own straw ramp (gold is too orange)
+
+bones:
+  farm:  {parent: root, scale: 1.3}
+  house: {parent: farm, pos: [-0.78, 0, -0.55], rot: [0, -0.2, 0]}
+  barn:  {parent: farm, pos: [0.62, 0, -0.62], rot: [0, -0.25, 0]}
+  field: {parent: farm, pos: [-0.25, 0, 0.55]}
+  hay:   {parent: farm, pos: [0.98, 0, 0.3]}
+
+ramps:
+  straw: ["#4a2a3a", "#8a5a2a", "#c8962e", "#eac24c", "#f8de7a", "#fff4b8"]
+  soil:  ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+
+materials:
+  plaster:  {ramp: plaster, finish: matte, crease: true}
+  roof:     {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  roof_red: {ramp: cape, finish: matte, edge_highlight: true}
+  wood:     {ramp: wood, finish: soft}
+  stone:    {ramp: stone, finish: matte, bands: [1, 4]}
+  window:   {ramp: gold, bands: [3, 4], outline: false, line: false}
+  wheat:    {ramp: straw, finish: matte, bands: [1, 4]}
+  wheat_ear: {ramp: straw, finish: matte, bands: [1, 2], outline: false, line: false}
+  soil:     {ramp: soil, finish: matte}
+  trim:     {ramp: plaster, bands: [4, 5], outline: false, line: false}
+
+parts:
+  # --- farmhouse: plaster cottage, ridge along x, chimney
+  house_body:
+    material: plaster
+    space: house
+    prims:
+      - box: {c: [0, 0.24, 0], half: [0.42, 0.24, 0.28]}
+      - extrude: {c: [0, 0.48, 0], rot: [0, 1.5708, 0], depth: 0.84,
+                  profile: {polygon: [[-0.28, 0], [0, 0.24], [0.28, 0]]}}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [0.14, 0.14, 0.3], half: [0.08, 0.14, 0.06]}       # door
+          - box: {c: [0.43, 0.24, 0.29], half: [0.04, 0.26, 0.04]}      # corner posts
+          - box: {c: [-0.43, 0.24, 0.29], half: [0.04, 0.26, 0.04]}
+      - material: window
+        prims:
+          - box: {c: [-0.2, 0.27, 0.3], half: [0.07, 0.06, 0.05]}
+  house_roof:
+    material: roof
+    space: house
+    prims:
+      - extrude: {c: [0, 0.48, 0], rot: [0, 1.5708, 0], depth: 0.98,
+                  profile: {polygon: [[-0.38, -0.02], [0, 0.34], [0.38, -0.02], [0.28, -0.02], [0, 0.24], [-0.28, -0.02]]}}
+  house_chimney:
+    material: stone
+    space: house
+    prims:
+      - box: {c: [-0.24, 0.78, -0.08], half: [0.06, 0.13, 0.06]}
+
+  # --- barn: tall, gable end towards the camera, wooden walls, red roof
+  barn_body:
+    material: wood
+    space: barn
+    prims:
+      - box: {c: [0, 0.3, 0], half: [0.38, 0.3, 0.42]}
+      - extrude: {c: [0, 0.6, 0], depth: 0.84, profile: {polygon: [[-0.38, 0], [0.38, 0], [0, 0.3]]}}
+    paint:
+      - material: trim
+        prims:                                                            # white X-braced door frame
+          - box: {c: [-0.18, 0.22, 0.44], half: [0.03, 0.22, 0.05]}
+          - box: {c: [0.18, 0.22, 0.44], half: [0.03, 0.22, 0.05]}
+          - box: {c: [0, 0.42, 0.44], half: [0.2, 0.03, 0.05]}
+          - box: {c: [0, 0.22, 0.44], half: [0.2, 0.025, 0.05], rot: [0, 0, 0.83]}
+          - box: {c: [0, 0.22, 0.44], half: [0.2, 0.025, 0.05], rot: [0, 0, -0.83]}
+      - material: window
+        prims:
+          - box: {c: [0, 0.66, 0.44], half: [0.06, 0.06, 0.05]}         # hay loft hatch
+  barn_roof:
+    material: roof_red
+    space: barn
+    prims:
+      - extrude: {c: [0, 0.58, -0.01], depth: 0.98,
+                  profile: {polygon: [[-0.48, -0.02], [0, 0.42], [0.48, -0.02], [0.38, -0.02], [0, 0.32], [-0.38, -0.02]]}}
+
+  # --- the field: brown soil with ridges of golden wheat running across
+  field_soil:
+    material: soil
+    space: field
+    prims:
+      - box: {c: [0, 0.03, 0], half: [0.95, 0.03, 0.5], round: 0.02}
+  field_wheat:                                                          # rows run towards the camera: soil shows between them
+    material: wheat
+    space: field
+    prims:
+      - box: {c: [-0.78, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [-0.52, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [-0.26, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [0.00, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [0.26, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [0.52, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+      - box: {c: [0.78, 0.1, 0], half: [0.085, 0.1, 0.42], round: 0.05}
+    paint:
+      - material: wheat_ear                                               # ripe ears: darker flecks
+        spots: {scale: 0.06, density: 0.3, seed: 3}
+
+  # --- fence: posts and two rails along the front and the left of the field
+  fence:
+    material: wood
+    space: field
+    min_cover: 1
+    prims:
+      - box: {c: [0, 0.12, 0.54], half: [1.0, 0.018, 0.018]}
+      - box: {c: [0, 0.22, 0.54], half: [1.0, 0.018, 0.018]}
+      - box: {c: [-0.97, 0.12, 0.05], half: [0.018, 0.018, 0.55]}
+      - box: {c: [-0.97, 0.22, 0.05], half: [0.018, 0.018, 0.55]}
+      - box: {c: [-0.97, 0.14, 0.54], half: [0.03, 0.14, 0.03]}
+      - box: {c: [-0.5, 0.14, 0.54], half: [0.03, 0.14, 0.03]}
+      - box: {c: [0.0, 0.14, 0.54], half: [0.03, 0.14, 0.03]}
+      - box: {c: [0.5, 0.14, 0.54], half: [0.03, 0.14, 0.03]}
+      - box: {c: [1.0, 0.14, 0.54], half: [0.03, 0.14, 0.03]}
+      - box: {c: [-0.97, 0.14, 0.05], half: [0.03, 0.14, 0.03]}
+      - box: {c: [-0.97, 0.14, -0.5], half: [0.03, 0.14, 0.03]}
+
+  # --- haystack: a round dome of straw
+  haystack:
+    material: wheat
+    space: hay
+    blend: 0.04
+    prims:
+      - revolve: {c: [0, 0, 0], profile: {bezier: [[0, 0], [0.13, 0], [0.25, 0.02], [0.27, 0.22], [0.2, 0.42], [0.08, 0.6], [0, 0.64], [0, 0.3]]}}
+    paint:
+      - material: wood
+        stripes: {axis: y, at: [0.18], width: 0.035}                     # a binding rope
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    wheat: {parts: [field_wheat], min_px: 80}
+    barn_roof: {parts: [barn_roof], min_px: 60}
+    house_roof: {parts: [house_roof], min_px: 60}
+    fence: {parts: [fence], min_px: 20}
+    haystack: {parts: [haystack], min_px: 20}

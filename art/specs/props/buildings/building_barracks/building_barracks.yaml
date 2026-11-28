@@ -1,0 +1,166 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: the barracks, seen from the units' camera.
+name: building_barracks
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [-0.04, 0.98, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a sturdy military barracks - a long hall with a stone lower floor and a jettied half-timbered upper floor under a terracotta gable roof; a royal-blue banner with gold trim hangs over the arched door; in the yard a wooden weapon rack with three spears and a straw training dummy
+  must_keep: [stone lower floor, timber upper floor, warm gable roof, royal-blue banner, weapon rack with spears, training dummy]
+  simplify: [no stone or tile texture, windows are painted squares and slits, no heraldry beyond a gold disc]
+  decisions: one direction (s); the hall is turned a little so its long front and one gable end show; yard props stand in front and to the right so the hall stays readable; a static prop with a 1-frame idle
+
+bones:
+  site:     {parent: root, scale: 1.3}                                 # the whole scene, sized to the 96 px frame
+  hall:     {parent: site, pos: [-0.3, 0, -0.35], rot: [0, 0.3, 0]}
+  rack:     {parent: site, pos: [1.05, 0, 0.45], rot: [0, -0.35, 0]}
+  dummy:    {parent: site, pos: [0.3, 0, 0.85]}
+
+ramps:
+  straw: ["#3a2030", "#7a4a2a", "#b8822e", "#e0b44a", "#f6d878", "#fff2b8"]
+
+materials:
+  stone:   {ramp: stone, finish: matte, crease: true, edge_highlight: true}
+  plaster: {ramp: plaster, finish: matte, crease: true}
+  roof:    {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  roof_row: {ramp: roof, finish: matte, bands: [1, 2], line: false}           # tile courses
+  wood:    {ramp: wood, finish: soft}
+  banner:  {ramp: cloth, finish: matte, two_sided: true}     # the knight's royal blue
+  gold:    {ramp: gold, finish: metal}
+  steel:   {ramp: steel, finish: metal}
+  straw:   {ramp: straw, finish: matte}
+  window:  {ramp: gold, bands: [3, 4], outline: false, line: false}
+  slit:    {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the hall: stone ground floor
+  hall_stone:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.36, 0], half: [0.85, 0.36, 0.45]}
+    paint:
+      - material: wood                       # arched door
+        prims:
+          - box: {c: [0, 0.2, 0.47], half: [0.15, 0.2, 0.06]}
+          - cylinder: {a: [0, 0.4, 0.4], b: [0, 0.4, 0.55], r: 0.15}
+      - material: slit
+        prims:
+          - box: {c: [-0.55, 0.4, 0.47], half: [0.035, 0.1, 0.06]}
+          - box: {c: [0.55, 0.4, 0.47], half: [0.035, 0.1, 0.06]}
+          - box: {c: [0.87, 0.4, 0], half: [0.06, 0.1, 0.035]}
+  # --- timber upper floor, jettied out over the stone
+  hall_upper:
+    material: plaster
+    space: hall
+    prims:
+      - box: {c: [0, 0.98, 0], half: [0.92, 0.26, 0.5]}
+      - extrude: {c: [0, 1.24, 0], rot: [0, 1.5708, 0], depth: 1.84,
+                  profile: {polygon: [[-0.5, 0], [0, 0.42], [0.5, 0]]}}
+    paint:
+      - material: wood                       # posts and beams of the half-timbering
+        stripes: {axis: x, period: 0.3, offset: 0.0, width: 0.07}
+      - material: wood
+        stripes: {axis: y, at: [0.75, 1.22], width: 0.05}
+      - material: window
+        prims:
+          - box: {c: [-0.54, 0.99, 0.5], half: [0.08, 0.08, 0.06]}
+          - box: {c: [0.54, 0.99, 0.5], half: [0.08, 0.08, 0.06]}
+          - box: {c: [0.92, 1.38, 0], half: [0.06, 0.07, 0.07]}
+  hall_roof:
+    material: roof
+    space: hall
+    prims:
+      - extrude: {c: [0, 1.22, 0], rot: [0, 1.5708, 0], depth: 2.0,
+                  profile: {polygon: [[-0.58, 0], [0, 0.52], [0.58, 0], [0.5, 0], [0, 0.44], [-0.5, 0]]}}
+    paint:
+      - material: roof_row
+        stripes: {axis: y, at: [1.36, 1.5, 1.72], width: 0.035}
+  chimney:
+    material: stone
+    space: hall
+    prims:
+      - box: {c: [-0.5, 1.72, -0.18], half: [0.08, 0.2, 0.08]}
+
+  # --- the royal-blue banner over the door
+  banner:
+    material: banner
+    space: hall
+    prims:
+      - extrude: {c: [0, 0, 0.52], depth: 0.04,
+                  profile: {polygon: [[-0.19, 1.2], [0.19, 1.2], [0.19, 0.6], [0, 0.72], [-0.19, 0.6]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.15], width: 0.05}
+      - material: gold
+        prims:
+          - sphere: {c: [0, 0.95, 0.52], r: 0.075}
+  banner_rod:
+    material: wood
+    space: hall
+    prims:
+      - cylinder: {a: [-0.24, 1.21, 0.53], b: [0.24, 1.21, 0.53], r: 0.03}
+
+  # --- weapon rack: two posts, two rails, three spears leaning on it
+  rack_frame:
+    material: wood
+    space: rack
+    prims:
+      - cylinder: {a: [-0.28, 0, 0], b: [-0.28, 0.5, 0], r: 0.035}
+      - cylinder: {a: [0.28, 0, 0], b: [0.28, 0.5, 0], r: 0.035}
+      - cylinder: {a: [-0.32, 0.44, 0], b: [0.32, 0.44, 0], r: 0.03}
+      - cylinder: {a: [-0.32, 0.12, 0.04], b: [0.32, 0.12, 0.04], r: 0.03}
+  spears:
+    material: wood
+    space: rack
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.17, 0, 0.12], b: [-0.17, 0.82, -0.05], r: 0.02}
+      - cylinder: {a: [0, 0, 0.12], b: [0, 0.86, -0.05], r: 0.02}
+      - cylinder: {a: [0.17, 0, 0.12], b: [0.17, 0.82, -0.05], r: 0.02}
+  spear_heads:
+    material: steel
+    space: rack
+    min_cover: 1
+    prims:
+      - cone: {a: [-0.17, 0.8, -0.046], b: [-0.17, 0.98, -0.08], r: [0.04, 0.008]}
+      - cone: {a: [0, 0.84, -0.046], b: [0, 1.02, -0.08], r: [0.04, 0.008]}
+      - cone: {a: [0.17, 0.8, -0.046], b: [0.17, 0.98, -0.08], r: [0.04, 0.008]}
+
+  # --- training dummy: a post, a straw body, arms and a head
+  dummy_post:
+    material: wood
+    space: dummy
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.8, 0], r: 0.035}
+      - cylinder: {a: [-0.12, 0.02, 0], b: [0.12, 0.02, 0], r: 0.03}
+  dummy_body:
+    material: straw
+    space: dummy
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.52, 0], r: [0.13, 0.19, 0.1]}
+      - cylinder: {a: [-0.27, 0.62, 0], b: [0.27, 0.62, 0], r: 0.035}
+      - sphere: {c: [0, 0.83, 0], r: 0.1}
+    paint:
+      - material: wood
+        stripes: {axis: y, at: [0.42, 0.62], width: 0.035}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone_floor: {parts: [hall_stone], min_px: 150}
+    timber_floor: {parts: [hall_upper], min_px: 100}
+    warm_roof: {materials: [roof], min_px: 200}
+    blue_banner: {materials: [banner], min_px: 20}
+    weapon_rack: {parts: [rack_frame, spears, spear_heads], min_px: 20}
+    training_dummy: {parts: [dummy_body], min_px: 20}

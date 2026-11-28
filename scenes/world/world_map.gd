@@ -24,6 +24,7 @@ var _panel_box: VBoxContainer
 var _popup: PanelContainer
 var _popup_label: Label
 var _popup_buttons: HBoxContainer
+var _city: CityScreen
 
 
 func _ready() -> void:
@@ -56,7 +57,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy:
+	if _popup.visible or _busy or _city.visible:
 		return
 	var p := view.province_at(world_pos)
 	if sel_army >= 0:
@@ -347,34 +348,12 @@ func _owned_panel(p: int) -> void:
 		if y.get(k, 0.0) > 0.0:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	_add_text(tr("PROV_YIELD") % ", ".join(parts), 17, Color(0.8, 0.95, 0.75))
-	var built: Array = c.buildings[p]
-	var names: PackedStringArray = []
-	for b: String in built:
-		names.append(tr(GameData.building(b)["name_key"]))
-	_add_text(tr("PROV_BUILDINGS") % [built.size(), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 18)
-	for b in c.build_options(p):
-		var cost: Dictionary = GameData.building(b)["cost"]
-		var btn := _add_button(tr("PROV_BUILD") % [tr(GameData.building(b)["name_key"]), _cost_text(cost)],
-				func() -> void: _act(c.build(0, p, b)))
-		btn.disabled = not c.can_afford(0, cost)
-	if c.level[p] < Campaign.MAX_LEVEL:
-		var cost := c.upgrade_cost(p)
-		var up := _add_button(tr("PROV_UPGRADE") % [c.level[p] + 1, _cost_text(cost)], func() -> void: _act(c.upgrade(0, p)))
-		up.disabled = not c.can_afford(0, cost)
-	_add_text(tr("PROV_RECRUIT_TITLE"), 19, Color(0.85, 0.9, 1.0))
-	for kind in c.roster(0):
-		var cost := c.recruit_cost(kind, Campaign.RECRUIT_BATCH)
-		var missing := c.recruit_missing(p, kind)
-		var unit_name := tr(GameData.unit(kind)["plural_key"])
-		if missing.is_empty():
-			var r := _add_button(tr("PROV_RECRUIT") % [Campaign.RECRUIT_BATCH, unit_name, _cost_text(cost)],
-					func() -> void: _act(c.recruit(0, p, kind)))
-			r.disabled = not c.can_afford(0, cost)
-		else:
-			var needs: PackedStringArray = []
-			for m in missing:
-				needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]) if m.begins_with("level:") else tr(GameData.building(m)["name_key"]))
-			_add_text(tr("PROV_RECRUIT_LOCKED") % [unit_name, ", ".join(needs)], 15, Color(0.7, 0.7, 0.78))
+	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
+	for t: String in ["overview", "build", "recruit"]:
+		var b := _add_button(tr({"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT"}[t]),
+				func() -> void: _city.open(campaign, p, t))
+		b.custom_minimum_size = Vector2(PANEL_W - 40, 60)
+		b.add_theme_font_size_override("font_size", 22)
 
 
 func _act(ok: bool) -> void:
@@ -553,6 +532,9 @@ func _build_hud() -> void:
 	vb.add_child(_popup_buttons)
 	_popup.visible = false
 	hud.add_child(_popup)
+	_city = CityScreen.new()
+	hud.add_child(_city)
+	_city.changed.connect(_refresh)
 
 
 func _style(color: Color) -> StyleBoxFlat:

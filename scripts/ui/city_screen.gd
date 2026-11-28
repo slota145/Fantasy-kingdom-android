@@ -1,0 +1,441 @@
+class_name CityScreen
+extends Control
+## Full-screen city menu over the map, with three tabs:
+##   overview — the city picture (for now the castle/village sprite), level and upgrade, income, buildings, army;
+##   build    — building cards with their pictures, effect, cost and state;
+##   recruit  — the race's units: list on the left, an animated preview with stats on the right and the amount
+##              (×1 / ×5 / ×10 or a slider) with the total cost.
+## Emits `changed` after any purchase (the map refreshes) and `closed`.
+
+signal changed
+signal closed
+
+const TABS := ["overview", "build", "recruit"]
+const TAB_KEYS := {"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT"}
+
+var campaign: Campaign
+var province: int = -1
+var tab: String = "overview"
+
+var _tab_buttons: Dictionary = {}
+var _content: Control
+var _title: Label
+var _res_label: Label
+# recruit tab state
+var _unit: String = ""
+var _amount: int = 1
+var _preview: UnitPreview
+var _slider: HSlider
+var _amount_label: Label
+var _total_label: Label
+var _recruit_button: Button
+var _stats_box: VBoxContainer
+
+
+func open(c: Campaign, p: int, start_tab: String) -> void:
+	campaign = c
+	province = p
+	tab = start_tab
+	_unit = ""
+	visible = true
+	_rebuild()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var bg := ColorRect.new()
+	bg.color = Color(0.08, 0.06, 0.14, 1.0)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 10)
+	margin.add_child(root)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	root.add_child(top)
+	_title = _label("", 30)
+	top.add_child(_title)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
+	for t: String in TABS:
+		var b := _button(tr(TAB_KEYS[t]), _switch.bind(t))
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(170, 56)
+		_tab_buttons[t] = b
+		top.add_child(b)
+	var close := _button("✕", func() -> void:
+		visible = false
+		closed.emit())
+	close.custom_minimum_size = Vector2(64, 56)
+	top.add_child(close)
+	_res_label = _label("", 17)
+	_res_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
+	root.add_child(_res_label)
+	_content = MarginContainer.new()
+	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(_content)
+	visible = false
+
+
+func _switch(t: String) -> void:
+	tab = t
+	_rebuild()
+
+
+func _rebuild() -> void:
+	if campaign == null:
+		return
+	_title.text = campaign.map.names[province]
+	for t: String in _tab_buttons:
+		(_tab_buttons[t] as Button).set_pressed_no_signal(t == tab)
+	var res: Dictionary = campaign.player()["res"]
+	var parts: PackedStringArray = []
+	for k in Campaign.RESOURCES:
+		parts.append("%s %d" % [tr("RES_" + k.to_upper()), int(res[k])])
+	_res_label.text = tr("CITY_TREASURY") % "   ".join(parts)
+	for n in _content.get_children():
+		_content.remove_child(n)
+		n.queue_free()
+	match tab:
+		"build":
+			_content.add_child(_build_tab())
+		"recruit":
+			_content.add_child(_recruit_tab())
+		_:
+			_content.add_child(_overview_tab())
+
+
+func _after_purchase() -> void:
+	GameState.save_campaign()
+	changed.emit()
+	_rebuild()
+
+
+# ------------------------------------------------------------------ overview
+
+func _overview_tab() -> Control:
+	var c := campaign
+	var p := province
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	var is_capital: bool = c.factions[0]["capital"] == p
+	var base := "res://assets/spritekiln/castle_map/castle_map" if is_capital else "res://assets/spritekiln/village_map/village_map"
+	var pic := TextureRect.new()
+	pic.texture = KilnFrames.first_frame(base)[0]
+	pic.custom_minimum_size = Vector2(380, 380)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	row.add_child(pic)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 10)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	info.add_child(_label(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 22))
+	if is_capital:
+		info.add_child(_label(tr("CITY_CAPITAL"), 19, Color(1, 0.88, 0.5)))
+	var y := c.province_yield(p)
+	var yl: PackedStringArray = []
+	for k in Campaign.RESOURCES:
+		if y.get(k, 0.0) > 0.0:
+			yl.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
+	info.add_child(_label(tr("PROV_YIELD") % ", ".join(yl), 20, Color(0.8, 0.95, 0.75)))
+	var names: PackedStringArray = []
+	for b: String in c.buildings[p]:
+		names.append(tr(GameData.building(b)["name_key"]))
+	info.add_child(_label(tr("PROV_BUILDINGS") % [(c.buildings[p] as Array).size(), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 20))
+	if c.level[p] < Campaign.MAX_LEVEL:
+		var cost := c.upgrade_cost(p)
+		info.add_child(_label(tr("CITY_UPGRADE_INFO"), 16, Color(0.78, 0.78, 0.86)))
+		var up := _button(tr("PROV_UPGRADE") % [c.level[p] + 1, _cost_text(cost)], func() -> void:
+			if c.upgrade(0, p):
+				_after_purchase())
+		up.disabled = not c.can_afford(0, cost)
+		up.custom_minimum_size = Vector2(480, 64)
+		info.add_child(up)
+	else:
+		info.add_child(_label(tr("CITY_MAX_LEVEL"), 18, Color(0.78, 0.78, 0.86)))
+	var army := c.army_of(0, p)
+	info.add_child(_label(tr("PROV_YOUR_ARMY") % _units_text(army.get("units", {})), 20, Color(0.7, 0.85, 1.0)))
+	return row
+
+
+# ------------------------------------------------------------------ build
+
+func _build_tab() -> Control:
+	var c := campaign
+	var p := province
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+	scroll.add_child(box)
+	var built: Array = c.buildings[p]
+	box.add_child(_label(tr("CITY_SLOTS") % [built.size(), c.slots(p)], 20))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	box.add_child(grid)
+	var options := c.build_options(p)
+	for b: String in GameData.table("buildings"):
+		var bd := GameData.building(b)
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _style(Color(0.15, 0.12, 0.24) if not built.has(b) else Color(0.14, 0.24, 0.16)))
+		card.custom_minimum_size = Vector2(600, 190)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		card.add_child(row)
+		var pic := TextureRect.new()
+		pic.texture = KilnFrames.first_frame(KilnFrames.building_base(b))[0]
+		pic.custom_minimum_size = Vector2(160, 160)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row.add_child(pic)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(col)
+		col.add_child(_label(tr(bd["name_key"]), 22))
+		var eff := _label(_building_effect(b), 16, Color(0.8, 0.92, 0.78))
+		eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		eff.custom_minimum_size = Vector2(390, 0)
+		col.add_child(eff)
+		if built.has(b):
+			col.add_child(_label(tr("CITY_BUILT"), 18, Color(0.6, 1.0, 0.6)))
+		else:
+			var cost: Dictionary = bd.get("cost", {})
+			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
+			var btn := _button(tr("CITY_BUILD"), func() -> void:
+				if c.build(0, p, b):
+					_after_purchase())
+			btn.disabled = not options.has(b) or not c.can_afford(0, cost)
+			if not options.has(b):
+				btn.text = tr("CITY_NO_SLOT")
+			col.add_child(btn)
+		grid.add_child(card)
+	return scroll
+
+
+func _building_effect(b: String) -> String:
+	var bd := GameData.building(b)
+	var parts: PackedStringArray = []
+	var y: Dictionary = bd.get("yield", {})
+	for k: String in y:
+		parts.append(tr("CITY_EFFECT_YIELD") % [int(y[k]), tr("RES_" + k.to_upper())])
+	var bonus: Array = bd.get("terrain_bonus", [])
+	if not bonus.is_empty():
+		var t: PackedStringArray = []
+		for key: String in bonus:
+			t.append(tr(GameData.terrain(key)["name_key"]))
+		parts.append(tr("CITY_EFFECT_BONUS") % ", ".join(t))
+	if bd.has("defense"):
+		parts.append(tr("CITY_EFFECT_DEFENSE") % int(float(bd["defense"]) * 100))
+	var unlocks: PackedStringArray = []
+	for kind in campaign.roster(0):
+		if (GameData.unit(kind).get("requires", {}).get("buildings", []) as Array).has(b):
+			unlocks.append(tr(GameData.unit(kind)["plural_key"]))
+	if not unlocks.is_empty():
+		parts.append(tr("CITY_EFFECT_UNLOCKS") % ", ".join(unlocks))
+	return "\n".join(parts)
+
+
+# ------------------------------------------------------------------ recruit
+
+func _recruit_tab() -> Control:
+	var c := campaign
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(400, 0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	var roster := c.roster(0)
+	if _unit == "" or not roster.has(_unit):
+		_unit = roster[0]
+	for kind in roster:
+		var missing := c.recruit_missing(province, kind)
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_pressed = kind == _unit
+		b.custom_minimum_size = Vector2(380, 78)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.icon = KilnFrames.first_frame(KilnFrames.unit_base(kind))[0]
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 64)
+		b.add_theme_font_size_override("font_size", 19)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.text = tr(GameData.unit(kind)["plural_key"]) + ("" if missing.is_empty() else " — " + tr("CITY_LOCKED"))
+		if not missing.is_empty():
+			b.modulate = Color(0.75, 0.75, 0.8)
+		b.pressed.connect(func() -> void:
+			_unit = kind
+			_amount = 1
+			_rebuild())
+		list.add_child(b)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	row.add_child(right)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	right.add_child(top)
+	_preview = UnitPreview.new()
+	_preview.custom_minimum_size = Vector2(340, 250)
+	top.add_child(_preview)
+	_stats_box = VBoxContainer.new()
+	_stats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_stats_box)
+	_fill_stats()
+	_preview.ready.connect(func() -> void: _preview.set_unit(_unit), CONNECT_ONE_SHOT)
+	if _preview.is_node_ready():
+		_preview.set_unit(_unit)
+
+	var missing := c.recruit_missing(province, _unit)
+	if not missing.is_empty():
+		var needs: PackedStringArray = []
+		for m in missing:
+			needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]) if m.begins_with("level:") else tr(GameData.building(m)["name_key"]))
+		right.add_child(_label(tr("CITY_RECRUIT_NEEDS") % ", ".join(needs), 20, Color(1, 0.7, 0.6)))
+		return row
+	var max_n := _max_affordable(_unit)
+	var amounts := HBoxContainer.new()
+	amounts.add_theme_constant_override("separation", 10)
+	right.add_child(amounts)
+	for n in [1, 5, 10]:
+		amounts.add_child(_button("×%d" % n, func() -> void: _set_amount(n)))
+	_slider = HSlider.new()
+	_slider.min_value = 1
+	_slider.max_value = maxi(max_n, 1)
+	_slider.step = 1
+	_slider.custom_minimum_size = Vector2(260, 48)
+	_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slider.value_changed.connect(func(v: float) -> void: _set_amount(int(v)))
+	amounts.add_child(_slider)
+	_amount_label = _label("", 22)
+	amounts.add_child(_amount_label)
+	_total_label = _label("", 18, Color(0.9, 0.86, 0.7))
+	right.add_child(_total_label)
+	_recruit_button = _button("", func() -> void:
+		if c.recruit(0, province, _unit, _amount):
+			_amount = 1
+			_after_purchase())
+	_recruit_button.custom_minimum_size = Vector2(360, 64)
+	right.add_child(_recruit_button)
+	_set_amount(clampi(_amount, 1, maxi(max_n, 1)))
+	return row
+
+
+func _fill_stats() -> void:
+	var u := GameData.unit(_unit)
+	_stats_box.add_child(_label(tr(u["plural_key"]), 26))
+	var desc := _label(tr(String(u["name_key"]) + "_DESC"), 16, Color(0.82, 0.82, 0.9))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.custom_minimum_size = Vector2(300, 0)
+	_stats_box.add_child(desc)
+	var lines: PackedStringArray = [tr("STAT_HP") % int(u["hp"])]
+	if float(u.get("heal", 0)) > 0.0:
+		lines.append(tr("STAT_HEAL") % int(u["heal"]))
+	else:
+		lines.append(tr("STAT_DAMAGE") % int(u["damage"]))
+	lines.append(tr("STAT_RANGE_RANGED") % int(u["range"]) if float(u["range"]) > 40.0 else tr("STAT_RANGE_MELEE"))
+	lines.append(tr("STAT_SPEED") % int(u["speed"]))
+	lines.append(tr("STAT_ARMOR") % int(u.get("armor", 0)))
+	var ab: PackedStringArray = []
+	if float(u.get("charge", 1.0)) > 1.0:
+		ab.append(tr("ABILITY_CHARGE") % float(u["charge"]))
+	if u.get("fly", false):
+		ab.append(tr("ABILITY_FLY"))
+	if float(u.get("regen", 0)) > 0.0:
+		ab.append(tr("ABILITY_REGEN") % float(u["regen"]))
+	if float(u.get("heal", 0)) > 0.0:
+		ab.append(tr("ABILITY_HEAL"))
+	if not ab.is_empty():
+		lines.append(tr("STAT_ABILITIES") % ", ".join(ab))
+	lines.append(tr("STAT_COST") % _cost_text(u.get("cost", {})))
+	lines.append(tr("STAT_UPKEEP") % _cost_text(u.get("upkeep", {}), true))
+	for l in lines:
+		_stats_box.add_child(_label(l, 17))
+
+
+func _max_affordable(kind: String) -> int:
+	var res: Dictionary = campaign.player()["res"]
+	var cost: Dictionary = GameData.unit(kind).get("cost", {})
+	var n := 200
+	for k: String in cost:
+		if float(cost[k]) > 0.0:
+			n = mini(n, int(floor(float(res.get(k, 0)) / float(cost[k]))))
+	return maxi(n, 0)
+
+
+func _set_amount(n: int) -> void:
+	var max_n := _max_affordable(_unit)
+	_amount = clampi(n, 1, maxi(max_n, 1))
+	if _slider and int(_slider.value) != _amount:
+		_slider.set_value_no_signal(_amount)
+	if _amount_label:
+		_amount_label.text = "%d" % _amount
+	if _total_label:
+		_total_label.text = tr("CITY_TOTAL") % _cost_text(campaign.recruit_cost(_unit, _amount))
+	if _recruit_button:
+		_recruit_button.text = tr("CITY_RECRUIT_N") % [_amount, tr(GameData.unit(_unit)["plural_key"])]
+		_recruit_button.disabled = max_n < 1 or not campaign.can_afford(0, campaign.recruit_cost(_unit, _amount))
+
+
+# ------------------------------------------------------------------ helpers
+
+func _units_text(units: Dictionary) -> String:
+	if units.is_empty():
+		return tr("PROV_NOBODY")
+	var parts: PackedStringArray = []
+	for k: String in units:
+		parts.append("%s: %d" % [tr(GameData.unit(k).get("plural_key", k)), int(units[k])])
+	return ", ".join(parts)
+
+
+func _cost_text(cost: Dictionary, decimals: bool = false) -> String:
+	var parts: PackedStringArray = []
+	for k: String in cost:
+		var v := float(cost[k])
+		var num := str(snappedf(v, 0.01)) if decimals else str(int(round(v)))
+		parts.append("%s %s" % [num, tr("RES_" + k.to_upper())])
+	return ", ".join(parts) if not parts.is_empty() else "—"
+
+
+func _label(text: String, size: int, color: Color = Color(0.94, 0.94, 0.98)) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.custom_minimum_size = Vector2(90, 56)
+	b.add_theme_font_size_override("font_size", 20)
+	b.pressed.connect(cb)
+	return b
+
+
+func _style(color: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(8)
+	s.set_content_margin_all(10)
+	return s
