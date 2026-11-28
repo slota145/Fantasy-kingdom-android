@@ -1,8 +1,8 @@
 {
- "build": 16,
+ "build": 17,
  "min_apk": 3,
  "notes": {
-  "pl": "Poprawka: dotyk w bitwach znowu działa (przesuwanie widoku, czary, wybór i rozkazy oddziałów).",
-  "en": "Fix: touch works in battles again (moving the view, spells, selecting and ordering squads)."
+  "pl": "Nowa rasa: Nieumarli (Nekropolia)! Szkielety, szkielety łucznicy, zombie, rycerze śmierci, nekromanci (wskrzeszają poległych jako szkielety, które zostają w armii), lewitujące lisze z wybuchającymi pociskami i kościane smoki. Nieumarli nic nie jedzą. Poprawka: strzały, topory i pociski są znowu widoczne. Jednostki mają cienki kontur w kolorze drużyny.",
+  "en": "New race: the Undead (Necropolis)! Skeletons, skeleton archers, zombies, death knights, necromancers (raise the fallen as skeletons that stay in your army), levitating liches with bursting bolts and bone dragons. The undead eat nothing. Fix: arrows, axes and bolts are visible again. Units have a thin team-coloured outline."
  }
 }
