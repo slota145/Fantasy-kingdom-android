@@ -20,6 +20,7 @@ var kind_offset_x: PackedFloat32Array = []    # pivot correction relative to the
 var kind_offset_y: PackedFloat32Array = []
 var kind_fly: PackedByteArray = []
 var kind_axe: PackedByteArray = []   # spinning axe instead of an arrow
+var kind_recolor: PackedByteArray = []   # wears the royal blue that turns crimson on the enemy (Kingdom of Light)
 var kind_idle_cells: Array[PackedInt32Array] = []
 var kind_idle_ends: Array[PackedFloat32Array] = []
 var kind_idle_len: PackedFloat32Array = []
@@ -39,11 +40,15 @@ var _order: PackedInt32Array = []
 var _bucket: PackedInt32Array = []
 
 
-## `row_offsets[k]` = first atlas row of kind k in the combined atlas; `ref_pivot` = the quad's pivot.
-func setup(sheets: Array[BattleSheet], row_offsets: PackedInt32Array, atlas_columns: int, ref_pivot: Vector2) -> void:
+## `row_offsets[k]` / `col_offsets[k]` = where kind k's sheet starts in the combined atlas (in cells);
+## `ref_pivot` = the quad's pivot.
+func setup(sheets: Array[BattleSheet], row_offsets: PackedInt32Array, atlas_columns: int, ref_pivot: Vector2,
+		col_offsets: PackedInt32Array = PackedInt32Array()) -> void:
 	columns = atlas_columns
+	_col_offsets = col_offsets
 	for k in sheets.size():
 		var s := sheets[k]
+		_k = k
 		kind_idle.append(_global(s, s.idle_frame, row_offsets[k]))
 		var cells: PackedInt32Array = []
 		for c in s.attack_frames:
@@ -74,12 +79,21 @@ func set_props(terrain: BattleTerrain, first_kind: int) -> void:
 		prop_cell[p] = kind_idle[first_kind + terrain.prop_kind[p]]
 
 
+func set_recolor(recolor: PackedByteArray) -> void:
+	kind_recolor = recolor
+
+
 func set_axes(axe: PackedByteArray) -> void:
 	kind_axe = axe
 
 
+var _col_offsets := PackedInt32Array()
+var _k := 0   # the kind setup() is converting (for its column offset)
+
+
 func _global(s: BattleSheet, cell: int, row_offset: int) -> int:
-	return (cell / s.columns + row_offset) * columns + cell % s.columns
+	var col := _col_offsets[_k] if _k < _col_offsets.size() else 0
+	return (cell / s.columns + row_offset) * columns + cell % s.columns + col
 
 
 func build(sim: BattleSim) -> void:
@@ -165,7 +179,11 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 5] = 1.0
 		b[p + 6] = 0.0
 		b[p + 7] = py[i] + kind_offset_y[k]
-		b[p + 8] = float(sim.team[i])
+		# 0 = team 0; 1 = team 1, its blue cloth turns crimson; 2 = team 1, nothing to recolour
+		var t := float(sim.team[i])
+		if t > 0.5 and (kind_recolor.size() <= k or kind_recolor[k] == 0):
+			t = 2.0
+		b[p + 8] = t
 		b[p + 9] = float((i * 37) % 100) / 100.0 if sim.k_structure[k] == 0 else -1.0
 		# hit flash (white); negative = a tint: -1 poisoned (green), -2 burning (orange), -3 charmed (pink)
 		var tint := clampf(sim.flash_t[i] * 8.0, 0.0, 1.0)

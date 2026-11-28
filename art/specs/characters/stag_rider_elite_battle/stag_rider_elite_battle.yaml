@@ -1,0 +1,76 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of stag_rider: a stag lord on a white stag whose antlers bloom with leaves and gold-leaf rings, the rider in gilded leaf armour with a long leaf-bladed glaive.
+# Elite battle variant: inherits skeleton, parts, clips, the `hit` event and the spear_tip socket from the base; only the look changes.
+name: stag_rider_elite_battle
+extends: ../stag_rider_battle/stag_rider_battle.yaml
+
+brief:
+  summary: the elf stag lord - the same rig, now a white stag with violet-grey shading, wide antlers hung with green leaves and gold rings, a gold-hemmed saddle cloth, and the elf rider in gilded leaf armour (gold jerkin and leaf pauldrons) wielding a long leaf-bladed glaive
+  head: "elf: as the base (blond hair, ponytail, long pointed ears). Stag: as the base, now white, with leaves and gold rings in the antlers"
+  must_keep: [wide branching antlers, white stag, leafy antlers with gold rings, elf rider with pointed ears, gilded leaf armour, leaf glaive]
+  simplify: [antler leaves as small green blobs at the tines, gold rings as gold beads on the beams, gilded armour as gold paint on the jerkin plus two leaf pauldrons]
+  decisions: no royal blue; the white stag is shaded toward violet-grey (never black) so it still has form on light ground; the glaive is the base spear with a longer, wider leaf blade and a gold collar so the `hit` timing and spear_tip socket stay the same
+
+ramps:
+  white_stag: ["#3a2a4a", "#6a6286", "#a29ebc", "#d4d2e4", "#f0eef6", "#ffffff"]
+  antler_leaf: ["#2a1838", "#2f6a3a", "#4a9a3c", "#7cc844", "#b4e868", "#e8fcaa"]
+
+materials:
+  stag: {ramp: white_stag, finish: soft}
+  cream: {ramp: cream, finish: soft, gamma: 1.2}
+  leafy: {ramp: antler_leaf, finish: matte}
+  dark_gold: {ramp: gold, finish: metal, gamma: 1.6}
+
+parts:
+  torso:            # gilded leaf armour over the green tunic
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0, 0.38, 0], half: [0.32, 0.2, 0.32]}
+      - material: dark_gold
+        grid: {axes: [x, y], spacing: [0.1, 0.09], r: 0.022, offset: [0.05, 0.02]}
+  pauldron_L:       # a gold leaf plate on each shoulder
+    material: gold
+    space: shoulder_L
+    prims:
+      - extrude: {c: [0.04, 0.07, 0], rot: [1.5708, 0, -0.6], depth: 0.045, round: 0.012,
+                  profile: {bezier: [[0, -0.15], [0.12, -0.07], [0.11, 0.07], [0.055, 0.14], [0, 0.19], [-0.055, 0.14],
+                                     [-0.11, 0.07], [-0.12, -0.07]]}}
+  antler_rings_L:   # gold-leaf rings on the beams
+    material: gold
+    space: antlers
+    priority: 2
+    min_cover: 1
+    prims:
+      - sphere: {c: [0.2, 0.14, -0.02], r: 0.055}
+      - sphere: {c: [0.34, 0.37, -0.02], r: 0.05}
+  antler_leaves_L:  # leaves budding at the tines
+    material: leafy
+    space: antlers
+    priority: 2
+    blend: 0.02
+    floating: true
+    prims:
+      - ellipsoid: {c: [0.37, 0.6, -0.04], r: [0.05, 0.035, 0.04]}
+      - ellipsoid: {c: [0.51, 0.57, 0.02], r: [0.045, 0.032, 0.038]}
+      - ellipsoid: {c: [0.21, 0.45, 0.11], r: [0.042, 0.032, 0.036]}
+      - ellipsoid: {c: [0.14, 0.25, 0.15], r: [0.04, 0.03, 0.035]}
+  spear_head:       # the glaive: a long, wide leaf blade of pale elven steel
+    prims:
+      - extrude: {c: [0, 0, 1.64], rot: [1.5708, 0, 0], depth: 0.045, round: 0.01,
+                  profile: {bezier: [[0, -0.2], [0.11, -0.06], [0.0, 0.24], [-0.09, -0.08]]}}
+  spear_collar:     # a gold collar where the blade meets the shaft
+    material: gold
+    space: spear
+    priority: 2
+    prims:
+      - cylinder: {a: [0, 0, 1.4], b: [0, 0, 1.47], r: 0.045, round: 0.01}
+
+remove: [review.keep.brown_stag]
+
+review:
+  keep:
+    white_stag: {materials: [stag], min_px: 200}
+    antler_bloom: {parts: [antler_leaves_L, antler_leaves_R, antler_rings_L, antler_rings_R], min_px: 6}
+    spear: {parts: [spear_shaft, spear_head, spear_collar], min_px: 14}

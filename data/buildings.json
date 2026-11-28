@@ -1,5 +1,5 @@
 {
- "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains.",
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units.",
  "farm": {
   "name_key": "BUILD_FARM",
   "cost": {
@@ -76,7 +76,12 @@
    "stone": 20
   },
   "yield": {},
-  "recruit": true
+  "recruit": true,
+  "upgrade_cost": {
+   "gold": 200,
+   "wood": 80,
+   "stone": 60
+  }
  },
  "walls": {
   "name_key": "BUILD_WALLS",
@@ -93,7 +98,12 @@
    "gold": 120,
    "wood": 60
   },
-  "yield": {}
+  "yield": {},
+  "upgrade_cost": {
+   "gold": 240,
+   "wood": 100,
+   "stone": 40
+  }
  },
  "temple": {
   "name_key": "BUILD_TEMPLE",
@@ -103,6 +113,11 @@
   },
   "yield": {
    "mana": 2
+  },
+  "upgrade_cost": {
+   "gold": 280,
+   "stone": 100,
+   "mana": 10
   }
  }
 }

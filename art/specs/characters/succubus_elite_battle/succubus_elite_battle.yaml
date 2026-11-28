@@ -1,0 +1,87 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of succubus: a taller archenchantress with a brass circlet set with a glowing pink gem, a longer layered robe with violet-and-gold embroidery, and her bat wings half-spread behind her.
+# Elite battle variant: inherits everything of the base (skeleton, clips, `cast` event, camera, size); only the look changes.
+# Still a sorceress, fully clothed and family-friendly like the base.
+name: succubus_elite_battle
+extends: ../succubus_battle/succubus_battle.yaml
+
+brief:
+  summary: an archenchantress - the same demon sorceress, taller, in a longer layered robe (a wine under-robe to the floor and an open over-robe) with violet-and-gold embroidered bands, a high collar, a brass circlet with a glowing pink gem on the brow, and her bat wings half-spread behind her; fully clothed, not sexualised
+  head: the base's long plum hair and small ivory horns; a thin brass circlet across the brow over the hair with a glowing pink gem in front; glowing eyes only
+  must_keep: [long layered wine robe, violet-and-gold embroidery, high collar, brass circlet with pink gem, half-spread bat wings, small horns, pointed tail, long plum hair, pink charm spark]
+  simplify: [embroidery as violet and brass bands on the hems, the circlet as one ring and one gem]
+  decisions: "same silhouette family as the succubus; taller by raising the hips (0.84 -> 0.9) with longer legs and a longer robe; wings 1.15x and turned out to the sides; every violet stays magenta-violet; no royal blue"
+
+materials:
+  gem: {ramp: charm, emissive: true, band: 4, glow: {color: "#ff70d0", mix: 0.5, radius: 1}, outline: false}
+
+bones:
+  torso_rot:  {parent: root, pos: "[0, 0.9 + bob, 0]", rot: "[lean, twist, roll]"}
+  wingbase_L: {parent: pelvis, pos: [0.08, 0.48, -0.17], scale: 1.3, rot: "[0.1, 0.05 - 0.2*wing_fold, 0.75 + 0.25*wing_fold]"}
+
+ik:
+  leg_L: {lengths: [0.45, 0.43]}
+
+parts:
+  robe_skirt:       # the under-robe: to the floor, a violet front panel, a brass hem under a violet band
+    material: robe
+    space: coatbase
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.85, -0.07], r: [0.2, 0.31]}
+    paint:
+      - material: violet
+        prims:
+          - box: {c: [0, -0.45, 0.3], half: [0.09, 0.55, 0.2]}
+      - material: brass
+        stripes: {axis: y, at: [-0.81], width: 0.055}
+      - material: violet
+        stripes: {axis: y, at: [-0.71], width: 0.045}
+  overrobe:         # the open over-robe: a shorter layer, its front cut open over the violet panel, gold and violet bands at the hem
+    material: robe
+    space: coatbase
+    blend: 0.02
+    prims:
+      - cone: {a: [0, 0.1, -0.02], b: [0, -0.58, -0.08], r: [0.215, 0.33], shell: 0.045}
+    cut:
+      - cone: {a: [0, 0.1, 0.25], b: [0, -0.62, 0.38], r: [0.06, 0.2]}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [-0.54], width: 0.05}
+      - material: violet
+        stripes: {axis: y, at: [-0.46], width: 0.045}
+  circlet:          # a thin brass circlet over the hair, dipping to the brow
+    material: brass
+    space: head
+    priority: 2
+    prims:
+      - torus: {c: [0, 0.24, -0.01], R: 0.165, r: 0.022, rot: [0.2, 0, 0]}
+  circlet_gem:      # the glowing pink gem on the brow
+    material: gem
+    space: head
+    priority: 3
+    prims:
+      - ellipsoid: {c: [0, 0.215, 0.18], r: [0.04, 0.05, 0.03]}
+  tail:             # the base's tail, swung further out so it clears the longer, wider robe
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [-0.06, -0.3, -0.36], [-0.3, -0.6, -0.4], [-0.46, -0.46, -0.14]], r: [0.045, 0.024]}
+  tail_tip:
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [-0.45, -0.44, -0.12], rot: [-0.9, -0.9, 0], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[0, 0.11], [0.07, -0.01], [0.02, -0.03], [0, -0.06], [-0.02, -0.03], [-0.07, -0.01]]}}
+
+review:
+  keep:
+    crimson_robe: {parts: [robe_skirt, overrobe, torso], min_px: 120}
+    violet_gold_embroidery: {materials: [violet, brass], min_px: 30}
+    high_collar: {parts: [collar], min_px: 6}
+    circlet_gem: {parts: [circlet, circlet_gem], min_px: 4}
+    horns: {parts: [horn_L, horn_R], min_px: 4}
+    spread_wings: {parts: [wing_L, wing_R, wingspar_L, wingspar_R], min_px: 20}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 6}
+    plum_hair: {materials: [hair], min_px: 40}

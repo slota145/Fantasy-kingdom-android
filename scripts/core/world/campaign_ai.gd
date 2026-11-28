@@ -72,6 +72,17 @@ static func _economy(c: Campaign, f: int) -> void:
 		var tmp := options[i]
 		options[i] = options[j]
 		options[j] = tmp
+	# rich: upgrade a military building of the capital, then the capital army's soldiers to elites
+	var gold := float(c.factions[f]["res"]["gold"])
+	if gold > 500.0:
+		for b in ["barracks", "stables", "temple"]:
+			if c.can_upgrade_building(capital, b) and c.upgrade_building(f, capital, b):
+				break
+	var army := c.army_of(f, capital)
+	if not army.is_empty() and float(c.factions[f]["res"]["gold"]) > 300.0:
+		for kind: String in army["units"].keys():
+			if c.upgrade_units(army["id"], kind, mini(int(army["units"][kind]), Campaign.RECRUIT_BATCH)):
+				break
 	for p in options:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
 		if c.build_options(p).has(want) and c.build(f, p, want):

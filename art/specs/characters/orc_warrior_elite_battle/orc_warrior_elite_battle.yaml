@@ -1,0 +1,79 @@
+spritekiln: 1
+# upgrade of orc_warrior: berserker - bigger, red war paint all over, spiked iron pauldrons, a bone trophy necklace.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the orc warrior: skeleton, clips and the `hit` event come from the base; this spec makes
+# the body bigger and changes the gear.
+name: orc_warrior_elite_battle
+extends: ../orc_warrior_battle/orc_warrior_battle.yaml
+camera: {center: [0.12, 0.92, 0.1]}  # more headroom: the bigger body lifts the raised axe
+
+brief:
+  summary: an orc berserker - the orc warrior grown bigger and broader, green skin covered in red war-paint stripes (chest, belly, arms and a band across the eyes), a spiked dark-iron pauldron on each shoulder, a necklace of bone fangs with a small skull, the crossed harness, kilt and the same big iron axe
+  head: the heavy square head with tusks and the dark topknot; a red war-paint band across the eyes; glowing red eyes
+  must_keep: [green skin, broad shoulders, tusks, spiked pauldrons, big axe, red war paint, bone necklace]
+  simplify: [paint as stripes and bands, the necklace as a cord, five fangs and one skull]
+  decisions: no royal blue (iron, bone, red and green); bigger through the pelvis bone (x1.07) and longer limbs; the base's single pauldron is replaced by a mirrored pair with two spikes each
+
+remove: [parts.pauldron]
+
+bones:
+  torso_rot: {pos: "[0, 0.88 + bob, 0]"}
+  pelvis:    {scale: "[1.45/sqrt(squash), 1.06*squash, 1.23/sqrt(squash)]"}
+  head:      {scale: 1.25}
+
+ik:
+  arm_L: {lengths: [0.32, 0.31]}
+  leg_L: {lengths: [0.44, 0.42]}
+
+parts:
+  torso:            # the base body, the harness straps and red war-paint stripes over the chest and belly
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.12, 0.27, 0.42], width: 0.06}
+      - material: harness
+        prims:
+          - box: {c: [0, 0.32, 0], half: [0.04, 0.4, 0.3], rot: [0, 0, 0.75]}
+          - box: {c: [0, 0.32, 0], half: [0.04, 0.4, 0.3], rot: [0, 0, -0.75]}
+  head:             # a red band of war paint across the eyes
+    paint:
+      - material: paint
+        prims:
+          - box: {c: [0, 0.13, 0.1], half: [0.3, 0.035, 0.12]}
+  arm_L:            # paint bands on the upper arm and the forearm
+    paint:
+      - material: paint
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.35}, r: 0.07}
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.8}, r: 0.06}
+  spaul_L:          # a dark-iron dome on each shoulder with three spikes standing out of it
+    material: steel
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.19, 0], [0, 0.17], [0.19, 0], [0, 0.08]]}}
+  spike_L:          # two short iron spikes standing up and out of the dome
+    material: steel
+    space: shoulder_L
+    prims:
+      - cone: {a: [0.07, 0.12, 0.05], b: [0.15, 0.24, 0.06], r: [0.04, 0.008]}
+      - cone: {a: [0.07, 0.12, -0.06], b: [0.15, 0.23, -0.1], r: [0.04, 0.008]}
+  necklace:         # a leather cord round the neck with bone fangs and a small skull hanging on the chest
+    material: harness
+    space: pelvis
+    prims:
+      - tube: {pts: [[-0.13, 0.6, 0.06], [-0.09, 0.53, 0.15], [0, 0.5, 0.19], [0.09, 0.53, 0.15], [0.13, 0.6, 0.06]], r: 0.02}
+  fangs:
+    material: tusk
+    space: pelvis
+    min_cover: 1
+    prims:
+      - cone: {a: [-0.09, 0.53, 0.16], b: [-0.085, 0.45, 0.18], r: [0.022, 0.006]}
+      - cone: {a: [-0.045, 0.51, 0.18], b: [-0.04, 0.42, 0.2], r: [0.022, 0.006]}
+      - cone: {a: [0.045, 0.51, 0.18], b: [0.04, 0.42, 0.2], r: [0.022, 0.006]}
+      - cone: {a: [0.09, 0.53, 0.16], b: [0.085, 0.45, 0.18], r: [0.022, 0.006]}
+      - sphere: {c: [0, 0.46, 0.2], r: 0.045}        # the little trophy skull
+
+review:
+  keep:
+    iron_pauldron: {parts: [spaul_L, spaul_R], min_px: 14}
+    bone_necklace: {parts: [fangs], min_px: 4}
+    green_skin: {materials: [skin], min_px: 110}   # the plates, paint and necklace cover more skin than the base's 150 allows

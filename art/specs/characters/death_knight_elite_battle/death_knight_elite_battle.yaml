@@ -1,0 +1,72 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of death_knight: death lord: a taller crowned horned helm, a tattered plum cape streaming behind, green runes along the lance and green ghost-fire burning in the horse's ribcage
+# Elite (upgraded) battle variant: inherits the death knight's rig, horse, frame (96), clips and the `hit` event; only the look changes.
+name: death_knight_elite_battle
+extends: ../death_knight_battle/death_knight_battle.yaml
+
+brief:
+  summary: a death lord of the Necropolis - the same dark-iron knight on the skeletal horse, now with a tarnished bronze spiked crown on the closed helm and longer ivory horns, a tattered plum cape streaming behind, green glowing runes along the lance and green ghost-fire burning inside the horse's ribcage
+  head: the base's closed helm with the green T eye slit; a spiked bronze crown band round the dome; longer ivory horns curving out, up and forward. The horse's bare skull is unchanged
+  must_keep: [skeletal ivory horse with rib bands, ghost-fire in the ribcage, green ghost-flame mane and tail, crowned horned helm with green eye slit, tattered plum cape, rune-lit lance]
+  simplify: [runes as glowing bands round the lance shaft, the fire in the ribs as the emissive dark inside the ribcage, the cape's tatters as notches in its hem]
+  decisions: no royal blue (crown in a tarnished bronze, cape in the base's dark plum); the cape is the cape kit, short and lifted back by its sway channel so the horse's ribs still read; the crown sits on the helm kit's own bone so it follows the head
+
+ramps:   # this asset only
+  iron:   ["#201432", "#33284a", "#4e4262", "#6e5f7c", "#978598", "#c8b4b8"]   # the base's iron, its darkest tone nudged out of the team-colour hue band
+  bronze: ["#2c1420", "#5c2e22", "#94562a", "#c98a3c", "#e8b860", "#fae2a0"]
+
+materials:
+  crown: {ramp: bronze, finish: metal}
+  cape: {ramp: plum, finish: matte, bands: [1, 5]}
+  ribfire: {ramp: ghost, emissive: true, band: 2, outline: false}
+  runes: {ramp: ghost, emissive: true, band: 3, outline: false}
+
+use:
+  - {kit: helmet, at: head, with: {visor: true, nasal: false, crest: 0, trim: true, brow: 0.27, opening: 0.3}}
+  - {kit: cape, as: lordcape, at: pelvis, with: {length: 0.62, width: 0.4, flare: 0.3, drape: 0.12, collar: true, clasp: true}}
+
+channels:
+  lordcape_sway: 0.75      # the cape streams back behind the rider
+
+parts:
+  lordcape:         # ragged notches torn out of the hem
+    cut:
+      - plane: {n: [0, 1, 0], at: 0}
+      - plane: {n: [0, -1, 0.2], c: [0, -0.62, -0.16]}
+      - plane: {n: [0, 0, 1], at: 0}
+      - box: {c: [0.12, -0.6, -0.2], half: [0.035, 0.09, 0.3], rot: [0, 0, 0.3]}
+      - box: {c: [-0.1, -0.58, -0.2], half: [0.035, 0.08, 0.3], rot: [0, 0, -0.3]}
+      - box: {c: [0.26, -0.56, -0.1], half: [0.035, 0.07, 0.3], rot: [0, 0, 0.4]}
+      - box: {c: [-0.25, -0.56, -0.1], half: [0.035, 0.08, 0.3], rot: [0, 0, -0.4]}
+  helmet_crown:     # a tarnished bronze band round the dome with five spikes
+    material: crown
+    space: helmet
+    prims:
+      - cylinder: {a: [0, 0.24, 0], b: [0, 0.33, 0], r: 0.2, shell: 0.034}
+      - cone: {a: [0.0, 0.31, 0.19], b: [0.0, 0.48, 0.17], r: [0.04, 0.008]}
+      - cone: {a: [-0.181, 0.31, 0.059], b: [-0.162, 0.46, 0.053], r: [0.035, 0.008]}
+      - cone: {a: [-0.112, 0.31, -0.154], b: [-0.1, 0.45, -0.138], r: [0.035, 0.008]}
+      - cone: {a: [0.112, 0.31, -0.154], b: [0.1, 0.45, -0.138], r: [0.035, 0.008]}
+      - cone: {a: [0.181, 0.31, 0.059], b: [0.162, 0.46, 0.053], r: [0.035, 0.008]}
+  helmet_horn_L:    # longer ivory horns curving out, up and forward
+    prims:
+      - tube: {pts: [[0.15, 0.3, -0.04], [0.38, 0.32, -0.04], [0.47, 0.43, -0.01], [0.43, 0.54, 0.06]], r: [0.065, 0.012]}
+  horse_hollow:     # ghost-fire burning inside the ribcage, seen between the ribs
+    material: ribfire
+  lance_shaft:      # green runes glowing along the shaft
+    paint:
+      - material: runes
+        stripes: {axis: z, at: [0.55, 0.85, 1.15, 1.42], width: 0.08}
+
+review:
+  keep:
+    skeletal_horse: {materials: [bone], min_px: 200}
+    rib_bands: {parts: [horse_ribs], min_px: 20}
+    rib_fire: {parts: [horse_hollow], min_px: 6}
+    ghost_flames: {parts: [horse_mane, horse_mane_core, horse_tail], min_px: 20}
+    horned_helm: {parts: [helmet_horn_L, helmet_horn_R], min_px: 8}
+    crown: {parts: [helmet_crown], min_px: 6}
+    cape: {parts: [lordcape], min_px: 20}
+    eye_slit: {materials: [slit], min_px: 2}
+    lance: {parts: [lance_shaft, lance_head], min_px: 12}

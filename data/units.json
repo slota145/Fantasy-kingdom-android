@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts). burn / burn_time = like poison, but fire (melee hits burn too). splash on a melee unit = its blows also hit enemies around the target. charm_time = succubi turn an enemy (kinds with at most charm_max_hp health) to their side for this long; charm_value = auto-resolve output.",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts). burn / burn_time = like poison, but fire (melee hits burn too). splash on a melee unit = its blows also hit enemies around the target. charm_time = succubi turn an enemy (kinds with at most charm_max_hp health) to their side for this long; charm_value = auto-resolve output. upgrade = the elite version of this unit (key_elite: upgrade_of, elite true; requires.upgraded = the building that must be upgraded; generated: armour +1, abilities up, gold cost x1.6, hp/damage multipliers per race (docs/units.md)).",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -24,7 +24,8 @@
   "requires": {
    "buildings": [],
    "level": 1
-  }
+  },
+  "upgrade": "peasant_elite"
  },
  "archer": {
   "name_key": "UNIT_ARCHER",
@@ -55,7 +56,8 @@
    ],
    "level": 1
   },
-  "missile": "arrow"
+  "missile": "arrow",
+  "upgrade": "archer_elite"
  },
  "knight": {
   "name_key": "UNIT_KNIGHT",
@@ -83,7 +85,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "knight_elite"
  },
  "cavalry": {
   "name_key": "UNIT_CAVALRY",
@@ -112,7 +115,8 @@
     "stables"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "cavalry_elite"
  },
  "priest": {
   "name_key": "UNIT_PRIEST",
@@ -143,7 +147,8 @@
    "level": 1
   },
   "power": 1.4,
-  "beam": "light"
+  "beam": "light",
+  "upgrade": "priest_elite"
  },
  "griffin_rider": {
   "name_key": "UNIT_GRIFFIN_RIDER",
@@ -174,7 +179,8 @@
     "stables"
    ],
    "level": 2
-  }
+  },
+  "upgrade": "griffin_rider_elite"
  },
  "angel": {
   "name_key": "UNIT_ANGEL",
@@ -203,7 +209,8 @@
     "temple"
    ],
    "level": 3
-  }
+  },
+  "upgrade": "angel_elite"
  },
  "goblin": {
   "name_key": "UNIT_GOBLIN",
@@ -229,7 +236,8 @@
   "requires": {
    "buildings": [],
    "level": 1
-  }
+  },
+  "upgrade": "goblin_elite"
  },
  "orc_warrior": {
   "name_key": "UNIT_ORC_WARRIOR",
@@ -257,7 +265,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "orc_warrior_elite"
  },
  "axe_thrower": {
   "name_key": "UNIT_AXE_THROWER",
@@ -288,7 +297,8 @@
    ],
    "level": 1
   },
-  "missile": "axe"
+  "missile": "axe",
+  "upgrade": "axe_thrower_elite"
  },
  "shaman": {
   "name_key": "UNIT_SHAMAN",
@@ -319,7 +329,8 @@
    "level": 1
   },
   "power": 1.4,
-  "beam": "nature"
+  "beam": "nature",
+  "upgrade": "shaman_elite"
  },
  "wolf_rider": {
   "name_key": "UNIT_WOLF_RIDER",
@@ -348,7 +359,8 @@
     "stables"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "wolf_rider_elite"
  },
  "troll": {
   "name_key": "UNIT_TROLL",
@@ -377,7 +389,8 @@
     "barracks"
    ],
    "level": 3
-  }
+  },
+  "upgrade": "troll_elite"
  },
  "wyvern_rider": {
   "name_key": "UNIT_WYVERN_RIDER",
@@ -408,7 +421,8 @@
     "stables"
    ],
    "level": 2
-  }
+  },
+  "upgrade": "wyvern_rider_elite"
  },
  "gate": {
   "name_key": "UNIT_GATE",
@@ -455,7 +469,8 @@
   "requires": {
    "buildings": [],
    "level": 1
-  }
+  },
+  "upgrade": "skeleton_elite"
  },
  "skeleton_archer": {
   "name_key": "UNIT_SKELETON_ARCHER",
@@ -485,7 +500,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "skeleton_archer_elite"
  },
  "zombie": {
   "name_key": "UNIT_ZOMBIE",
@@ -512,7 +528,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "zombie_elite"
  },
  "death_knight": {
   "name_key": "UNIT_DEATH_KNIGHT",
@@ -540,7 +557,8 @@
     "stables"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "death_knight_elite"
  },
  "necromancer": {
   "name_key": "UNIT_NECROMANCER",
@@ -572,7 +590,8 @@
     "temple"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "necromancer_elite"
  },
  "lich": {
   "name_key": "UNIT_LICH",
@@ -606,7 +625,8 @@
    ],
    "level": 2
   },
-  "splash_damage": 0.3
+  "splash_damage": 0.3,
+  "upgrade": "lich_elite"
  },
  "bone_dragon": {
   "name_key": "UNIT_BONE_DRAGON",
@@ -636,7 +656,8 @@
     "temple"
    ],
    "level": 3
-  }
+  },
+  "upgrade": "bone_dragon_elite"
  },
  "dryad": {
   "name_key": "UNIT_DRYAD",
@@ -663,7 +684,8 @@
   "requires": {
    "buildings": [],
    "level": 1
-  }
+  },
+  "upgrade": "dryad_elite"
  },
  "elf_archer": {
   "name_key": "UNIT_ELF_ARCHER",
@@ -694,7 +716,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "elf_archer_elite"
  },
  "blade_dancer": {
   "name_key": "UNIT_BLADE_DANCER",
@@ -722,7 +745,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "blade_dancer_elite"
  },
  "druid": {
   "name_key": "UNIT_DRUID",
@@ -753,7 +777,8 @@
     "temple"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "druid_elite"
  },
  "stag_rider": {
   "name_key": "UNIT_STAG_RIDER",
@@ -782,7 +807,8 @@
     "stables"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "stag_rider_elite"
  },
  "ent": {
   "name_key": "UNIT_ENT",
@@ -812,7 +838,8 @@
     "barracks"
    ],
    "level": 2
-  }
+  },
+  "upgrade": "ent_elite"
  },
  "forest_dragon": {
   "name_key": "UNIT_FOREST_DRAGON",
@@ -848,7 +875,8 @@
     "temple"
    ],
    "level": 3
-  }
+  },
+  "upgrade": "forest_dragon_elite"
  },
  "imp": {
   "name_key": "UNIT_IMP",
@@ -874,7 +902,8 @@
   "requires": {
    "buildings": [],
    "level": 1
-  }
+  },
+  "upgrade": "imp_elite"
  },
  "fire_hurler": {
   "name_key": "UNIT_FIRE_HURLER",
@@ -908,7 +937,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "fire_hurler_elite"
  },
  "horned_warrior": {
   "name_key": "UNIT_HORNED_WARRIOR",
@@ -936,7 +966,8 @@
     "barracks"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "horned_warrior_elite"
  },
  "hellhound": {
   "name_key": "UNIT_HELLHOUND",
@@ -967,7 +998,8 @@
     "stables"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "hellhound_elite"
  },
  "succubus": {
   "name_key": "UNIT_SUCCUBUS",
@@ -1000,7 +1032,8 @@
     "temple"
    ],
    "level": 1
-  }
+  },
+  "upgrade": "succubus_elite"
  },
  "gargoyle": {
   "name_key": "UNIT_GARGOYLE",
@@ -1030,7 +1063,8 @@
     "stables"
    ],
    "level": 2
-  }
+  },
+  "upgrade": "gargoyle_elite"
  },
  "abyss_lord": {
   "name_key": "UNIT_ABYSS_LORD",
@@ -1062,6 +1096,1233 @@
     "temple"
    ],
    "level": 3
-  }
+  },
+  "upgrade": "abyss_lord_elite"
+ },
+ "peasant_elite": {
+  "name_key": "UNIT_PEASANT_ELITE",
+  "plural_key": "UNIT_PEASANT_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/peasant_elite_battle/peasant_elite_battle",
+  "race": "light",
+  "hp": 52,
+  "damage": 7,
+  "armor": 1,
+  "range": 6,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 5,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.075,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "peasant",
+  "elite": true
+ },
+ "archer_elite": {
+  "name_key": "UNIT_ARCHER_ELITE",
+  "plural_key": "UNIT_ARCHER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/archer_elite_battle/archer_elite_battle",
+  "race": "light",
+  "hp": 70,
+  "damage": 10,
+  "armor": 1,
+  "range": 260,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "cost": {
+   "gold": 11,
+   "wood": 3
+  },
+  "upkeep": {
+   "gold": 0.3,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "missile": "arrow",
+  "upgrade_of": "archer",
+  "elite": true
+ },
+ "knight_elite": {
+  "name_key": "UNIT_KNIGHT_ELITE",
+  "plural_key": "UNIT_KNIGHT_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/knight_elite_battle/knight_elite_battle",
+  "race": "light",
+  "hp": 122,
+  "damage": 16,
+  "armor": 5,
+  "range": 6,
+  "radius": 11,
+  "speed": 42,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 13,
+   "food": 3
+  },
+  "upkeep": {
+   "gold": 0.3,
+   "food": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "knight",
+  "elite": true
+ },
+ "cavalry_elite": {
+  "name_key": "UNIT_CAVALRY_ELITE",
+  "plural_key": "UNIT_CAVALRY_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/cavalry_elite_battle/cavalry_elite_battle",
+  "race": "light",
+  "hp": 198,
+  "damage": 20,
+  "armor": 6,
+  "range": 10,
+  "radius": 17,
+  "speed": 78,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "charge": 2.8,
+  "cost": {
+   "gold": 35,
+   "food": 6
+  },
+  "upkeep": {
+   "gold": 0.75,
+   "food": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "cavalry",
+  "elite": true
+ },
+ "priest_elite": {
+  "name_key": "UNIT_PRIEST_ELITE",
+  "plural_key": "UNIT_PRIEST_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/priest_elite_battle/priest_elite_battle",
+  "race": "light",
+  "hp": 64,
+  "damage": 0,
+  "heal": 20,
+  "armor": 1,
+  "range": 170,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "cost": {
+   "gold": 24,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.6,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "power": 1.4,
+  "beam": "light",
+  "upgrade_of": "priest",
+  "elite": true
+ },
+ "griffin_rider_elite": {
+  "name_key": "UNIT_GRIFFIN_RIDER_ELITE",
+  "plural_key": "UNIT_GRIFFIN_RIDER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/griffin_rider_elite_battle/griffin_rider_elite_battle",
+  "race": "light",
+  "hp": 245,
+  "damage": 25,
+  "armor": 4,
+  "range": 10,
+  "radius": 18,
+  "speed": 86,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 2.1,
+  "cost": {
+   "gold": 56,
+   "food": 6,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 1.2,
+   "food": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 2
+  },
+  "upgrade_of": "griffin_rider",
+  "elite": true
+ },
+ "angel_elite": {
+  "name_key": "UNIT_ANGEL_ELITE",
+  "plural_key": "UNIT_ANGEL_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/angel_elite_battle/angel_elite_battle",
+  "race": "light",
+  "hp": 350,
+  "damage": 36,
+  "armor": 7,
+  "range": 10,
+  "radius": 18,
+  "speed": 70,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "fly": true,
+  "cost": {
+   "gold": 96,
+   "mana": 15
+  },
+  "upkeep": {
+   "gold": 1.5,
+   "mana": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 3
+  },
+  "upgrade_of": "angel",
+  "elite": true
+ },
+ "goblin_elite": {
+  "name_key": "UNIT_GOBLIN_ELITE",
+  "plural_key": "UNIT_GOBLIN_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/goblin_elite_battle/goblin_elite_battle",
+  "race": "orcs",
+  "hp": 49,
+  "damage": 7,
+  "armor": 1,
+  "range": 6,
+  "radius": 9,
+  "speed": 50,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 3,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.075,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "goblin",
+  "elite": true
+ },
+ "orc_warrior_elite": {
+  "name_key": "UNIT_ORC_WARRIOR_ELITE",
+  "plural_key": "UNIT_ORC_WARRIOR_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/orc_warrior_elite_battle/orc_warrior_elite_battle",
+  "race": "orcs",
+  "hp": 161,
+  "damage": 21,
+  "armor": 4,
+  "range": 6,
+  "radius": 12,
+  "speed": 40,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 14,
+   "food": 3
+  },
+  "upkeep": {
+   "gold": 0.3,
+   "food": 0.375
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "orc_warrior",
+  "elite": true
+ },
+ "axe_thrower_elite": {
+  "name_key": "UNIT_AXE_THROWER_ELITE",
+  "plural_key": "UNIT_AXE_THROWER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/axe_thrower_elite_battle/axe_thrower_elite_battle",
+  "race": "orcs",
+  "hp": 98,
+  "damage": 15,
+  "armor": 2,
+  "range": 190,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 300,
+  "cost": {
+   "gold": 13,
+   "wood": 3
+  },
+  "upkeep": {
+   "gold": 0.3,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "missile": "axe",
+  "upgrade_of": "axe_thrower",
+  "elite": true
+ },
+ "shaman_elite": {
+  "name_key": "UNIT_SHAMAN_ELITE",
+  "plural_key": "UNIT_SHAMAN_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/shaman_elite_battle/shaman_elite_battle",
+  "race": "orcs",
+  "hp": 84,
+  "damage": 0,
+  "heal": 16,
+  "armor": 1,
+  "range": 160,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "cost": {
+   "gold": 22,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.6,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "power": 1.4,
+  "beam": "nature",
+  "upgrade_of": "shaman",
+  "elite": true
+ },
+ "wolf_rider_elite": {
+  "name_key": "UNIT_WOLF_RIDER_ELITE",
+  "plural_key": "UNIT_WOLF_RIDER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/wolf_rider_elite_battle/wolf_rider_elite_battle",
+  "race": "orcs",
+  "hp": 224,
+  "damage": 24,
+  "armor": 3,
+  "range": 10,
+  "radius": 17,
+  "speed": 85,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "charge": 2.5,
+  "cost": {
+   "gold": 32,
+   "food": 8
+  },
+  "upkeep": {
+   "gold": 0.75,
+   "food": 0.75
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "wolf_rider",
+  "elite": true
+ },
+ "wyvern_rider_elite": {
+  "name_key": "UNIT_WYVERN_RIDER_ELITE",
+  "plural_key": "UNIT_WYVERN_RIDER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/wyvern_rider_elite_battle/wyvern_rider_elite_battle",
+  "race": "orcs",
+  "hp": 322,
+  "damage": 34,
+  "armor": 3,
+  "range": 10,
+  "radius": 18,
+  "speed": 84,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 2.1,
+  "cost": {
+   "gold": 54,
+   "food": 8,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 1.2,
+   "food": 0.75
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 2
+  },
+  "upgrade_of": "wyvern_rider",
+  "elite": true
+ },
+ "troll_elite": {
+  "name_key": "UNIT_TROLL_ELITE",
+  "plural_key": "UNIT_TROLL_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/troll_elite_battle/troll_elite_battle",
+  "race": "orcs",
+  "hp": 588,
+  "damage": 53,
+  "armor": 7,
+  "range": 10,
+  "radius": 20,
+  "speed": 32,
+  "cooldown": 1.6,
+  "hit_event": "hit",
+  "regen": 4.5,
+  "cost": {
+   "gold": 88,
+   "food": 12
+  },
+  "upkeep": {
+   "gold": 1.5,
+   "food": 1.2
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 3
+  },
+  "upgrade_of": "troll",
+  "elite": true
+ },
+ "skeleton_elite": {
+  "name_key": "UNIT_SKELETON_ELITE",
+  "plural_key": "UNIT_SKELETON_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/skeleton_elite_battle/skeleton_elite_battle",
+  "race": "undead",
+  "hp": 55,
+  "damage": 8,
+  "armor": 2,
+  "range": 6,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 5
+  },
+  "upkeep": {
+   "gold": 0.12
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "skeleton",
+  "elite": true
+ },
+ "skeleton_archer_elite": {
+  "name_key": "UNIT_SKELETON_ARCHER_ELITE",
+  "plural_key": "UNIT_SKELETON_ARCHER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/skeleton_archer_elite_battle/skeleton_archer_elite_battle",
+  "race": "undead",
+  "hp": 68,
+  "damage": 10,
+  "armor": 2,
+  "range": 250,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.6,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "arrow",
+  "cost": {
+   "gold": 11,
+   "wood": 3
+  },
+  "upkeep": {
+   "gold": 0.33
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "skeleton_archer",
+  "elite": true
+ },
+ "zombie_elite": {
+  "name_key": "UNIT_ZOMBIE_ELITE",
+  "plural_key": "UNIT_ZOMBIE_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/zombie_elite_battle/zombie_elite_battle",
+  "race": "undead",
+  "hp": 206,
+  "damage": 17,
+  "armor": 3,
+  "range": 6,
+  "radius": 12,
+  "speed": 30,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "regen": 1.5,
+  "cost": {
+   "gold": 13
+  },
+  "upkeep": {
+   "gold": 0.375
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "zombie",
+  "elite": true
+ },
+ "death_knight_elite": {
+  "name_key": "UNIT_DEATH_KNIGHT_ELITE",
+  "plural_key": "UNIT_DEATH_KNIGHT_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/death_knight_elite_battle/death_knight_elite_battle",
+  "race": "undead",
+  "hp": 260,
+  "damage": 26,
+  "armor": 7,
+  "range": 10,
+  "radius": 17,
+  "speed": 76,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "charge": 2.7,
+  "cost": {
+   "gold": 40,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 1.05
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "death_knight",
+  "elite": true
+ },
+ "necromancer_elite": {
+  "name_key": "UNIT_NECROMANCER_ELITE",
+  "plural_key": "UNIT_NECROMANCER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/necromancer_elite_battle/necromancer_elite_battle",
+  "race": "undead",
+  "hp": 68,
+  "damage": 0,
+  "armor": 1,
+  "range": 150,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 5.25,
+  "hit_event": "cast",
+  "raise": "skeleton",
+  "raise_value": 14,
+  "power": 1.4,
+  "beam": "death",
+  "cost": {
+   "gold": 26,
+   "mana": 4
+  },
+  "upkeep": {
+   "gold": 0.6,
+   "mana": 0.075
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "necromancer",
+  "elite": true
+ },
+ "lich_elite": {
+  "name_key": "UNIT_LICH_ELITE",
+  "plural_key": "UNIT_LICH_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/lich_elite_battle/lich_elite_battle",
+  "race": "undead",
+  "hp": 219,
+  "damage": 18,
+  "armor": 3,
+  "range": 220,
+  "radius": 12,
+  "speed": 50,
+  "cooldown": 2.5,
+  "hit_event": "release",
+  "fly": true,
+  "projectile": true,
+  "projectile_speed": 260,
+  "missile": "orb",
+  "splash": 30.0,
+  "cost": {
+   "gold": 61,
+   "mana": 9
+  },
+  "upkeep": {
+   "gold": 1.2,
+   "mana": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 2
+  },
+  "splash_damage": 0.3,
+  "upgrade_of": "lich",
+  "elite": true
+ },
+ "bone_dragon_elite": {
+  "name_key": "UNIT_BONE_DRAGON_ELITE",
+  "plural_key": "UNIT_BONE_DRAGON_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/bone_dragon_elite_battle/bone_dragon_elite_battle",
+  "race": "undead",
+  "hp": 521,
+  "damage": 46,
+  "armor": 6,
+  "range": 12,
+  "radius": 20,
+  "speed": 72,
+  "cooldown": 1.4,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 1.9,
+  "cost": {
+   "gold": 104,
+   "mana": 18
+  },
+  "upkeep": {
+   "gold": 1.65,
+   "mana": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 3
+  },
+  "upgrade_of": "bone_dragon",
+  "elite": true
+ },
+ "dryad_elite": {
+  "name_key": "UNIT_DRYAD_ELITE",
+  "plural_key": "UNIT_DRYAD_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/dryad_elite_battle/dryad_elite_battle",
+  "race": "wood_elves",
+  "hp": 69,
+  "damage": 8,
+  "armor": 1,
+  "range": 6,
+  "radius": 10,
+  "speed": 46,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "regen_forest": 4.5,
+  "cost": {
+   "gold": 5,
+   "wood": 2
+  },
+  "upkeep": {
+   "gold": 0.075,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "dryad",
+  "elite": true
+ },
+ "elf_archer_elite": {
+  "name_key": "UNIT_ELF_ARCHER_ELITE",
+  "plural_key": "UNIT_ELF_ARCHER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/elf_archer_elite_battle/elf_archer_elite_battle",
+  "race": "wood_elves",
+  "hp": 68,
+  "damage": 13,
+  "armor": 1,
+  "range": 300,
+  "radius": 10,
+  "speed": 42,
+  "cooldown": 1.8,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 360,
+  "missile": "arrow",
+  "cost": {
+   "gold": 13,
+   "wood": 3
+  },
+  "upkeep": {
+   "gold": 0.33,
+   "food": 0.18
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "elf_archer",
+  "elite": true
+ },
+ "blade_dancer_elite": {
+  "name_key": "UNIT_BLADE_DANCER_ELITE",
+  "plural_key": "UNIT_BLADE_DANCER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/blade_dancer_elite_battle/blade_dancer_elite_battle",
+  "race": "wood_elves",
+  "hp": 143,
+  "damage": 17,
+  "armor": 4,
+  "range": 6,
+  "radius": 10,
+  "speed": 46,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 14,
+   "food": 3
+  },
+  "upkeep": {
+   "gold": 0.33,
+   "food": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "blade_dancer",
+  "elite": true
+ },
+ "druid_elite": {
+  "name_key": "UNIT_DRUID_ELITE",
+  "plural_key": "UNIT_DRUID_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/druid_elite_battle/druid_elite_battle",
+  "race": "wood_elves",
+  "hp": 68,
+  "damage": 0,
+  "heal": 18,
+  "armor": 1,
+  "range": 170,
+  "radius": 10,
+  "speed": 38,
+  "cooldown": 2.0,
+  "hit_event": "cast",
+  "power": 1.4,
+  "beam": "nature",
+  "cost": {
+   "gold": 24,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.6,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "druid",
+  "elite": true
+ },
+ "stag_rider_elite": {
+  "name_key": "UNIT_STAG_RIDER_ELITE",
+  "plural_key": "UNIT_STAG_RIDER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/stag_rider_elite_battle/stag_rider_elite_battle",
+  "race": "wood_elves",
+  "hp": 223,
+  "damage": 21,
+  "armor": 5,
+  "range": 10,
+  "radius": 17,
+  "speed": 84,
+  "cooldown": 1.1,
+  "hit_event": "hit",
+  "charge": 2.6,
+  "cost": {
+   "gold": 34,
+   "food": 6
+  },
+  "upkeep": {
+   "gold": 0.75,
+   "food": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "stag_rider",
+  "elite": true
+ },
+ "ent_elite": {
+  "name_key": "UNIT_ENT_ELITE",
+  "plural_key": "UNIT_ENT_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/ent_elite_battle/ent_elite_battle",
+  "race": "wood_elves",
+  "hp": 595,
+  "damage": 40,
+  "armor": 8,
+  "range": 10,
+  "radius": 20,
+  "speed": 28,
+  "cooldown": 1.7,
+  "hit_event": "hit",
+  "regen": 3.0,
+  "regen_forest": 6.0,
+  "cost": {
+   "gold": 72,
+   "wood": 38
+  },
+  "upkeep": {
+   "gold": 1.2,
+   "food": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 2
+  },
+  "upgrade_of": "ent",
+  "elite": true
+ },
+ "forest_dragon_elite": {
+  "name_key": "UNIT_FOREST_DRAGON_ELITE",
+  "plural_key": "UNIT_FOREST_DRAGON_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/forest_dragon_elite_battle/forest_dragon_elite_battle",
+  "race": "wood_elves",
+  "hp": 409,
+  "damage": 26,
+  "armor": 5,
+  "range": 110,
+  "radius": 20,
+  "speed": 74,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "fly": true,
+  "projectile": true,
+  "projectile_speed": 220,
+  "missile": "breath",
+  "splash": 45,
+  "splash_damage": 0.5,
+  "poison": 7,
+  "poison_time": 4,
+  "cost": {
+   "gold": 99,
+   "mana": 15
+  },
+  "upkeep": {
+   "gold": 1.5,
+   "mana": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 3
+  },
+  "upgrade_of": "forest_dragon",
+  "elite": true
+ },
+ "imp_elite": {
+  "name_key": "UNIT_IMP_ELITE",
+  "plural_key": "UNIT_IMP_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/imp_elite_battle/imp_elite_battle",
+  "race": "demons",
+  "hp": 56,
+  "damage": 8,
+  "armor": 1,
+  "range": 6,
+  "radius": 9,
+  "speed": 52,
+  "cooldown": 0.9,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 3,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.075,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "imp",
+  "elite": true
+ },
+ "fire_hurler_elite": {
+  "name_key": "UNIT_FIRE_HURLER_ELITE",
+  "plural_key": "UNIT_FIRE_HURLER_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/fire_hurler_elite_battle/fire_hurler_elite_battle",
+  "race": "demons",
+  "hp": 87,
+  "damage": 12,
+  "armor": 2,
+  "range": 200,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 1.8,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 260,
+  "missile": "fireball",
+  "burn": 4,
+  "burn_time": 3,
+  "cost": {
+   "gold": 13,
+   "wood": 2,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.33,
+   "food": 0.18
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "fire_hurler",
+  "elite": true
+ },
+ "horned_warrior_elite": {
+  "name_key": "UNIT_HORNED_WARRIOR_ELITE",
+  "plural_key": "UNIT_HORNED_WARRIOR_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/horned_warrior_elite_battle/horned_warrior_elite_battle",
+  "race": "demons",
+  "hp": 165,
+  "damage": 20,
+  "armor": 4,
+  "range": 6,
+  "radius": 12,
+  "speed": 40,
+  "cooldown": 1.15,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 14,
+   "food": 3
+  },
+  "upkeep": {
+   "gold": 0.33,
+   "food": 0.33
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "upgraded": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "horned_warrior",
+  "elite": true
+ },
+ "succubus_elite": {
+  "name_key": "UNIT_SUCCUBUS_ELITE",
+  "plural_key": "UNIT_SUCCUBUS_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/succubus_elite_battle/succubus_elite_battle",
+  "race": "demons",
+  "hp": 84,
+  "damage": 0,
+  "armor": 1,
+  "range": 160,
+  "radius": 10,
+  "speed": 40,
+  "cooldown": 7.0,
+  "hit_event": "cast",
+  "charm_time": 8,
+  "charm_max_hp": 200,
+  "charm_value": 14,
+  "power": 1.4,
+  "beam": "charm",
+  "cost": {
+   "gold": 29,
+   "mana": 4
+  },
+  "upkeep": {
+   "gold": 0.675,
+   "mana": 0.075
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "succubus",
+  "elite": true
+ },
+ "hellhound_elite": {
+  "name_key": "UNIT_HELLHOUND_ELITE",
+  "plural_key": "UNIT_HELLHOUND_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/hellhound_elite_battle/hellhound_elite_battle",
+  "race": "demons",
+  "hp": 210,
+  "damage": 20,
+  "armor": 3,
+  "range": 8,
+  "radius": 14,
+  "speed": 88,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "charge": 2.1,
+  "burn": 4,
+  "burn_time": 2,
+  "cost": {
+   "gold": 29,
+   "food": 4
+  },
+  "upkeep": {
+   "gold": 0.675,
+   "food": 0.525
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade_of": "hellhound",
+  "elite": true
+ },
+ "gargoyle_elite": {
+  "name_key": "UNIT_GARGOYLE_ELITE",
+  "plural_key": "UNIT_GARGOYLE_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/gargoyle_elite_battle/gargoyle_elite_battle",
+  "race": "demons",
+  "hp": 378,
+  "damage": 27,
+  "armor": 9,
+  "range": 10,
+  "radius": 18,
+  "speed": 72,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "fly": true,
+  "cost": {
+   "gold": 54,
+   "stone": 12,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 1.05,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "upgraded": [
+    "stables"
+   ],
+   "level": 2
+  },
+  "upgrade_of": "gargoyle",
+  "elite": true
+ },
+ "abyss_lord_elite": {
+  "name_key": "UNIT_ABYSS_LORD_ELITE",
+  "plural_key": "UNIT_ABYSS_LORD_ELITE_PLURAL",
+  "sheet": "res://assets/spritekiln/abyss_lord_elite_battle/abyss_lord_elite_battle",
+  "race": "demons",
+  "hp": 672,
+  "damage": 46,
+  "armor": 7,
+  "range": 12,
+  "radius": 20,
+  "speed": 34,
+  "cooldown": 1.6,
+  "hit_event": "hit",
+  "splash": 45,
+  "splash_damage": 0.5,
+  "burn": 5,
+  "burn_time": 3,
+  "cost": {
+   "gold": 99,
+   "mana": 15
+  },
+  "upkeep": {
+   "gold": 1.65,
+   "mana": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "upgraded": [
+    "temple"
+   ],
+   "level": 3
+  },
+  "upgrade_of": "abyss_lord",
+  "elite": true
  }
 }

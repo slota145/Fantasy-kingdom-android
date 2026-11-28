@@ -31,4 +31,14 @@ func _run() -> void:
 	for i in 70:
 		await process_frame
 	await _shot(out + "_recruit2.png")
+	# upgraded barracks: paladins, and upgrading the knights of the army here
+	c.player()["res"]["gold"] = 2000.0
+	c.upgrade_building(0, cap, "barracks")
+	s._city._unit = "knight_elite"
+	s._city._rebuild()
+	for i in 70:
+		await process_frame
+	await _shot(out + "_elite.png")
+	s._city.open(c, cap, "build")
+	await _shot(out + "_build2.png")
 	quit()

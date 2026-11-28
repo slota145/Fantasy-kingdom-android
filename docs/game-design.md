@@ -78,8 +78,8 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
   wersji (bez grafik i kodu), żeby rasa była od początku spójna.
 - Technicznie: osobny wpis w `data/units.json` z `upgrade_of`; grafika = kopia specu z wariantem (zbroja, kolory,
   dodatki — ten sam szkielet i animacje); umiejętności z istniejącego zestawu (szarża, leczenie, latanie, regeneracja...).
-- **[DO USTALENIA]** jak się ulepsza (budynek w mieście + dopłata / doświadczenie / oba), czy ulepsza się istniejące
-  oddziały czy tylko rekrutuje ulepszone, ile poziomów (1 czy 2).
+- **Ustalone (właściciel):** ulepsza się po **ulepszeniu budynku**, **jeden poziom**, **istniejące oddziały też**
+  (za różnicę ceny). Zrobione w buildzie 21 — opis w `docs/units.md`.
 
 ## Stan implementacji (2026-11-28)
 
@@ -129,6 +129,7 @@ umiejętności. Wprowadzamy dopiero po dodaniu wszystkich ras (balans raz, na pe
 - **Oblężenia** (build 15): mury prowincji stoją na polu bitwy — mur, brama do rozbicia, blanki dla łuczników.
 - **Nieumarli** (build 17): trzecia grywalna rasa — „Nekropolia”, wskrzeszanie, wybuchające pociski (`docs/units.md`).
 - **Elfy leśne** (build 19): czwarta rasa — „Puszcza”, regeneracja w lesie, trucizna (`docs/units.md`).
+- **Ulepszone jednostki** (build 21): 35 elitarnych wersji z własnymi grafikami, ulepszanie budynków i oddziałów.
 - **Demony** (build 20): piąta rasa — „Otchłań”, podpalanie, ciosy wokół, urok sukkubusa. Wszystkie planowane rasy
   są w grze → kolej na ulepszenia jednostek i perki ras (decyzje właściciela w sekcji ulepszeń).
 - **Balans ras** (build 18): wyrównany pojedynkami AI (`docs/units.md`) — tymczasowy, do przeliczenia po ulepszeniach

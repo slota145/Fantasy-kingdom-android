@@ -1,0 +1,70 @@
+spritekiln: 1
+# upgrade of axe_thrower: headhunter - a skull mask over the face, a bandolier of axes across the chest, a fur cloak.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the axe thrower: skeleton, clips and the `release` event come from the base; this spec
+# only adds the gear.
+name: axe_thrower_elite_battle
+extends: ../axe_thrower_battle/axe_thrower_battle.yaml
+
+brief:
+  summary: an orc headhunter - the lean green axe thrower with a bone skull mask over the upper face (dark sockets, glowing red eyes), the black mohawk rising over it, a shaggy brown-grey fur cloak with a thick fur collar, a double bandolier crossing the chest with four iron throwing axes, red war paint on the arms
+  head: the square orc jaw and tusks show under a bone skull mask that covers brow, eyes and nose; dark sockets with emissive red eyes; the mohawk over the mask
+  must_keep: [green skin, tusks, skull mask, bandolier with throwing axes, fur cloak, throwing axe in the hand]
+  simplify: [the mask as one bone shell with two sockets, the fur as a matte shaggy cloak with a collar roll]
+  decisions: no royal blue (bone, fur browns, iron, red); the eyes turn emissive red inside the mask's sockets so the face reads at 30 px; the cloak hangs behind the shoulders so the throwing arm stays free
+
+ramps:
+  fur:     ["#24142c", "#3e2834", "#5c4040", "#7c5a4e", "#9e7a62", "#c49e80"]
+  red_eye: ["#3a0f2a", "#a81e34", "#ff3a2a", "#ff9a7a"]
+
+materials:
+  fur: {ramp: fur, finish: matte}
+  cape: {ramp: fur, finish: matte}
+  gold: {ramp: bone, finish: soft}
+  socket: {ramp: orc_ink, bands: [0, 0], outline: false}
+  ink: {ramp: red_eye, emissive: true, band: 2, outline: false}
+
+use:
+  - {kit: cape, as: cape, at: pelvis, with: {length: 0.78, width: 0.4, flare: 0.28, drape: 0.12, top: 0.6, thick: 0.05, clasp: false}}
+
+parts:
+  mask:             # a bone skull shell over the brow, eyes and nose; the jaw and tusks stay bare below it
+    material: bone
+    space: head
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [0, 0.155, 0.075], r: [0.135, 0.1, 0.1]}
+      - cone: {a: [0, 0.13, 0.15], b: [0, 0.075, 0.165], r: [0.035, 0.025]}     # the skull's nose ridge
+    paint:
+      - material: socket        # the eye sockets and nose hole
+        prims:
+          - sphere: {c: [0.055, 0.15, 0.17], r: 0.04}
+          - sphere: {c: [-0.055, 0.15, 0.17], r: 0.04}
+  eye_L:            # a red glow inside the socket, on the mask's surface
+    prims:
+      - extrude: {c: [0.055, 0.15, 0.16], rot: [0, 0.4, 0], depth: 0.05, profile: {rect: [0.02, 0.026], round: 0.008}}
+  bandolier:        # now a full double strap crossing on the chest
+    prims:
+      - tube: {pts: [[0.2, 0.62, 0.02], [0.02, 0.4, 0.2], [-0.2, 0.08, 0.17]], r: 0.034}
+      - tube: {pts: [[-0.2, 0.62, 0.02], [-0.02, 0.4, 0.2], [0.2, 0.08, 0.17]], r: 0.034}
+  belt_axes:        # four small iron throwing-axe heads on the crossing straps, blades out
+    prims:
+      - extrude: {c: [0.12, 0.5, 0.16], rot: [-0.6, 0, 0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[-0.02, -0.03], [0.07, -0.06], [0.08, 0.06], [-0.02, 0.03]]}}
+      - extrude: {c: [-0.1, 0.24, 0.2], rot: [-0.4, 0, 0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[-0.02, -0.03], [0.07, -0.06], [0.08, 0.06], [-0.02, 0.03]]}}
+      - extrude: {c: [-0.12, 0.5, 0.16], rot: [-0.6, 0, -0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[0.02, -0.03], [-0.07, -0.06], [-0.08, 0.06], [0.02, 0.03]]}}
+      - extrude: {c: [0.1, 0.24, 0.2], rot: [-0.4, 0, -0.6], depth: 0.045, round: 0.01,
+                  profile: {polygon: [[0.02, -0.03], [-0.07, -0.06], [-0.08, 0.06], [0.02, 0.03]]}}
+  belt_hafts:
+    prims:
+      - cylinder: {a: [0.11, 0.5, 0.17], b: [0.05, 0.34, 0.2], r: 0.018}
+      - cylinder: {a: [-0.11, 0.24, 0.21], b: [-0.16, 0.09, 0.18], r: 0.018}
+      - cylinder: {a: [-0.11, 0.5, 0.17], b: [-0.05, 0.34, 0.2], r: 0.018}
+      - cylinder: {a: [0.11, 0.24, 0.21], b: [0.16, 0.09, 0.18], r: 0.018}
+
+review:
+  keep:
+    skull_mask: {parts: [mask], min_px: 8}
+    fur_cloak: {parts: [cape, cape_collar], min_px: 20}

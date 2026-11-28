@@ -1,0 +1,59 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of blade_dancer: a blademaster whose leaf blades glow golden-green along their edges, with gold-veined leaf pauldrons, a sash of autumn-red leaves and gold rings down the braid.
+# Elite battle variant: inherits skeleton, parts, clips and the `hit` event from the base; only the look changes.
+name: blade_dancer_elite_battle
+extends: ../blade_dancer_battle/blade_dancer_battle.yaml
+
+brief:
+  summary: the elf blademaster - the same agile blade dancer in leaf-green armour, now with two leaf blades rimmed in a golden-green glow, gold-rimmed leaf pauldrons, a sash of autumn-red leaves at the waist and gold rings down the long auburn braid
+  head: as the blade dancer (auburn hair, long braid, long pointed ears), the braid now ringed with gold; eyes only
+  must_keep: [two curved leaf blades, glowing blade edges, long braid, gold braid rings, long pointed ears, leaf-green armour, red leaf sash]
+  simplify: [the glow as a slightly larger emissive copy of each blade behind the steel, the pauldrons' gold veins as a gold rim, the sash as a red torus with a hanging end]
+  decisions: no royal blue; the edge glow uses the race's golden-green magic colours; the pirouette and `hit` frame are untouched
+
+ramps:
+  autumn_red: ["#3a0f2a", "#6e1430", "#a8262e", "#d4482e", "#ee7a3a", "#ffb468"]
+  elf_glow:   ["#3a5a14", "#a8d84a", "#f2e060", "#fffad0"]
+
+materials:
+  sash: {ramp: autumn_red, finish: matte, bands: [1, 4]}
+  glow: {ramp: elf_glow, emissive: true, band: 1, outline: false}
+
+parts:
+  blade_glow_L:     # a golden-green glow along the leaf blade's edges: a wider, thinner copy behind the steel
+    material: glow
+    space: blade_L_edge
+    priority: 1
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.026, round: 0.004, bend: 1.2,
+                  profile: {bezier: [[-0.04, 0.08], [0.0, 0.065], [0.04, 0.08], [0.09, 0.24], [0.05, 0.42],
+                                     [0.025, 0.49], [0.0, 0.59], [-0.025, 0.42], [-0.05, 0.26], [-0.055, 0.16]]}}
+  pauldron_rim_L:   # the gold veining: a gold leaf plate a little larger, under the green one
+    material: gold
+    space: shoulder_L
+    prims:
+      - extrude: {c: [0.03, 0.01, 0], rot: [1.5708, 0, -0.6], depth: 0.04, round: 0.01,
+                  profile: {bezier: [[0, -0.17], [0.125, -0.075], [0.115, 0.075], [0.06, 0.15], [0, 0.19], [-0.06, 0.15],
+                                     [-0.115, 0.075], [-0.125, -0.075]]}}
+  sash:             # a sash of autumn-red leaves over the belt, its end hanging at the right hip
+    material: sash
+    space: pelvis
+    blend: 0.02
+    prims:
+      - torus: {c: [0, 0.12, 0], R: 0.2, r: 0.035, rot: [0, 0, 0.18]}
+      - cone: {a: [-0.15, 0.09, 0.10], b: [-0.21, -0.14, 0.13], r: [0.045, 0.06]}
+  braid_rings:      # gold rings down the braid
+    material: tie
+    space: braid_end
+    min_cover: 1
+    prims:
+      - sphere: {c: [0, -0.06, -0.015], r: 0.032}
+      - sphere: {c: [0, -0.20, -0.015], r: 0.03}
+      - sphere: {c: [0, -0.36, -0.01], r: 0.028}
+
+review:
+  keep:
+    blade_glow: {parts: [blade_glow_L, blade_glow_R], min_px: 4}
+    leaf_sash: {parts: [sash], min_px: 6}

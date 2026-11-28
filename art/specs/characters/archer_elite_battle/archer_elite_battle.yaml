@@ -1,0 +1,66 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of archer: royal marksman - a royal-blue feathered hat with a white plume, a gold-trimmed blue tabard,
+# a longer bow with gold tips.
+# Elite battle variant: inherits the skeleton, clips, `release` event and timing of archer_battle; only the look changes.
+name: archer_elite_battle
+extends: ../archer_battle/archer_battle.yaml
+camera: {center: [0, 1.05, 0]}   # 1.25 px more headroom for the plume (the game aligns sprites by their pivot)
+
+brief:
+  summary: the archer promoted to royal marksman - the same draw and release, now with a royal-blue wide hat and a tall white plume instead of the hood, the green mantle kept over the shoulders (the archer's colour), a gold-trimmed royal-blue tabard (recolours for the enemy team), a longer bow with gold-capped tips and a gold-rimmed quiver
+  head: a royal-blue hat with a gold band, tipped back so the eyes show, a white plume sweeping up and back from its left side; the blond fringe under the brim; eyes only
+  must_keep: [white plume, blue hat, long bow with gold tips, quiver, green mantle]
+  simplify: [the plume as two tapered tubes, gold trim only as hem and neckline bands]
+  decisions: the hood itself is hidden but its green mantle stays, so the marksman still reads as the archer's family; the drawn string's anchor points follow the longer bow (±0.53 instead of ±0.49)
+
+remove: [review.keep.green_hood]
+
+ramps:
+  plume_white: ["#3a2c60", "#8a86b8", "#c4c6e6", "#e6e8f8", "#f8f8ff", "#ffffff"]
+
+materials:
+  gold: {ramp: gold, finish: metal}
+  plume_white: {ramp: plume_white, finish: matte}
+  hat_blue: {ramp: cloth, bands: [1, 3], finish: matte}   # a deeper royal blue than the tunic: the top of a crown faces the light
+
+use:
+  - {kit: hat, as: hat, at: head, with: {brim: 0.27, crown: 0.16, droop: 0.0, tilt: -0.55, seat: 0.26},
+     materials: {leather: hat_blue, cloth: gold}}
+  - {kit: bow, as: bow, at: wrist_L, with: {length: 1.2, depth: 0.18, thick: 0.07, pitch: bow_pitch, roll: bow_roll}}
+
+parts:
+  hood: {when: "arrow < -1"}        # the hood goes (the hat replaces it); its green mantle stays
+  hood_mantle:
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.46], width: 0.05}
+  coat:
+    paint:
+      - material: gold               # a gold band at the hem of the tabard
+        stripes: {axis: y, at: [-0.29], width: 0.05}
+  hat_plume:        # a white plume rising from the hat's left side and sweeping back
+    material: plume_white
+    space: hat
+    blend: 0.02
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0.13, 0.08, -0.04], [0.25, 0.20, -0.14], [0.22, 0.26, -0.36]], r: [0.065, 0.02]}
+      - tube: {pts: [[0.11, 0.08, -0.08], [0.18, 0.18, -0.22], [0.10, 0.22, -0.40]], r: [0.05, 0.016]}
+  bow_limbs:
+    paint:
+      - material: gold               # gold caps on the tips
+        stripes: {axis: y, at: [0.57, -0.57], width: 0.14}
+  string_pull:
+    prims:
+      - cylinder: {a: {at: bow_stave, off: [-0.12, 0.53, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+      - cylinder: {a: {at: bow_stave, off: [-0.12, -0.53, 0]}, b: {at: wrist_R, off: [0, 0, 0.04]}, r: 0.012}
+  quiver:
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.68], width: 0.05}
+
+review:
+  keep:
+    plume: {parts: [hat_plume], min_px: 8}
+    blue_hat: {parts: [hat_crown, hat_brim], min_px: 25}

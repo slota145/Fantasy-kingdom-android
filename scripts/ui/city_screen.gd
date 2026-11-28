@@ -211,6 +211,15 @@ func _build_tab() -> Control:
 		col.add_child(eff)
 		if built.has(b):
 			col.add_child(_label(tr("CITY_BUILT"), 18, Color(0.6, 1.0, 0.6)))
+			if c.is_upgraded(p, b):
+				col.add_child(_label(tr("CITY_UPGRADED"), 18, Color(1.0, 0.85, 0.45)))
+			elif c.can_upgrade_building(p, b):
+				var ucost: Dictionary = bd["upgrade_cost"]
+				var ub := _button(tr("CITY_UPGRADE_BUILDING") % _cost_text(ucost), func() -> void:
+					if c.upgrade_building(0, p, b):
+						_after_purchase())
+				ub.disabled = not c.can_afford(0, ucost)
+				col.add_child(ub)
 		else:
 			var cost: Dictionary = bd.get("cost", {})
 			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
@@ -307,7 +316,12 @@ func _recruit_tab() -> Control:
 	if not missing.is_empty():
 		var needs: PackedStringArray = []
 		for m in missing:
-			needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]) if m.begins_with("level:") else tr(GameData.building(m)["name_key"]))
+			if m.begins_with("level:"):
+				needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]))
+			elif m.begins_with("upgraded:"):
+				needs.append(tr("REQ_UPGRADED") % tr(GameData.building(m.trim_prefix("upgraded:"))["name_key"]))
+			else:
+				needs.append(tr(GameData.building(m)["name_key"]))
 		right.add_child(_label(tr("CITY_RECRUIT_NEEDS") % ", ".join(needs), 20, Color(1, 0.7, 0.6)))
 		return row
 	var max_n := _max_affordable(_unit)
@@ -334,6 +348,27 @@ func _recruit_tab() -> Control:
 			_after_purchase())
 	_recruit_button.custom_minimum_size = Vector2(360, 64)
 	right.add_child(_recruit_button)
+	# an elite: upgrade the base soldiers of the army standing here for the difference in price
+	var base := String(GameData.unit(_unit).get("upgrade_of", ""))
+	var army := c.army_of(0, province)
+	var have := int(army.get("units", {}).get(base, 0)) if base != "" else 0
+	if have > 0:
+		right.add_child(_label(tr("CITY_UPGRADE_HINT"), 16, Color(0.78, 0.78, 0.86)))
+		var ups := HBoxContainer.new()
+		ups.add_theme_constant_override("separation", 10)
+		right.add_child(ups)
+		for n in [mini(have, 10), have]:
+			var cost := c.unit_upgrade_cost(base, n)
+			var ub := _button(tr("CITY_UPGRADE_UNITS") % [n, tr(GameData.unit(base)["plural_key"]), tr(GameData.unit(_unit)["plural_key"]),
+					_cost_text(cost)], func() -> void:
+				if c.upgrade_units(army["id"], base, n):
+					_after_purchase())
+			ub.disabled = not c.can_afford(0, cost)
+			ub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ub.custom_minimum_size = Vector2(300, 64)
+			ups.add_child(ub)
+			if have <= 10:
+				break
 	_set_amount(clampi(_amount, 1, maxi(max_n, 1)))
 	return row
 

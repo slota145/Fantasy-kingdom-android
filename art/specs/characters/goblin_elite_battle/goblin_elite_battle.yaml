@@ -1,0 +1,70 @@
+spritekiln: 1
+# upgrade of goblin: hobgoblin - taller and broader, an iron helmet, a chainmail shirt, a round shield with red war paint.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the goblin: everything (skeleton, clips, the `hit` event) comes from the base; this spec
+# only makes it bigger and adds the gear.
+name: goblin_elite_battle
+extends: ../goblin_battle/goblin_battle.yaml
+
+brief:
+  summary: a hobgoblin - the goblin grown taller and broader, yellow-green skin, huge pointed ears poking out under a brass-rimmed iron helmet, a grey chainmail shirt over the rust vest, a round wooden shield with a red war-paint stripe and an iron rim, the same spear
+  head: the goblin's oversized bald head under a round iron helm (no crest, no nasal) with a brass rim; the huge pointed ears still sweep out below it; glowing red eyes only
+  must_keep: [big pointed ears, yellow-green skin, spear, iron helmet, round shield]
+  simplify: [chainmail as a flat grey metal (no rings at this size), the shield paint as one red stripe]
+  decisions: no royal blue (iron and brass only; the fairytale steel ramp is bluish, so every metal uses the goblin's violet-grey iron ramp); grown through the pelvis bone 0.66 -> 0.74 and limbs ~10% longer; the shield on the left forearm, turned towards the camera
+
+ramps:
+  mail:   ["#221630", "#3a3448", "#55526a", "#76738a", "#9a98ac", "#c8c6d4"]
+  shwood: ["#2a1420", "#4e2a22", "#7a4630", "#a8683e", "#c98e52", "#e6b474"]
+  brass:  ["#3c1a10", "#7a4a18", "#b07a24", "#d8a83a", "#f2d070", "#fff2c0"]
+
+materials:
+  mail: {ramp: mail, finish: metal}
+  shwood: {ramp: shwood, finish: matte}
+  gold: {ramp: brass, finish: metal}
+  plume: {ramp: cape, finish: matte}
+
+bones:
+  torso_rot: {pos: "[0, 0.57 + bob, 0]"}
+  pelvis:    {scale: "[0.76/sqrt(squash), 0.72*squash, 0.76/sqrt(squash)]"}
+  head:      {scale: 1.22}
+
+ik:
+  arm_L: {lengths: [0.25, 0.24]}
+  leg_L: {lengths: [0.285, 0.275]}
+
+use:
+  - {kit: helmet, as: helm, at: head, with: {size: 0.82, radius: 0.19, low: 0.17, brow: 0.215, opening: 0.34, nasal: false, crest: 0, trim: true}}
+  - {kit: shield, as: shield, at: wrist_L, materials: {wood: shwood},
+     with: {shape: 1, width: 0.46, thick: 0.045, dome: 0.035, rim: 0.04, turn: 0.75}}
+
+parts:
+  torso:            # the same body, now in a mail shirt; red war paint is left on the bare arms
+    paint:
+      - material: mail
+        prims:
+          - box: {c: [0, 0.2, 0], half: [0.4, 0.34, 0.4]}
+      - material: vest              # the rust vest over the mail on the sides and back
+        prims:
+          - box: {c: [0.22, 0.34, 0], half: [0.09, 0.22, 0.3]}
+          - box: {c: [-0.22, 0.34, 0], half: [0.09, 0.22, 0.3]}
+          - box: {c: [0, 0.34, -0.22], half: [0.3, 0.22, 0.2]}
+  mail_skirt:       # the mail hangs past the belt over the hips
+    material: mail
+    space: coatbase
+    prims:
+      - cone: {a: [0, 0.0, 0.01], b: [0, -0.13, 0.01], r: [0.22, 0.25]}
+  shield_round:     # red war paint across the wooden face
+    paint:
+      - material: shwood
+        prims:
+          - extrude: {c: [0, 0, 0], depth: 0.4, profile: {circle: 0.19}}
+      - material: paint
+        prims:
+          - box: {c: [0, 0, 0], half: [0.25, 0.045, 0.3]}
+          - box: {c: [0, 0, 0], half: [0.045, 0.25, 0.3]}
+
+review:
+  keep:
+    helmet: {parts: [helm], min_px: 12}
+    shield: {parts: [shield_round, shield_boss], min_px: 15}

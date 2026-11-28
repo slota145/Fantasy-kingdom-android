@@ -1,7 +1,8 @@
 extends SceneTree
 ## Battle AI duel: the same army on both sides, commanders of two levels, sides swapped every other battle.
 ## godot --headless --path . -s "$PWD/tools/battle_ai_duel.gd" -- [level_a level_b battles army]
-## army: light | orcs | undead | mixed (light vs orcs) | a:b (race a vs race b, e.g. light:undead); terrain: a province terrain key for the battlefield (default: open);
+## army: light | orcs | undead | elves | demons | mixed (light vs orcs) | a:b (race a vs race b, e.g. light:undead);
+## a "+" after a race = its elite units for the same gold (e.g. light+:orcs+); terrain: a province terrain key for the battlefield (default: open);
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
 
 const ARMIES := {
@@ -27,8 +28,8 @@ func _initialize() -> void:
 	for b in battles:
 		var a_side := b % 2   # A plays team 0 in even battles, team 1 in odd ones
 		var pair := ("light:orcs" if army == "mixed" else army).split(":")
-		var comp0: Dictionary = ARMIES[pair[0]]
-		var comp1: Dictionary = ARMIES[pair[pair.size() - 1]]
+		var comp0: Dictionary = _army(pair[0])
+		var comp1: Dictionary = _army(pair[pair.size() - 1])
 		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
 				(1 - a_side) if siege > 0 else -1, siege)
 		if r["winner"] == a_side:
@@ -39,6 +40,17 @@ func _initialize() -> void:
 	print("A (level %d) vs B (level %d): A won %d/%d, A kept %.0f%% of its army when winning, avg %.0f s" %
 			[la, lb, wins, battles, 100.0 * left_sum / maxi(wins, 1), secs / battles])
 	quit()
+
+
+## "light" = the base army; "light+" = the same gold in elite units (count / 1.6).
+static func _army(key: String) -> Dictionary:
+	if not key.ends_with("+"):
+		return ARMIES[key]
+	var out := {}
+	var base: Dictionary = ARMIES[key.trim_suffix("+")]
+	for k: String in base:
+		out[k + "_elite"] = maxi(1, int(round(base[k] / 1.6)))
+	return out
 
 
 static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: int, level1: int,

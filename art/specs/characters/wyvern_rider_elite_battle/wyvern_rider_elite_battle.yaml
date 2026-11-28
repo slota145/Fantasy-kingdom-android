@@ -1,0 +1,88 @@
+spritekiln: 1
+# upgrade of wyvern_rider: wyvern lord - iron plates and spikes on the wyvern's head and neck, the rider with a tall war banner.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the wyvern rider: skeleton, clips and the `windup`/`hit` events come from the base; this
+# spec only adds the armour and the banner.
+name: wyvern_rider_elite_battle
+extends: ../wyvern_rider_battle/wyvern_rider_battle.yaml
+
+brief:
+  summary: an orc wyvern lord - the olive wyvern with red bat wings now armoured with a riveted iron plate over its skull, an iron spike on the brow, three iron plates down the top of the neck with long iron spikes, the green orc rider with a tall war banner on his back (a dark pole, a crimson flag with a bone-white skull mark and a bone tip) besides his spear
+  head: "orc rider as the base. Wyvern: the long flat skull under an iron head plate, the bone horns sweeping back past it, a spike over the brow"
+  must_keep: [big red bat wings, horned wyvern head with open toothy jaw, long barbed tail, green orc rider with spear, iron head and neck armour, war banner]
+  simplify: [plates as smooth iron shells, the skull mark as a bone disc with two dark sockets]
+  decisions: "no royal blue: the flag is crimson (the knight's cape red), iron warm grey; the banner rides on the rider's back (pelvis space) so it follows his lean and leaves both arms and the spear clip untouched; it stays inside the 96 px frame"
+
+ramps:
+  flag: ["#3a0f1a", "#6e1424", "#a81e2c", "#c8302e", "#e04a3a", "#f07a5a"]
+
+materials:
+  armour: {ramp: iron, finish: metal}
+  flag: {ramp: flag, finish: matte, two_sided: true}
+  socket: {ramp: red_ink, bands: [0, 0], outline: false}
+
+bones:
+  # the banner's frame on the rider's back, turned so the flag faces the se camera
+  banner: {parent: pelvis, pos: [-0.1, 0.25, -0.2], rot: [-0.05, -0.7, 0]}
+
+parts:
+  spines:           # the bone ridge spikes become long iron spikes
+    material: armour
+    prims:
+      - cone: {a: [0, 0.66, 0.34], b: [0, 0.8, 0.22], r: [0.035, 0.007]}
+      - cone: {a: [0, 0.52, 0.16], b: [0, 0.67, 0.04], r: [0.04, 0.007]}
+      - cone: {a: [0, 0.34, 0.0], b: [0, 0.5, -0.12], r: [0.045, 0.007]}
+  neck_plates:      # three iron plates down the top of the neck, under the spikes
+    material: armour
+    space: wneck
+    prims:
+      - ellipsoid: {c: [0, 0.62, 0.32], r: [0.1, 0.05, 0.1], rot: [-0.9, 0, 0]}
+      - ellipsoid: {c: [0, 0.48, 0.14], r: [0.12, 0.05, 0.11], rot: [-0.7, 0, 0]}
+      - ellipsoid: {c: [0, 0.3, -0.02], r: [0.14, 0.05, 0.12], rot: [-0.45, 0, 0]}
+  head_plate:       # an iron plate over the skull and the top of the snout
+    material: armour
+    space: whead
+    prims:
+      - ellipsoid: {c: [0, 0.08, 0.08], r: [0.1, 0.05, 0.2], rot: [0.08, 0, 0]}
+  brow_spike:
+    material: armour
+    space: whead
+    prims:
+      - cone: {a: [0, 0.11, 0.1], b: [0, 0.22, 0.02], r: [0.035, 0.007]}
+  banner_pole:      # a tall pole strapped to the rider's back, a bone tip on top
+    material: wood
+    space: banner
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.4, 0], r: 0.026}
+  banner_tip:
+    material: bone
+    space: banner
+    prims:
+      - cone: {a: [0, 1.38, 0], b: [0, 1.53, 0], r: [0.038, 0.006]}
+  banner_bar:
+    material: wood
+    space: banner
+    prims:
+      - cylinder: {a: [0, 1.32, 0], b: [-0.44, 1.32, 0], r: 0.024}
+  banner_flag:      # a crimson flag hanging from the crossbar, a swallowtail hem
+    material: flag
+    space: banner
+    prims:
+      - extrude: {c: [-0.22, 1.0, 0], depth: 0.045,
+                  profile: {polygon: [[-0.2, 0.31], [0.2, 0.31], [0.2, -0.28], [0.0, -0.16], [-0.2, -0.3]]}}
+  banner_mark:      # a bone-white skull mark on the flag
+    material: bone
+    space: banner
+    prims:
+      - ellipsoid: {c: [-0.22, 1.06, 0.02], r: [0.09, 0.085, 0.025]}
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: [-0.19, 1.06, 0.05], r: 0.026}
+          - sphere: {c: [-0.25, 1.06, 0.05], r: 0.026}
+
+review:
+  keep:
+    iron_armour: {parts: [head_plate, neck_plates, spines, brow_spike], min_px: 15}
+    war_banner: {parts: [banner_flag, banner_pole, banner_mark], min_px: 30}

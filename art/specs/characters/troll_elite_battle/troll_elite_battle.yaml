@@ -1,0 +1,88 @@
+spritekiln: 1
+# upgrade of troll: war troll - bolted iron armour plates, chains, a huge spiked club.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Elite battle variant of the troll: skeleton, clips and the `hit` event come from the base; this spec only adds
+# the armour, the chains and the bigger club.
+name: troll_elite_battle
+extends: ../troll_battle/troll_battle.yaml
+
+brief:
+  summary: a war troll - the hulking hunched grey-green troll clad in bolted dark-iron plates (a big plate on each shoulder, a breastplate on the chest, a plate over the hump), a heavy chain slung across the chest from the left shoulder to the right hip, iron manacles on both wrists, red war paint, and a bigger tree-trunk club with three iron bands and a crown of long iron spikes
+  head: as the base - small bald head sunk in front of the hump, heavy brow, glowing yellow eyes, big underbite with tusks, rust mane
+  must_keep: [huge spiked club, tusks, hunched back, long arms, grey-green skin, bolted iron plates, chains]
+  simplify: [bolts as round studs, the chain as a row of iron beads, plates as smooth shells]
+  decisions: no royal blue (the base's warm iron ramp, red paint, grey-green skin); the club bone scaled 1.15 -> 1.22 and more spikes so it reads as the upgrade, kept inside the 96 px frame in the overhead windup
+
+bones:
+  club: {scale: 1.22}
+
+parts:
+  plate_L:          # a big bolted iron plate on each shoulder
+    material: iron
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.04, 0.08, 0], rot: [0, 0, -0.35], profile: {bezier: [[-0.29, 0], [0, 0.34], [0.29, 0], [0, 0.2]]}}
+  bolts_L:
+    material: bone
+    space: shoulder_L
+    prims:
+      - sphere: {c: [0.14, 0.24, 0.14], r: 0.04}
+      - sphere: {c: [0.14, 0.24, -0.14], r: 0.04}
+      - sphere: {c: [0.1, 0.3, 0.0], r: 0.04}
+  breastplate:      # an iron plate over the chest, bolted at the corners
+    material: iron
+    space: pelvis
+    prims:
+      - ellipsoid: {c: [0, 0.52, 0.27], r: [0.36, 0.22, 0.17]}
+  hump_plate:       # and one over the hump
+    material: iron
+    space: pelvis
+    prims:
+      - ellipsoid: {c: [0, 0.84, -0.22], r: [0.32, 0.16, 0.24], rot: [-0.4, 0, 0]}
+  plate_bolts:
+    material: bone
+    space: pelvis
+    prims:
+      - sphere: {c: [0.24, 0.62, 0.4], r: 0.04}
+      - sphere: {c: [-0.24, 0.62, 0.4], r: 0.04}
+      - sphere: {c: [0.22, 0.42, 0.41], r: 0.04}
+      - sphere: {c: [-0.22, 0.42, 0.41], r: 0.04}
+  chain:            # a heavy chain slung from the left shoulder across the belly to the right hip
+    material: iron
+    space: pelvis
+    prims:
+      - sphere: {c: [0.44, 0.74, 0.18], r: 0.055}
+      - sphere: {c: [0.4, 0.6, 0.33], r: 0.055}
+      - sphere: {c: [0.33, 0.46, 0.43], r: 0.055}
+      - sphere: {c: [0.24, 0.33, 0.47], r: 0.055}
+      - sphere: {c: [0.13, 0.22, 0.48], r: 0.055}
+      - sphere: {c: [0.02, 0.13, 0.48], r: 0.055}
+      - sphere: {c: [-0.1, 0.07, 0.47], r: 0.055}
+      - sphere: {c: [-0.22, 0.04, 0.43], r: 0.055}
+      - sphere: {c: [-0.33, 0.03, 0.35], r: 0.055}
+  manacle_L:        # an iron manacle on the wrist with a short chain end hanging from it
+    material: iron
+    prims:
+      - cylinder: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.78}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.98}, r: 0.2}
+  club:             # the base club, now with three iron bands
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.36, 0.55, 0.74], width: 0.07}
+  club_studs:       # a crown of long iron spikes round the club's head
+    prims:
+      - cone: {a: [0, 0.88, 0.13], b: [0, 0.94, 0.3], r: [0.05, 0.012]}
+      - cone: {a: [0, 0.88, -0.13], b: [0, 0.94, -0.3], r: [0.05, 0.012]}
+      - cone: {a: [0.13, 0.86, 0], b: [0.3, 0.92, 0], r: [0.05, 0.012]}
+      - cone: {a: [-0.13, 0.86, 0], b: [-0.3, 0.92, 0], r: [0.05, 0.012]}
+      - cone: {a: [0.09, 0.8, 0.09], b: [0.21, 0.78, 0.21], r: [0.045, 0.012]}
+      - cone: {a: [-0.09, 0.8, 0.09], b: [-0.21, 0.78, 0.21], r: [0.045, 0.012]}
+      - cone: {a: [0.09, 0.8, -0.09], b: [0.21, 0.78, -0.21], r: [0.045, 0.012]}
+      - cone: {a: [-0.09, 0.8, -0.09], b: [-0.21, 0.78, -0.21], r: [0.045, 0.012]}
+      - cone: {a: [0, 0.97, 0], b: [0, 1.12, 0], r: [0.05, 0.012]}
+      - cone: {a: [0.1, 0.62, 0.08], b: [0.2, 0.64, 0.18], r: [0.04, 0.01]}
+      - cone: {a: [-0.1, 0.62, -0.08], b: [-0.2, 0.64, -0.18], r: [0.04, 0.01]}
+
+review:
+  keep:
+    iron_plates: {parts: [plate_L, plate_R, breastplate, hump_plate], min_px: 60}
+    chains: {parts: [chain, manacle_L, manacle_R], min_px: 15}

@@ -1,0 +1,78 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of priest: high priest - a tall mitre, gold-embroidered robes, a staff topped with a radiant gold sun.
+# Elite battle variant: inherits the skeleton, clips, `cast` event and timing of priest_battle; only the look changes.
+name: priest_elite_battle
+extends: ../priest_battle/priest_battle.yaml
+camera: {center: [0, 1.12, 0]}   # half a px more headroom than the base for the bigger burst (the game aligns sprites by their pivot)
+
+brief:
+  summary: the priest promoted to high priest - the same cream robe, blue stole (recolours for the enemy team) and sun-staff cast, now with a tall cream-and-gold mitre instead of the hood (the cream mantle kept), gold embroidery bands down the robe and on the stole, and a bigger, radiant sun on the staff (a second, rotated star of rays behind the disc)
+  head: a tall pointed mitre, cream with a gold band at the brim and a gold strip up the front, set over the blond hair; eyes only
+  must_keep: [radiant sun staff, white robe, blue stole, tall mitre]
+  simplify: [the embroidery as gold bands, the mitre as one rounded extruded plate (no lappets)]
+  decisions: the sun grows through the staff_top bone's scale (1.08), so the base's burst rays and ring grow with it and stay centred; the hood is hidden but its cream mantle stays, so the silhouette under the mitre is still the priest's
+
+ramps:
+  mitre: ["#2e2450", "#6a5a8a", "#a294b0", "#e2d6c8", "#f6ecd6", "#fffaee"]
+
+materials:
+  mitre: {ramp: mitre, finish: matte}
+
+bones:
+  staff_top: {scale: 1.08}
+
+parts:
+  hood: {when: "burst < -1"}     # the hood goes (the mitre replaces it); its mantle stays
+  mitre:            # a tall pointed mitre: a rounded plate, front to back, over the crown of the head
+    material: mitre
+    space: head
+    blend: 0.02
+    prims:
+      - extrude: {c: [0, 0, -0.02], depth: 0.24, round: 0.04,
+                  profile: {polygon: [[-0.16, 0.18], [0.16, 0.18], [0.19, 0.40], [0.0, 0.61], [-0.19, 0.40]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.22], width: 0.06}         # the gold band at the brim
+      - material: gold
+        prims:
+          - box: {c: [0, 0.44, 0.2], half: [0.035, 0.25, 0.12]}   # the gold strip up the front
+  hood_mantle:
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.47], width: 0.05}
+  coat:
+    paint:          # the stole's ends, gold-tipped, and gold embroidery bands on the robe
+      - material: cloth
+        prims:
+          - box: {c: [0.1, -0.22, 0.3], half: [0.035, 0.3, 0.3]}
+          - box: {c: [-0.1, -0.22, 0.3], half: [0.035, 0.3, 0.3]}
+      - material: gold
+        prims:
+          - box: {c: [0.1, -0.535, 0.3], half: [0.04, 0.025, 0.3]}
+          - box: {c: [-0.1, -0.535, 0.3], half: [0.04, 0.025, 0.3]}
+      - material: gold
+        stripes: {axis: y, at: [-0.72, -0.62], width: 0.05}
+      - material: gold
+        prims:
+          - box: {c: [0, -0.4, 0.3], half: [0.03, 0.36, 0.3]}   # an embroidered strip down the front between the stole's ends
+  torso:
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0.1, 0.38, 0.2], half: [0.03, 0.3, 0.2]}
+          - box: {c: [-0.1, 0.38, 0.2], half: [0.03, 0.3, 0.2]}
+      - material: gold
+        stripes: {axis: y, at: [0.3], width: 0.05}             # gold embroidery across the stole
+  sun_rays2:        # radiant: a second star turned half a point, behind the first
+    material: sun
+    space: staff_top
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0.2, -0.015], rot: [0, 0, 0.3927], depth: 0.04, round: 0.006,
+                  profile: {polygon: [[0.000, 0.250], [-0.040, 0.097], [-0.177, 0.177], [-0.097, 0.040], [-0.250, 0.000], [-0.097, -0.040], [-0.177, -0.177], [-0.040, -0.097], [-0.000, -0.250], [0.040, -0.097], [0.177, -0.177], [0.097, -0.040], [0.250, -0.000], [0.097, 0.040], [0.177, 0.177], [0.040, 0.097]]}}
+
+review:
+  keep:
+    sun_staff: {parts: [staff_claw, sun_disc, sun_rays2, staff_shaft], min_px: 20}
+    tall_mitre: {parts: [mitre], min_px: 25}
