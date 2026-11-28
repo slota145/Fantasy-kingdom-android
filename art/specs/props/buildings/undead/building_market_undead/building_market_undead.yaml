@@ -1,0 +1,205 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): a crypt bazaar lit by green lanterns.
+name: building_market_undead
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.54, 0]}
+shadow: null                     # the plaza disc is the ground
+
+brief:
+  summary: a crypt bazaar - a round plaza of violet-grey stone; at the back a small crypt with a slate gable roof, a green-lit door and the owner's pennant; two stalls of bleached dead wood under tattered striped awnings (violet shroud and bone), one selling glowing green potions, one a pile of skulls and bones; a chest of gold coins in front; two lantern posts with sickly green lanterns
+  must_keep: [striped tattered awnings on two stalls, gold coins in a chest, green lanterns, crypt at the back, team pennant]
+  simplify: [no stone texture, goods are a few round shapes, no people]
+  decisions: one direction (s); a plaza like the Light market so the two read as the same building; gold coins keep "trade" readable; the awnings are a dull violet shroud (hue well away from the team magenta) and bone; stone, slate, bone, green and dead-wood ramps copied from the undead map markers; a static prop with a 1-frame idle
+
+bones:
+  market: {parent: root, scale: 1.28}
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+  shroud: ["#1a1438", "#2e2462", "#463a8e", "#6656b8", "#8c7cd8", "#b8acf0"]   # dull violet cloth (blue-violet, not magenta)
+
+materials:
+  stone:   {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  floor:   {ramp: necro, finish: matte, bands: [2, 4]}
+  spire:   {ramp: slate, finish: matte, crease: true, edge_highlight: true}
+  bone:    {ramp: bone, finish: soft, edge_highlight: true}
+  dead:    {ramp: dead, finish: soft}
+  shroud:  {ramp: shroud, finish: matte, two_sided: true}
+  gold:    {ramp: gold, finish: metal}
+  iron:    {ramp: slate, finish: metal}
+  glow:    {ramp: ghoul, emissive: true, band: 3, outline: false, line: false}
+  lamp:    {ramp: ghoul, emissive: true, band: 4, glow: {color: "#7ae258", mix: 0.4, radius: 1}}
+  flag:    {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  plaza:
+    material: floor
+    space: market
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.07, 0], r: 1.32}
+    paint:
+      - material: stone
+        rings: {axis: y, at: [1.2], width: 0.05}
+
+  # --- the crypt at the back
+  crypt:
+    material: stone
+    space: market
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.45, -0.75], half: [0.36, 0.38, 0.3]}
+    paint:
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, -0.45], depth: 0.08, profile: {polygon: [[-0.11, 0.07], [0.11, 0.07], [0.11, 0.34], [0, 0.48], [-0.11, 0.34]]}}
+      - material: bone
+        stripes: {axis: y, at: [0.8], width: 0.045}
+  crypt_roof:
+    material: spire
+    space: market
+    prims:
+      - extrude: {c: [0, 0.83, -0.75], depth: 0.68, profile: {polygon: [[-0.44, 0], [0, 0.38], [0.44, 0], [0.34, 0], [0, 0.29], [-0.34, 0]]}}
+  crypt_gable:
+    material: stone
+    space: market
+    prims:
+      - extrude: {c: [0, 0.83, -0.46], depth: 0.05, profile: {polygon: [[-0.34, 0], [0.34, 0], [0, 0.29]]}}
+    paint:
+      - material: glow
+        prims:
+          - cylinder: {a: [0, 0.95, -0.5], b: [0, 0.95, -0.4], r: 0.05}
+  crypt_pole:
+    material: iron
+    space: market
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.1, -0.75], b: [0, 1.52, -0.75], r: 0.022}
+  pennant:
+    material: flag
+    space: market
+    prims:
+      - extrude: {c: [0, 0, -0.75], rot: [0, -0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 1.5], [0.4, 1.46], [0.32, 1.39], [0.4, 1.32], [0.02, 1.29]]}}
+
+  # --- two stalls: dead-wood counters and posts under tattered striped awnings
+  stalls:
+    material: dead
+    space: market
+    prims:
+      - box: {c: [-0.68, 0.24, 0.05], half: [0.34, 0.17, 0.16]}
+      - box: {c: [0.68, 0.24, 0.05], half: [0.34, 0.17, 0.16]}
+      - cylinder: {a: [-0.98, 0.07, 0.2], b: [-0.98, 0.8, 0.2], r: 0.03}
+      - cylinder: {a: [-0.38, 0.07, 0.2], b: [-0.38, 0.8, 0.2], r: 0.03}
+      - cylinder: {a: [-0.98, 0.07, -0.22], b: [-0.98, 0.95, -0.22], r: 0.03}
+      - cylinder: {a: [-0.38, 0.07, -0.22], b: [-0.38, 0.95, -0.22], r: 0.03}
+      - cylinder: {a: [0.98, 0.07, 0.2], b: [0.98, 0.8, 0.2], r: 0.03}
+      - cylinder: {a: [0.38, 0.07, 0.2], b: [0.38, 0.8, 0.2], r: 0.03}
+      - cylinder: {a: [0.98, 0.07, -0.22], b: [0.98, 0.95, -0.22], r: 0.03}
+      - cylinder: {a: [0.38, 0.07, -0.22], b: [0.38, 0.95, -0.22], r: 0.03}
+  awnings:
+    material: shroud
+    space: market
+    prims:
+      - extrude: {c: [-0.68, 0.79, 0.0], rot: [1.25, 0, 0], depth: 0.04,
+                  profile: {polygon: [[-0.38, -0.28], [0.38, -0.28], [0.38, 0.27], [0.3, 0.33], [0.22, 0.27], [0.14, 0.33], [0.06, 0.27], [-0.02, 0.33], [-0.1, 0.27], [-0.18, 0.33], [-0.26, 0.27], [-0.34, 0.33], [-0.38, 0.27]]}}
+      - extrude: {c: [0.68, 0.79, 0.0], rot: [1.25, 0, 0], depth: 0.04,
+                  profile: {polygon: [[-0.38, -0.28], [0.38, -0.28], [0.38, 0.27], [0.34, 0.33], [0.26, 0.27], [0.18, 0.33], [0.1, 0.27], [0.02, 0.33], [-0.06, 0.27], [-0.14, 0.33], [-0.22, 0.27], [-0.3, 0.33], [-0.38, 0.27]]}}
+    paint:
+      - material: bone
+        stripes: {axis: x, period: 0.19, offset: 0.0, width: 0.09}
+
+  # --- goods: potions on the left stall, skulls and bones on the right
+  potions:
+    material: glow
+    space: market
+    prims:
+      - sphere: {c: [-0.88, 0.47, 0.06], r: 0.065}
+      - sphere: {c: [-0.68, 0.48, 0.02], r: 0.075}
+      - sphere: {c: [-0.48, 0.47, 0.08], r: 0.065}
+  potion_necks:
+    material: bone
+    floating: true                           # they sit on the emissive bottles, which the float check skips
+    space: market
+    prims:
+      - cylinder: {a: [-0.88, 0.5, 0.06], b: [-0.88, 0.6, 0.06], r: 0.025}
+      - cylinder: {a: [-0.68, 0.52, 0.02], b: [-0.68, 0.63, 0.02], r: 0.025}
+      - cylinder: {a: [-0.48, 0.5, 0.08], b: [-0.48, 0.6, 0.08], r: 0.025}
+  crypt_pillars:
+    material: bone
+    space: market
+    prims:
+      - box: {c: [0.2, 0.42, -0.44], half: [0.045, 0.35, 0.035]}
+      - box: {c: [-0.2, 0.42, -0.44], half: [0.045, 0.35, 0.035]}
+  skulls:
+    material: bone
+    space: market
+    blend: 0.02
+    prims:
+      - sphere: {c: [0.56, 0.48, 0.08], r: 0.085}
+      - sphere: {c: [0.76, 0.48, 0.06], r: 0.085}
+      - sphere: {c: [0.66, 0.6, 0.04], r: 0.08}
+      - cylinder: {a: [0.42, 0.43, 0.16], b: [0.92, 0.43, 0.14], r: 0.025}
+    paint:
+      - material: iron
+        prims:
+          - sphere: {c: [0.53, 0.48, 0.16], r: 0.025}
+          - sphere: {c: [0.59, 0.48, 0.16], r: 0.025}
+          - sphere: {c: [0.73, 0.48, 0.14], r: 0.025}
+          - sphere: {c: [0.79, 0.48, 0.14], r: 0.025}
+
+  # --- a chest of gold coins in front
+  chest:
+    material: dead
+    space: market
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.2, 0.62], half: [0.24, 0.13, 0.15]}
+    paint:
+      - material: iron
+        stripes: {axis: x, at: [-0.16, 0.16], width: 0.05}
+  coins:
+    material: gold
+    space: market
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0, 0.33, 0.62], r: [0.21, 0.08, 0.12]}
+      - sphere: {c: [0.3, 0.1, 0.78], r: 0.06}
+      - cylinder: {a: [-0.32, 0.07, 0.8], b: [-0.32, 0.11, 0.8], r: 0.07}
+
+  # --- lantern posts with green lanterns
+  lantern_posts:
+    material: iron
+    space: market
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.98, 0.03, 0.78], b: [-0.98, 0.86, 0.78], r: 0.028}
+      - cylinder: {a: [0.98, 0.03, 0.78], b: [0.98, 0.86, 0.78], r: 0.028}
+      - cone: {a: [-0.98, 0.84, 0.78], b: [-0.98, 0.98, 0.78], r: [0.08, 0.02]}
+      - cone: {a: [0.98, 0.84, 0.78], b: [0.98, 0.98, 0.78], r: [0.08, 0.02]}
+  lanterns:
+    material: lamp
+    space: market
+    prims:
+      - box: {c: [-0.98, 0.76, 0.78], half: [0.06, 0.08, 0.06]}
+      - box: {c: [0.98, 0.76, 0.78], half: [0.06, 0.08, 0.06]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    awnings: {parts: [awnings], min_px: 120}
+    gold: {materials: [gold], min_px: 20}
+    lanterns: {parts: [lanterns], min_px: 6}
+    crypt: {parts: [crypt, crypt_roof], min_px: 80}
+    team_pennant: {parts: [pennant], min_px: 10}

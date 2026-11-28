@@ -1,0 +1,195 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): a gothic wall section with pointed merlons and a skull gate.
+name: building_walls_undead
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.2, 0]}
+shadow: {rx: 38, ry: 10, alpha: 80}
+
+brief:
+  summary: a gothic city wall - violet-grey necropolis stone curtain walls topped by pointed (sawtooth) merlons, two square end towers with pointed merlons and bone corner spikes, a tall gatehouse with a pointed-arch gate glowing sickly green behind a slate portcullis, a big bone skull over the gate, and the owner's tattered banner on the gatehouse
+  must_keep: [pointed merlons on every top, skull over the gate, green-lit pointed gate, square towers at both ends, team banner]
+  simplify: [no stone texture, arrow slits are painted, the portcullis is painted bars]
+  decisions: one direction (s); the section is turned a little like the Light walls so the wall-walk shows; flat tops with sawtooth merlons (no spires) so it reads as defence, not as the castle marker; stone, slate, bone and green ramps copied from castle_undead; the team ramp only on the banner; a static prop with a 1-frame idle
+
+bones:
+  site:    {parent: root, scale: [1.02, 1.3, 1.02], rot: [0, 0.18, 0]}
+  tower_L: {parent: site, pos: [1.3, 0, -0.05]}
+  flag:    {parent: root, rot: [0, 0.18, 0], scale: 1.02}
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+
+materials:
+  stone: {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  walk:  {ramp: necro, finish: matte, bands: [1, 2], line: false}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  iron:  {ramp: slate, finish: metal}
+  glow:  {ramp: ghoul, emissive: true, band: 3, outline: false, line: false}
+  slit:  {ramp: slit, outline: false, line: false}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- curtain walls with sawtooth merlons along the front edge
+  curtain:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.42, 0], half: [1.3, 0.42, 0.17]}
+    paint:
+      - material: walk
+        prims:
+          - box: {c: [0, 0.84, -0.04], half: [1.4, 0.03, 0.12]}
+      - material: bone
+        stripes: {axis: y, at: [0.78], width: 0.04}
+
+  curtain_merlons:
+    material: stone
+    space: site
+    prims:
+      - extrude: {c: [-1.0, 0.84, 0.13], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [-0.8, 0.84, 0.13], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.8, 0.84, 0.13], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [1.0, 0.84, 0.13], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+
+  # --- square end towers with pointed merlons and bone corner spikes
+  tower_L:
+    material: stone
+    space: tower_L
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.6, 0], half: [0.28, 0.6, 0.28]}
+      - box: {c: [0, 1.16, 0], half: [0.32, 0.05, 0.32]}
+    paint:
+      - material: walk
+        prims:
+          - box: {c: [0, 1.2, 0], half: [0.26, 0.04, 0.26]}
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.3], depth: 0.06, profile: {polygon: [[-0.04, 0.6], [0.04, 0.6], [0.04, 0.76], [0, 0.84], [-0.04, 0.76]]}}
+      - material: bone
+        stripes: {axis: y, at: [1.08], width: 0.04}
+  merlons_L:
+    material: stone
+    space: tower_L
+    prims:
+      - extrude: {c: [-0.18, 1.2, 0.27], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.04, 1.2, 0.27], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [-0.18, 1.2, -0.27], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.04, 1.2, -0.27], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.2, 1.2, -0.27], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.27, 1.2, -0.2], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.27, 1.2, 0.0], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [0.27, 1.2, 0.2], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [-0.27, 1.2, -0.2], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [-0.27, 1.2, 0.0], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+      - extrude: {c: [-0.27, 1.2, 0.2], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.132], [0, 0.24], [-0.075, 0.132]]}}
+  spikes_L:
+    material: bone
+    space: tower_L
+    prims:
+      - cone: {a: [0.3, 1.24, 0.3], b: [0.34, 1.52, 0.34], r: [0.045, 0.006]}
+      - cone: {a: [-0.3, 1.24, 0.3], b: [-0.34, 1.52, 0.34], r: [0.045, 0.006]}
+      - cone: {a: [0.3, 1.24, -0.3], b: [0.34, 1.52, -0.34], r: [0.045, 0.006]}
+      - cone: {a: [-0.3, 1.24, -0.3], b: [-0.34, 1.52, -0.34], r: [0.045, 0.006]}
+
+  # --- the gatehouse with a pointed gate, portcullis bars and pointed merlons
+  gatehouse:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.7, 0.04], half: [0.5, 0.7, 0.32]}
+    paint:
+      - material: walk
+        prims:
+          - box: {c: [0, 1.4, 0.04], half: [0.42, 0.03, 0.24]}
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.36], depth: 0.1, profile: {polygon: [[-0.25, 0], [0.25, 0], [0.25, 0.46], [0, 0.78], [-0.25, 0.46]]}}
+      - material: iron                         # portcullis bars
+        prims:
+          - box: {c: [-0.15, 0.35, 0.36], half: [0.025, 0.4, 0.1]}
+          - box: {c: [0, 0.4, 0.36], half: [0.025, 0.4, 0.1]}
+          - box: {c: [0.15, 0.35, 0.36], half: [0.025, 0.4, 0.1]}
+          - box: {c: [0, 0.3, 0.36], half: [0.3, 0.025, 0.1]}
+      - material: slit
+        prims:
+          - box: {c: [-0.36, 0.95, 0.36], half: [0.03, 0.1, 0.06]}
+          - box: {c: [0.36, 0.95, 0.36], half: [0.03, 0.1, 0.06]}
+      - material: bone
+        stripes: {axis: y, at: [1.32], width: 0.04}
+  gate_merlons:
+    material: stone
+    space: site
+    prims:
+      - extrude: {c: [-0.4, 1.4, 0.32], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [-0.2, 1.4, 0.32], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0, 1.4, 0.32], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.2, 1.4, 0.32], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.4, 1.4, 0.32], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [-0.4, 1.4, -0.24], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [-0.13, 1.4, -0.24], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.13, 1.4, -0.24], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.4, 1.4, -0.24], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.46, 1.4, -0.12], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [0.46, 1.4, 0.12], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [-0.46, 1.4, -0.12], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+      - extrude: {c: [-0.46, 1.4, 0.12], rot: [0, 1.5708, 0], depth: 0.07, profile: {polygon: [[-0.075, 0], [0.075, 0], [0.075, 0.143], [0, 0.26], [-0.075, 0.143]]}}
+  gate_arch:
+    material: bone
+    space: site
+    prims:
+      - extrude: {c: [0, 0, 0.37], depth: 0.05,
+                  profile: {polygon: [[-0.31, 0], [-0.25, 0], [-0.25, 0.46], [0, 0.78], [0.25, 0.46], [0.25, 0], [0.31, 0], [0.31, 0.49], [0, 0.88], [-0.31, 0.49]]}}
+
+  # --- the skull over the gate
+  skull:
+    material: bone
+    space: site
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 1.06, 0.38], r: [0.17, 0.13, 0.12]}
+      - box: {c: [0, 0.94, 0.4], half: [0.1, 0.05, 0.08], round: 0.03}
+    paint:
+      - material: glow                         # glowing eye sockets
+        prims:
+          - sphere: {c: [0.07, 1.04, 0.5], r: 0.045}
+          - sphere: {c: [-0.07, 1.04, 0.5], r: 0.045}
+
+  # --- the owner's tattered banner on the gatehouse
+  flagpole:
+    material: iron
+    space: flag
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.7, 0.0], b: [0, 2.46, 0.0], r: 0.025}
+  flagpole_top:
+    material: bone
+    space: flag
+    prims:
+      - cone: {a: [0, 2.44, 0], b: [0, 2.6, 0], r: [0.04, 0.006]}
+  banner:
+    material: flag
+    space: flag
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, -0.3, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 2.42], [0.52, 2.38], [0.44, 2.28], [0.54, 2.18], [0.42, 2.12], [0.5, 2.02], [0.26, 2.05], [0.14, 1.98], [0.02, 2.04]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    green_gate: {materials: [glow], min_px: 25}
+    skull: {parts: [skull], min_px: 20}
+    towers: {parts: [tower_L, tower_R], min_px: 150}
+    team_banner: {parts: [banner], min_px: 15}

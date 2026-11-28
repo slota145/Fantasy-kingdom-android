@@ -1,0 +1,132 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): a mausoleum-like barracks hall under a cage of giant ribs.
+name: building_barracks_undead
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.12, 0.78, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a hall of bones - a long low mausoleum of violet-grey stone with a grave-green slate roof, giant bone ribs arching over the roof like a ribcage, a pointed doorway glowing sickly green between two bone pillars, two hanging war banners in the owner's colour on the facade, and a rack of spears and a shield beside it for the skeleton infantry
+  must_keep: [bone ribcage over the roof, green-lit doorway, two team banners, spear rack, violet-grey stone]
+  simplify: [no stone texture, no skulls, spears are a stake and a point]
+  decisions: one direction (s); the long facade faces the camera, turned a little so the right end shows; the ribs say "bones" at card size better than small skulls; stone, slate, bone, green and dead-wood ramps copied from the undead map markers; the team ramp only on the two banners; a static prop with a 1-frame idle
+
+bones:
+  site: {parent: root, scale: 1.4, rot: [0, -0.3, 0]}
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+
+materials:
+  stone:   {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire:   {ramp: slate, finish: matte, crease: true, edge_highlight: true}
+  shingle: {ramp: slate, finish: matte, bands: [1, 3], line: false}
+  bone:    {ramp: bone, finish: soft, edge_highlight: true}
+  dead:    {ramp: dead, finish: soft}
+  iron:    {ramp: slate, finish: metal}
+  glow:    {ramp: ghoul, emissive: true, band: 3, outline: false, line: false}
+  flag:    {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  hall:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.05, 0], half: [0.8, 0.05, 0.6]}
+      - box: {c: [0, 0.42, 0], half: [0.7, 0.37, 0.48]}
+    paint:
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.5], depth: 0.1, profile: {polygon: [[-0.17, 0.1], [0.17, 0.1], [0.17, 0.42], [0, 0.62], [-0.17, 0.42]]}}
+          - extrude: {c: [0.72, 0, 0], rot: [0, 1.5708, 0], depth: 0.1, profile: {polygon: [[-0.07, 0.3], [0.07, 0.3], [0.07, 0.5], [0, 0.6], [-0.07, 0.5]]}}
+      - material: bone
+        stripes: {axis: y, at: [0.76], width: 0.05}
+
+  roof:
+    material: spire
+    space: site
+    prims:
+      - extrude: {c: [0, 0.78, 0], rot: [0, 1.5708, 0], depth: 1.54,
+                  profile: {polygon: [[-0.58, 0], [0.58, 0], [0, 0.6]]}}
+    paint:
+      - material: shingle
+        stripes: {axis: y, period: 0.2, offset: 0.04, width: 0.05}
+
+  # --- giant ribs arching over the roof, a ribcage seen from above
+  ribs:
+    material: bone
+    space: site
+    prims:
+      - tube: {pts: [[-0.54, 0.7, 0.54], [-0.54, 1.75, 0.12], [-0.54, 1.3, -0.5]], r: [0.065, 0.035]}
+      - tube: {pts: [[-0.18, 0.7, 0.54], [-0.18, 1.8, 0.12], [-0.18, 1.35, -0.5]], r: [0.065, 0.035]}
+      - tube: {pts: [[0.18, 0.7, 0.54], [0.18, 1.8, 0.12], [0.18, 1.35, -0.5]], r: [0.065, 0.035]}
+      - tube: {pts: [[0.54, 0.7, 0.54], [0.54, 1.75, 0.12], [0.54, 1.3, -0.5]], r: [0.065, 0.035]}
+      - tube: {pts: [[-0.72, 1.18, -0.1], [0, 1.24, -0.12], [0.72, 1.18, -0.1]], r: 0.06}        # the spine
+
+  door_pillars:
+    material: bone
+    space: site
+    prims:
+      - box: {c: [0.24, 0.38, 0.5], half: [0.05, 0.33, 0.05]}
+      - box: {c: [-0.24, 0.38, 0.5], half: [0.05, 0.33, 0.05]}
+      - box: {c: [0, 0.74, 0.5], half: [0.32, 0.05, 0.06]}
+
+  # --- two war banners hanging on the facade
+  banners:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0.47, 0, 0.5], depth: 0.04, profile: {polygon: [[-0.11, 0.72], [0.11, 0.72], [0.11, 0.28], [0, 0.36], [-0.11, 0.28]]}}
+      - extrude: {c: [-0.47, 0, 0.5], depth: 0.04, profile: {polygon: [[-0.11, 0.72], [0.11, 0.72], [0.11, 0.28], [0, 0.36], [-0.11, 0.28]]}}
+
+  # --- a spear rack and a shield beside the hall
+  rack:
+    material: dead
+    space: site
+    prims:
+      - cylinder: {a: [0.86, 0, 0.92], b: [0.86, 0.46, 0.92], r: 0.04}
+      - cylinder: {a: [1.34, 0, 0.92], b: [1.34, 0.46, 0.92], r: 0.04}
+      - cylinder: {a: [0.82, 0.38, 0.92], b: [1.38, 0.38, 0.92], r: 0.035}
+  spears:
+    material: bone
+    space: site
+    prims:
+      - cylinder: {a: [0.98, 0, 0.98], b: [0.98, 0.95, 0.86], r: 0.027}
+      - cylinder: {a: [1.1, 0, 0.98], b: [1.1, 1.0, 0.86], r: 0.027}
+      - cylinder: {a: [1.22, 0, 0.98], b: [1.22, 0.93, 0.86], r: 0.027}
+  spear_heads:
+    material: iron
+    space: site
+    prims:
+      - cone: {a: [0.98, 0.93, 0.862], b: [0.98, 1.13, 0.84], r: [0.05, 0.005]}
+      - cone: {a: [1.1, 0.98, 0.862], b: [1.1, 1.18, 0.84], r: [0.05, 0.005]}
+      - cone: {a: [1.22, 0.91, 0.862], b: [1.22, 1.11, 0.84], r: [0.05, 0.005]}
+  shield:
+    material: bone
+    space: site
+    prims:
+      - cylinder: {a: [0.66, 0.2, 0.92], b: [0.66, 0.23, 0.98], r: 0.19}
+    paint:
+      - material: iron
+        prims:
+          - sphere: {c: [0.66, 0.23, 0.99], r: 0.07}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    ribcage: {parts: [ribs], min_px: 60}
+    green_door: {materials: [glow], min_px: 15}
+    team_banners: {parts: [banners], min_px: 20}
+    spear_rack: {parts: [rack, spears, spear_heads], min_px: 15}

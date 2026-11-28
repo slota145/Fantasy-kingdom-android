@@ -1,0 +1,142 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): a cracked tombstone quarry.
+name: building_quarry_undead
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [-0.14, 0.92, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: a tombstone quarry - a dark violet rock face cut in three ledges, split by cracks glowing sickly green; at its foot rows of freshly cut pale tombstones (rounded slabs and a cross) and a stack of violet-grey blocks; a crude dead-wood crane with a slate-iron chain lifting a block; a pick leaning on the blocks
+  must_keep: [stepped rock face, glowing green cracks, pale cut tombstones, dead-wood crane with a hanging block]
+  simplify: [no rock texture, cracks are painted lines, no inscriptions]
+  decisions: one direction (s); the same layout as the Light quarry (face at the back, product in front, crane on the right) so the two read as the same building; the product is tombstones, which says both "stone" and "undead"; the rock is a darker cooler ramp of its own, cut blocks use the castle_undead stone; no team colour; a static prop with a 1-frame idle
+
+bones:
+  quarry: {parent: root, scale: 1.14}
+  rock:   {parent: quarry, pos: [-0.15, 0, -0.45]}
+  crane:  {parent: quarry, pos: [1.0, 0, 0.05]}
+  stones: {parent: quarry, pos: [-0.4, 0, 0.55], scale: 1.4}
+  blocks: {parent: quarry, pos: [0.38, 0, 0.5]}
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
+  crag:   ["#16122a", "#2a2446", "#433a66", "#5e5484", "#8078a4", "#a8a2c4"]   # dark raw rock
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+
+materials:
+  rock:   {ramp: crag, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  stone:  {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  tomb:   {ramp: bone, finish: matte, bands: [1, 4], edge_highlight: true}
+  dead:   {ramp: dead, finish: soft}
+  iron:   {ramp: slate, finish: metal}
+  glow:   {ramp: ghoul, emissive: true, band: 3, outline: false, line: false}
+
+parts:
+  # --- the rock face: three ledges stepping up and back, ragged at the sides, green cracks
+  rock_face:
+    material: rock
+    space: rock
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - box: {c: [0, 0.18, -0.1], half: [1.25, 0.18, 0.5]}
+      - box: {c: [-0.08, 0.5, -0.32], half: [1.12, 0.18, 0.36]}
+      - box: {c: [-0.18, 0.84, -0.48], half: [0.9, 0.2, 0.24]}
+      - box: {c: [1.18, 0.3, -0.35], half: [0.18, 0.3, 0.28], rot: [0, 0.4, 0.1]}
+      - box: {c: [-1.2, 0.36, -0.4], half: [0.2, 0.36, 0.26], rot: [0, -0.3, -0.12]}
+      - box: {c: [0.72, 0.72, -0.58], half: [0.22, 0.14, 0.16], rot: [0, 0.3, 0]}
+    paint:
+      - material: glow                       # glowing cracks running down the faces
+        prims:
+          - box: {c: [-0.5, 0.2, 0.4], half: [0.022, 0.2, 0.1], rot: [0, 0, 0.35]}
+          - box: {c: [-0.42, 0.52, 0.04], half: [0.022, 0.18, 0.1], rot: [0, 0, -0.3]}
+          - box: {c: [-0.3, 0.86, -0.24], half: [0.022, 0.2, 0.1], rot: [0, 0, 0.4]}
+          - box: {c: [0.45, 0.5, 0.04], half: [0.022, 0.18, 0.1], rot: [0, 0, 0.5]}
+          - box: {c: [0.38, 0.86, -0.24], half: [0.022, 0.16, 0.1], rot: [0, 0, -0.25]}
+          - box: {c: [0.62, 0.18, 0.4], half: [0.022, 0.18, 0.1], rot: [0, 0, -0.4]}
+  rubble:
+    material: rock
+    space: rock
+    prims:
+      - ellipsoid: {c: [-1.0, 0.07, 0.48], r: [0.11, 0.08, 0.09], rot: [0, 0.5, 0]}
+      - ellipsoid: {c: [-0.84, 0.05, 0.54], r: [0.07, 0.05, 0.06]}
+
+  # --- freshly cut tombstones standing in a row
+  tombstones:
+    material: tomb
+    space: stones
+    floating: true                           # they stand on the ground on their own
+    prims:
+      - extrude: {c: [-0.42, 0, 0], rot: [0, 0.1, 0.06], depth: 0.09, profile: {polygon: [[-0.12, 0], [0.12, 0], [0.12, 0.26], [0.08, 0.34], [0, 0.37], [-0.08, 0.34], [-0.12, 0.26]]}}
+      - extrude: {c: [-0.1, 0, 0.04], rot: [0, -0.05, -0.04], depth: 0.09, profile: {polygon: [[-0.12, 0], [0.12, 0], [0.12, 0.3], [0.08, 0.38], [0, 0.41], [-0.08, 0.38], [-0.12, 0.3]]}}
+      - box: {c: [0.2, 0.2, 0.02], half: [0.04, 0.2, 0.04]}
+      - box: {c: [0.2, 0.28, 0.02], half: [0.13, 0.04, 0.04]}
+    paint:
+      - material: stone
+        prims:
+          - box: {c: [-0.42, 0.04, 0], half: [0.15, 0.04, 0.1], rot: [0, 0.1, 0]}
+          - box: {c: [-0.1, 0.04, 0.04], half: [0.15, 0.04, 0.1]}
+
+  # --- rough blocks stacked in front, with a pick
+  stone_blocks:
+    material: stone
+    space: blocks
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.18, 0.13, 0], half: [0.18, 0.13, 0.15], rot: [0, 0.1, 0]}
+      - box: {c: [0.2, 0.13, 0.02], half: [0.18, 0.13, 0.15], rot: [0, -0.08, 0]}
+      - box: {c: [0, 0.39, 0], half: [0.18, 0.13, 0.15], rot: [0, 0.25, 0]}
+  pick:
+    material: dead
+    space: blocks
+    prims:
+      - cylinder: {a: [0.42, 0, 0.2], b: [0.36, 0.5, 0.12], r: 0.025}
+  pick_head:
+    material: iron
+    space: blocks
+    prims:
+      - tube: {pts: [[0.2, 0.5, 0.14], [0.36, 0.56, 0.12], [0.52, 0.5, 0.1]], r: [0.03, 0.012]}
+
+  # --- the crane: a dead-wood mast and boom, an iron chain, a hanging slab
+  crane_wood:
+    material: dead
+    space: crane
+    prims:
+      - box: {c: [0, 0.65, 0], half: [0.05, 0.65, 0.05]}
+      - box: {c: [0, 0.04, 0], half: [0.22, 0.04, 0.22]}
+      - cylinder: {a: [0.0, 1.22, 0.0], b: [-0.62, 1.42, 0.12], r: 0.04}
+      - cylinder: {a: [0.0, 0.55, 0.0], b: [-0.32, 1.3, 0.06], r: 0.025}
+      - cylinder: {a: [0.1, 0.45, 0.06], b: [-0.1, 0.45, 0.06], r: 0.07}
+  crane_skull:                               # a horned skull nailed on the mast top
+    material: tomb
+    space: crane
+    prims:
+      - sphere: {c: [0, 1.32, 0.04], r: 0.07}
+  crane_chain:
+    material: iron
+    space: crane
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.6, 1.4, 0.12], b: [-0.6, 0.86, 0.12], r: 0.02}
+  crane_block:
+    material: stone
+    space: crane
+    prims:
+      - box: {c: [-0.6, 0.74, 0.12], half: [0.14, 0.11, 0.12], rot: [0, 0.3, 0]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    rock_ledges: {parts: [rock_face], min_px: 300}
+    green_cracks: {materials: [glow], min_px: 12}
+    tombstones: {parts: [tombstones], min_px: 40}
+    crane: {parts: [crane_wood, crane_chain, crane_block], min_px: 40}
