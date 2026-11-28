@@ -195,3 +195,49 @@ PROV_RECRUIT_TITLE,Recruit:,Rekrutacja:
 PROV_RECRUIT_LOCKED,"%s — needs: %s","%s — wymaga: %s"
 REQ_LEVEL,province level %d,poziom prowincji %d
 FACTION_HORDE,Horde of %s,Horda %s
+CITY_TAB_OVERVIEW,City,Miasto
+CITY_TAB_BUILD,Build,Budowa
+CITY_TAB_RECRUIT,Recruit,Rekrutacja
+CITY_TREASURY,Treasury:   %s,Skarbiec:   %s
+CITY_CAPITAL,The capital of your kingdom.,Stolica twojego królestwa.
+CITY_UPGRADE_INFO,"A higher level gives more building slots, more income and unlocks elite units.","Wyższy poziom daje więcej miejsc na budynki, większy dochód i odblokowuje elitarne jednostki."
+CITY_MAX_LEVEL,The city has reached its highest level.,Miasto osiągnęło najwyższy poziom.
+CITY_SLOTS,"Building slots: %d / %d","Miejsca na budynki: %d / %d"
+CITY_BUILT,Built,Zbudowany
+CITY_BUILD,Build,Zbuduj
+CITY_NO_SLOT,No free slot,Brak miejsca
+CITY_EFFECT_YIELD,+%d %s per turn,+%d %s na turę
+CITY_EFFECT_BONUS,Doubled on: %s,Podwójnie na terenie: %s
+CITY_EFFECT_DEFENSE,Defenders get +%d%% health,Obrońcy mają +%d%% zdrowia
+CITY_EFFECT_UNLOCKS,Allows recruiting: %s,Pozwala rekrutować: %s
+CITY_LOCKED,locked,zablokowane
+CITY_RECRUIT_NEEDS,To recruit these the city needs: %s,"Żeby ich rekrutować, miasto potrzebuje: %s"
+CITY_TOTAL,Total cost: %s,Łączny koszt: %s
+CITY_RECRUIT_N,Recruit %d × %s,Rekrutuj %d × %s
+STAT_HP,Health: %d,Zdrowie: %d
+STAT_DAMAGE,Damage: %d,Obrażenia: %d
+STAT_HEAL,Heals: %d,Leczy: %d
+STAT_RANGE_MELEE,Range: melee,Zasięg: wręcz
+STAT_RANGE_RANGED,Range: %d,Zasięg: %d
+STAT_SPEED,Speed: %d,Szybkość: %d
+STAT_ARMOR,Armour: %d,Pancerz: %d
+STAT_ABILITIES,Abilities: %s,Zdolności: %s
+STAT_COST,Cost each: %s,Koszt za jednostkę: %s
+STAT_UPKEEP,Upkeep each per turn: %s,Utrzymanie za jednostkę na turę: %s
+ABILITY_CHARGE,charge ×%.1f,szarża ×%.1f
+ABILITY_FLY,flies over the battle,lata nad polem bitwy
+ABILITY_REGEN,regenerates %.0f hp/s,regeneracja %.0f zdrowia/s
+ABILITY_HEAL,heals allies,leczy sojuszników
+UNIT_PEASANT_DESC,"Farmers with pitchforks: cheap and many, but they fall fast.","Chłopi z widłami: tani i liczni, ale szybko padają."
+UNIT_ARCHER_DESC,Shoot from afar; keep them behind the front line.,"Strzelają z daleka, trzymaj ich za linią frontu."
+UNIT_KNIGHT_DESC,The armoured backbone of the kingdom.,Opancerzony kręgosłup królestwa.
+UNIT_CAVALRY_DESC,Fast riders whose charge breaks enemy lines.,"Szybcy jeźdźcy, których szarża łamie szyki wroga."
+UNIT_PRIEST_DESC,Heal the most wounded allies nearby.,Leczą najbardziej rannych sojuszników w pobliżu.
+UNIT_GRIFFIN_RIDER_DESC,Fly over the fight and strike where it hurts.,Przelatują nad walką i uderzają tam gdzie boli.
+UNIT_ANGEL_DESC,"Heaven's elite: tough, strong, flying.","Elita niebios: wytrzymałe, silne, latające."
+UNIT_GOBLIN_DESC,Small and cheap; they win by numbers.,Małe i tanie — wygrywają liczebnością.
+UNIT_ORC_WARRIOR_DESC,Brutal axe fighters at the heart of the horde.,Brutalni wojownicy z toporami — serce hordy.
+UNIT_AXE_THROWER_DESC,Throw spinning axes from a distance.,Rzucają wirującymi toporami z dystansu.
+UNIT_SHAMAN_DESC,Heal wounded orcs with green magic.,Leczą rannych orków zieloną magią.
+UNIT_WOLF_RIDER_DESC,Orcs on dire wolves — fast and fierce in the charge.,Orkowie na wielkich wilkach — szybcy i groźni w szarży.
+UNIT_TROLL_DESC,"Huge, slow and regenerating.","Ogromne, powolne i regenerujące się."
