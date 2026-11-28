@@ -1,0 +1,81 @@
+# Przekazanie sesji (handoff)
+
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 22 (2026-11-28).
+
+## Stan gry (build 22, main = PR #19)
+
+- **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
+  prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
+  obrona przed atakami AI (gracz wybiera: walcz / rozstrzygnij), dyplomacja (wojna/pokój/sojusz/handel, opinia),
+  wydarzenia losowe (15, `data/events.json`), mgła wojny, zapis/odczyt, ustawienia nowej gry.
+- **Bitwy** (`scripts/core/battle/`): masowe bitwy w czasie rzeczywistym (do ~4000 jednostek na S25), rozstawienie,
+  oddziały i rozkazy, AI bitewna (3 poziomy = trudność kampanii) + przycisk Auto, teren (las, wzgórza, rzeki z
+  brodami, skały, bajora) zależny od prowincji, oblężenia (mur, brama, blanki), czary gracza.
+- **6 ras × 7 jednostek + 7 ulepszonych** (`data/units.json`, `data/races.json`, opis `docs/units.md`): Królestwo
+  Światła, orkowie, nieumarli (wskrzeszanie), elfy leśne (regeneracja w lesie, trucizna), demony (ogień, urok,
+  ciosy wokół), krasnoludy (runiczna osłona, proch, czołg parowy).
+- **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
+  różnicę ceny.
+- **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
+- Testy: 67 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+
+## Jak pracuje właściciel (ważne)
+- Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
+  jednostkę nowej rasy, 2 ankiety po 4 pytania.
+- Po każdej większej funkcji: `tools/check.sh` → commit → `tools/release.sh "PL" "EN"` → poczekaj na Actions →
+  PR + merge do main → branch od nowa. Ma ogólną zgodę na wydania.
+- Testuje na telefonie (Samsung Galaxy S25 Ultra). Prosi o zgłaszanie błędów od razu — zawsze dopytaj, co sprawdzić.
+- Hook w sesji wymaga, żeby repo było czyste przed końcem tury (commituj też pliki agentów w trakcie pracy, „WIP”).
+
+## Sprawdzone procedury
+
+**Wydanie i scalenie** (branch roboczy z instrukcji sesji, tu przykładowo `$B`):
+```bash
+tools/check.sh
+tools/release.sh "notatki PL" "notes EN"     # podbija build, commit "Release build N", push → Actions publikuje
+for i in $(seq 1 40); do r=$(gh api "repos/slota145/Fantasy-kingdom-android/actions/runs?per_page=3" \
+  --jq '.workflow_runs[] | select(.display_title|startswith("Release build N")) | "\(.status) \(.conclusion)"' | head -1)
+  case "$r" in completed*) echo "$r"; break;; esac; sleep 15; done
+N=$(gh api -X POST repos/slota145/Fantasy-kingdom-android/pulls -f title="..." -f head=$B -f base=main -F body=@pr.md --jq .number)
+gh api -X PUT repos/slota145/Fantasy-kingdom-android/pulls/$N/merge -f merge_method=merge
+git fetch origin main && git checkout -B $B origin/main && git push --force-with-lease origin $B
+```
+Opis PR kończy się linią z robotem i linkiem do sesji (z przypomnienia systemowego), commity — `Co-Authored-By`.
+
+**Nowa rasa / grafiki:** `docs/art-briefs/README.md` (briefy + pułapki). 3 agenci `character-modeler` równolegle,
+potem elita (1 agent na rasę), po każdym raporcie commit. Potem: dane (`units.json`, `races.json`, tłumaczenia,
+armia testowa w `scenes/battle/battle.gd`, armia w `tools/battle_ai_duel.gd`), testy, balans, zrzuty.
+
+**Balans:** `tools/battle_ai_duel.gd -- 1 1 30 rasaA:rasaB` (armie ~1200 złota; `rasa+` = elita za te same
+pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo kwadratów) — szukaj progu i bierz
+środek. Mnożniki elity: `tools/elite_mult.py` (hp/obrażenia z bazy × mnożnik rasy, pancerz +1).
+
+**Zrzuty:** `tools/shot_battle.gd -- /tmp/b 400 [--auto] [--terrain forest] [--siege]`, `tools/shot_city.gd`,
+`tools/screenshot.gd ... --campaign [--event KEY]`. Zawsze obejrzyj PNG.
+
+## Uwagi techniczne (łatwo się potknąć)
+- Godot 4.7: tablice Packed* są współdzielone przez referencję (kopiuj `.duplicate()`); `Array.shuffle()` nie jest
+  deterministyczne — używaj rng kampanii.
+- Control (np. ColorRect tła) połyka dotyk — świat gry: `mouse_filter = IGNORE`.
+- Bufory MultiMesh wgrywane surowo — ustaw `custom_aabb` (inaczej Godot odcina instancje).
+- Atlas bitwy zawiera tylko jednostki z danej bitwy, w 3 kolumnach (limit tekstur 8192/4096 px na telefonach).
+- Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
+- Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
+
+## Następne kroki (plan właściciela — `docs/game-design.md`, sekcja „Plan”)
+1. **Wygląd ras na mapie:** zamek i wioska dla każdej z 6 ras (dziś wszyscy mają `castle_map` / `village_map`;
+   rysuje je `scripts/world/world_map_view.gd`, rasę zna `campaign.factions[owner].race`). Dodać np. klucze
+   `castle` / `village` w `data/races.json` i specy w `art/specs/props/towns/`. Potem **budynki w mieście per rasa**
+   (dziś `building_<key>`; np. `building_<key>_<rasa>` z fallbackiem w `KilnFrames.building_base`).
+2. **Większe, ozdobione prowincje** (drzewa, góry, wydmy, rzeki wzdłuż granic) — MultiMesh na mapie, zmierzyć FPS.
+3. **Żegluga** — port/stocznia, przeprawy przez morze. **[DO USTALENIA]**: okręty jako jednostki czy przeprawa z
+   portu, zasięg, bitwy morskie — zapytaj ankietą.
+4. **Unikalne perki ras** — ankieta z propozycjami; potem przeliczyć balans.
+
+Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), bohaterowie (na razie nie), dźwięk (PixelLab
+płatny — tylko za zgodą).
+
+## Prompt startowy dla nowej sesji
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Zaczynamy od kroku 1 planu:
+> własny wygląd zamków i wiosek każdej rasy na mapie (potem budynki w mieście). Zaproponuj, jak to zrobić, i
+> zadaj mi pytania w ankiecie, jeśli trzeba.

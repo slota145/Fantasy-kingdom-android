@@ -15,7 +15,9 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/game-design.md` | przy decyzjach o mechanice — punkty **[DO USTALENIA]** decyduje właściciel, nie agent |
 | `docs/updates.md` | przy wydawaniu wersji i zmianach w `project.godot`/autoloadach (aktualizacje bez nowego APK) |
 | `docs/units.md` | przy dodawaniu/zmianie jednostek i ras (tabela składów, jak dodać jednostkę) |
-| `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), wyniki wydajności |
+| `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), AI, teren, oblężenia, wydajność |
+| `docs/handoff.md` | **na starcie nowej sesji** — stan projektu, ostatnie zmiany, następne kroki, prompt startowy |
+| `docs/art-briefs/` | przy zlecaniu grafik agentom SpriteKiln (gotowe briefy: jednostka, rasa, elita, budynek + pułapki) |
 
 ## Struktura repo
 
@@ -24,13 +26,15 @@ project.godot, export_presets.cfg   konfiguracja Godota (Android / Linux / Windo
 scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
                start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn
                → ui/new_game.tscn (ustawienia) → world/world_map.tscn (mapa kampanii; „Kontynuuj” wczytuje zapis)
-               battle/battle.tscn — prototyp bitwy + benchmark (opis: docs/battle-prototype.md)
+               battle/battle.tscn — bitwa (testowa / z kampanii / benchmark; opis: docs/battle-prototype.md)
   main/ ui/ world/ units/ battle/
 scripts/       skrypty współdzielone
   autoload/    singletony: Updater (ładuje pobraną aktualizację — NIE zmieniaj bez nowego APK), EventBus (globalne sygnały),
                Settings (ustawienia, język), UpdateService (sprawdzanie/pobieranie aktualizacji), GameState (stan)
-  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = symulacja bitwy,
-               core/world/ = kampania: map_generator, campaign (stan, ekonomia, armie, tury), campaign_ai, auto_battle
+  core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = bitwa: battle_sim
+               (symulacja), battle_ai (dowódca), battle_terrain (teren, mury), battle_render_data;
+               core/world/ = kampania: map_generator, campaign (stan, ekonomia, armie, tury, ulepszenia),
+               campaign_ai, auto_battle, diplomacy, events (wydarzenia losowe)
   battle/      widok bitwy (MultiMesh)
   world/       widok mapy kampanii (WorldMapView: jeden shader + tekstury per prowincja)
   ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map)
@@ -40,7 +44,8 @@ localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commi
 assets/        to, co trafia do gry: spritekiln/ (eksport SpriteKiln), ui/, fonts/, audio/
 art/specs/     źródła SpriteKiln (YAML) — .gdignore, Godot ich nie importuje, do buildu nie trafiają
 tests/         testy headless (run_tests.gd + test_*.gd)
-tools/         skrypty pomocnicze (check.sh)
+tools/         check.sh, release.sh, screenshot.gd / shot_battle.gd / shot_city.gd (zrzuty), bench_sim.gd,
+               battle_ai_duel.gd (pojedynki AI — balans), elite_mult.py (statystyki elity), scan_team_blue.py
 docs/          dokumentacja i ściągawki
 addons/        pluginy Godota (np. addons/spritekiln/ — kopiuje się przy pierwszym eksporcie)
 ```
@@ -58,7 +63,12 @@ tools/release.sh [--apk] "notatki PL" "notes EN"        # wydanie aktualizacji (
 spritekiln validate <spec.yaml>                         # po każdej edycji specu
 spritekiln pose <spec.yaml> --dirs all                  # szybki podgląd (obejrzyj PNG narzędziem Read)
 spritekiln render <spec.yaml> --export                  # finalny render → assets/spritekiln/<name>/
+godot --headless --path . -s "$PWD/tools/battle_ai_duel.gd" -- 1 1 30 dwarves:orcs   # balans: wygrane = grep -c winner=0
 ```
+
+Scalanie do main po każdej większej funkcji (właściciel tego chce): PR przez `gh api -X POST repos/<owner>/<repo>/pulls`,
+merge `gh api -X PUT .../pulls/N/merge -f merge_method=merge`, potem branch roboczy od nowa z `origin/main`
+(`git checkout -B <branch> origin/main && git push --force-with-lease`). Szczegóły i przykład: `docs/handoff.md`.
 
 ## Zasady
 
@@ -90,6 +100,13 @@ spritekiln render <spec.yaml> --export                  # finalny render → ass
     zmianie, którą warto sprawdzić na telefonie, wydaj ją `tools/release.sh` i napisz właścicielowi, co weszło.
     **Aktualizacje:** zmiana w `project.godot`, `export_presets.cfg` albo `scripts/autoload/updater.gd` wymaga
     nowego APK — wydaj ją z `tools/release.sh --apk` (szczegóły: `docs/updates.md`).
+11. **Długie sesje — oszczędzanie tokenów (polecenie właściciela, 2026-11-28):** po zakończeniu dużego zadania w długiej
+    sesji zaktualizuj `docs/handoff.md` (stan, co zrobione, następne kroki, otwarte decyzje) i napisz właścicielowi
+    **gotowy prompt do następnej sesji** (krótki, po polsku, wskazujący `docs/handoff.md`), żeby mógł zacząć nową
+    sesję zamiast ciągnąć starą. Wszystko, czego potrzebuje następna sesja (briefy agentów, skrypty, decyzje), ma być
+    w repo — nie w scratchpadzie, który znika z sesją.
+12. **Balans** mierz pojedynkami AI (`tools/battle_ai_duel.gd`), nie na oko; zapisuj wyniki w `docs/units.md`.
+    Obecny balans ras jest tymczasowy (do przeliczenia po perkach ras).
 
 ## Kierunek graficzny (ZATWIERDZONY 2026-11-28, zapisany w `spritekiln.toml` → `[style]`)
 
