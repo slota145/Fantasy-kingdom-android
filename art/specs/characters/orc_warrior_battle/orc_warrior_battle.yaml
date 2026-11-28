@@ -43,7 +43,8 @@ materials:
 
 channels:           # defaults = the battle stance (attack keys fall back to them)
   axe_pitch: -0.1    # the axe's lean from upright towards the front (world-aligned, see bones.axe); + forward/down
-  axe_splay: 0.2   # its lean out of the body, to the right side
+  axe_roll: -1.2    # turn of the bit about the haft: 0 faces the front (the chop), -1.57 out to the right side
+  axe_splay: 0.3   # its lean out of the body, to the right side
   lean: 0.12
   head_pitch: -0.15
   hand_L: [0.42, 0.04, 0.06]
@@ -63,7 +64,7 @@ ik:
 
 use:
   - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 1.6}}
-  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.1, reach: 0.4, head: 0.55, cheat: 0}}
+  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.1, reach: 0.4, head: 0.55, roll: axe_roll, cheat: 0}}
 
 parts:
   torso:            # a barrel chest and big trapezius over a thick waist; a crossed harness painted on it

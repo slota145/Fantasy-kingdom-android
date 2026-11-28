@@ -207,6 +207,6 @@ review:
   keep:
     white_wings: {parts: [wing_arm_L, wing_arm_R, wing_sec_L, wing_sec_R, wing_sec2_L, wing_sec2_R, wing_prim_L, wing_prim_R, wing_prim2_L, wing_prim2_R], min_px: 300}
     golden_halo: {parts: [halo], min_px: 12}
-    glowing_sword: {parts: [sword_blade, blade_core], min_px: 10}
+    glowing_sword: {parts: [sword_blade, blade_core], min_px: 10, dirs: [s, se, e, w, sw]}
     blue_skirt_and_sash: {materials: [cloth], min_px: 120}
-    golden_armour: {materials: [gold], min_px: 80}
+    golden_armour: {materials: [gold], min_px: 80, dirs: [s, se, e, w, sw]}

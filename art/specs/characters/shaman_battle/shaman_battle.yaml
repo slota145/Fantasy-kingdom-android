@@ -44,7 +44,8 @@ materials:
 
 channels:
   staff_pitch: 0    # extra lean of the staff at the wrist
-  burst: 0          # 0: no spell; > 0: the size of the green flash and ring around the orb
+  burst: 0          # 0: no spell; > 0: the size of the green flash around the orb
+  ring: 0           # 0: no ring; > 0: the ring of green light spreading from the orb (its radius)
 
 bones:
   torso_rot: {pos: "[0, 0.76 + bob, 0]"}       # an old orc: knees bent, the body low
@@ -117,10 +118,10 @@ parts:
   burst_ring:       # and a ring of green light spreading from it
     material: magic
     space: staff_top
-    when: "burst > 0.3"
+    when: "ring > 0"
     floating: true
     prims:
-      - torus: {c: [0, 0.12, 0], R: "0.12 + 0.22*burst", r: 0.03, rot: [1.2, 0, 0]}
+      - torus: {c: [0, 0.12, 0], R: "0.12 + 0.3*ring", r: 0.03, rot: [1.2, 0, 0]}
 
 sockets:
   cast: {bone: staff_top, offset: [0, 0.12, 0]}   # the orb: where the game starts the heal effect on `cast`
@@ -138,3 +139,28 @@ animations:
       hand_R: "[0.30, 0.12 + 0.02*sin(p - 0.6), 0.16]"
       staff_pitch: "-0.2 + 0.03*sin(p - 0.9)"
       coat: "0.1*sin(p - 1.0)"
+  attack:           # cast: gather, raise the staff high, `cast` = the green flash bursts from the totem, then lower it
+    loop: false
+    keys:
+      - {ms: 90, set: {lean: 0.26, head_pitch: -0.3, hand_R: [0.30, 0.18, 0.18], hand_L: [0.30, 0.14, 0.16], staff_pitch: -0.2, squash: 0.98, bob: -0.01}}
+      - {ms: 110, set: {lean: 0.12, head_pitch: -0.36, hand_R: [0.30, 0.40, 0.18], hand_L: [0.36, 0.34, 0.22], staff_pitch: -0.35, squash: 0.97, bob: -0.02,
+                        burst: 0.08, coat: -0.1}}
+      - {ms: 160, set: {lean: -0.04, head_pitch: -0.45, hand_R: [0.28, 0.62, 0.15], hand_L: [0.40, 0.50, 0.16], staff_pitch: -0.45, squash: 1.03,
+                        burst: 0.18, coat: -0.2}}
+      - {ms: 70, event: cast, set: {lean: -0.06, head_pitch: -0.48, hand_R: [0.28, 0.68, 0.17], hand_L: [0.44, 0.56, 0.12], staff_pitch: -0.45, squash: 1.05,
+                                    burst: 0.7, ring: 0.2, coat: 0.2}}
+      - {ms: 90, set: {lean: -0.05, head_pitch: -0.46, hand_R: [0.28, 0.67, 0.17], hand_L: [0.44, 0.55, 0.12], staff_pitch: -0.45, squash: 1.04,
+                       burst: 1.0, ring: 0.6, coat: 0.1}}
+      - {ms: 100, set: {lean: 0.0, head_pitch: -0.42, hand_R: [0.28, 0.62, 0.17], hand_L: [0.40, 0.45, 0.14], staff_pitch: -0.42, squash: 1.02,
+                        burst: 0.4, ring: 1.0}}
+      - {ms: 110, set: {lean: 0.16, head_pitch: -0.34, hand_R: [0.30, 0.32, 0.17], hand_L: [0.34, 0.24, 0.14], staff_pitch: -0.3, squash: 0.98, bob: -0.015}}
+      - {ms: 110, set: {lean: 0.28, head_pitch: -0.3, hand_R: [0.30, 0.14, 0.16], hand_L: [0.30, 0.12, 0.12], staff_pitch: -0.2}}
+
+timing: {attack: {cast: 360ms, total: 840ms}}
+
+review:
+  keep:
+    skull_headdress: {parts: [skull, horn_L, horn_R], min_px: 20}
+    fur_cloak: {parts: [cape, cape_collar], min_px: 20}
+    green_totem: {parts: [staff_orb], min_px: 4}
+    staff: {parts: [staff_shaft, staff_claw, staff_skull], min_px: 10}
