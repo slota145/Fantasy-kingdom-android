@@ -1,0 +1,171 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the mage tower - a shaman's hut on stilts with a smoking skull totem.
+name: building_mage_tower_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.3, 0]}
+shadow: {rx: 34, ry: 11, alpha: 80}
+
+brief:
+  summary: an orc shaman's hut - a round hide hut with a tall cone roof of hides and bone ribs, red war-paint bands, standing on four tall log stilts over a plank deck with a ladder; a glowing green doorway; beside it a tall skull totem - a pole with a big horned skull whose eyes glow green, wisps of green smoke rising from it - and a small cauldron of glowing green brew at its foot
+  must_keep: [hut on tall stilts, skull totem with glowing green eyes, green smoke, green glow]
+  simplify: [no feathers or beads, the smoke is a few soft puffs, ribs are painted lines]
+  decisions: one direction (s); mana is the shaman's green magic (the magic ramp of shaman_battle) - the only emissive; orcs carry no royal blue; ramps from castle_orcs (log, bone, hidepale, rust); a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  hut:    {parent: site, pos: [-0.42, 0, -0.2], scale: 1.08}
+  totem:  {parent: site, pos: [0.9, 0, 0.2]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  iron: ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  magic: ["#0e2a1e", "#1a5a2e", "#2fa040", "#6ee060", "#b4f890", "#effff0"]
+  smoke: ["#3a3050", "#6a6088", "#9a92b4", "#c4c0d8", "#e4e2f0"]
+
+materials:
+  hide:  {ramp: hidepale, finish: matte, bands: [1, 4]}
+  hide2: {ramp: leather, finish: matte}
+  wood:  {ramp: wood, finish: soft}
+  log:   {ramp: log, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  iron:  {ramp: iron, finish: metal}
+  smoke: {ramp: smoke, finish: matte, bands: [2, 4]}
+  magic: {ramp: magic, emissive: true, band: 4, glow: {color: "#6ee060", mix: 0.5, radius: 1}}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- stilts, deck and ladder
+  stilts:
+    material: log
+    space: hut
+    prims:
+      - cylinder: {a: [-0.42, 0, 0.38], b: [-0.38, 0.82, 0.34], r: 0.055}
+      - cylinder: {a: [0.42, 0, 0.38], b: [0.38, 0.82, 0.34], r: 0.055}
+      - cylinder: {a: [-0.42, 0, -0.38], b: [-0.38, 0.82, -0.34], r: 0.055}
+      - cylinder: {a: [0.42, 0, -0.38], b: [0.38, 0.82, -0.34], r: 0.055}
+      - cylinder: {a: [-0.4, 0.3, 0.37], b: [0.4, 0.5, 0.37], r: 0.035}     # cross brace
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.15], width: 0.06}
+  deck:
+    material: wood
+    space: hut
+    prims:
+      - box: {c: [0, 0.86, 0], half: [0.52, 0.05, 0.5], round: 0.01}
+  ladder:
+    material: log
+    space: hut
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.12, 0, 0.82], b: [-0.12, 0.88, 0.46], r: 0.028}
+      - cylinder: {a: [0.12, 0, 0.82], b: [0.12, 0.88, 0.46], r: 0.028}
+      - cylinder: {a: [-0.12, 0.25, 0.72], b: [0.12, 0.25, 0.72], r: 0.022}
+      - cylinder: {a: [-0.12, 0.5, 0.62], b: [0.12, 0.5, 0.62], r: 0.022}
+      - cylinder: {a: [-0.12, 0.75, 0.51], b: [0.12, 0.75, 0.51], r: 0.022}
+
+  # --- the hut: round hide walls and a tall cone roof
+  hut_wall:
+    material: hide
+    space: hut
+    prims:
+      - cylinder: {a: [0, 0.9, 0], b: [0, 1.4, 0], r: 0.38}
+    paint:
+      - material: magic                      # the glowing doorway
+        prims:
+          - box: {c: [0, 1.1, 0.38], half: [0.11, 0.19, 0.08]}
+      - material: paint
+        stripes: {axis: y, at: [0.98], width: 0.05}
+  hut_roof:
+    material: hide2
+    space: hut
+    prims:
+      - revolve: {c: [0, 1.36, 0], profile: {polygon: [[-0.5, 0], [0.5, 0], [0.44, 0.06], [0.18, 0.48], [0, 0.78], [-0.18, 0.48], [-0.44, 0.06]]}}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [1.44, 1.66], width: 0.05}
+      - material: bone                       # bone ribs down the roof
+        prims:
+          - box: {c: [0, 1.6, 0.3], half: [0.035, 0.4, 0.3]}
+          - box: {c: [0.28, 1.6, 0.1], half: [0.3, 0.4, 0.035], rot: [0, 1.2, 0]}
+          - box: {c: [-0.28, 1.6, 0.1], half: [0.3, 0.4, 0.035], rot: [0, -1.2, 0]}
+  hut_poles:
+    material: log
+    space: hut
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.98, 0], b: [0.12, 2.3, 0.02], r: 0.03}
+      - cylinder: {a: [0, 1.98, 0], b: [-0.12, 2.3, -0.02], r: 0.03}
+  hut_horns:
+    material: bone
+    space: hut
+    prims:
+      - tube: {pts: [[0.13, 1.32, 0.4], [0.26, 1.36, 0.44], [0.29, 1.5, 0.42]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.13, 1.32, 0.4], [-0.26, 1.36, 0.44], [-0.29, 1.5, 0.42]], r: [0.035, 0.01]}
+
+  # --- the skull totem: pole, horned skull with green eyes, smoke
+  totem_pole:
+    material: log
+    space: totem
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.2, 0], r: 0.07}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.4, 0.75], width: 0.06}
+  totem_skull:
+    material: bone
+    space: totem
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 1.32, 0.02], r: 0.18}
+      - box: {c: [0, 1.2, 0.08], half: [0.09, 0.05, 0.08], round: 0.02}
+      - tube: {pts: [[0.12, 1.4, 0], [0.3, 1.44, 0.02], [0.33, 1.64, -0.02]], r: [0.05, 0.014]}
+      - tube: {pts: [[-0.12, 1.4, 0], [-0.3, 1.44, 0.02], [-0.33, 1.64, -0.02]], r: [0.05, 0.014]}
+      - cone: {a: [0.06, 1.17, 0.14], b: [0.09, 1.3, 0.2], r: [0.022, 0.008]}
+      - cone: {a: [-0.06, 1.17, 0.14], b: [-0.09, 1.3, 0.2], r: [0.022, 0.008]}
+    paint:
+      - material: magic
+        prims:
+          - sphere: {c: [-0.065, 1.34, 0.17], r: 0.045}
+          - sphere: {c: [0.065, 1.34, 0.17], r: 0.045}
+  smoke:
+    material: smoke
+    space: totem
+    floating: true                           # puffs rising from the skull
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.02, 1.62, -0.02], r: 0.09}
+      - sphere: {c: [-0.06, 1.8, -0.04], r: 0.11}
+      - sphere: {c: [0.06, 2.02, -0.06], r: 0.13}
+    paint:
+      - material: magic
+        prims:
+          - sphere: {c: [0.04, 1.6, 0.05], r: 0.06}
+  cauldron:
+    material: iron
+    space: totem
+    prims:
+      - revolve: {c: [-0.24, 0, 0.12], profile: {polygon: [[-0.16, 0.02], [0.16, 0.02], [0.2, 0.12], [0.18, 0.24], [-0.18, 0.24], [-0.2, 0.12]]}}
+  brew:
+    material: magic
+    space: totem
+    prims:
+      - cylinder: {a: [-0.24, 0.22, 0.12], b: [-0.24, 0.25, 0.12], r: 0.16}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stilt_hut: {parts: [hut_roof, hut_wall, stilts], min_px: 200}
+    skull_totem: {parts: [totem_skull], min_px: 25}
+    green_glow: {materials: [magic], min_px: 12}
+    smoke: {parts: [smoke], min_px: 15}

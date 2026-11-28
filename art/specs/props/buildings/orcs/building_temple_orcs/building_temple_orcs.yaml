@@ -1,0 +1,196 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the temple - a circle of carved totems round a sacred fire, with skulls.
+name: building_temple_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.95, 0]}
+shadow: null                     # the ring of stones is the ground
+
+brief:
+  summary: an orc spirit circle - a ring of carved log totem poles of different heights with carved faces and red war-paint bands, the tall one at the back crowned by a great horned skull with spread tusks; in the middle a big sacred bonfire in a ring of grey stones, skulls on stakes and a flat stone altar with a skull before the fire
+  must_keep: [ring of carved totems, great horned skull, sacred bonfire, skulls]
+  simplify: [carvings are painted dark eyes and mouths, no feathers, the fire is three flame cones]
+  decisions: one direction (s); the ring is open towards the camera (no totem in front) so the fire reads; the fire is the only emissive; flame and rock ramps from village_orcs, wood/bone from castle_orcs; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.22}
+  fire:  {parent: site, pos: [0, 0, 0.12]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  rock: ["#2a2444", "#4e4a66", "#7c7690", "#a8a2b4", "#d0ccd8"]
+  flame: ["#7a1e20", "#d8461c", "#f8862a", "#ffc23c", "#fff08a", "#fffbe0"]
+  soil: ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+
+materials:
+  wood:  {ramp: wood, finish: soft}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rock:  {ramp: rock, finish: matte, edge_highlight: true}
+  soil:  {ramp: soil, finish: matte}
+  fire:  {ramp: flame, emissive: true, band: 3, outline: false, glow: {color: "#ffc23c", mix: 0.4, radius: 1}}
+  core:  {ramp: flame, emissive: true, band: 5, outline: false}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  ground:
+    material: soil
+    space: site
+    prims:
+      - ellipsoid: {c: [0, 0, 0.05], r: [1.32, 0.04, 0.95]}
+
+  # --- totems: the tall one at the back, four smaller round the sides
+  totems_a:
+    material: log
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, -0.72], b: [0, 1.4, -0.72], r: 0.15}
+      - cylinder: {a: [-0.95, 0, -0.1], b: [-0.95, 1.0, -0.1], r: 0.12}
+      - cylinder: {a: [0.95, 0, -0.1], b: [0.95, 1.05, -0.1], r: 0.12}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.3, 0.78], width: 0.07}
+      - material: dark                       # carved faces
+        prims:
+          - box: {c: [-0.06, 1.12, -0.56], half: [0.03, 0.03, 0.06]}
+          - box: {c: [0.06, 1.12, -0.56], half: [0.03, 0.03, 0.06]}
+          - box: {c: [0, 0.94, -0.56], half: [0.08, 0.025, 0.06]}
+          - box: {c: [-1.0, 0.6, 0.02], half: [0.025, 0.03, 0.06]}
+          - box: {c: [-0.9, 0.6, 0.02], half: [0.025, 0.03, 0.06]}
+          - box: {c: [-0.95, 0.45, 0.02], half: [0.06, 0.02, 0.06]}
+          - box: {c: [0.9, 0.62, 0.02], half: [0.025, 0.03, 0.06]}
+          - box: {c: [1.0, 0.62, 0.02], half: [0.025, 0.03, 0.06]}
+          - box: {c: [0.95, 0.47, 0.02], half: [0.06, 0.02, 0.06]}
+  totems_b:
+    material: stake
+    space: site
+    prims:
+      - cylinder: {a: [-0.6, 0, -0.55], b: [-0.6, 1.3, -0.55], r: 0.12}
+      - cylinder: {a: [0.6, 0, -0.55], b: [0.6, 1.25, -0.55], r: 0.12}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.5, 1.0], width: 0.07}
+      - material: dark
+        prims:
+          - box: {c: [-0.65, 0.78, -0.42], half: [0.025, 0.03, 0.06]}
+          - box: {c: [-0.55, 0.78, -0.42], half: [0.025, 0.03, 0.06]}
+          - box: {c: [-0.6, 0.64, -0.42], half: [0.06, 0.02, 0.06]}
+          - box: {c: [0.55, 0.76, -0.42], half: [0.025, 0.03, 0.06]}
+          - box: {c: [0.65, 0.76, -0.42], half: [0.025, 0.03, 0.06]}
+          - box: {c: [0.6, 0.62, -0.42], half: [0.06, 0.02, 0.06]}
+  totem_wings:                               # carved wing boards on the tall totem
+    material: wood
+    space: site
+    prims:
+      - extrude: {c: [0, 0, -0.74], depth: 0.06,
+                  profile: {polygon: [[0.12, 1.06], [0.46, 1.2], [0.42, 1.08], [0.12, 0.92]]}}
+      - extrude: {c: [0, 0, -0.74], depth: 0.06,
+                  profile: {polygon: [[-0.12, 1.06], [-0.46, 1.2], [-0.42, 1.08], [-0.12, 0.92]]}}
+    paint:
+      - material: paint
+        prims:
+          - box: {c: [0.38, 1.12, -0.74], half: [0.06, 0.1, 0.06]}
+          - box: {c: [-0.38, 1.12, -0.74], half: [0.06, 0.1, 0.06]}
+
+  # --- the great horned skull on the tall totem, small skulls on the side totems
+  great_skull:
+    material: bone
+    space: site
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 1.54, -0.7], r: 0.19}
+      - box: {c: [0, 1.40, -0.6], half: [0.11, 0.06, 0.09], round: 0.02}
+      - tube: {pts: [[0.15, 1.62, -0.72], [0.42, 1.66, -0.7], [0.48, 1.92, -0.74]], r: [0.065, 0.016]}
+      - tube: {pts: [[-0.15, 1.62, -0.72], [-0.42, 1.66, -0.7], [-0.48, 1.92, -0.74]], r: [0.065, 0.016]}
+      - cone: {a: [0.08, 1.36, -0.54], b: [0.12, 1.52, -0.46], r: [0.028, 0.008]}
+      - cone: {a: [-0.08, 1.36, -0.54], b: [-0.12, 1.52, -0.46], r: [0.028, 0.008]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.07, 1.56, -0.53], r: 0.045}
+          - sphere: {c: [0.07, 1.56, -0.53], r: 0.045}
+  small_skulls:
+    material: bone
+    space: site
+    prims:
+      - sphere: {c: [-0.95, 1.1, -0.08], r: 0.11}
+      - sphere: {c: [0.95, 1.15, -0.08], r: 0.11}
+      - sphere: {c: [-0.6, 1.4, -0.53], r: 0.1}
+      - sphere: {c: [0.6, 1.35, -0.53], r: 0.1}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.99, 1.11, 0.02], r: 0.025}
+          - sphere: {c: [-0.91, 1.11, 0.02], r: 0.025}
+          - sphere: {c: [0.91, 1.16, 0.02], r: 0.025}
+          - sphere: {c: [0.99, 1.16, 0.02], r: 0.025}
+          - sphere: {c: [-0.64, 1.41, -0.44], r: 0.024}
+          - sphere: {c: [-0.56, 1.41, -0.44], r: 0.024}
+          - sphere: {c: [0.56, 1.36, -0.44], r: 0.024}
+          - sphere: {c: [0.64, 1.36, -0.44], r: 0.024}
+
+  # --- the sacred fire: a ring of stones, crossed logs, a big flame
+  fire_stones:
+    material: rock
+    space: fire
+    prims:
+      - torus: {c: [0, 0.06, 0], R: 0.34, r: 0.07}
+  fire_logs:
+    material: wood
+    space: fire
+    prims:
+      - cylinder: {a: [-0.26, 0.06, -0.12], b: [0.26, 0.14, 0.12], r: 0.05}
+      - cylinder: {a: [-0.24, 0.14, 0.14], b: [0.24, 0.06, -0.14], r: 0.05}
+  fire_flame:
+    material: fire
+    space: fire
+    blend: 0.04
+    prims:
+      - cone: {a: [0, 0.1, 0], b: [0, 0.82, 0], r: [0.22, 0.02]}
+      - cone: {a: [0.1, 0.08, 0.04], b: [0.2, 0.52, 0.04], r: [0.12, 0.015]}
+      - cone: {a: [-0.1, 0.08, 0.04], b: [-0.22, 0.58, 0.02], r: [0.12, 0.015]}
+  fire_core:
+    material: core
+    space: fire
+    prims:
+      - cone: {a: [0, 0.1, 0.12], b: [0, 0.46, 0.14], r: [0.11, 0.02]}
+
+  # --- skulls on stakes before the fire and a flat stone altar
+  skull_stakes:
+    material: stake
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.62, 0, 0.55], b: [-0.62, 0.48, 0.55], r: 0.035}
+      - cylinder: {a: [0.62, 0, 0.55], b: [0.62, 0.48, 0.55], r: 0.035}
+  stake_skulls:
+    material: bone
+    space: site
+    prims:
+      - sphere: {c: [-0.62, 0.55, 0.56], r: 0.09}
+      - sphere: {c: [0.62, 0.55, 0.56], r: 0.09}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.655, 0.56, 0.64], r: 0.022}
+          - sphere: {c: [-0.585, 0.56, 0.64], r: 0.022}
+          - sphere: {c: [0.585, 0.56, 0.64], r: 0.022}
+          - sphere: {c: [0.655, 0.56, 0.64], r: 0.022}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    totem_ring: {parts: [totems_a, totems_b], min_px: 150}
+    great_skull: {parts: [great_skull], min_px: 40}
+    sacred_fire: {parts: [fire_flame, fire_core], min_px: 40}
+    skulls: {parts: [small_skulls, stake_skulls], min_px: 20}

@@ -1,0 +1,134 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): a lich spire with a sickly green glow on top.
+name: building_mage_tower_undead
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.7, 0]}
+shadow: {rx: 22, ry: 8, alpha: 90}
+
+brief:
+  summary: a lich spire - a tall square tower of violet-grey necropolis stone on a stepped plinth, bone-white trims, lancet windows and a pointed door glowing sickly green, a corbelled belfry with sharp corner pinnacles, a grave-green slate needle roof, and a big floating green soul-flame orb ringed by a bone crown of spikes on top
+  must_keep: [needle slate roof, floating green soul-orb on top, green lancet windows, violet-grey stone tower, bone trims]
+  simplify: [no stone texture, windows are painted pointed arches, the orb is one glowing ball]
+  decisions: one direction (s) only - the door faces the camera; a static prop with a 1-frame idle; stone, slate, bone and green ramps copied from castle_undead so the set matches the race's map markers; the tower is square (gothic) not round to differ from the Light mage tower
+
+bones:
+  tower: {parent: root, scale: 0.86, rot: [0, 0.6, 0]}         # turned so two faces and a corner show
+
+ramps:
+  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
+  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+
+materials:
+  stone: {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire: {ramp: slate, finish: matte, edge_highlight: true}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  glow:  {ramp: ghoul, emissive: true, band: 3, outline: false, line: false}
+  core:  {ramp: ghoul, emissive: true, band: 5, outline: false, line: false}
+  orb:   {ramp: ghoul, emissive: true, band: 3, glow: {color: "#7ae258", mix: 0.35, radius: 1}}
+
+parts:
+  plinth:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.07, 0], half: [0.6, 0.07, 0.6]}
+      - box: {c: [0, 0.19, 0], half: [0.5, 0.06, 0.5]}
+
+  body:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 1.15, 0], half: [0.36, 0.92, 0.36]}
+      - box: {c: [0.36, 0.7, 0.36], half: [0.07, 0.5, 0.07], rot: [0, 0.785, 0]}     # corner buttresses
+      - box: {c: [-0.36, 0.7, 0.36], half: [0.07, 0.5, 0.07], rot: [0, 0.785, 0]}
+      - box: {c: [-0.36, 0.7, -0.36], half: [0.07, 0.5, 0.07], rot: [0, 0.785, 0]}
+    paint:
+      - material: glow                       # pointed door and lancet windows on two faces
+        prims:
+          - extrude: {c: [0, 0, 0.38], depth: 0.1, profile: {polygon: [[-0.12, 0.25], [0.12, 0.25], [0.12, 0.52], [0, 0.66], [-0.12, 0.52]]}}
+          - extrude: {c: [0, 0, 0.38], depth: 0.1, profile: {polygon: [[-0.06, 1.05], [0.06, 1.05], [0.06, 1.3], [0, 1.4], [-0.06, 1.3]]}}
+          - extrude: {c: [-0.38, 0, 0], rot: [0, 1.5708, 0], depth: 0.1, profile: {polygon: [[-0.06, 0.8], [0.06, 0.8], [0.06, 1.05], [0, 1.15], [-0.06, 1.05]]}}
+          - extrude: {c: [-0.38, 0, 0], rot: [0, 1.5708, 0], depth: 0.1, profile: {polygon: [[-0.06, 1.4], [0.06, 1.4], [0.06, 1.65], [0, 1.75], [-0.06, 1.65]]}}
+      - material: bone
+        stripes: {axis: y, at: [0.9, 1.9], width: 0.045}
+
+  door_arch:
+    material: bone
+    space: tower
+    prims:
+      - extrude: {c: [0, 0, 0.375], depth: 0.05,
+                  profile: {polygon: [[-0.17, 0.25], [-0.12, 0.25], [-0.12, 0.52], [0, 0.66], [0.12, 0.52], [0.12, 0.25], [0.17, 0.25], [0.17, 0.54], [0, 0.73], [-0.17, 0.54]]}}
+
+  # --- the belfry: wider corbelled top with pointed corner pinnacles
+  belfry:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.012}
+    prims:
+      - box: {c: [0, 2.12, 0], half: [0.44, 0.06, 0.44]}
+      - box: {c: [0, 2.36, 0], half: [0.32, 0.2, 0.32]}
+    paint:
+      - material: glow
+        prims:
+          - extrude: {c: [0, 0, 0.34], depth: 0.08, profile: {polygon: [[-0.07, 2.24], [0.07, 2.24], [0.07, 2.4], [0, 2.5], [-0.07, 2.4]]}}
+          - extrude: {c: [-0.34, 0, 0], rot: [0, 1.5708, 0], depth: 0.08, profile: {polygon: [[-0.07, 2.24], [0.07, 2.24], [0.07, 2.4], [0, 2.5], [-0.07, 2.4]]}}
+  pinnacles:
+    material: bone
+    space: tower
+    prims:
+      - cone: {a: [0.4, 2.16, 0.4], b: [0.4, 2.52, 0.4], r: [0.055, 0.008]}
+      - cone: {a: [-0.4, 2.16, 0.4], b: [-0.4, 2.52, 0.4], r: [0.055, 0.008]}
+      - cone: {a: [0.4, 2.16, -0.4], b: [0.4, 2.52, -0.4], r: [0.055, 0.008]}
+      - cone: {a: [-0.4, 2.16, -0.4], b: [-0.4, 2.52, -0.4], r: [0.055, 0.008]}
+
+  roof:
+    material: spire
+    space: tower
+    prims:
+      - revolve: {c: [0, 2.56, 0], rot: [0, 0.785, 0], profile: {polygon: [[-0.46, 0], [0.46, 0], [0.34, 0.08], [0, 0.95], [-0.34, 0.08]]}}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [2.62], width: 0.05}
+
+  # --- a bone crown of spikes holding the floating soul-orb
+  crown:
+    material: bone
+    space: tower
+    prims:
+      - cone: {a: [0, 3.3, 0], b: [0, 3.5, 0], r: [0.06, 0.05]}
+      - tube: {pts: [[0, 3.46, 0], [0.34, 3.46, 0], [0.32, 3.9, 0]], r: [0.045, 0.012]}
+      - tube: {pts: [[0, 3.46, 0], [-0.34, 3.46, 0], [-0.32, 3.9, 0]], r: [0.045, 0.012]}
+      - tube: {pts: [[0, 3.46, 0], [0, 3.46, 0.34], [0, 3.9, 0.32]], r: [0.045, 0.012]}
+      - tube: {pts: [[0, 3.46, 0], [0, 3.46, -0.34], [0, 3.9, -0.32]], r: [0.045, 0.012]}
+  orb:
+    material: orb
+    space: tower
+    floating: true
+    blend: 0.06
+    prims:
+      - sphere: {c: [0, 3.76, 0], r: 0.16}
+      - cone: {a: [0, 3.8, 0], b: [0, 4.08, 0], r: [0.1, 0.01]}
+    paint:
+      - material: core
+        prims:
+          - sphere: {c: [-0.05, 3.8, 0.14], r: 0.09}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    slate_roof: {parts: [roof], min_px: 60}
+    soul_orb: {parts: [orb], min_px: 25}
+    green_windows: {materials: [glow], min_px: 20}
+    stone_tower: {parts: [body, belfry], min_px: 200}
+    bone_trims: {materials: [bone], min_px: 20}

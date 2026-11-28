@@ -1,5 +1,5 @@
 extends SceneTree
-## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city   (writes /tmp/city_<tab>.png)
+## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city [race]   (writes /tmp/city_<tab>.png)
 func _initialize() -> void:
 	_run.call_deferred()
 func _shot(path: String) -> void:
@@ -10,7 +10,8 @@ func _shot(path: String) -> void:
 func _run() -> void:
 	TranslationServer.set_locale("pl")
 	var gs: Node = root.get_node("GameState")
-	gs.campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents", "continents": 3, "ai_count": 3, "fog": false})
+	gs.campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents", "continents": 3, "ai_count": 3, "fog": false,
+			"race": OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "light"})
 	var c: Campaign = gs.campaign
 	for k in c.player()["res"]:
 		c.player()["res"][k] = 900.0

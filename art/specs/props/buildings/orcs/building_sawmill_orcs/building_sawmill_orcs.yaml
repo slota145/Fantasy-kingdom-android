@@ -1,0 +1,171 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the sawmill - a crude log pile and a chopping block with a huge axe.
+name: building_sawmill_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: an orc wood yard - a lean-to shed of log posts under a sloping hide roof with a red war-paint band at the back, a big pyramid pile of cut logs with pale end rings on the left, a huge stump chopping block with an enormous crude iron axe buried in it on the right, split logs scattered around
+  must_keep: [log pile with pale end rings, chopping block, huge axe, hide lean-to]
+  simplify: [no bark texture, no ropes, wood chips left out]
+  decisions: one direction (s); the log ends face the camera so the rings read as wood at a glance; the axe is oversized on purpose (orc scale); ramps from castle_orcs (log, stake, hidepale, rust, bone) plus an iron and a pale heartwood ramp; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  shed:  {parent: site, pos: [0.05, 0, -0.62], rot: [0, -0.3, 0], scale: 0.9}
+  pile:  {parent: site, pos: [-0.55, 0, 0.3], rot: [0, 0.15, 0]}
+  block: {parent: site, pos: [0.68, 0, 0.42]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  iron: ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  bark: ["#2a1420", "#4a2626", "#6e3c2e", "#94583a", "#b8784a", "#d89a62"]    # dark bark of the logs
+  heart: ["#5a3024", "#a06a3a", "#d8a860", "#f0cc84", "#fae4aa", "#fff4d4"]   # pale cut wood
+
+materials:
+  hide:  {ramp: hidepale, finish: matte, bands: [1, 4]}
+  wood:  {ramp: wood, finish: soft}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  iron:  {ramp: iron, finish: metal, edge_highlight: true}
+  paint: {ramp: cape, finish: matte}
+  heart: {ramp: heart, finish: matte}
+  bark:  {ramp: bark, finish: matte, bands: [1, 3]}
+  hide2: {ramp: leather, finish: matte}
+  ring:  {ramp: heart, bands: [1, 2], outline: false, line: false}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the lean-to: four log posts, a sloping hide roof, a pile of split wood under it
+  shed_posts:
+    material: log
+    space: shed
+    prims:
+      - cylinder: {a: [-0.8, 0, 0.36], b: [-0.8, 0.7, 0.36], r: 0.05}
+      - cylinder: {a: [0.8, 0, 0.36], b: [0.8, 0.7, 0.36], r: 0.05}
+      - cylinder: {a: [-0.8, 0, -0.36], b: [-0.8, 0.7, -0.36], r: 0.05}
+      - cylinder: {a: [0.8, 0, -0.36], b: [0.8, 0.7, -0.36], r: 0.05}
+      - cylinder: {a: [-0.96, 1.05, 0], b: [0.96, 1.05, 0], r: 0.045}
+  shed_roof:
+    material: hide2
+    space: shed
+    prims:
+      - extrude: {c: [0, 0.68, 0], rot: [0, 1.5708, 0], depth: 1.86,
+                  profile: {polygon: [[-0.5, 0], [0, 0.4], [0.5, 0], [0.42, 0], [0, 0.32], [-0.42, 0]]}}
+    paint:
+      - material: hide
+        prims:
+          - box: {c: [-0.5, 0.8, 0.2], half: [0.28, 0.3, 0.3]}
+          - box: {c: [0.55, 0.9, -0.2], half: [0.25, 0.3, 0.3]}
+      - material: paint
+        stripes: {axis: x, at: [-0.08], width: 0.1}
+  shed_tips:
+    material: bone
+    space: shed
+    prims:
+      - cone: {a: [-0.96, 1.05, 0], b: [-1.08, 1.16, 0], r: [0.04, 0.01]}
+      - cone: {a: [0.96, 1.05, 0], b: [1.08, 1.16, 0], r: [0.04, 0.01]}
+  shed_wood:
+    material: stake
+    space: shed
+    prims:
+      - box: {c: [0, 0.2, -0.05], half: [0.72, 0.2, 0.3]}
+    paint:
+      - material: heart
+        stripes: {axis: x, period: 0.16, width: 0.1}
+
+  # --- the log pile: 3 + 2 + 1 logs, ends to the camera
+  pile_logs:
+    material: bark
+    space: pile
+    prims:
+      - cylinder: {a: [-0.32, 0.13, -0.15], b: [-0.32, 0.13, 0.3], r: 0.14}
+      - cylinder: {a: [0.0, 0.13, -0.15], b: [0.0, 0.13, 0.32], r: 0.14}
+      - cylinder: {a: [0.32, 0.13, -0.15], b: [0.32, 0.13, 0.3], r: 0.14}
+      - cylinder: {a: [-0.16, 0.37, -0.15], b: [-0.16, 0.37, 0.28], r: 0.14}
+      - cylinder: {a: [0.16, 0.37, -0.15], b: [0.16, 0.37, 0.29], r: 0.14}
+      - cylinder: {a: [0.0, 0.61, -0.15], b: [0.0, 0.61, 0.26], r: 0.14}
+  pile_ends:
+    material: heart
+    space: pile
+    prims:
+      - cylinder: {a: [-0.32, 0.13, 0.29], b: [-0.32, 0.13, 0.32], r: 0.125}
+      - cylinder: {a: [0.0, 0.13, 0.31], b: [0.0, 0.13, 0.34], r: 0.125}
+      - cylinder: {a: [0.32, 0.13, 0.29], b: [0.32, 0.13, 0.32], r: 0.125}
+      - cylinder: {a: [-0.16, 0.37, 0.27], b: [-0.16, 0.37, 0.3], r: 0.125}
+      - cylinder: {a: [0.16, 0.37, 0.28], b: [0.16, 0.37, 0.31], r: 0.125}
+      - cylinder: {a: [0.0, 0.61, 0.25], b: [0.0, 0.61, 0.28], r: 0.125}
+    paint:
+      - material: ring
+        prims:
+          - torus: {c: [-0.32, 0.13, 0.33], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+          - torus: {c: [0.0, 0.13, 0.35], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+          - torus: {c: [0.32, 0.13, 0.33], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+          - torus: {c: [-0.16, 0.37, 0.31], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+          - torus: {c: [0.16, 0.37, 0.32], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+          - torus: {c: [0.0, 0.61, 0.29], R: 0.065, r: 0.018, rot: [1.5708, 0, 0]}
+  pile_stakes:
+    material: stake
+    space: pile
+    prims:
+      - cylinder: {a: [-0.5, 0, 0.0], b: [-0.52, 0.5, 0.0], r: 0.04}
+      - cylinder: {a: [0.5, 0, 0.0], b: [0.52, 0.5, 0.0], r: 0.04}
+
+  # --- the chopping block: a fat stump with a huge axe buried in it, split logs around
+  block_stump:
+    material: bark
+    space: block
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.3, 0], r: 0.26, round: 0.02}
+  block_top:
+    material: heart
+    space: block
+    prims:
+      - cylinder: {a: [0, 0.29, 0], b: [0, 0.32, 0], r: 0.245}
+  axe_haft:
+    material: wood
+    space: block
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.04, 0.36, 0.02], b: [-0.42, 0.98, 0.06], r: 0.04}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.86], width: 0.06}
+  axe_head:
+    material: iron
+    space: block
+    prims:
+      - extrude: {c: [0.0, 0.4, 0.08], rot: [0, 0, 0.55], depth: 0.07, round: 0.01,
+                  profile: {polygon: [[-0.08, 0.07], [0.06, 0.09], [0.2, 0.22], [0.28, 0.04], [0.24, -0.14], [0.1, -0.16], [0.04, -0.05], [-0.08, -0.05]]}}
+  split_logs:
+    material: stake
+    space: block
+    prims:
+      - box: {c: [-0.34, 0.06, 0.26], half: [0.14, 0.06, 0.06], rot: [0, 0.6, 0]}
+      - box: {c: [0.28, 0.06, 0.26], half: [0.12, 0.06, 0.06], rot: [0, -0.4, 0]}
+    paint:
+      - material: heart
+        prims:
+          - box: {c: [-0.34, 0.1, 0.26], half: [0.16, 0.03, 0.08], rot: [0, 0.6, 0]}
+          - box: {c: [0.28, 0.1, 0.26], half: [0.14, 0.03, 0.08], rot: [0, -0.4, 0]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    log_pile: {parts: [pile_logs, pile_ends], min_px: 120}
+    chopping_block: {parts: [block_stump, block_top], min_px: 30}
+    huge_axe: {parts: [axe_head, axe_haft], min_px: 25}
+    hide_lean_to: {parts: [shed_roof], min_px: 120}
