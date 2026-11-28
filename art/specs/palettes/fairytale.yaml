@@ -22,3 +22,6 @@ ramps:
   leaf:    ["#1a2244", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]
   # battlefield props (tree_pine), 2026-11-28: darker blue-green conifer needles
   pine:    ["#1a1e44", "#1c4250", "#1f6a62", "#2e8f74", "#56b488", "#9ad8a6"]
+  # faction-colour key (map towns, 2026-11-28): the world map shader repaints saturated hue 0.815-0.88 to the
+  # owner's colour. Use ONLY for flags/banners that must show the owner; nothing else may be this magenta.
+  team:    ["#3c0a3c", "#7a127a", "#b81cb0", "#e83ade", "#ff66f2"]
