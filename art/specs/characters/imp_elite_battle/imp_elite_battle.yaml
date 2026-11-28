@@ -1,0 +1,77 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# upgrade of imp: a bigger imp with longer curled horns, wider wings, a brass-banded fork whose prongs glow molten orange and a charcoal leather harness.
+# Elite battle variant: inherits everything of the base (skeleton, clips, `hit` event, camera, size); only the look changes.
+name: imp_elite_battle
+extends: ../imp_battle/imp_battle.yaml
+
+brief:
+  summary: an elite imp - the same crimson imp, a size bigger, with long curled ivory horns, wider charcoal bat wings, a charcoal leather harness with a brass ring across the chest and a brass-banded fork whose three prongs glow molten orange
+  head: the base imp's big round bald head, glowing eyes only; the horns are longer and curl back and down at the tips
+  must_keep: [crimson skin, long curled horns, wider bat wings, pointed tail, glowing three-pronged fork, leather harness]
+  simplify: [harness as two crossing straps and a ring, brass bands as plain rings on the shaft]
+  decisions: "same silhouette family as the imp; bigger through the pelvis scale (0.66 -> 0.72) and slightly longer limbs; the prongs are a separate emissive part so the fork reads as the upgrade at a glance; no royal blue"
+
+ramps:
+  molten: ["#5a1a10", "#b8361a", "#f06a1e", "#ff9e2a", "#ffd050", "#fff4a0"]
+
+materials:
+  molten: {ramp: molten, emissive: true, band: 3, outline: false}
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.56 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[0.72/sqrt(squash), 0.72*squash, 0.72/sqrt(squash)]"}
+  wing_L:    {parent: pelvis, pos: [0.09, 0.5, -0.14], inherit_scale: false, scale: 1.15, rot: "[0.1 - 0.15*wing, -0.4 + 0.2*wing, 0.3 + 0.3*wing]"}
+
+ik:
+  arm_L: {lengths: [0.24, 0.22]}
+  leg_L: {lengths: [0.28, 0.27], target: "foot_L + [0, 0.05, -0.02]"}
+
+parts:
+  horn_L:           # longer, curling up, back and down at the tip
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.08, 0.24, 0.05], [0.15, 0.38, 0.03], [0.18, 0.5, -0.08], [0.14, 0.52, -0.2], [0.1, 0.44, -0.26]], r: [0.055, 0.012]}
+  harness:          # two charcoal straps crossing the chest
+    material: leather
+    prims:
+      - tube: {pts: [[0.17, 0.48, 0.1], [0.08, 0.33, 0.17], [-0.06, 0.18, 0.2], [-0.17, 0.04, 0.2]], r: 0.03}
+      - tube: {pts: [[-0.17, 0.48, 0.1], [-0.08, 0.33, 0.17], [0.06, 0.18, 0.2], [0.17, 0.04, 0.2]], r: 0.03}
+  harness_ring:     # a brass ring where the straps cross
+    material: steel
+    prims:
+      - cylinder: {a: [0, 0.26, 0.17], b: [0, 0.26, 0.22], r: 0.05}
+  belt_buckle:
+    material: steel
+    prims:
+      - cylinder: {a: [0, 0.015, 0.2], b: [0, 0.015, 0.25], r: 0.045}
+  spear_head:       # the brass crossbar
+    material: steel
+    space: spear_shaft
+    prims:
+      - cylinder: {a: [-0.085, 0.62, 0], b: [0.085, 0.62, 0], r: 0.026}
+      - cylinder: {a: [0, 0.58, 0], b: [0, 0.65, 0], r: 0.034}
+  fork_prongs:      # three molten prongs, longer than the base's
+    material: molten
+    space: spear_shaft
+    blend: 0.01
+    prims:
+      - cone: {a: [0, 0.63, 0], b: [0, 0.86, 0], r: [0.026, 0.008]}
+      - cone: {a: [0.08, 0.63, 0], b: [0.095, 0.8, 0], r: [0.024, 0.007]}
+      - cone: {a: [-0.08, 0.63, 0], b: [-0.095, 0.8, 0], r: [0.024, 0.007]}
+  fork_bands:       # brass bands round the shaft
+    material: steel
+    space: spear_shaft
+    prims:
+      - cylinder: {a: [0, 0.42, 0], b: [0, 0.46, 0], r: 0.03}
+      - cylinder: {a: [0, 0.22, 0], b: [0, 0.26, 0], r: 0.03}
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 100}
+    long_horns: {parts: [horn_L, horn_R], min_px: 8}
+    bat_wings: {parts: [wingskin_L, wingskin_R, wingarm_L, wingarm_R], min_px: 10}
+    pointed_tail: {parts: [tail, tail_tip], min_px: 5}
+    fork: {parts: [spear_shaft, spear_head, fork_prongs, fork_bands], min_px: 12}
+    harness: {parts: [harness, harness_ring], min_px: 6}

@@ -13,12 +13,13 @@ brief:
   decisions: no royal blue; autumn hair from a gold-to-red ramp of its own; the dress keeps its green so the unit still reads as the dryad
 
 ramps:
-  autumn_hair: ["#4a1430", "#8a2a2e", "#c8502a", "#ec8a2c", "#f8c040", "#fff0a0"]
+  autumn_hair: ["#4a1430", "#8a2228", "#c03a28", "#e2662a", "#f4a034", "#ffd864"]
   sap:         ["#7a3a10", "#f0a028", "#ffd860", "#fff6c0"]
 
 materials:
   hair: {ramp: autumn_hair, finish: matte, bands: [1, 4]}
   sap: {ramp: sap, emissive: true, band: 2, outline: false}
+  thorn: {ramp: bark, gamma: 1.4, finish: soft}
 
 bones:
   root: {scale: 1.07}
@@ -34,13 +35,13 @@ parts:
           - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.85}, r: 0.06}
           - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.55}, r: 0.06}
   thorns_L:         # thorny bark ridges rising from the shoulder
-    material: bark
+    material: thorn
     space: shoulder_L
     blend: 0.02
     prims:
-      - cone: {a: [0.0, 0.03, 0.0], b: [0.03, 0.16, -0.02], r: [0.045, 0.008]}
-      - cone: {a: [0.04, 0.02, 0.04], b: [0.10, 0.12, 0.05], r: [0.035, 0.008]}
-      - cone: {a: [0.03, 0.02, -0.05], b: [0.08, 0.11, -0.10], r: [0.035, 0.008]}
+      - cone: {a: [0.0, 0.03, 0.0], b: [0.05, 0.22, -0.02], r: [0.05, 0.012]}
+      - cone: {a: [0.05, 0.02, 0.05], b: [0.15, 0.15, 0.07], r: [0.04, 0.01]}
+      - cone: {a: [0.04, 0.02, -0.05], b: [0.12, 0.15, -0.12], r: [0.04, 0.01]}
   flowers:          # a crown of blossoms ringing the head
     material: flower
     space: head
