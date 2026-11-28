@@ -1,0 +1,8 @@
+{
+ "build": 3,
+ "min_apk": 3,
+ "notes": {
+  "pl": "Pierwsza wersja z aktualizacjami w grze: przycisk Aktualizacje w menu, nowy ekran testu wydajności. Kolejne wersje pobierzesz bez instalowania APK.",
+  "en": "First version with in-game updates: Updates button in the menu, new performance test screen. Next versions download without reinstalling the APK."
+ }
+}
