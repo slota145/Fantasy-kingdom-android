@@ -8,6 +8,7 @@ const ARROW_SHADER := preload("res://assets/shaders/battle_arrow.gdshader")
 
 var _units: MultiMeshInstance2D
 var _arrows: MultiMeshInstance2D
+var _shadows: MultiMeshInstance2D
 var _unit_mat: ShaderMaterial
 var _arrow_mat: ShaderMaterial
 var _fx: Array[Dictionary] = []
@@ -63,7 +64,9 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 
 	_arrow_mat = ShaderMaterial.new()
 	_arrow_mat.shader = ARROW_SHADER
-	_arrows = _make_multimesh(_quad(Vector2(-7, -4), Vector2(14, 8)), _arrow_mat)
+	_shadows = _make_multimesh(_quad(Vector2(-6, -3), Vector2(12, 6)), _arrow_mat)
+	move_child(_shadows, 0)   # under the units
+	_arrows = _make_multimesh(_quad(Vector2(-12, -6), Vector2(24, 12)), _arrow_mat)
 	_arrows.z_index = 1
 
 
@@ -97,6 +100,7 @@ static func _quad(origin: Vector2, size: Vector2) -> ArrayMesh:
 func upload(data: BattleRenderData) -> void:
 	_upload(_units.multimesh, data.unit_buffer, data.unit_visible)
 	_upload(_arrows.multimesh, data.arrow_buffer, data.arrow_visible)
+	_upload(_shadows.multimesh, data.shadow_buffer, data.arrow_visible)
 
 
 static func _upload(mm: MultiMesh, buffer: PackedFloat32Array, visible: int) -> void:
@@ -116,11 +120,17 @@ func set_interp(alpha: float) -> void:
 	_arrow_mat.set_shader_parameter("interp", alpha)
 
 
+const MAX_FX := 160   # big battles throw hundreds of arrows: older small effects are dropped
+
+
 func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
+		fx["life"] = 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else 0.6)
 		_fx.append(fx)
+	if _fx.size() > MAX_FX:
+		_fx = _fx.slice(_fx.size() - MAX_FX)
 
 
 func _process(delta: float) -> void:
@@ -128,14 +138,30 @@ func _process(delta: float) -> void:
 		return
 	for fx in _fx:
 		fx["age"] += delta
-	_fx = _fx.filter(func(fx: Dictionary) -> bool: return fx["age"] < 0.6)
+	_fx = _fx.filter(func(fx: Dictionary) -> bool: return fx["age"] < fx["life"])
 	queue_redraw()
 
 
 func _draw() -> void:
 	for fx in _fx:
-		var k: float = fx["age"] / 0.6
+		var k: float = fx["age"] / fx["life"]
 		match fx["spell"]:
+			&"impact":
+				var p: Vector2 = fx["pos"]
+				if fx["hit"]:   # a spark: a small star that flashes and fades
+					var r := 3.0 + 6.0 * k
+					var col := Color(1.0, 0.95, 0.7, 1.0 - k) if not fx["axe"] else Color(1.0, 0.85, 0.6, 1.0 - k)
+					draw_line(p - Vector2(r, 0), p + Vector2(r, 0), col, 2.0)
+					draw_line(p - Vector2(0, r), p + Vector2(0, r), col, 2.0)
+					draw_circle(p, 2.5 * (1.0 - k), Color(1, 1, 1, 1.0 - k))
+				else:   # a miss: a little puff of dust where it lands
+					draw_circle(p + Vector2(-3, -2 - 4 * k), 3.0 + 3.0 * k, Color(0.85, 0.8, 0.65, 0.5 * (1.0 - k)))
+					draw_circle(p + Vector2(3, -1 - 3 * k), 2.5 + 2.5 * k, Color(0.85, 0.8, 0.65, 0.4 * (1.0 - k)))
+			&"beam":
+				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else Color(0.5, 1.0, 0.45)
+				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
+				draw_line(fx["from"], fx["to"], Color(1, 1, 1, 0.85 * (1.0 - k)), 2.0)
+				draw_circle(fx["to"], 7.0 * (1.0 - k) + 3.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)))
 			&"fireball":
 				var r: float = fx["radius"] * (0.4 + 0.6 * k)
 				draw_circle(fx["pos"], r, Color(1.0, 0.55, 0.15, 0.55 * (1.0 - k)))

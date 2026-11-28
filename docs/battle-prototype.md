@@ -41,6 +41,20 @@ Decyzje projektowe:
 - **Determinizm:** ten sam seed + te same czary = ta sama bitwa (test `test_deterministic_for_same_seed`).
   Ta sama symulacja posłuży do automatycznego rozstrzygania bitew bez oglądania.
 
+## Rozstawienie, oddziały i rozkazy (build 10)
+
+- **Pole** zależne od liczby jednostek (`w = clamp(√n·90 + 1500, 2300, 6000)`, `h = 0.48·w`), strefy rozstawienia
+  po bokach (30% szerokości). Benchmark pomija rozstawienie (armie blisko środka).
+- **Oddziały** (`BattleSim.add_squad`, `split_squad`, `merge_squads`, `reform`): na start jeden oddział na typ,
+  domyślny szyk `spawn_layout` — piechota w kolumnie na środku, strzelcy i uzdrowiciele 190 px za nią, szybka jazda
+  i latający na skrzydłach. Gracz przeciąga oddziały w swojej strefie, „Podziel” / „Scal”, potem „Do boju!”.
+- **Rozkazy** (kolejkowane do wątku jak czary): „Naprzód” (szuka wroga), „Stój” (trzyma pozycję, walczy tylko z
+  wrogiem bliżej niż 170 px; strzelcy strzelają w zasięgu), „Idź tutaj” (stań w szyku w wskazanym miejscu).
+- **Szyk zamiast kupy**: jednostka wręcz z nieruchomym sojusznikiem tuż przed sobą czeka (zamiast się przepychać),
+  po 1,2 s przesuwa się w bok, szukając luki na końcu linii. Koszt: ~+20% czasu symulacji przy 3200 jednostkach.
+- **Pociski**: strzały i topory 24×12 px lecące łukiem z cieniem na ziemi, pył przy pudle, iskra przy trafieniu,
+  promień leczenia (złoty kapłana, zielony szamana); efektów najwyżej 160 naraz.
+
 ## Optymalizacje zrobione
 
 | Zmiana | Efekt |

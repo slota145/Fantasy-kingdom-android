@@ -142,7 +142,8 @@
    ],
    "level": 1
   },
-  "power": 1.4
+  "power": 1.4,
+  "beam": "light"
  },
  "griffin_rider": {
   "name_key": "UNIT_GRIFFIN_RIDER",
@@ -317,7 +318,8 @@
    ],
    "level": 1
   },
-  "power": 1.4
+  "power": 1.4,
+  "beam": "nature"
  },
  "wolf_rider": {
   "name_key": "UNIT_WOLF_RIDER",
@@ -375,6 +377,37 @@
     "barracks"
    ],
    "level": 3
+  }
+ },
+ "wyvern_rider": {
+  "name_key": "UNIT_WYVERN_RIDER",
+  "plural_key": "UNIT_WYVERN_RIDER_PLURAL",
+  "sheet": "res://assets/spritekiln/wyvern_rider_battle/wyvern_rider_battle",
+  "race": "orcs",
+  "hp": 230,
+  "damage": 24,
+  "armor": 2,
+  "range": 10,
+  "radius": 18,
+  "speed": 84,
+  "cooldown": 1.2,
+  "hit_event": "hit",
+  "fly": true,
+  "charge": 1.8,
+  "cost": {
+   "gold": 34,
+   "food": 5,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "food": 0.5
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 2
   }
  }
 }

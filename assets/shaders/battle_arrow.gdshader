@@ -1,25 +1,34 @@
 shader_type canvas_item;
-// Missiles on a 14x8 quad along +x. INSTANCE_CUSTOM.xy = offset to the previous tick, .z = 1 for a throwing axe.
+// Missiles on a 24x12 quad along +x (pixel art drawn from UV). INSTANCE_CUSTOM.xy = offset to the previous tick,
+// .z = 0 arrow, 1 throwing axe, 2 ground shadow (an ellipse; COLOR.a = its opacity).
 
 uniform float interp = 1.0;
-varying float v_axe;
+varying float v_kind;
+varying float v_alpha;
 
 void vertex() {
 	VERTEX += INSTANCE_CUSTOM.xy * (1.0 - interp);
-	v_axe = INSTANCE_CUSTOM.z;
+	v_kind = INSTANCE_CUSTOM.z;
+	v_alpha = COLOR.a;
 }
 
 void fragment() {
-	vec2 p = vec2(UV.x * 14.0, UV.y * 8.0);   // pixels
+	vec2 p = floor(vec2(UV.x * 24.0, UV.y * 12.0)) + 0.5;   // pixels
 	vec4 c = vec4(0.0);
-	if (v_axe > 0.5) {
-		// short haft + a crescent iron head at the front
-		if (abs(p.y - 4.0) < 1.0 && p.x > 2.0 && p.x < 11.0) { c = vec4(0.5, 0.32, 0.18, 1.0); }
-		if (p.x > 8.5 && p.x < 12.5 && abs(p.y - 4.0) < 3.6) { c = vec4(0.72, 0.74, 0.8, 1.0); }
+	if (v_kind > 1.5) {
+		vec2 q = (UV - 0.5) * vec2(2.0, 2.0);
+		if (dot(q, q) < 0.55) { c = vec4(0.12, 0.08, 0.2, v_alpha); }
+	} else if (v_kind > 0.5) {
+		// axe: a haft and a big crescent iron head with a bright edge
+		if (abs(p.y - 6.0) < 1.2 && p.x > 3.0 && p.x < 17.0) { c = vec4(0.52, 0.32, 0.18, 1.0); }
+		if (p.x > 13.0 && p.x < 20.0 && abs(p.y - 6.0) < 5.2 - (20.0 - p.x) * 0.25) { c = vec4(0.62, 0.64, 0.72, 1.0); }
+		if (p.x > 18.5 && p.x < 20.5 && abs(p.y - 6.0) < 4.6) { c = vec4(0.92, 0.94, 1.0, 1.0); }
+		if (c.a > 0.0 && (p.y < 1.0 || p.y > 11.0)) { c = vec4(0.0); }
 	} else {
-		if (abs(p.y - 4.0) < 0.75) { c = vec4(0.55, 0.36, 0.2, 1.0); }                                   // shaft
-		if (p.x > 11.0 && abs(p.y - 4.0) < 1.5 - (p.x - 11.0) * 0.5) { c = vec4(0.86, 0.9, 1.0, 1.0); }  // head
-		if (p.x < 3.0 && abs(p.y - 4.0) < 1.6) { c = vec4(0.92, 0.3, 0.28, 1.0); }                        // fletching
+		if (abs(p.y - 6.0) < 1.0 && p.x > 3.0 && p.x < 19.0) { c = vec4(0.58, 0.38, 0.22, 1.0); }      // shaft
+		if (p.x >= 18.0 && abs(p.y - 6.0) < 2.6 - (p.x - 18.0) * 0.45) { c = vec4(0.88, 0.92, 1.0, 1.0); } // head
+		if (p.x < 6.0 && abs(p.y - 6.0) < 2.8 - p.x * 0.25) { c = vec4(0.95, 0.32, 0.3, 1.0); }           // fletching
+		if (c.a > 0.0 && abs(p.y - 6.0) > 0.5 && abs(p.y - 6.0) < 1.0 && p.x > 6.0 && p.x < 18.0) { c.rgb *= 0.8; }
 	}
 	COLOR = c;
 }

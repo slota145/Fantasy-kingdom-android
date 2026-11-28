@@ -17,6 +17,11 @@ const DEATH_FADE := 1.2             # seconds a dead unit stays visible
 
 const NO_EXCLUDE := {}
 
+const ORDER_ADVANCE := 0   # seek and fight the enemy
+const ORDER_HOLD := 1      # stand at the home position; fight only what comes close
+const HOLD_ENGAGE := 170.0 # a holding melee unit charges enemies this close
+const BLOCK_SIDESTEP := 1.2  # seconds a unit waits behind a stationary ally before edging sideways
+
 const STATE_MOVE := 0
 const STATE_ATTACK := 1
 
@@ -37,6 +42,8 @@ var k_heal: PackedFloat32Array = []      # healers restore this much to an ally 
 var k_charge: PackedFloat32Array = []    # damage multiplier of the first blow after a run (1 = none)
 var k_fly: PackedByteArray = []          # flyers pass over ground units (no pushing between the two)
 var k_regen: PackedFloat32Array = []     # hp per second
+var k_axe: PackedByteArray = []          # throws axes (for the impact effect)
+var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -59,6 +66,18 @@ var facing_left: PackedByteArray = []
 var moving: PackedByteArray = []
 var target: PackedInt32Array = []
 var run_t: PackedFloat32Array = []       # seconds of uninterrupted movement (charge)
+var squad: PackedInt32Array = []         # squad id per unit (-1: none)
+var home_x: PackedFloat32Array = []      # where a holding unit stands
+var home_y: PackedFloat32Array = []
+var off_x: PackedFloat32Array = []       # its place in the squad's formation (from the squad centre)
+var off_y: PackedFloat32Array = []
+var blocked_t: PackedFloat32Array = []   # seconds spent waiting behind an ally
+
+# --- squads (formed before the battle; the player gives them orders) ---
+var squad_count: int = 0
+var sq_team: PackedByteArray = []
+var sq_kind: PackedByteArray = []
+var sq_order: PackedByteArray = []
 var charged: PackedByteArray = []        # this attack started from a run
 
 # --- projectiles (arrows): straight line from start to end over `dur`, drawn with an arc ---
@@ -137,6 +156,8 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_charge.append(float(d.get("charge", 1.0)))
 	k_fly.append(1 if d.get("fly", false) else 0)
 	k_regen.append(float(d.get("regen", 0)))
+	k_axe.append(1 if d.get("missile", "arrow") == "axe" else 0)
+	k_beam.append(String(d.get("beam", "light")))
 	sheets.append(sheet)
 	return kind_names.size() - 1
 
@@ -167,30 +188,187 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	target.append(-1)
 	run_t.append(0.0)
 	charged.append(0)
+	squad.append(-1)
+	home_x.append(x)
+	home_y.append(y)
+	off_x.append(0.0)
+	off_y.append(0.0)
+	blocked_t.append(0.0)
 	cell_next.append(-1)
 	alive_count[unit_team] += 1
 	return i
 
 
-## Places an army in a block: melee in front, ranged behind. composition = {kind_index: count}.
-func spawn_army(unit_team: int, composition: Dictionary, center: Vector2, spacing: float = 26.0) -> void:
-	var front_dir := 1.0 if unit_team == 0 else -1.0   # team 0 faces right
-	var melee: Array[int] = []
-	var ranged: Array[int] = []
+## Places an army as one squad per unit type in a default layout inside `zone` (melee in front, ranged
+## behind, fast riders and flyers on the wings). composition = {kind_index: count}. Returns the squad ids.
+func spawn_army(unit_team: int, composition: Dictionary, center: Vector2, spacing: float = 26.0) -> PackedInt32Array:
+	var zone := Rect2(center - Vector2(width * 0.14, height * 0.42), Vector2(width * 0.28, height * 0.84))
+	return spawn_layout(unit_team, composition, zone)
+
+
+func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> PackedInt32Array:
+	var front := 1.0 if unit_team == 0 else -1.0   # team 0 faces right
+	var front_x := zone.end.x - 70.0 if unit_team == 0 else zone.position.x + 70.0
+	var lines := {"front": [], "back": [], "wing": []}
 	for k: int in composition:
-		for n in int(composition[k]):
-			(ranged if k_proj[k] == 1 else melee).append(k)
-	var col := 0
-	for group: Array[int] in [melee, ranged]:
-		var rows_per_col := int(clamp(ceil(sqrt(group.size() * 2.0)), 1, floor(height * 0.8 / spacing)))
-		for n in group.size():
-			var c := col + n / rows_per_col
-			var r := n % rows_per_col
-			var x := center.x - front_dir * c * spacing + rng.randf_range(-3, 3)
-			var y := center.y + (r - rows_per_col * 0.5) * spacing + rng.randf_range(-3, 3)
-			add_unit(group[n], unit_team, clampf(x, 8, width - 8), clampf(y, 8, height - 8))
-		if group.size() > 0:
-			col += int(ceil(group.size() / float(rows_per_col))) + 1
+		if int(composition[k]) <= 0:
+			continue
+		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		lines[line].append(k)
+	var ids: PackedInt32Array = []
+	var cy := zone.get_center().y
+	var front_half := 0.0
+	# the front line: one column of squads in the middle; the back line: the same, further behind
+	for line: String in ["front", "back"]:
+		var kinds: Array = lines[line]
+		var heights: Array[float] = []
+		var total := 0.0
+		for k: int in kinds:
+			heights.append(_formation_height(k, int(composition[k])))
+			total += heights[heights.size() - 1] + 30.0
+		var y := cy - total * 0.5
+		var x := front_x - front * (0.0 if line == "front" else 190.0)
+		for i in kinds.size():
+			var k: int = kinds[i]
+			ids.append(add_squad(unit_team, k, int(composition[k]), Vector2(x, y + heights[i] * 0.5)))
+			y += heights[i] + 30.0
+		if line == "front":
+			front_half = total * 0.5
+	# wings: fast riders and flyers above and below the front line
+	var top := cy - front_half - 20.0
+	var bottom := cy + front_half + 20.0
+	for i in lines["wing"].size():
+		var k: int = lines["wing"][i]
+		var hgt := _formation_height(k, int(composition[k]))
+		var y: float
+		if i % 2 == 0:
+			y = top - hgt * 0.5
+			top -= hgt + 30.0
+		else:
+			y = bottom + hgt * 0.5
+			bottom += hgt + 30.0
+		y = clampf(y, zone.position.y + hgt * 0.5, zone.end.y - hgt * 0.5)
+		ids.append(add_squad(unit_team, k, int(composition[k]), Vector2(front_x - front * 60.0, y)))
+	return ids
+
+
+func _formation_height(unit_kind: int, n: int) -> float:
+	return maxi(1, int(ceil(sqrt(n * 2.5)))) * k_radius[unit_kind] * 2.3
+
+
+## A new squad of `n` units of one kind in formation around `center` (facing the enemy).
+func add_squad(unit_team: int, unit_kind: int, n: int, center: Vector2) -> int:
+	var id := squad_count
+	squad_count += 1
+	sq_team.append(unit_team)
+	sq_kind.append(unit_kind)
+	sq_order.append(ORDER_ADVANCE)
+	for j in n:
+		var u := add_unit(unit_kind, unit_team, center.x, center.y)
+		squad[u] = id
+	reform(id, center)
+	return id
+
+
+func squad_units(id: int) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	for i in count:
+		if squad[i] == id and alive[i] == 1:
+			out.append(i)
+	return out
+
+
+## Lines the squad's units up in ranks around `center`: wide fronts, a few ranks deep.
+func reform(id: int, center: Vector2) -> void:
+	var units := squad_units(id)
+	if units.is_empty():
+		return
+	var r := k_radius[sq_kind[id]]
+	var spacing := r * 2.3
+	var rows := maxi(1, int(ceil(sqrt(units.size() * 2.5))))   # keep in step with _formation_height
+	var cols := int(ceil(units.size() / float(rows)))
+	var front := 1.0 if sq_team[id] == 0 else -1.0
+	for n in units.size():
+		var i := units[n]
+		var c := n / rows
+		var row := n % rows
+		var ox := -front * (c - (cols - 1) * 0.5) * spacing
+		var oy := (row - (rows - 1) * 0.5) * spacing
+		off_x[i] = ox
+		off_y[i] = oy
+		var x := clampf(center.x + ox, 8.0, width - 8.0)
+		var y := clampf(center.y + oy, 8.0, height - 8.0)
+		px[i] = x
+		py[i] = y
+		prev_x[i] = x
+		prev_y[i] = y
+		home_x[i] = x
+		home_y[i] = y
+
+
+func squad_center(id: int) -> Vector2:
+	var units := squad_units(id)
+	var sum := Vector2.ZERO
+	for i in units:
+		sum += Vector2(px[i], py[i])
+	return sum / maxi(units.size(), 1)
+
+
+## Bounding box of a squad's living units (for picking and drawing).
+func squad_rect(id: int) -> Rect2:
+	var units := squad_units(id)
+	if units.is_empty():
+		return Rect2()
+	var r := Rect2(Vector2(px[units[0]], py[units[0]]), Vector2.ZERO)
+	for i in units:
+		r = r.expand(Vector2(px[i], py[i]))
+	return r.grow(k_radius[sq_kind[id]] + 4.0)
+
+
+## Splits a squad in two (the second half forms a new squad just beside it). Returns the new id or -1.
+func split_squad(id: int) -> int:
+	var units := squad_units(id)
+	if units.size() < 2:
+		return -1
+	var center := squad_center(id)
+	var nid := squad_count
+	squad_count += 1
+	sq_team.append(sq_team[id])
+	sq_kind.append(sq_kind[id])
+	sq_order.append(sq_order[id])
+	for n in range(units.size() / 2, units.size()):
+		squad[units[n]] = nid
+	var h := squad_rect(id).size.y * 0.5 + 16.0
+	reform(id, center - Vector2(0, h * 0.5))
+	reform(nid, center + Vector2(0, h * 0.5))
+	return nid
+
+
+## Joins squad b into squad a (same team and unit type).
+func merge_squads(a: int, b: int) -> bool:
+	if a == b or sq_team[a] != sq_team[b] or sq_kind[a] != sq_kind[b]:
+		return false
+	var center := (squad_center(a) + squad_center(b)) * 0.5
+	for i in squad_units(b):
+		squad[i] = a
+	reform(a, center)
+	return true
+
+
+## Orders: ADVANCE, HOLD (stay where they stand), or HOLD at `point` (walk there in formation).
+func order_squad(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
+	sq_order[id] = order
+	if order != ORDER_HOLD:
+		return
+	var units := squad_units(id)
+	if point == Vector2.INF:
+		for i in units:
+			home_x[i] = px[i]
+			home_y[i] = py[i]
+	else:
+		for i in units:
+			home_x[i] = clampf(point.x + off_x[i], 8.0, width - 8.0)
+			home_y[i] = clampf(point.y + off_y[i], 8.0, height - 8.0)
 
 
 func is_over() -> bool:
@@ -314,7 +492,8 @@ func _update_units() -> void:
 					if k_heal[k] > 0.0:
 						if team[j] == team[i]:
 							hp[j] = minf(hp[j] + k_heal[k], k_hp[kind[j]] * hp_mult[team[j]])
-							fx_events.append({"spell": &"heal", "pos": Vector2(x[j], y[j] - 16.0), "radius": 14.0})
+							fx_events.append({"spell": &"beam", "from": Vector2(x[i], y[i] - 30.0),
+									"to": Vector2(x[j], y[j] - 18.0), "kind": k_beam[k]})
 					elif k_proj[k] == 1:
 						_spawn_arrow(i, j)
 					else:
@@ -327,11 +506,20 @@ func _update_units() -> void:
 			continue
 		# search only on this unit's turn, or right after its target died; a failed search waits for
 		# the next turn (tg = -2) instead of scanning the whole neighbourhood again every tick
+		var holding := squad[i] >= 0 and sq_order[squad[i]] == ORDER_HOLD
 		var j := tg[i]
 		var lost := j >= 0 and alive[j] == 0
 		if (i % RETARGET_EVERY) == phase or lost or j == -1:
-			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), CELL * SEARCH_RINGS, NO_EXCLUDE)
+			# a holding squad only reacts to enemies near its post (ranged ones: within their range)
+			var reach_search := CELL * SEARCH_RINGS
+			if holding:
+				reach_search = k_range[k] + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
+			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), reach_search, NO_EXCLUDE)
 			tg[i] = j if j >= 0 else -2
+		if holding and j >= 0 and k_proj[k] == 0 \
+				and Vector2(x[j] - home_x[i], y[j] - home_y[i]).length() > HOLD_ENGAGE * 1.5:
+			j = -2   # do not chase a fleeing enemy away from the post
+			tg[i] = j
 		var goal: Vector2
 		var dist := 0.0
 		if j >= 0:
@@ -350,6 +538,12 @@ func _update_units() -> void:
 					charged[i] = 1 if run_t[i] >= 0.8 else 0
 				run_t[i] = 0.0
 				continue
+		elif holding:
+			goal = Vector2(home_x[i], home_y[i])   # back to (or on to) the post
+			dist = goal.distance_to(Vector2(x[i], y[i]))
+			if dist < 3.0:
+				mv[i] = 0
+				continue
 		elif n[1 - team[i]] == 0:
 			mv[i] = 0
 			continue
@@ -359,7 +553,20 @@ func _update_units() -> void:
 			if dist < 1.0:
 				mv[i] = 0
 				continue
-		var stepv := (goal - Vector2(x[i], y[i])) / maxf(dist, 0.001) * minf(k_speed[k] * TICK, dist)
+		var dir := (goal - Vector2(x[i], y[i])) / maxf(dist, 0.001)
+		# ranks: a ground melee unit going for an enemy waits behind a standing (fighting) ally in front of it
+		# instead of pushing into it; after a while it edges sideways to find a gap at the end of the line
+		if j >= 0 and k_proj[k] == 0 and k_fly[k] == 0 and _blocked(i, dir):
+			blocked_t[i] += TICK
+			if blocked_t[i] < BLOCK_SIDESTEP:
+				mv[i] = 0
+				run_t[i] = 0.0
+				continue
+			var side := 1.0 if (i % 2) == 0 else -1.0
+			dir = Vector2(-dir.y, dir.x) * side * 0.7 + dir * 0.15
+		else:
+			blocked_t[i] = 0.0
+		var stepv := dir * minf(k_speed[k] * TICK, dist)
 		x[i] += stepv.x
 		y[i] += stepv.y
 		if absf(stepv.x) > 0.05:
@@ -375,6 +582,30 @@ func _update_units() -> void:
 	hit_done = hd
 	facing_left = fl
 	moving = mv
+
+
+## Is there a standing ally (fighting or waiting) right in front of unit i, in direction `dir`?
+func _blocked(i: int, dir: Vector2) -> bool:
+	var ri := k_radius[kind[i]]
+	var cx := clampi(int(px[i] / CELL), 0, grid_w - 1)
+	var cy := clampi(int(py[i] / CELL), 0, grid_h - 1)
+	var checks := 0
+	for gy in range(maxi(cy - 1, 0), mini(cy + 1, grid_h - 1) + 1):
+		for gx in range(maxi(cx - 1, 0), mini(cx + 1, grid_w - 1) + 1):
+			var j := cell_head[gy * grid_w + gx]
+			while j >= 0 and checks < 14:
+				if j != i and team[j] == team[i] and k_fly[kind[j]] == 0 and moving[j] == 0:
+					checks += 1
+					var dx := px[j] - px[i]
+					var dy := py[j] - py[i]
+					var lim := (ri + k_radius[kind[j]]) * 1.35
+					var d2 := dx * dx + dy * dy
+					if d2 < lim * lim and d2 > 0.01:
+						var d := sqrt(d2)
+						if (dx * dir.x + dy * dir.y) / d > 0.55:
+							return true
+				j = cell_next[j]
+	return false
 
 
 ## Healers walk to the most wounded ally in reach and heal it (the "attack" clip, event `cast`);
@@ -578,12 +809,16 @@ func _update_projectiles() -> void:
 		pr_t[i] += TICK
 		if pr_t[i] >= pr_dur[i]:
 			var j := pr_target[i]
+			var hit := false
 			if j >= 0 and alive[j] == 1:
 				var dx := px[j] - pr_ex[i]
 				var dy := py[j] - pr_ey[i]
 				var r := k_radius[kind[j]] + 6.0
 				if dx * dx + dy * dy <= r * r:
 					_damage(j, pr_dmg[i])
+					hit = true
+			fx_events.append({"spell": &"impact", "pos": Vector2(pr_ex[i], pr_ey[i] - (14.0 if hit else 0.0)),
+					"hit": hit, "axe": k_axe[pr_kind[i]] == 1})
 			_remove_projectile(i)
 			continue
 		i += 1

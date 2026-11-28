@@ -28,6 +28,7 @@ var unit_buffer: PackedFloat32Array = []
 var unit_visible: int = 0
 var arrow_buffer: PackedFloat32Array = []
 var arrow_visible: int = 0
+var shadow_buffer: PackedFloat32Array = []   # one soft ellipse on the ground under every missile
 
 var _order: PackedInt32Array = []
 var _bucket: PackedInt32Array = []
@@ -160,7 +161,9 @@ func _build_arrows(sim: BattleSim) -> void:
 	var n := sim.proj_count
 	if arrow_buffer.size() < n * FLOATS:
 		arrow_buffer.resize(maxi(n, 64) * FLOATS * 2)
+		shadow_buffer.resize(arrow_buffer.size())
 	var b := arrow_buffer
+	var sb := shadow_buffer
 	for i in n:
 		var cur := _arrow_point(sim, i, sim.pr_t[i])
 		var prv := _arrow_point(sim, i, maxf(sim.pr_t[i] - BattleSim.TICK, 0.0))
@@ -188,7 +191,30 @@ func _build_arrows(sim: BattleSim) -> void:
 		b[p + 13] = prv.y - cur.y
 		b[p + 14] = 1.0 if axe else 0.0
 		b[p + 15] = 0.0
+		# its shadow: where it is above the ground (no arc), smaller and fainter the higher it flies
+		var u := clampf(sim.pr_t[i] / sim.pr_dur[i], 0.0, 1.0)
+		var ground := Vector2(sim.pr_sx[i], sim.pr_sy[i] + 20.0).lerp(Vector2(sim.pr_ex[i], sim.pr_ey[i]), u)
+		var ground_prev := Vector2(sim.pr_sx[i], sim.pr_sy[i] + 20.0).lerp(Vector2(sim.pr_ex[i], sim.pr_ey[i]),
+				clampf((sim.pr_t[i] - BattleSim.TICK) / sim.pr_dur[i], 0.0, 1.0))
+		var lift := 1.0 - sin(u * PI) * 0.45
+		sb[p] = lift
+		sb[p + 1] = 0.0
+		sb[p + 2] = 0.0
+		sb[p + 3] = ground.x
+		sb[p + 4] = 0.0
+		sb[p + 5] = lift
+		sb[p + 6] = 0.0
+		sb[p + 7] = ground.y
+		sb[p + 8] = 0.0
+		sb[p + 9] = 0.0
+		sb[p + 10] = 0.0
+		sb[p + 11] = 0.35 * lift
+		sb[p + 12] = ground_prev.x - ground.x
+		sb[p + 13] = ground_prev.y - ground.y
+		sb[p + 14] = 2.0
+		sb[p + 15] = 0.0
 	arrow_buffer = b
+	shadow_buffer = sb
 	arrow_visible = n
 
 

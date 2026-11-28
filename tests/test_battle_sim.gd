@@ -135,3 +135,38 @@ func test_flyers_pass_over_ground_units() -> String:
 		sim.step()
 	var d := Vector2(sim.px[f] - sim.px[g], sim.py[f] - sim.py[g]).length()
 	return "" if d < 2.0 else "a flyer and a ground unit should not push each other (%.1f apart)" % d
+
+
+func test_squads_split_merge_and_formation() -> String:
+	var sim := _sim()
+	var sq := sim.add_squad(0, 0, 20, Vector2(300, 350))
+	var other := sim.split_squad(sq)
+	if other < 0 or sim.squad_units(sq).size() != 10 or sim.squad_units(other).size() != 10:
+		return "split should give two squads of 10"
+	if not sim.merge_squads(sq, other) or sim.squad_units(sq).size() != 20:
+		return "merge should give the squad back"
+	var r := sim.squad_rect(sq)
+	return "" if r.size.x > 0 and r.size.y > r.size.x else "a formation should be wider than deep: %s" % r
+
+
+func test_hold_order_keeps_the_post() -> String:
+	var sim := _sim()
+	var mine := sim.add_squad(0, 0, 10, Vector2(200, 350))
+	sim.add_squad(1, 0, 10, Vector2(1000, 350))
+	sim.order_squad(mine, BattleSim.ORDER_HOLD)
+	var before := sim.squad_center(mine)
+	for n in 60:
+		sim.step()
+	var moved := sim.squad_center(mine).distance_to(before)
+	return "" if moved < 10.0 else "a holding squad should stay while the enemy is far (moved %.1f)" % moved
+
+
+func test_move_order_walks_to_the_point() -> String:
+	var sim := _sim()
+	var mine := sim.add_squad(0, 0, 10, Vector2(200, 200))
+	sim.add_squad(1, 0, 10, Vector2(1100, 650))
+	sim.order_squad(mine, BattleSim.ORDER_HOLD, Vector2(400, 500))
+	for n in 200:
+		sim.step()
+	var d := sim.squad_center(mine).distance_to(Vector2(400, 500))
+	return "" if d < 20.0 else "the squad should stand at the ordered point (%.1f away)" % d
