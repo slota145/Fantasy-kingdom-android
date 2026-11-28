@@ -1,0 +1,167 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant goblin (orc side, the cheapest unit). In battle units do not walk: the game hops the sprite
+# procedurally and flips it horizontally for left/right, so only `se` is rendered.
+# About 0.75x a human: the body is scaled through the pelvis bone (0.66) and shorter IK limbs; the head keeps a
+# big absolute scale, so it reads oversized.
+name: goblin_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0.08, 0.78, 0]}
+shadow: {rx: 8, ry: 3, alpha: 120}
+
+brief:
+  summary: a small lanky goblin of the orc horde - yellow-green skin, huge pointed ears, an oversized bald head, a ragged rust-leather vest and a brown loincloth, red war-paint stripes, a crude short spear with a dark-iron head
+  head: bald oversized head with a pointed chin and two huge pointed ears sweeping out and up (they break the circle in every direction); glowing yellow eyes only (minimal face), no nose, no mouth
+  must_keep: [big pointed ears, yellow-green skin, spear]
+  simplify: [no teeth or nose, no stitching on the vest, the loincloth as two flaps, the spear as a plain shaft with a leaf head]
+  decisions: no royal blue anywhere (the game recolours it to the enemy team; orcs keep their own colours); body scaled through the pelvis bone, head scale kept at 1.2 so it is about 1.8x the body's proportion; hunched forward (lean) with bent knees; the attack is a two-handed-feel spear jab with the right hand (the game only needs `hit`); eyes are an emissive red (complementary to the green skin, a yellow eye vanished on it) so the face reads at 30 px
+
+remove: [animations.walk, use.sword, use.hair, parts.coat]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black
+  gob_skin: ["#2a1840", "#3f5a2a", "#7ca52d", "#b2d040", "#dcec7a", "#f4fcc0"]
+  rust:     ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  iron:     ["#1e1630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]
+  eye:      ["#3a0f2a", "#a81e34", "#ff3a2a", "#ff9a7a"]
+
+materials:
+  skin: {ramp: gob_skin, gamma: 0.75, finish: soft}
+  vest: {ramp: rust, finish: soft}
+  loin: {ramp: leather, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  steel: {ramp: iron, finish: metal}
+  wood: {ramp: wood, finish: matte, bands: [2, 5]}
+  eye: {ramp: eye, emissive: true, band: 2, outline: false}
+  ink: {ramp: eye, emissive: true, band: 2, outline: false}
+
+channels:           # defaults = the hunched battle stance (attack keys fall back to them)
+  spear_pitch: 0.15   # the spear's lean from upright towards the front (world-aligned, see bones.spear): 1.57 = level
+  spear_splay: 0.15   # its lean out of the body, to the right side
+  lean: 0.22
+  head_pitch: -0.25
+  hand_L: [0.24, 0.04, 0.12]
+  hand_R: [0.34, 0.06, 0.24]
+  foot_L: [0.12, 0, 0.04]
+  foot_R: [0.12, 0, -0.02]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.52 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[0.66/sqrt(squash), 0.66*squash, 0.66/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.2}
+  # the kit's spear follows the hand frame, which turns with the forearm and swung the shaft sideways in the jab;
+  # here it hangs from the fist but keeps its own orientation: upright at rest, level in the thrust
+  spear:     {parent: wrist_R, inherit_rot: false, pos: [0, 0, 0], rot: "[spear_pitch, twist*0.2, spear_splay]"}
+
+ik:
+  arm_L: {lengths: [0.23, 0.22]}
+  leg_L: {lengths: [0.26, 0.25], target: "foot_L + [0, 0.05, -0.02]"}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.05, jaw: 0.2, chin: 0.85, nose: 0, ears: 0}}
+  - {kit: spear, as: spear, at: wrist_R, with: {length: 1.0, butt: 0.26, head: 0.22, width: 0.11, cheat: 0}}
+
+parts:
+  torso:            # a skinny chest over a small pot belly; the vest is painted on its sides and back
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, 0.06, 0.03], r: [0.2, 0.17, 0.18]}
+      - ellipsoid: {c: [0, 0.27, 0.0], r: [0.17, 0.16, 0.13]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.24, 0.14, 0.14]}
+    paint:
+      - material: vest
+        prims:
+          - box: {c: [0.2, 0.32, 0], half: [0.11, 0.26, 0.3]}
+          - box: {c: [-0.2, 0.32, 0], half: [0.11, 0.26, 0.3]}
+          - box: {c: [0, 0.32, -0.2], half: [0.3, 0.26, 0.2]}
+      - material: paint            # two red war-paint stripes across the bare chest
+        stripes: {axis: y, at: [0.28, 0.42], width: 0.08}
+  belt:
+    material: leather
+    prims:
+      - cylinder: {a: [0, -0.02, 0.02], b: [0, 0.05, 0.02], r: 0.215}
+  loin_front:       # a ragged front flap with a jagged hem
+    material: loin
+    space: coatbase
+    prims:
+      - extrude: {c: [0, -0.14, 0.2], rot: [-0.15, 0, 0], depth: 0.08, round: 0.015,
+                  profile: {polygon: [[-0.13, 0.12], [0.13, 0.12], [0.11, -0.12], [0.06, -0.2], [0.02, -0.13], [-0.04, -0.21], [-0.12, -0.11]]}}
+  loin_back:
+    material: loin
+    space: coatbase
+    prims:
+      - extrude: {c: [0, -0.14, -0.17], rot: [0.15, 0, 0], depth: 0.08, round: 0.015,
+                  profile: {polygon: [[-0.15, 0.12], [0.15, 0.12], [0.13, -0.15], [0.05, -0.22], [-0.02, -0.14], [-0.09, -0.23], [-0.14, -0.13]]}}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.5, 0], b: [0, 0.72, 0.03], r: [0.08, 0.075]}
+  ear_L:            # a huge pointed ear sweeping out, up and back from the side of the head
+    material: skin
+    space: head
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0.11, 0.13, -0.02], [0.24, 0.17, -0.05], [0.37, 0.24, -0.1]], r: [0.055, 0.008]}
+      - ellipsoid: {c: [0.17, 0.155, -0.035], r: [0.05, 0.065, 0.02], rot: [0, 0.5, -0.4]}
+  eye_L:            # a little bigger than the template's: the goblin's head scale is smaller
+    material: eye
+    prims:
+      - extrude: {c: [0.08, 0.12, 0.09], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.022, 0.042], round: 0.008}}
+  arm_L:            # thin bare arms
+    material: skin
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.06}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.05, 0.04]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.04, 0.035]}
+    paint:
+      - material: paint
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.5}, r: 0.06}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.035], r: 0.05}
+  leg_L:            # thin bare legs, knees bent
+    material: skin
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.06, 0.045]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.045, 0.035]}
+  boot_L:           # big bare feet, no boots
+    material: skin
+    prims:
+      - ellipsoid: {c: [0, -0.01, 0.05], r: [0.055, 0.035, 0.1]}
+
+animations:
+  idle:
+    frames: 6
+    ms: 140
+    channels:
+      bob: "0.02*sin(p)"
+      squash: "1 + 0.02*sin(p)"
+      head_pitch: "-0.25 - 0.05*sin(p - 0.5)"
+      hand_L: "[0.24, 0.04 + 0.015*sin(p - 0.6), 0.12]"
+      hand_R: "[0.34, 0.06 + 0.015*sin(p - 0.6), 0.24]"
+      spear_pitch: "0.15 + 0.04*sin(p - 0.8)"
+  attack:           # a lunging spear jab: pull back, thrust, hold, recover; `hit` when the point lands
+    loop: false
+    keys:
+      - {ms: 90, set: {spear_pitch: 0.9, hand_R: [0.30, 0.14, 0.02], hand_L: [0.22, 0.14, 0.18], twist: -0.25, squash: 0.97, head_pitch: -0.3}}
+      - {ms: 160, set: {spear_pitch: 1.45, hand_R: [0.28, 0.2, -0.16], hand_L: [0.18, 0.22, 0.26], twist: -0.5, lean: 0.12,
+                                       bob: -0.03, squash: 0.93, head_pitch: -0.35, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.08]}}
+      - {ms: 50, set: {root: [0, 0, 0.04], spear_pitch: 1.5, hand_R: [0.16, 0.22, 0.4], hand_L: [0.26, 0.1, 0.0], twist: 0.3, lean: 0.36,
+                       squash: 1.05, head_pitch: -0.4, foot_L: [0.12, 0, 0.2], foot_R: [0.12, 0, -0.12]}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.07], spear_pitch: 1.5, hand_R: [0.1, 0.22, 0.46], hand_L: [0.28, 0.08, -0.04], twist: 0.45,
+                                   lean: 0.42, squash: 1.03, head_pitch: -0.42, foot_L: [0.12, 0, 0.22], foot_R: [0.12, 0, -0.14]}}
+      - {ms: 110, set: {root: [0, 0, 0.06], spear_pitch: 1.45, hand_R: [0.12, 0.2, 0.42], hand_L: [0.28, 0.08, -0.02], twist: 0.38,
+                        lean: 0.38, squash: 1.0, head_pitch: -0.38, foot_L: [0.12, 0, 0.22], foot_R: [0.12, 0, -0.14]}}
+      - {ms: 120, set: {root: [0, 0, 0.07], spear_pitch: 0.9, hand_R: [0.26, 0.12, 0.32], twist: 0.12, lean: 0.28, foot_L: [0.12, 0, 0.12], foot_R: [0.12, 0, -0.06]}}
+      - {ms: 130, set: {root: [0, 0, 0.02], spear_pitch: 0.3, hand_R: [0.33, 0.07, 0.26], twist: 0.02}}
+
+timing: {attack: {hit: 300ms, total: 750ms}}
+
+review:
+  keep:
+    pointed_ears: {parts: [ear_L, ear_R], min_px: 8}
+    green_skin: {materials: [skin], min_px: 120}
+    spear: {parts: [spear_shaft, spear_head], min_px: 10}

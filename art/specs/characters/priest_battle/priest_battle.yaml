@@ -1,0 +1,144 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant priest, the healer of the Kingdom of Light (mass real-time battle). In battle units do not
+# walk: the game hops the sprite procedurally and flips it horizontally for left/right, so only `se` is rendered.
+name: priest_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {center: [0, 1.1, 0]}    # headroom for the raised sun staff and its burst
+
+brief:
+  summary: the healer of the Kingdom of Light - a long cream-white robe with a gold hem and cuffs, a gold rope belt, a royal-blue stole hanging down the front (the knight's cloth, so it recolours for the enemy team), a cream hood, and a wooden staff topped by a glowing golden sun disc
+  head: a cream hood with a soft point and a short mantle, the face open; a blond fringe under the cowl's edge; eyes only (minimal face), no nose
+  must_keep: [golden sun staff, white robe, blue stole]
+  simplify: [no embroidery beyond the gold hem, the stole as two painted bands, the sun as one star-shaped plate]
+  decisions: battle variant renders only `se` (the game flips it); the robe is a cream ramp with violet shadows (spec ramp, not in the shared palette); the sun disc is emissive gold so it glows on the battlefield; the cast is a burst of light (rays and a ring of the template's fx materials) around the sun
+
+remove: [animations.walk, use.sword]
+
+ramps:   # this asset only: bright, shadows going violet like the palette's, never black
+  robe: ["#2e2450", "#6a5a8a", "#a294b0", "#d2c4c0", "#ecdcc0", "#fbf2de"]
+
+materials:
+  cloth: {ramp: cloth, finish: matte}
+  steel: {ramp: steel, finish: metal}
+  leather: {ramp: leather, finish: soft}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  robe: {ramp: robe, finish: matte}
+  hood: {ramp: robe, finish: matte}
+  gold: {ramp: gold, finish: metal}
+  sun: {ramp: gold, emissive: true, band: 3, glow: {color: "#ffd060", mix: 0.5, radius: 1}}
+  sun_core: {ramp: gold, emissive: true, band: 5}
+
+channels:
+  staff_pitch: -0.15 # lean of the staff in the torso's frame: 0 upright, + tips the sun forward
+  staff_yaw: 0      # turn of the staff (and its sun) about the vertical
+  staff_splay: 0.32 # sideways lean (+ tips the sun out to the right)
+  burst: 0          # > 0: a burst of light around the sun (0..1.5 grows the rays and the ring)
+
+bones:
+  # the staff follows the right fist but takes its angle from the torso (not the forearm), so the sun disc keeps
+  # facing forward when the arm is raised for the cast
+  staff: {parent: torso_rot, at: wrist_R, pos: [0, 0, 0], rot: "[staff_pitch, staff_yaw, staff_splay]"}
+
+use:
+  - {kit: hood, as: hood, at: head, with: {size: 0.95, depth: 0.2, tip: 0.1, tilt: -0.4}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.7, part: 0.3, locks: 0.6, length: 0.2, volume: 1}}
+  - {kit: staff, as: staff, at: wrist_R, with: {length: 0.9, butt: 0.8, thick: 0.065, orb: 0}, materials: {steel: gold}}
+
+parts:
+  torso:
+    material: robe
+    paint:          # the stole: two blue bands from the shoulders down the chest
+      - material: cloth
+        prims:
+          - box: {c: [0.1, 0.38, 0.2], half: [0.03, 0.3, 0.2]}
+          - box: {c: [-0.1, 0.38, 0.2], half: [0.03, 0.3, 0.2]}
+  coat:             # the robe's skirt, down to the feet, gold hem, the stole's ends hanging down the front
+    material: robe
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.76, -0.03], r: [0.20, 0.30]}
+    cut: []
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0.1, -0.22, 0.3], half: [0.035, 0.3, 0.3]}
+          - box: {c: [-0.1, -0.22, 0.3], half: [0.035, 0.3, 0.3]}
+      - material: gold
+        prims:
+          - box: {c: [0.1, -0.535, 0.3], half: [0.04, 0.025, 0.3]}
+          - box: {c: [-0.1, -0.535, 0.3], half: [0.04, 0.025, 0.3]}
+      - material: gold
+        stripes: {axis: y, at: [-0.72], width: 0.06}
+  belt: {material: gold}
+  arm_L:            # cream sleeve with a gold cuff
+    material: robe
+    paint:
+      - material: gold
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.8}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.09, 0.09]}
+  staff_claw:       # the sun instead of the kit's claw: a star-shaped gold plate
+    material: sun
+    space: staff_top
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0.2, 0], depth: 0.04, round: 0.008,
+                  profile: {polygon: [[0.000, 0.200], [-0.046, 0.111], [-0.141, 0.141], [-0.111, 0.046], [-0.200, 0.000], [-0.111, -0.046], [-0.141, -0.141], [-0.046, -0.111], [-0.000, -0.200], [0.046, -0.111], [0.141, -0.141], [0.111, -0.046], [0.200, -0.000], [0.111, 0.046], [0.141, 0.141], [0.046, 0.111]]}}
+  sun_disc:         # the bright round heart of the sun, a little proud of the rays
+    material: sun_core
+    space: staff_top
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0.2, 0], depth: 0.06, round: 0.01, profile: {circle: 0.085}}
+  burst_rays:       # the cast: rays shooting out of the sun
+    material: fx_mid
+    space: staff_top
+    when: "burst > 0"
+    floating: true
+    blend: 0.02
+    prims:
+      - cone: {a: "[0.203*(1 + 0.25*burst), 0.2 + 0.084*(1 + 0.25*burst), 0.02]", b: "[0.203*(1.45 + 1.1*burst), 0.2 + 0.084*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[0.084*(1 + 0.25*burst), 0.2 + 0.203*(1 + 0.25*burst), 0.02]", b: "[0.084*(1.45 + 1.1*burst), 0.2 + 0.203*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.084*(1 + 0.25*burst), 0.2 + 0.203*(1 + 0.25*burst), 0.02]", b: "[-0.084*(1.45 + 1.1*burst), 0.2 + 0.203*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.203*(1 + 0.25*burst), 0.2 + 0.084*(1 + 0.25*burst), 0.02]", b: "[-0.203*(1.45 + 1.1*burst), 0.2 + 0.084*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.203*(1 + 0.25*burst), 0.2 + -0.084*(1 + 0.25*burst), 0.02]", b: "[-0.203*(1.45 + 1.1*burst), 0.2 + -0.084*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[-0.084*(1 + 0.25*burst), 0.2 + -0.203*(1 + 0.25*burst), 0.02]", b: "[-0.084*(1.45 + 1.1*burst), 0.2 + -0.203*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[0.084*(1 + 0.25*burst), 0.2 + -0.203*(1 + 0.25*burst), 0.02]", b: "[0.084*(1.45 + 1.1*burst), 0.2 + -0.203*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+      - cone: {a: "[0.203*(1 + 0.25*burst), 0.2 + -0.084*(1 + 0.25*burst), 0.02]", b: "[0.203*(1.45 + 1.1*burst), 0.2 + -0.084*(1.45 + 1.1*burst), 0.02]", r: [0.03, 0.008]}
+  burst_ring:       # the cast: a ring of light widening around the sun
+    material: fx_tail
+    space: staff_top
+    when: "burst > 0.3"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.2, 0], R: "0.26 + 0.17*burst", r: 0.022, rot: [1.5708, 0, 0]}
+
+animations:
+  idle:
+    channels:
+      staff_pitch: "-0.15 + 0.03*sin(p - 0.6)"
+  attack:           # raise the sun staff -> burst of light (`cast`) -> lower it
+    loop: false
+    keys:
+      - {ms: 100, set: {staff_pitch: -0.12, hand_R: [0.26, 0.16, 0.18], hand_L: [0.18, 0.22, 0.20], head_pitch: 0.05}}
+      - {ms: 150, set: {staff_pitch: -0.02, staff_splay: 0.42, hand_R: [0.26, 0.12, 0.20], hand_L: [0.10, 0.30, 0.24], lean: 0.12, squash: 0.95, bob: -0.04,
+                        head_pitch: 0.14, coat: -0.2}}
+      - {ms: 120, set: {staff_pitch: -0.22, hand_R: [0.24, 0.40, 0.14], hand_L: [0.34, 0.28, 0.12], lean: -0.06, squash: 1.03, bob: 0.01,
+                        head_pitch: -0.08, coat: 0.2}}
+      - {ms: 80, event: cast, set: {staff_pitch: -0.12, hand_R: [0.26, 0.49, 0.12], hand_L: [0.42, 0.40, 0.14], lean: -0.06, squash: 1.05, bob: 0.02,
+                                    head_pitch: -0.14, coat: 0.3, burst: 0.35, staff_splay: 0.42}}
+      - {ms: 100, set: {staff_pitch: -0.12, hand_R: [0.26, 0.49, 0.12], hand_L: [0.43, 0.41, 0.14], lean: -0.06, squash: 1.03, bob: 0.02,
+                        head_pitch: -0.14, coat: 0.2, burst: 0.85, staff_splay: 0.42}}
+      - {ms: 100, set: {staff_pitch: -0.14, hand_R: [0.27, 0.46, 0.13], hand_L: [0.42, 0.38, 0.14], lean: -0.05, squash: 1.01, bob: 0.01,
+                        head_pitch: -0.1, coat: 0.1, burst: 1.1, staff_splay: 0.42}}
+      - {ms: 110, set: {staff_pitch: -0.15, hand_R: [0.27, 0.26, 0.16], hand_L: [0.36, 0.18, 0.10], lean: 0.0, head_pitch: -0.03}}
+      - {ms: 90, set: {staff_pitch: -0.15, hand_R: [0.30, 0.11, 0.16], hand_L: [0.33, 0.07, 0.06]}}
+
+timing: {attack: {cast: 370ms, total: 850ms}}
+
+review:
+  keep:
+    sun_staff: {parts: [staff_claw, sun_disc, staff_shaft], min_px: 14}
+    white_robe: {materials: [robe], min_px: 120}
+    blue_stole: {materials: [cloth], min_px: 10}

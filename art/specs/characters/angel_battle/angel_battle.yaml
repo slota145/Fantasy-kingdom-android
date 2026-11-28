@@ -1,0 +1,204 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant angel (Kingdom of Light elite, mass-battle prototype). A FLYER: it hovers `hover` above its
+# ground shadow (the shadow follows `root`, which stays on the ground) and its idle is a seamless wing-flap
+# loop that the game plays while it moves (no hop). Only `se` is rendered; the game flips it for left/right.
+# BIG unit: frame 96 with the project's camera.scale 0.04 - the body is physically 1.3x a human (torso_rot
+# scale), not zoomed.
+name: angel_battle
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]
+camera: {center: [0, 1.75, 0]}
+shadow: {rx: 16, ry: 5.5, alpha: 110}
+
+brief:
+  summary: a tall heavenly warrior of the Kingdom of Light - big white feathered wings, golden breastplate, pauldrons and greaves, a glowing golden halo, long pale-blonde hair, a glowing holy sword, a royal-blue sash and skirt (the team colour); hovers above the ground
+  head: long pale-blonde hair falling past the shoulders (locks at the temples, long back), a soft side fringe; a soft jaw and a small chin; eyes only (minimal face), no nose; a golden emissive halo tilted behind the crown
+  must_keep: [white wings, golden halo, glowing sword, royal-blue skirt and sash, golden armour]
+  simplify: [feathers as three layers of plates (coverts, secondaries, primaries) instead of single quills, no sandal straps, no engraving on the armour, sword glow is a flat emissive blade]
+  decisions: 1.3x human scale through torso_rot scale (camera.scale stays 0.04, frame 96); hovers 0.6 above the ground with dangling legs and pointed feet; the wings are two-segment (arm + primaries) so the tips lag the beat; bare arms with gold bracers so the skin breaks the gold; the sash (diagonal over the breastplate) and the skirt use the knight's royal-blue `cloth` ramp so the game recolours them for the enemy; the hair is a paler blonde than the palette's `hair` so it parts from the gold armour
+
+remove: [animations.walk]
+
+ramps:   # this asset only (the shared palette is not edited)
+  feather: ["#2a2458", "#5c5a9e", "#9c9ed2", "#cdd4f0", "#eef2ff", "#ffffff"]   # white wings, violet shadows
+  blonde:  ["#4a2438", "#9a6040", "#d6a656", "#f2d488", "#fff0bc"]               # paler than the gold armour
+  flame:   ["#d8461c", "#ff7a2a", "#ffa63a", "#ffd25a"]                          # the blade's burning edge
+  holy:    ["#ff9a3a", "#ffd060", "#fff2b0", "#ffffff"]                          # the blade's white-hot core
+  halo:    ["#e08a20", "#ffc840", "#ffe890", "#fffbe0"]
+
+materials:
+  cloth: {ramp: cloth, finish: matte}
+  gold: {ramp: gold, finish: metal, crease: true}
+  leather: {ramp: leather, finish: soft}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  hair: {ramp: blonde}
+  feather: {ramp: feather, finish: matte, two_sided: true, crease: true, bands: [2, 5]}
+  flame: {ramp: flame, emissive: true, band: 1, glow: {color: "#ff9a3a", mix: 0.5, radius: 1}}
+  holy: {ramp: holy, emissive: true, band: 2}
+  halo: {ramp: halo, emissive: true, band: 2, outline: false, glow: {color: "#ffe070", mix: 0.5, radius: 1}}
+
+channels:
+  hover: 0.6        # height of the body above the ground (the shadow stays at y = 0)
+  flap: 0.35        # wing raise about the body's forward axis (+ up)
+  flap_tip: 0.0     # primaries' extra raise at the wing's wrist (lags the beat)
+  fold: 0.0         # wings swept back (+) or spread forward (-)
+  sword_pitch: 0    # extra lean of the sword at the wrist
+  smear_yaw: 0      # turns the (vertical) smear plane about the up axis
+  smear_y: 1.35
+  smear_z: 0.2
+  smear_r: 0.9
+  hand_L: [0.30, 0.10, 0.12]
+  hand_R: [0.30, 0.16, 0.22]
+  foot_L: [0.12, 0.0, -0.04]
+  pitch_foot_L: 0.7  # toes point down: a hovering body
+  lean: 0.08
+
+bones:
+  torso_rot: {pos: "[0, 1.09 + hover + bob, 0]", scale: 1.3}
+  fxspace: {pos: "[0, hover + smear_y, smear_z]", rot: "[0, twist*0.3 + smear_yaw, 1.5708]"}   # the smear arc stood up: an overhead slash
+  wingbase: {parent: pelvis, pos: [0, 0.48, -0.13]}
+  wing_L: {parent: wingbase, pos: [0.08, 0, 0], rot: "[0, 0.12 + fold - 0.55*pulse(yaw*sx, 45, 50), flap]"}
+  wingtip_L: {parent: wing_L, pos: [0.42, 0.34, 0], rot: "[0, 0.15, flap_tip]"}
+
+ik:
+  leg_L: {target: "foot_L + [0, 0.08 + hover, -0.02]", lengths: [0.55, 0.52]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 0.95, jaw: 0.25, chin: 0.45, nose: 0, ears: 0}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.15, part: 0.5, locks: 1.6, length: 2, volume: 1.1}}
+  - {kit: sword, as: sword, at: wrist_R, with: {length: 0.74, width: 0.1, thick: 0.045, guard: 0.22, pitch: sword_pitch}}
+
+parts:
+  torso:           # the golden breastplate with the royal-blue sash painted across it (right shoulder to left hip)
+    material: gold
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0.0, 0.3, 0.0], half: [0.065, 0.42, 0.4], rot: [0, 0, 0.62]}
+  belt: {material: gold}
+  coat:            # long royal-blue skirt from the waist, open at the front for the dangling legs
+    material: cloth
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.5, -0.05], r: [0.2, 0.26]}
+    cut:
+      - cone: {a: [0, -0.22, 0.24], b: [0, -0.62, 0.34], r: [0.05, 0.17]}
+      - plane: {n: [0, -1, 0], at: 0.42}
+  leg_L:
+    material: skin
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.12, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.07]}
+  boot_L:          # golden greave and a pointed foot
+    material: gold
+    prims:
+      - cone: {a: [0, 0.24, 0], b: [0, -0.02, 0.0], r: [0.1, 0.08]}
+      - ellipsoid: {c: [0, -0.05, 0.06], r: [0.075, 0.05, 0.13]}
+  arm_L:           # bare arms with a golden bracer on the forearm
+    material: skin
+    paint:
+      - material: gold
+        prims:
+          - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.25}, b: {between: ["@elbow_L", "@wrist_L"], t: 1.1}, r: [0.1, 0.1]}
+  pauldron_L:      # a flat golden dome over the shoulder
+    material: gold
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.02, 0.03, 0], rot: [0, 0, -0.5], profile: {bezier: [[-0.12, 0], [0, 0.11], [0.12, 0], [0, 0.06]]}}
+  sword_blade: {material: flame, min_cover: 1}   # a flaming blade: orange edge, white-hot core
+  blade_core:
+    material: holy
+    space: sword_edge
+    priority: 3
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.06, round: 0.006,
+                  profile: {polygon: [[-0.022, 0.1], [0.022, 0.1], [0.018, 0.68], [0, 0.76], [-0.018, 0.68]]}}
+  smear:
+    prims:
+      - arc: {c: [0, 0, 0], r: smear_r, a0: smear_a0, a1: smear_a1, width: smear_w, fade: smear_fade, dip: 0.0}
+  sword_guard: {material: gold}
+  sword_pommel: {material: gold}
+  halo:            # a golden ring above and behind the crown
+    material: halo
+    space: head
+    floating: true
+    prims:
+      - torus: {c: [0, 0.5, -0.1], R: 0.17, r: 0.024, rot: [-0.3, 0, 0]}
+
+  wing_arm_L:      # coverts: the wing's leading part, from the back to the wrist
+    material: feather
+    space: wing_L
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.07, round: 0.02,
+                  profile: {polygon: [[0.0, 0.05], [0.2, 0.26], [0.44, 0.40], [0.5, 0.28], [0.42, 0.08], [0.22, -0.1], [0.03, -0.14]], round: 0.03}}
+  wing_sec_L:      # secondaries hanging from the arm (front row; the back row in wing_sec2_L)
+    material: feather
+    space: wing_L
+    prims:
+      - extrude: {c: [0.040, -0.040, -0.02], rot: [0, 0, -3.246], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.360], [0, 0.500], [-0.072, 0.360]], round: 0.015}}
+      - extrude: {c: [0.192, 0.088, -0.02], rot: [0, 0, -3.037], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.400], [0, 0.556], [-0.072, 0.400]], round: 0.015}}
+      - extrude: {c: [0.344, 0.216, -0.02], rot: [0, 0, -2.827], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.441], [0, 0.612], [-0.072, 0.441]], round: 0.015}}
+  wing_sec2_L:
+    material: feather
+    space: wing_L
+    prims:
+      - extrude: {c: [0.116, 0.024, -0.055], rot: [0, 0, -3.142], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.380], [0, 0.528], [-0.072, 0.380]], round: 0.015}}
+      - extrude: {c: [0.268, 0.152, -0.055], rot: [0, 0, -2.932], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.420], [0, 0.584], [-0.072, 0.420]], round: 0.015}}
+      - extrude: {c: [0.420, 0.280, -0.055], rot: [0, 0, -2.723], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.461], [0, 0.640], [-0.072, 0.461]], round: 0.015}}
+  wing_prim_L:     # primaries: the fan at the wing tip, in two rows so lines part the feathers
+    material: feather
+    space: wingtip_L
+    prims:
+      - extrude: {c: [0.000, 0.000, -0.02], rot: [0, 0, -0.209], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.489], [0, 0.680], [-0.072, 0.489]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.02], rot: [0, 0, -0.646], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.535], [0, 0.743], [-0.072, 0.535]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.02], rot: [0, 0, -1.082], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.546], [0, 0.758], [-0.072, 0.546]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.02], rot: [0, 0, -1.518], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.515], [0, 0.716], [-0.072, 0.515]], round: 0.015}}
+  wing_prim2_L:
+    material: feather
+    space: wingtip_L
+    prims:
+      - extrude: {c: [0.000, 0.000, -0.055], rot: [0, 0, -0.428], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.515], [0, 0.716], [-0.072, 0.515]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.055], rot: [0, 0, -0.864], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.546], [0, 0.758], [-0.072, 0.546]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.055], rot: [0, 0, -1.300], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.535], [0, 0.743], [-0.072, 0.535]], round: 0.015}}
+      - extrude: {c: [0.000, 0.000, -0.055], rot: [0, 0, -1.737], depth: 0.05, round: 0.012, profile: {polygon: [[-0.08, 0], [0.08, 0], [0.072, 0.489], [0, 0.680], [-0.072, 0.489]], round: 0.015}}
+
+animations:
+  idle:            # wing-flap hover LOOP (the game plays it while the angel flies): downstroke lifts the body
+    frames: 6
+    ms: 100
+    channels:
+      flap: "0.3 + 0.5*sin(p)"
+      flap_tip: "0.3*sin(p - 1.0)"
+      fold: "0.06*cos(p)"
+      bob: "-0.06*sin(p - 0.6)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "-0.04*sin(p - 1.2)"
+      hand_L: "[0.30, 0.10 + 0.03*sin(p - 1.0), 0.12]"
+      hand_R: "[0.30, 0.16 + 0.03*sin(p - 1.0), 0.22]"
+      foot_L: "[0.12, 0.03*sin(p - 1.4), -0.04 - 0.03*cos(p - 1.4)]"
+      foot_R: "[0.12, 0.03*sin(p - 1.9), -0.01 - 0.03*cos(p - 1.9)]"
+      coat: "0.25*sin(p - 1.2)"
+  attack:          # overhead slash with a wing beat: raise -> held windup -> strike (hit) -> follow-through -> recover
+    loop: false
+    keys:
+      - {ms: 90, set: {hand_R: [0.30, 0.30, 0.25], flap: 0.45, sword_pitch: 0.2}}
+      - {ms: 120, set: {hand_R: [0.26, 0.82, 0.08], hand_L: [0.28, 0.30, 0.20], flap: 0.9, flap_tip: 0.2, twist: -0.2, lean: -0.06,
+                        bob: 0.04, sword_pitch: 0.9, head_pitch: -0.08, coat: -0.3}}
+      - {ms: 180, event: windup, set: {hand_R: [0.34, 1.0, -0.02], hand_L: [0.28, 0.34, 0.22], flap: 1.0, flap_tip: 0.45, fold: 0.1,
+                                       twist: -0.3, lean: -0.14, bob: 0.08, squash: 1.03, sword_pitch: 1.6, head_pitch: -0.12, coat: -0.4}}
+      - {ms: 50, set: {root: [0, 0, 0.10], hand_R: [0.08, 0.60, 0.45], hand_L: [0.30, 0.16, 0.05], sword_pitch: 0.1, flap: 0.2,
+                       flap_tip: 0.7, lean: 0.2, twist: 0.1, bob: 0.0, squash: 1.04, coat: 0.4,
+                       smear_a0: 0.6, smear_a1: 1.9, smear_w: 0.09}}
+      - {ms: 90, event: hit, set: {root: [0, 0, 0.16], hand_R: [0.02, 0.12, 0.50], hand_L: [0.32, 0.08, -0.05], sword_pitch: 0.8,
+                                   flap: -0.4, flap_tip: 0.35, lean: 0.34, twist: 0.2, bob: -0.06, squash: 0.97, coat: 0.7,
+                                   smear_a0: -0.4, smear_a1: 1.6, smear_w: 0.1}}
+      - {ms: 110, set: {root: [0, 0, 0.15], hand_R: [-0.04, -0.02, 0.42], hand_L: [0.32, 0.08, -0.05], sword_pitch: 1.0, flap: -0.5,
+                        flap_tip: -0.1, lean: 0.3, twist: 0.22, bob: -0.04, coat: 0.5,
+                        smear_a0: -0.8, smear_a1: 0.6, smear_w: 0.06, smear_fade: 0.7}}
+      - {ms: 130, set: {root: [0, 0, 0.07], hand_R: [0.20, 0.08, 0.30], flap: 0.0, flap_tip: -0.2, lean: 0.16, twist: 0.08, coat: 0.1}}
+      - {ms: 130, set: {root: [0, 0, 0.02], hand_R: [0.28, 0.14, 0.24], flap: 0.3, flap_tip: -0.05, lean: 0.1}}
+
+timing: {attack: {hit: 440ms, total: 900ms}}
