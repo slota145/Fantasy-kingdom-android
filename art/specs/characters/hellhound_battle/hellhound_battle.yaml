@@ -19,7 +19,7 @@ brief:
   decisions: "battle variant renders only `se`; DEMON unit, so no royal blue: the fur is a charcoal ramp whose darks go violet (never pure black) and whose light tones are a warm grey-mauve so the shape reads on a dark battlefield; the race's crimson shows in the open mouth; horns added (the race's mark) in place of ears; the flames flicker with the idle (a phase channel), the tail tip is a small flame too; attack is a lunge: crouch back on the haunches, spring forward with the jaw gaping, snap shut on the target (`hit`)"
 
 ramps:   # this asset only; darkest tones violet, never black, never royal blue
-  char_fur:   ["#1a1026", "#2a1e34", "#3c2e44", "#524252", "#6c5a66", "#8c7680"]
+  char_fur:   ["#160c22", "#24182e", "#33263e", "#463850", "#5e4c62", "#7c6678"]
   char_dark:  ["#140c20", "#20162c", "#2e2238", "#3e3046", "#524254"]
   fire:       ["#6a1420", "#c0301c", "#ee6420", "#ff9a30", "#ffd050", "#fff2a0"]
   brass:      ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
@@ -43,7 +43,7 @@ channels:
   root: [0, 0, 0]
   hbob: 0            # body up/down
   hpitch: 0          # body pitch (+: front down)
-  neck_pitch: -0.05  # + lowers the head
+  neck_pitch: 0.12   # + lowers the head
   head_pitch: 0
   jaw: 0.15          # lower jaw opening (radians)
   tail_lift: 0.0     # + raises the tail
@@ -155,7 +155,7 @@ parts:
     space: hhead
     priority: 2
     prims:
-      - tube: {pts: [[0.08, 0.11, 0.02], [0.14, 0.22, -0.04], [0.15, 0.24, -0.16], [0.1, 0.18, -0.26]], r: [0.042, 0.01]}
+      - tube: {pts: [[0.08, 0.1, 0.02], [0.14, 0.18, -0.06], [0.14, 0.17, -0.18], [0.08, 0.1, -0.24]], r: [0.04, 0.01]}
   eye_L:
     material: eye
     space: hhead
@@ -167,11 +167,11 @@ parts:
     floating: true
     blend: 0.03
     prims:
-      - tube: {pts: [[0, 0.3, 0.46], [0, 0.42, 0.42], "[0.02*sin(flick), 0.3 + 0.28*blaze + 0.03*sin(flick), 0.34]"], r: [0.075, 0.012]}
-      - tube: {pts: [[0, 0.28, 0.24], [0, 0.42, 0.2], "[0.03*sin(flick + 2), 0.28 + 0.32*blaze + 0.04*sin(flick + 2), 0.1]"], r: [0.085, 0.012]}
-      - tube: {pts: [[0, 0.25, 0.02], [0, 0.4, -0.02], "[0.03*sin(flick + 4), 0.25 + 0.34*blaze + 0.04*sin(flick + 4), -0.12]"], r: [0.085, 0.012]}
-      - tube: {pts: [[0, 0.25, -0.2], [0, 0.38, -0.24], "[0.03*sin(flick + 1), 0.25 + 0.3*blaze + 0.04*sin(flick + 1), -0.34]"], r: [0.08, 0.012]}
-      - tube: {pts: [[0, 0.27, -0.42], [0, 0.36, -0.46], "[0.02*sin(flick + 3), 0.27 + 0.24*blaze + 0.03*sin(flick + 3), -0.56]"], r: [0.07, 0.012]}
+      - tube: {pts: [[0, 0.3, 0.46], [0, 0.42, 0.42], "[0.02*sin(flick), 0.3 + 0.4*blaze + 0.03*sin(flick), 0.34]"], r: [0.09, 0.014]}
+      - tube: {pts: [[0, 0.28, 0.24], [0, 0.42, 0.2], "[0.03*sin(flick + 2), 0.28 + 0.46*blaze + 0.04*sin(flick + 2), 0.1]"], r: [0.1, 0.014]}
+      - tube: {pts: [[0, 0.25, 0.02], [0, 0.4, -0.02], "[0.03*sin(flick + 4), 0.25 + 0.48*blaze + 0.04*sin(flick + 4), -0.12]"], r: [0.1, 0.014]}
+      - tube: {pts: [[0, 0.25, -0.2], [0, 0.38, -0.24], "[0.03*sin(flick + 1), 0.25 + 0.42*blaze + 0.04*sin(flick + 1), -0.34]"], r: [0.095, 0.014]}
+      - tube: {pts: [[0, 0.27, -0.42], [0, 0.36, -0.46], "[0.02*sin(flick + 3), 0.27 + 0.34*blaze + 0.03*sin(flick + 3), -0.56]"], r: [0.085, 0.014]}
     paint:
       - material: flame_core
         prims:
@@ -181,7 +181,7 @@ parts:
     space: hneck
     floating: true
     prims:
-      - tube: {pts: [[0, 0.12, -0.04], [0, 0.24, -0.06], "[0.02*sin(flick + 5), 0.12 + 0.26*blaze + 0.03*sin(flick + 5), -0.16]"], r: [0.07, 0.01]}
+      - tube: {pts: [[0, 0.12, -0.04], [0, 0.24, -0.06], "[0.02*sin(flick + 5), 0.12 + 0.36*blaze + 0.03*sin(flick + 5), -0.16]"], r: [0.085, 0.012]}
     paint:
       - material: flame_core
         prims:
@@ -231,7 +231,7 @@ animations:
     ms: 130
     channels:
       hbob: "0.02*sin(p)"
-      neck_pitch: "-0.05 + 0.04*sin(p - 0.6)"
+      neck_pitch: "0.12 + 0.04*sin(p - 0.6)"
       head_pitch: "-0.03*sin(p - 0.6)"
       jaw: "0.15 + 0.05*sin(p)"
       tail_lift: "0.08*sin(p - 1.0)"
@@ -260,7 +260,7 @@ animations:
         set: {root: [0, 0, 0.17], hbob: -0.03, hpitch: 0.06, neck_pitch: 0.12, head_pitch: 0.0, jaw: 0.25, flick: 6.0, blaze: 1.1,
               tail_lift: 0.25, wfoot_L: [0.17, 0, 0.54], whfoot_L: [0.17, 0.05, -0.58]}
       - ms: 140
-        set: {root: [0, 0, 0.05], hbob: 0.0, hpitch: 0.02, neck_pitch: -0.05, jaw: 0.15, flick: 7.2, tail_lift: 0.08,
+        set: {root: [0, 0, 0.05], hbob: 0.0, hpitch: 0.02, neck_pitch: 0.12, jaw: 0.15, flick: 7.2, tail_lift: 0.08,
               wfoot_L: [0.17, 0, 0.44], whfoot_L: [0.17, 0, -0.52]}
 
 sockets:
