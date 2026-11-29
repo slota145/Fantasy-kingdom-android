@@ -1,8 +1,8 @@
 {
- "build": 27,
+ "build": 28,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa kampanii: prowincje są 2× większe z gładkimi granicami, pełne ozdób zależnych od terenu (lasy, góry, wzgórza, wydmy, trzciny...), drzewa lekko się kołyszą. Z gór do morza płyną rzeki (na razie tylko ozdoba).",
-  "en": "Campaign map: provinces are 2x bigger with smooth borders and full of terrain decorations (forests, mountains, hills, dunes, reeds...), trees sway gently. Rivers flow from the mountains to the sea (decoration for now)."
+  "pl": "Mapa: usunięty lag przy dużych mapach (rzeki rysowały się bardzo kosztownie). Nowe podłoże prowincji (trawa, skały, wydmy, kałuże), rzeki nie płyną już pod górami, ozdoby mają cienie i 21 nowych rodzajów (brzozy, wierzby, palmy, kwiaty, płaskowyże, zaspy, stawki...).",
+  "en": "Map: fixed lag on big maps (rivers were very costly to draw). New province ground (grass, rock, dunes, pools), rivers no longer run under mountains, decorations have shadows and 21 new kinds (birches, willows, palms, flowers, mesas, snowdrifts, ponds...)."
  }
 }
