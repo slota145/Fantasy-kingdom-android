@@ -50,4 +50,29 @@ Decyzje właściciela (ankieta 2026-11-29):
   niezmierzony.
 
 ## Etap 2 — grafiki: `docs/art-briefs/ship.md` (zrobione)
-## Etap 3 — bitwy morskie w czasie rzeczywistym (BattleSim na wodzie, abordaż) — do zaplanowania po etapie 1.
+## Etap 3 — bitwy morskie w czasie rzeczywistym
+
+Decyzje właściciela (ankieta 2026-11-29):
+- **Podstawa**: `BattleSim` w trybie morskim (okręt = jednostka z `naval`; wątek, MultiMesh, determinizm, czary, HUD
+  jak na lądzie). Okręt ma kurs, ograniczony skręt i bezwładność; kadłuby się odpychają.
+- **Grafika**: okręty przerenderowane w **8 kierunkach** (18 specyfikacji, modele bez zmian); gra wybiera kierunek
+  najbliższy kursowi. Tonięcie (przechył, zanurzenie) w shaderze, woda (fale, piana) shaderem.
+- **Walka**: ostrzał pociskami rasy z socketu `muzzle`; taran (obrażenia wg prędkości i masy); **abordaż abstrakcyjny
+  + zdobycie** — sczepione okręty, pasek walki, siła = wojsko na pokładzie (ładunek + załoga); przegrany okręt
+  przechodzi do zwycięzcy i zostaje w jego flocie po bitwie.
+- **Wojsko na pokładzie liczy się tylko do abordażu** (nie strzela, nie leczy).
+- **Sterowanie: tylko taktyka ogólna** — gracz wybiera postawę floty i rzuca czary, okręty płyną same (AI-dowódca).
+  Postawy: **ostrzał z dystansu**, **abordaż**, **taran / szarża**, **ochrona transportów** (wojenne zasłaniają
+  transportowce, transporty z tyłu i mogą uciec z bitwy).
+- **Wiatr**: losowy kierunek (strzałka w HUD), żaglowce szybsze z wiatrem / wolniejsze pod wiatr, parowce krasnoludów
+  niezależne; nowy czar **„Pomyślny wiatr”** obraca wiatr na chwilę na korzyść rzucającego.
+- **Pole zależne od akwenu**: przy lądzie brzeg na krawędzi + mielizny/skały, otwarte morze = woda z pojedynczymi
+  skałami, jezioro = węższe pole. Skały blokują ruch i osłaniają przed ostrzałem.
+- **Kampania**: w oknie przed bitwą „Walcz” + „Rozstrzygnij”; okno także, gdy AI atakuje flotę gracza (naprawia brak
+  okna przy dopłynięciu w kolejnej turze). Wynik przez `outcome` w `Campaign.naval_battle()` (plus zdobyte okręty).
+- **Auto-rozstrzyganie = ta sama symulacja bez grafiki** (także AI vs AI) — zamiast wzoru siły floty.
+- Menu: „Bitwa morska testowa”. Testy `tests/test_naval_battle.gd`, balans pojedynkami AI (tryb morski
+  `battle_ai_duel.gd`), wyniki w tym pliku i `docs/units.md`.
+
+Kolejność: symulacja + testy → render 8 kierunków okrętów → widok (woda, okręty, tonięcie, wiatr) → postawy i AI →
+kampania (okno, wynik, auto = symulacja) → balans → wydanie.
