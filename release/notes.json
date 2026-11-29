@@ -1,8 +1,8 @@
 {
- "build": 30,
+ "build": 31,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa: tereny płynnie przechodzą w siebie (rzeki nie mają już kanciastych granic obok), prowincje gracza i AI mają wyraźny kontur w swoim kolorze zamiast zabarwionego podłoża, wzgórza wyrastają z podłoża. Ekran nowej gry pokazuje podgląd mapy na żywo.",
-  "en": "Map: terrains blend smoothly (no more blocky borders beside rivers), player and AI realms get a clear outline in their colour instead of a tinted ground, hills grow out of the ground. The new game screen shows a live map preview."
+  "pl": "Mapa: gładkie, zaokrąglone granice prowincji i wybrzeża (bez kanciastych schodków), kontynenty i wyspy mają nieregularne kształty z półwyspami i zatokami (w nowych grach), rzek jest mniej i łączą się naturalniej (dopływy są węższe).",
+  "en": "Map: smooth, rounded province borders and coasts (no blocky steps), continents and islands have ragged shapes with peninsulas and bays (new games), fewer rivers joining more naturally (tributaries are thinner)."
  }
 }
