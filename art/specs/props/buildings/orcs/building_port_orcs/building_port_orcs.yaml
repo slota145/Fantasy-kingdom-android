@@ -1,0 +1,225 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the port - a log jetty on a muddy shore, a raft being lashed on log rollers, a crude log crane, the owner's banner.
+name: building_port_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.552, 0]}
+shadow: null                     # the shore is the ground
+
+brief:
+  summary: an orc harbour - a muddy brown shore with grass tufts at the back and left, a small patch of blue water at the front and right, a jetty of lashed logs on stakes running out into the water on the right, a raft of big logs being lashed together with hide ropes on log rollers sloping into the water on the left (red war-paint on its front log, a bone tusk at the bow, a couple of loose logs beside it), a crude A-frame crane of lashed logs with a long boom lifting one more log over the raft, a skull on a stake and the owner's hide banner (team) at the end of the jetty
+  must_keep: [blue water patch, log jetty on stakes, raft of logs with rope lashings, crude log crane with a hanging log, team banner]
+  simplify: [no water ripples, ropes are painted bands, no workers or tools]
+  decisions: one direction (s); the raft lies diagonally so its length reads, like the Light port; log, bone, hidepale ramps from the orc buildings and ships (castle_orcs), soil from the orc quarry; a static prop with a 1-frame idle; the banner is the only team-ramp (magenta) piece
+
+bones:
+  site:   {parent: root, scale: 1.0}
+  jetty:  {parent: site, pos: [1.12, 0, 0.1]}
+  slip:   {parent: site, pos: [-0.5, 0, 0.05], rot: [0, 0.75, 0]}
+  raft:   {parent: slip, pos: [0, 0.26, 0.02], rot: [0.07, 0, 0]}
+  crane:  {parent: site, pos: [0.3, 0.2, -0.75]}
+
+ramps:
+  water: ["#1a2a5a", "#2a4f9a", "#3a7ad0", "#5aa8ec", "#96d4fa", "#e0f6ff"]
+  log:   ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  bone:  ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  soil:  ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+  logend: ["#4e2a22", "#a8683e", "#d8a466", "#f0c88a", "#fae4b4", "#fff6dc"]
+  void:  ["#1c1014", "#2a1a1e"]
+
+materials:
+  water:  {ramp: water, finish: glossy, bands: [2, 3]}
+  soil:   {ramp: soil, finish: matte, bands: [2, 4]}
+  grass:  {ramp: leaf, finish: matte, bands: [2, 4]}
+  log:    {ramp: log, finish: soft}
+  log_b:  {ramp: wood, finish: soft}
+  logend: {ramp: logend, bands: [2, 4]}
+  rope:   {ramp: hidepale, finish: matte}
+  bone:   {ramp: bone, finish: soft, edge_highlight: true}
+  paint:  {ramp: cape, finish: matte}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+  dark:   {ramp: void, outline: false, line: false}
+
+parts:
+  # --- water and a muddy shore
+  water:
+    material: water
+    space: site
+    prims:
+      - extrude: {c: [0, 0.02, 0], rot: [1.5708, 0, 0], depth: 0.04,
+                  profile: {bezier: [[-1.7, 0.2], [-1.75, 1.15], [-1.0, 1.25], [0, 1.3], [1.0, 1.25], [1.75, 1.2],
+                                     [1.75, 0.0], [1.78, -0.6], [1.2, -0.65], [0, -0.3]]}}
+  shore:
+    material: soil
+    space: site
+    prims:
+      - extrude: {c: [0, 0.09, 0], rot: [1.5708, 0, 0], depth: 0.18,
+                  profile: {bezier: [[-1.8, -1.0], [-1.0, -1.45], [0.4, -1.4], [1.5, -1.35], [1.8, -0.95],
+                                     [1.75, -0.6], [1.1, -0.55], [0.2, -0.45], [-0.4, -0.15], [-1.0, 0.35],
+                                     [-1.55, 0.45], [-1.85, 0.3]]}}
+    paint:
+      - material: grass
+        spots: {scale: 0.35, density: 0.3, seed: 4}
+  grass_tufts:
+    material: grass
+    space: site
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [-1.45, 0.2, -0.55], r: [0.16, 0.06, 0.1]}
+      - ellipsoid: {c: [1.5, 0.2, -1.1], r: [0.14, 0.05, 0.09]}
+      - ellipsoid: {c: [-0.6, 0.2, -1.15], r: [0.15, 0.05, 0.08]}
+
+  # --- the log jetty: logs laid across on stakes
+  jetty_deck:
+    material: log
+    space: jetty
+    prims:
+      - cylinder: {a: [-0.28, 0.27, -0.62], b: [0.28, 0.27, -0.62], r: 0.055}
+      - cylinder: {a: [-0.26, 0.27, -0.5], b: [0.3, 0.27, -0.5], r: 0.055}
+      - cylinder: {a: [-0.28, 0.27, -0.38], b: [0.26, 0.27, -0.38], r: 0.055}
+      - cylinder: {a: [-0.27, 0.27, -0.26], b: [0.29, 0.27, -0.26], r: 0.055}
+      - cylinder: {a: [-0.29, 0.27, -0.14], b: [0.27, 0.27, -0.14], r: 0.055}
+      - cylinder: {a: [-0.26, 0.27, -0.02], b: [0.28, 0.27, -0.02], r: 0.055}
+      - cylinder: {a: [-0.28, 0.27, 0.1], b: [0.27, 0.27, 0.1], r: 0.055}
+      - cylinder: {a: [-0.27, 0.27, 0.22], b: [0.29, 0.27, 0.22], r: 0.055}
+      - cylinder: {a: [-0.29, 0.27, 0.34], b: [0.26, 0.27, 0.34], r: 0.055}
+      - cylinder: {a: [-0.26, 0.27, 0.46], b: [0.28, 0.27, 0.46], r: 0.055}
+      - cylinder: {a: [-0.28, 0.27, 0.58], b: [0.27, 0.27, 0.58], r: 0.055}
+  jetty_stakes:
+    material: log_b
+    space: jetty
+    prims:
+      - cone: {a: [-0.3, 0.0, 0.62], b: [-0.3, 0.44, 0.62], r: [0.05, 0.035]}
+      - cone: {a: [0.3, 0.0, 0.62], b: [0.3, 0.44, 0.62], r: [0.05, 0.035]}
+      - cone: {a: [-0.3, 0.0, 0.05], b: [-0.3, 0.4, 0.05], r: [0.05, 0.035]}
+      - cone: {a: [0.3, 0.0, 0.05], b: [0.3, 0.4, 0.05], r: [0.05, 0.035]}
+      - cone: {a: [0.3, 0.1, -0.6], b: [0.3, 0.42, -0.6], r: [0.05, 0.035]}
+      - cylinder: {a: [-0.32, 0.28, -0.66], b: [-0.32, 0.28, 0.64], r: 0.035}     # side rails under the deck
+      - cylinder: {a: [0.32, 0.28, -0.66], b: [0.32, 0.28, 0.64], r: 0.035}
+
+  # --- log rollers sloping into the water
+  rollers:
+    material: log_b
+    space: slip
+    prims:
+      - cylinder: {a: [-0.38, 0.12, -0.7], b: [0.38, 0.12, -0.7], r: 0.06}
+      - cylinder: {a: [-0.38, 0.08, -0.15], b: [0.38, 0.08, -0.15], r: 0.06}
+      - cylinder: {a: [-0.38, 0.04, 0.4], b: [0.38, 0.04, 0.4], r: 0.06}
+    paint:
+      - material: logend
+        prims:
+          - box: {c: [0.42, 0.08, 0], half: [0.06, 0.2, 1.0], rot: [0, 0, 0]}
+
+  # --- the raft: seven big logs side by side, lashed across with hide rope
+  raft_logs:
+    material: log
+    space: raft
+    prims:
+      - cylinder: {a: [-0.36, 0.0, -0.82], b: [-0.36, 0.0, 0.8], r: 0.065}
+      - cylinder: {a: [-0.24, 0.0, -0.88], b: [-0.24, 0.0, 0.9], r: 0.065}
+      - cylinder: {a: [-0.12, 0.0, -0.85], b: [-0.12, 0.0, 0.96], r: 0.065}
+      - cylinder: {a: [0.0, 0.0, -0.9], b: [0.0, 0.0, 1.0], r: 0.065}
+      - cylinder: {a: [0.12, 0.0, -0.86], b: [0.12, 0.0, 0.95], r: 0.065}
+      - cylinder: {a: [0.24, 0.0, -0.84], b: [0.24, 0.0, 0.88], r: 0.065}
+    paint:
+      - material: rope
+        stripes: {axis: z, at: [-0.55, 0.0, 0.6], width: 0.06}
+      - material: paint
+        stripes: {axis: z, at: [0.82], width: 0.08}
+  raft_beams:                                                           # cross-beams lashed on top
+    material: log_b
+    space: raft
+    prims:
+      - cylinder: {a: [-0.42, 0.09, -0.3], b: [0.3, 0.09, -0.3], r: 0.04}
+      - cylinder: {a: [-0.42, 0.09, 0.32], b: [0.3, 0.09, 0.32], r: 0.04}
+  raft_mast:                                                            # a mast stump waiting for its sail
+    material: log_b
+    space: raft
+    prims:
+      - cylinder: {a: [-0.06, 0.06, 0.0], b: [-0.06, 0.75, 0.0], r: 0.035}
+  raft_tusk:
+    material: bone
+    space: raft
+    prims:
+      - tube: {pts: [[0.0, 0.04, 1.0], [0.02, 0.12, 1.18], [0.0, 0.32, 1.2]], r: [0.045, 0.012]}
+  loose_logs:                                                           # logs waiting to join the raft
+    material: log
+    space: site
+    prims:
+      - cylinder: {a: [-1.5, 0.25, -0.85], b: [-0.75, 0.25, -1.05], r: 0.065}
+      - cylinder: {a: [-1.48, 0.25, -0.98], b: [-0.73, 0.25, -1.18], r: 0.065}
+      - cylinder: {a: [-1.45, 0.36, -0.92], b: [-0.78, 0.36, -1.1], r: 0.065}
+    paint:
+      - material: logend
+        prims:
+          - sphere: {c: [-1.5, 0.3, -0.9], r: 0.13}
+
+  # --- the crude crane: shear legs of two logs lashed at the top, a long boom with a bone tip
+  crane_logs:
+    material: log_b
+    space: crane
+    prims:
+      - cylinder: {a: [-0.25, 0.0, 0.1], b: [0.0, 1.3, 0.0], r: 0.04}
+      - cylinder: {a: [0.25, 0.0, -0.1], b: [0.0, 1.3, 0.0], r: 0.04}
+      - cylinder: {a: [0.25, 0.85, -0.1], b: [-0.95, 1.55, 0.55], r: 0.04}     # boom
+  crane_bone:
+    material: bone
+    space: crane
+    prims:
+      - tube: {pts: [[-0.95, 1.55, 0.55], [-1.04, 1.6, 0.62], [-1.04, 1.72, 0.62]], r: [0.04, 0.012]}
+  crane_rope:
+    material: rope
+    space: crane
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.93, 1.52, 0.55], b: [-0.93, 1.1, 0.55], r: 0.018}
+      - cylinder: {a: [-0.04, 1.28, 0.0], b: [0.04, 1.2, 0.0], r: 0.05}        # lashing at the top
+  crane_log:
+    material: log
+    space: crane
+    prims:
+      - cylinder: {a: [-1.25, 1.06, 0.45], b: [-0.6, 1.06, 0.65], r: 0.06}
+    paint:
+      - material: rope
+        prims:
+          - box: {c: [-0.93, 1.06, 0.55], half: [0.04, 0.1, 0.1], rot: [0, 0.3, 0]}
+
+  # --- the owner's banner and a skull stake at the end of the jetty
+  banner_pole:
+    material: log_b
+    space: jetty
+    prims:
+      - cylinder: {a: [0.18, 0.3, 0.58], b: [0.18, 1.3, 0.58], r: 0.03}
+      - cylinder: {a: [-0.08, 1.22, 0.6], b: [0.44, 1.22, 0.6], r: 0.025}
+  banner_skull:
+    material: bone
+    space: jetty
+    prims:
+      - sphere: {c: [0.18, 1.36, 0.6], r: 0.075}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.15, 1.37, 0.67], r: 0.022}
+          - sphere: {c: [0.21, 1.37, 0.67], r: 0.022}
+  banner:
+    material: flag
+    space: jetty
+    prims:
+      - extrude: {c: [0.18, 0, 0.63], depth: 0.045,
+                  profile: {polygon: [[-0.24, 1.2], [0.24, 1.2], [0.24, 0.82], [0.0, 0.92], [-0.24, 0.82]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    water: {parts: [water], min_px: 300}
+    log_jetty: {parts: [jetty_deck, jetty_stakes], min_px: 120}
+    raft: {parts: [raft_logs, raft_beams], min_px: 120}
+    crane: {parts: [crane_logs, crane_rope, crane_log], min_px: 40}
+    team_banner: {parts: [banner], min_px: 25}
