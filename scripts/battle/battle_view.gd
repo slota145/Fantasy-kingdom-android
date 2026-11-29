@@ -10,6 +10,7 @@ var _units: MultiMeshInstance2D
 var _arrows: MultiMeshInstance2D
 var _shadows: MultiMeshInstance2D
 var _unit_mat: ShaderMaterial
+var prop_blight := Vector2.ZERO   # set before setup(): withered / charred trees (BattleSim setup "blight")
 var _arrow_mat: ShaderMaterial
 var _fx: Array[Dictionary] = []
 
@@ -101,6 +102,7 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	_unit_mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas))
 	_unit_mat.set_shader_parameter("cell_uv", Vector2(1.0 / columns, 1.0 / total_rows))
 	_unit_mat.set_shader_parameter("columns", float(columns))
+	_unit_mat.set_shader_parameter("prop_blight", prop_blight)
 	_unit_mat.set_shader_parameter("texel", Vector2(1.0 / atlas.get_width(), 1.0 / atlas.get_height()))
 	_units = _make_multimesh(_quad(-ref, Vector2(cell)), _unit_mat)
 

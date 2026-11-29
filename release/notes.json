@@ -1,8 +1,8 @@
 {
- "build": 37,
+ "build": 38,
  "min_apk": 3,
  "notes": {
-  "pl": "Perki ras: każda rasa ma perk na mapie i w bitwie (Dyplomaci/Święta ziemia, Łupy/Szał, Żniwa dusz/Nieczuli, Puszcza rośnie/Bystre oko, Ofiary krwi/Piekielny żar, Kopalnie/Upór). Opis przy wyborze rasy i w Dyplomacji (karta królestwa). Balans ras przeliczony.",
-  "en": "Race perks: every race has a map perk and a battle perk (Diplomats/Holy Ground, Plunder/Frenzy, Soul Harvest/Unfeeling, The Forest Grows/Keen Eye, Blood Sacrifice/Hellfire, Deep Mines/Stubborn). Shown when picking a race and in Diplomacy (kingdom card). Race balance recalculated."
+  "pl": "Żywsza kampania: tygodnie (7 tur) i rosnący w siłę neutralni wszystkich ras (tempo w ustawieniach nowej gry), Ratusz z 4 poziomami (poziom prowincji), cechy prowincji z ikonami (rzadkie surowce, żyła złota, stadnina, ruiny ze skarbem, święte miejsca...), najazdy po łupy zamiast podboju, pustkowie nieumarłych i spalona ziemia demonów, wydarzenie tygodnia (w tym najazd wolnych wojowników na twoją prowincję).",
+  "en": "Livelier campaign: weeks (7 turns) and neutral defenders of every race growing stronger (pace in new game settings), a 4-level Town Hall (province level), province traits with icons (rare goods, gold vein, stud farm, ruins with treasure, holy sites...), raids for loot instead of conquest, undead wasteland and demons' scorched earth, a week event (including free-land warriors invading your province)."
  }
 }

@@ -117,6 +117,33 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
      zdobyciu prowincji. Puszcza: plon lasu w prowincjach elfów (bez lasu), las w bitwie obronnej ≥ 22% pola, drzewa
      na mapie (`MapDecor` „woods”, shader chowa je poza prowincjami elfów).
 
+## Żywsza kampania (decyzje właściciela, 2026-11-29)
+
+Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja), 2) bohaterowie + księga czarów,
+3) technologie + nowe budynki.
+
+- **Tygodnie:** 7 tur = tydzień (HUD: „Tydzień 3, dzień 5”). Co tydzień neutralne garnizony rosną **liczebnie
+  i jakościowo** (od tyg. 2 strzelcy/piechota liniowa, od 4 konnica i ciężkie jednostki, od 6 elita).
+  **Tempo przyrostu wybiera gracz w ustawieniach nowej gry.**
+- **Rasy neutralnych:** wg terenu + ok. 25% szans na inną rasę (bagna → nieumarli, las → elfy, góry/wzgórza →
+  krasnoludy, pustynia → orkowie, śnieg → demony/nieumarli, równiny → Światło).
+- **Ratusz:** budynek z 4 poziomami = poziom prowincji 1–4 (MAX_LEVEL 4). Każdy poziom: +1 miejsce na budynek,
+  więcej złota i plonów. Zastępuje osobną akcję „ulepsz prowincję”. **Stolica nadal mieści wszystkie budynki.**
+- **Cechy prowincji** (wszystkie 4 grupy): rzadkie surowce (+handel, więcej za różne), bogactwa naturalne
+  (żyzne ziemie, żyła złota, źródło magii, stary las), militarne (stadnina, naturalna twierdza, kuźnia mistrzów),
+  ruiny (silniejszy garnizon + skarb) i miejsca święte (+opinia, +morale). Ikonka na mapie + opis w panelu.
+- **Najazd:** atak bez przejmowania — łupy (~3 tury dochodu prowincji) + spustoszenie na 3 tury (dochód −50%),
+  armia zostaje na swoim polu. Na neutralnych: łupy, garnizon osłabiony. **AI też najeżdża** (zwłaszcza orkowie).
+- **Ziemia nieumarłych i demonów:** prowincje zajęte przez nieumarłych stopniowo zmieniają się w jałowe
+  czarno-szare pustkowie, przez demony — w spaloną ziemię. Bez kar dla nich; inna rasa po odbiciu ma −30%
+  żywności, aż ziemia się odrodzi. Pole bitwy ma pasujące podłoże.
+- **Wydarzenie tygodnia:** na początku tygodnia losowa zasada na 7 tur (np. urodzaj, tydzień smoka). Pomysł
+  właściciela: wydarzenie **najazdu neutralnych** na jedną prowincję gracza — blokuje jej dochód, dopóki
+  wojsko najeźdźców nie zostanie pokonane.
+- **Bohaterowie** (zmiana decyzji z 2026-11-28 — będą, w etapie 2): dowodzą armiami, doświadczenie, perki,
+  księga czarów. Czary: wybór w księdze zatrzymuje grę, czar trafia na pasek czarów, skąd przeciąga się go na
+  pole bitwy z oznaczeniem zasięgu; ładne efekty czarów.
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
@@ -171,11 +198,17 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
   są w grze → kolej na ulepszenia jednostek i perki ras (decyzje właściciela w sekcji ulepszeń).
 - **Balans ras** (build 18): wyrównany pojedynkami AI (`docs/units.md`) — tymczasowy, do przeliczenia po ulepszeniach
   jednostek i unikalnych perkach ras (pomysł właściciela: każda rasa dostanie własne perki).
+- **Żywsza kampania** (build 38): tygodnie (7 tur, `data/campaign.json`), neutralni 6 ras wg terenu rosnący co
+  tydzień liczebnie i jakościowo (tempo w nowej grze: brak / wolny / normalny / szybki), Ratusz = poziom prowincji
+  1–4 (karta w zakładce Budowa), cechy prowincji (`data/traits.json`, 13 cech, ikony `tools/make_trait_icons.py`),
+  najazdy (łupy + spustoszenie; AI też, orkowie częściej), pustkowie nieumarłych / spalona ziemia demonów (mapa,
+  ozdoby, pole bitwy, −30% żywności innym rasom), wydarzenie tygodnia (`data/weekly.json`, 9 rodzajów, w tym
+  najazd wolnych wojowników blokujący dochód prowincji). Testy: `tests/test_weeks.gd`, `tests/test_traits.gd`.
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]
 
-1. Bohaterowie — na razie NIE (wariant B: czary z many królestwa); do ewentualnego dodania później.
+1. ~~Bohaterowie~~ — zmiana 2026-11-29: będą (etap 2 „Żywszej kampanii”, szczegóły do ustalenia ankietą).
 2. Tryby: kampania fabularna, sandbox na losowej mapie, multiplayer (hot-seat / asynchroniczny)?
 3. Warunki zwycięstwa.
 4. Licencja (jeśli open source): kod i grafiki osobno.

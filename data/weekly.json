@@ -1,0 +1,12 @@
+{
+	"_comment": "Week events: one is rolled at the start of every week (from week 2; none when random events are off) and lasts the 7 turns. weight = how often, min_week = not before. Effects: income = resource multipliers for every kingdom, neutral = free garrisons' strength multiplier, recruit / build = cost multipliers, invasion = a band of free-land warriors (strength in knights, grows with the week like the garrisons) seizes one province of every kingdom: no income from it until they are beaten. Texts: WEEK_<KEY> (short name), WEEK_<KEY>_DESC.",
+	"calm": {"weight": 3, "min_week": 2},
+	"harvest": {"weight": 3, "min_week": 2, "income": {"food": 1.3}},
+	"merchants": {"weight": 3, "min_week": 2, "income": {"gold": 1.2}},
+	"magic": {"weight": 2, "min_week": 2, "income": {"mana": 2.0}},
+	"dragon": {"weight": 2, "min_week": 3, "neutral": 1.3},
+	"plague": {"weight": 2, "min_week": 3, "income": {"food": 0.8}, "neutral": 0.85},
+	"recruits": {"weight": 2, "min_week": 2, "recruit": 0.85},
+	"builders": {"weight": 2, "min_week": 2, "build": 0.8},
+	"invasion": {"weight": 3, "min_week": 3, "invasion": 9}
+}

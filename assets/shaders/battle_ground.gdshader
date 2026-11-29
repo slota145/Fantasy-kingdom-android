@@ -9,6 +9,7 @@ uniform vec2 field = vec2(2400.0, 1300.0);
 uniform bool has_terrain = false;
 uniform sampler2D masks2 : filter_nearest, repeat_disable;   // R = stone under the wall and gate, G = ramparts
 uniform bool has_walls = false;
+uniform vec2 blight = vec2(0.0);   // x = how far the province's land has turned, y = 0.5 wasteland / 1 scorched
 
 varying vec2 world;
 
@@ -39,6 +40,21 @@ void fragment() {
 	float n = h(cell);
 	vec3 c = mix(ground * 0.93, ground * 1.06, step(0.55, n));
 	c = mix(c, ground * 0.82, step(0.93, n));
+	if (blight.x > 0.0 && vnoise(wp / 40.0) * 0.8 + vnoise(wp / 13.0) * 0.2 < blight.x * 1.2 - 0.1) {
+		float lum = dot(c, vec3(0.3, 0.59, 0.11));
+		if (blight.y < 0.75) {   // the undead's wasteland: grey dust, cracks, bones
+			c = mix(vec3(lum) * vec3(0.5, 0.49, 0.55), vec3(0.2, 0.19, 0.25), 0.55);
+			if (vnoise(wp / 90.0) > 0.66) { c *= 0.85; }
+			if (abs(vnoise(wp / 70.0) - 0.5) < 0.012) { c *= 0.6; }
+			if (n > 0.997) { c = vec3(0.9, 0.88, 0.82); }
+		} else {                 // the demons' scorched earth: charcoal and glowing cracks
+			c = mix(vec3(0.3, 0.19, 0.17), vec3(lum) * vec3(0.5, 0.37, 0.33), 0.35);
+			float cr = abs(vnoise(wp / 70.0) - 0.5);
+			if (cr < 0.008) { c = mix(vec3(1.0, 0.42, 0.14), vec3(1.0, 0.78, 0.32), 0.5 + 0.5 * sin(TIME * 2.0 + wp.x * 0.01)); }
+			else if (cr < 0.018) { c = vec3(0.5, 0.2, 0.15); }
+			else if (vnoise(wp / 50.0 + 20.0) > 0.7) { c = mix(c, vec3(0.5, 0.47, 0.5), 0.4); }
+		}
+	}
 	if (has_terrain) {
 		float wob = (vnoise(wp / 18.0) - 0.5) * 0.45 + (vnoise(wp / 7.0) - 0.5) * 0.15;
 		vec4 m = mask_at(wp);

@@ -12,7 +12,17 @@ func _initialize() -> void:
 	if args.has("--campaign"):   # scenes that need a running campaign (the world map)
 		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents",
 				"continents": 3, "fog": not args.has("--no-fog"),
-				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3})
+				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3,
+				"race": args[args.find("--race") + 1] if args.has("--race") else "light"})
+	if args.has("--blight"):   # world map: the capital's neighbours turned too (undead / demon player)
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		var amount := 0.25
+		for q in camp.map.neighbors[cap]:
+			camp.owner[q] = 0
+			camp.blight[q] = amount
+			camp.blight_kind[q] = camp.blight_kind[cap]
+			amount = minf(amount + 0.25, 1.0)
 	if args.has("--event"):   # world map: a pending random event (key after the flag) shows its popup
 		var camp = root.get_node("GameState").campaign
 		camp.turn = 10
@@ -91,6 +101,30 @@ func _initialize() -> void:
 	if args.has("--zoom"):   # world map: camera zoom (e.g. 0.3 to see a whole continent)
 		var z := float(args[args.find("--zoom") + 1])
 		scene.camera.zoom = Vector2(z, z)
+		for i in 3:
+			await process_frame
+	if args.has("--invade"):   # world map: week of invasion, invaders in a province next to the capital (selected)
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		for q in camp.map.neighbors[cap]:
+			if camp.owner[q] == -1:
+				camp.owner[q] = 0
+				break
+		camp.turn = 15
+		camp.week_event = "invasion"
+		var p: int = camp._invade(0, 10)
+		scene.selected = p
+		scene._refresh()
+		scene.camera.position = scene.view.province_pos(p)
+		for i in 3:
+			await process_frame
+	if args.has("--raid"):   # world map: the pre-battle dialog of a raid on a free neighbour of the capital
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		for q in camp.map.neighbors[cap]:
+			if camp.owner[q] == -1:
+				scene._pre_battle(camp.army_of(0, cap)["id"], q, true)
+				break
 		for i in 3:
 			await process_frame
 	await RenderingServer.frame_post_draw

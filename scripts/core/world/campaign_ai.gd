@@ -27,10 +27,11 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 				break
 			var target := _choose_target(c, army, aggression, needed_edge)
 			if target >= 0:
+				var raid := _wants_raid(c, f, target)
 				if c.involves_player(target):
-					c.queue_defense(army["id"], target)   # the player decides how to defend
+					c.queue_defense(army["id"], target, raid)   # the player decides how to defend
 				else:
-					c.attack(army["id"], target)
+					c.attack(army["id"], target, {}, raid)
 				break
 			var next := _step_to_frontier(c, army)
 			if next < 0 or not c.can_move(army, next):
@@ -39,6 +40,14 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 			army = c.army_of(f, next)
 	events.append_array(_naval(c, f, needed_edge, by_sea))
 	return events
+
+
+## Raid instead of conquest: another kingdom's land, now and then (orcs love it — they plunder anyway).
+static func _wants_raid(c: Campaign, f: int, target: int) -> bool:
+	if c.owner[target] < 0 or c.devastated[target] > 0:
+		return false
+	var chance := 0.45 if c.has_perk(f, "plunder") else 0.12
+	return c.rng.randf() < chance
 
 
 static func _economy(c: Campaign, f: int) -> void:
@@ -61,7 +70,7 @@ static func _economy(c: Campaign, f: int) -> void:
 		for p in [capital] + owned:
 			var options: Array[String] = []
 			for kind in c.roster(f):
-				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH)):
+				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH, p)):
 					options.append(kind)
 			if options.is_empty():
 				continue
@@ -100,6 +109,8 @@ static func _economy(c: Campaign, f: int) -> void:
 				break
 	if c.rng.randf() < 0.3:
 		c.upgrade(f, capital)
+	elif c.rng.randf() < 0.15 and not options.is_empty():   # town halls in the other provinces
+		c.upgrade(f, options[c.rng.randi() % options.size()])
 
 
 static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed_edge: float) -> int:
@@ -110,13 +121,15 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 	for q in c.map.neighbors[a["province"]]:
 		if c.is_friendly(f, q) or not c.can_move(a, q):
 			continue
-		var enemy := c.owner[q] != -1
+		var own_invaded := c.owner[q] == f and c.invaders.has(q)
+		var enemy := c.owner[q] != -1 and not own_invaded
 		if enemy and c.rng.randf() > aggression:
 			continue
 		var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q))
 		if mine < theirs * needed_edge:
 			continue
-		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + c.level[q] * 0.1 + c.rng.randf() * 0.2
+		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + (2.0 if own_invaded else 0.0) + c.level[q] * 0.1 \
+				+ c.rng.randf() * 0.2
 		if score > best_score:
 			best_score = score
 			best = q
@@ -133,11 +146,11 @@ static func _step_to_frontier(c: Campaign, a: Dictionary) -> int:
 	while head < queue.size():
 		var p := queue[head]
 		head += 1
-		if c.owner[p] != f and c.can_attack(f, p):
+		if (c.owner[p] != f or c.invaders.has(p)) and c.can_attack(f, p):
 			var step := p
 			while prev[step] != start:
 				step = prev[step]
-			return step if c.owner[step] == f else -1   # never walk into an unbeatable province
+			return step if c.is_friendly(f, step) else -1   # never walk into an unbeatable province
 		if c.owner[p] != f and p != start:
 			continue   # do not plan through other factions' land
 		for q in c.map.neighbors[p]:

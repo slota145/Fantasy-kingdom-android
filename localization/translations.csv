@@ -803,3 +803,75 @@ PERK_SACRIFICE_BUTTON,Blood sacrifice,Ofiara krwi
 PERK_SACRIFICE_TITLE,Blood Sacrifice — give up soldiers for gold or mana.,Ofiara krwi — poświęć żołnierzy za złoto albo manę.
 PERK_SACRIFICE_GOLD,Sacrifice %d × %s: +%d gold,Poświęć %d × %s: +%d złota
 PERK_SACRIFICE_MANA,Sacrifice %d × %s: +%d mana,Poświęć %d × %s: +%d many
+BUILD_TOWN_HALL,Town Hall,Ratusz
+CITY_TOWN_HALL_LEVEL,Town hall level %d/%d,Ratusz: poziom %d/%d
+CITY_TOWN_HALL_EFFECT,"Its level is the province level. Each level: +1 building slot, +%d gold, +50%% yields and stronger units to recruit.","Jego poziom to poziom prowincji. Każdy poziom: +1 miejsce na budynek, +%d złota, +50%% plonów i silniejsze jednostki do rekrutacji."
+CITY_TOWN_HALL_LVL,level %d/%d,poziom %d/%d
+CITY_TOWN_HALL_UP,Raise to level %d,Rozbuduj do poziomu %d
+HUD_WEEK,"Week %d, day %d · turn %d","Tydzień %d, dzień %d · tura %d"
+TURN_NEW_WEEK,Week %d begins: free lands' defenders grow stronger.,Zaczyna się tydzień %d: obrońcy wolnych ziem rosną w siłę.
+NG_GROWTH,Neutral growth,Wzrost neutralnych
+NG_GROWTH_OFF,None,Brak
+NG_GROWTH_SLOW,Slow,Wolny
+NG_GROWTH_NORMAL,Normal,Normalny
+NG_GROWTH_FAST,Fast,Szybki
+TRAIT_GEMS,Gems,Klejnoty
+TRAIT_GEMS_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_SPICES,Spices,Przyprawy
+TRAIT_SPICES_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_SILK,Silk,Jedwab
+TRAIT_SILK_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_INCENSE,Incense,Kadzidło
+TRAIT_INCENSE_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_FERTILE,Fertile soil,Żyzne ziemie
+TRAIT_FERTILE_DESC,+5 food per turn.,+5 żywności na turę.
+TRAIT_GOLD_VEIN,Gold vein,Żyła złota
+TRAIT_GOLD_VEIN_DESC,+5 gold per turn.,+5 złota na turę.
+TRAIT_MANA_SPRING,Mana spring,Źródło magii
+TRAIT_MANA_SPRING_DESC,+3 mana per turn.,+3 many na turę.
+TRAIT_OLD_FOREST,Ancient forest,Prastary las
+TRAIT_OLD_FOREST_DESC,+5 wood per turn.,+5 drewna na turę.
+TRAIT_STUD_FARM,Stud farm,Stadnina
+TRAIT_STUD_FARM_DESC,units from the stables raised here cost 25% less.,jednostki ze stajni rekrutowane tutaj są o 25% tańsze.
+TRAIT_NATURAL_FORTRESS,Natural fortress,Naturalna twierdza
+TRAIT_NATURAL_FORTRESS_DESC,defenders get +25% health (adds to walls).,obrońcy mają +25% zdrowia (sumuje się z murami).
+TRAIT_MASTER_FORGE,Master forge,Kuźnia mistrzów
+TRAIT_MASTER_FORGE_DESC,upgrading soldiers to elite here costs 30% less.,ulepszanie żołnierzy do elity jest tutaj o 30% tańsze.
+TRAIT_RUINS,Ancient ruins,Starożytne ruiny
+TRAIT_RUINS_DESC,"a stronger garrison guards a treasure: 220 gold and 25 mana for whoever takes it.","silniejszy garnizon strzeże skarbu: 220 złota i 25 many dla zdobywcy."
+TRAIT_HOLY_SITE,Holy site,Święte miejsce
+TRAIT_HOLY_SITE_DESC,"+2 mana; every kingdom likes its keeper more (+5 opinion).","+2 many; wszystkie królestwa bardziej lubią jego właściciela (+5 opinii)."
+TRAIT_TREASURE_GOT,Treasure of the ruins: %s.,Skarb z ruin: %s.
+OPINION_HOLY_SITES,Keeper of holy sites,Strażnik świętych miejsc
+PREBATTLE_RAID_TITLE,Raid on %s,Najazd na %s
+PREBATTLE_RAID_LOOT,"Raid: you take loot (%s), the province is devastated for 3 turns (half income), your army stays where it is.","Najazd: zabierasz łupy (%s), prowincja jest spustoszona przez 3 tury (połowa dochodu), twoja armia zostaje na miejscu."
+PREBATTLE_TO_RAID,Raid for loot instead,Zamiast tego: najazd po łupy
+PREBATTLE_TO_CONQUEST,Conquest instead,Zamiast tego: podbój
+DEFENSE_RAID,"It is a raid: they want loot (%s), not the land.","To najazd: chcą łupów (%s), nie ziemi."
+DEFENSE_RAIDED,%s was raided. Loot lost: %s.,%s została złupiona. Utracone łupy: %s.
+EVENT_RAIDED,%s raided %s and took %s.,%s najeżdża %s i zabiera %s.
+RAID_LOOT_GOT,Loot from %s: %s.,Łupy z %s: %s.
+PROV_DEVASTATED,Devastated by a raid: half income for %d more turns.,Spustoszona najazdem: połowa dochodu jeszcze przez %d tur.
+PROV_BLIGHT_WASTELAND,"Undead wasteland (%d%%): other races get less food here.","Pustkowie nieumarłych (%d%%): inne rasy mają tu mniej żywności."
+PROV_BLIGHT_SCORCHED,"Scorched earth (%d%%): other races get less food here.","Spalona ziemia demonów (%d%%): inne rasy mają tu mniej żywności."
+WEEK_EVENT_LINE,%s: %s,%s: %s
+WEEK_CALM,A calm week,Spokojny tydzień
+WEEK_CALM_DESC,nothing unusual happens.,nic niezwykłego się nie dzieje.
+WEEK_HARVEST,Week of plenty,Tydzień urodzaju
+WEEK_HARVEST_DESC,+30% food in every kingdom this week.,+30% żywności we wszystkich królestwach przez ten tydzień.
+WEEK_MERCHANTS,Week of merchants,Tydzień kupców
+WEEK_MERCHANTS_DESC,+20% gold in every kingdom this week.,+20% złota we wszystkich królestwach przez ten tydzień.
+WEEK_MAGIC,Week of magic,Tydzień magii
+WEEK_MAGIC_DESC,mana income doubled this week.,dochód many podwojony przez ten tydzień.
+WEEK_DRAGON,Week of the dragon,Tydzień smoka
+WEEK_DRAGON_DESC,free lands' defenders are 30% stronger this week.,obrońcy wolnych ziem są w tym tygodniu o 30% silniejsi.
+WEEK_PLAGUE,Week of plague,Tydzień zarazy
+WEEK_PLAGUE_DESC,"−20% food everywhere, but free lands' defenders are 15% weaker.","−20% żywności wszędzie, ale obrońcy wolnych ziem są o 15% słabsi."
+WEEK_RECRUITS,Week of recruits,Tydzień rekruta
+WEEK_RECRUITS_DESC,soldiers cost 15% less this week.,żołnierze są w tym tygodniu o 15% tańsi.
+WEEK_BUILDERS,Week of builders,Tydzień budowniczych
+WEEK_BUILDERS_DESC,buildings cost 20% less this week.,budynki są w tym tygodniu o 20% tańsze.
+WEEK_INVASION,Week of invasion,Tydzień najazdu
+WEEK_INVASION_DESC,"warriors from the free lands seize a province of every kingdom: it gives nothing until they are beaten.","wojownicy z wolnych ziem zajmują po jednej prowincji każdego królestwa: nic z niej nie ma, dopóki ich nie pokonasz."
+WEEK_INVADED_YOU,Invaders hold %s! Beat them to get its income back.,Najeźdźcy zajęli %s! Pokonaj ich, żeby odzyskać dochód.
+PROV_INVADED,"Held by invaders (%s): no income until you beat them — attack them with an army from a neighbouring province.","Zajęta przez najeźdźców (%s): brak dochodu, dopóki ich nie pokonasz — zaatakuj armią z sąsiedniej prowincji."

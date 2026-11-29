@@ -21,6 +21,8 @@ var _owners_img: Image
 var _states_img: Image
 var _owners_tex: ImageTexture
 var _states_tex: ImageTexture
+var _blight_img: Image                  # per province: r = blight amount, g = kind (undead wasteland / demons' scorch)
+var _blight_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
@@ -81,6 +83,9 @@ func setup(c: Campaign) -> void:
 	_states_tex = ImageTexture.create_from_image(_states_img)
 	_mat.set_shader_parameter("owners", _owners_tex)
 	_mat.set_shader_parameter("states", _states_tex)
+	_blight_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
+	_blight_tex = ImageTexture.create_from_image(_blight_img)
+	_mat.set_shader_parameter("blight", _blight_tex)
 	_mat.set_shader_parameter("zones", ImageTexture.create_from_image(_zone_image(m)))
 	_sea_img = Image.create_empty(maxi(m.sea_count, 1), 1, false, Image.FORMAT_RGBA8)
 	_sea_img.fill(Color(1, 0, 0, 1))
@@ -260,8 +265,11 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 		# a = 0: the elven woods grow here (race perk; the decor shader shows those trees)
 		_states_img.set_pixel(p, 0, Color(float(vis[p]), 1.0 if targets.has(p) else 0.0, 1.0 if p == selected else 0.0,
 				0.0 if c.has_woods(p) else 1.0))
+	for p in c.map.province_count:
+		_blight_img.set_pixel(p, 0, Color(c.blight[p], 1.0 if c.blight_kind[p] == "scorched" else 0.5, 0, 1))
 	_owners_tex.update(_owners_img)
 	_states_tex.update(_states_img)
+	_blight_tex.update(_blight_img)
 	_rebuild_markers(vis)
 	if vis != _vis:
 		_vis = vis.duplicate()
@@ -294,6 +302,15 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		if vis[p] == 0:
 			s.modulate = Color(0.5, 0.48, 0.6)
 		_markers.add_child(s)
+		if c.traits.size() > p and c.traits[p] != "":
+			var icon := Sprite2D.new()   # the province trait (data/traits.json)
+			icon.texture = trait_icon(c.traits[p])
+			icon.scale = Vector2(2, 2)
+			icon.position = pos + Vector2(-40, -6)
+			icon.z_index = 1
+			if vis[p] == 0:
+				icon.modulate = Color(0.5, 0.48, 0.6)
+			_labels.add_child(icon)
 		var l := Label.new()
 		l.text = c.map.names[p]
 		l.label_settings = _label_settings
@@ -303,6 +320,11 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_labels.add_child(l)
 	var per_province := {}
+	for p: int in c.invaders:   # free-land warriors holding a kingdom's province (week event)
+		if vis[p] == 1:
+			per_province[p] = 1
+			_markers.add_child(_army_marker({"id": -1, "faction": -1, "race": c.invaders[p]["race"],
+					"units": c.invaders[p]["units"], "mp": 0}, province_pos(p) + Vector2(36, 24)))
 	for a in c.armies:
 		var p: int = a["province"]
 		if vis[p] == 0 or a["id"] == _hidden_army:
@@ -325,6 +347,15 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var pos := zone_pos(z) + fleet_offset(i, per_zone[z])
 		_markers.add_child(_fleet_marker(fl, pos))
 		_fleet_hits.append([fl["id"], pos])
+
+
+static var _trait_icons: Dictionary = {}
+
+
+static func trait_icon(key: String) -> Texture2D:
+	if not _trait_icons.has(key):
+		_trait_icons[key] = load("res://assets/ui/traits/%s.png" % key)
+	return _trait_icons[key]
 
 
 ## Where the i-th of n fleets in a zone stands, from the zone's centre.
@@ -438,7 +469,8 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	var root := Node2D.new()
 	root.position = pos
 	root.z_index = 1   # armies always above castles and villages
-	var col := Color(campaign.factions[a["faction"]]["color"])
+	var neutral: bool = a["faction"] < 0   # invaders from the free lands
+	var col := KilnFrames.NEUTRAL_FLAG if neutral else Color(campaign.factions[a["faction"]]["color"])
 	if a["id"] == _selected_army:
 		var ring := Polygon2D.new()   # selection ring
 		ring.polygon = _ellipse(22, 10)
@@ -450,7 +482,8 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	root.add_child(base)
 	var s := Sprite2D.new()
 	s.centered = false
-	var frame: Array = _marker_frames.get(campaign.factions[a["faction"]]["race"], _marker_frames["light"])
+	var race: String = a.get("race", "light") if neutral else campaign.factions[a["faction"]]["race"]
+	var frame: Array = _marker_frames.get(race, _marker_frames["light"])
 	s.texture = frame[0]
 	s.offset = -frame[1]
 	s.scale = Vector2(0.75, 0.75)
@@ -583,6 +616,7 @@ func _build_decor() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DECOR_SHADER
 	mat.set_shader_parameter("states", _states_tex)
+	mat.set_shader_parameter("blight", _blight_tex)
 	layer.material = mat
 	add_child(layer)
 	decor_count = items.size()

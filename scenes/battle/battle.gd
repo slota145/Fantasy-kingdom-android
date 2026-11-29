@@ -30,6 +30,7 @@ const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lig
 var sim: BattleSim
 var data: BattleRenderData
 var view: BattleView
+var _blight := Vector2.ZERO   # the province's wasteland / scorched earth (amount, kind) for the ground and the trees
 var benchmark: bool = false
 var campaign_mode: bool = false
 ## Before the fight: the player drags squads around their zone, splits and merges them, then presses Fight.
@@ -197,6 +198,8 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		if not setup.has("ground"):
 			_ground.material.set_shader_parameter("ground", Color(GameData.terrain(terrain_key).get("color", "#8cc65a")))
 	var gm := _ground.material as ShaderMaterial
+	_blight = setup.get("blight", Vector2.ZERO)
+	gm.set_shader_parameter("blight", _blight)
 	gm.set_shader_parameter("has_terrain", sim.terrain != null)
 	gm.set_shader_parameter("field", Vector2(w, h))
 	gm.set_shader_parameter("has_walls", sim.terrain != null and sim.terrain.wall)
@@ -222,6 +225,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if view != null:
 		view.queue_free()
 	view = BattleView.new()
+	view.prop_blight = _blight
 	add_child(view)
 	var paths: PackedStringArray = []
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNITS_JSON))
@@ -293,6 +297,7 @@ func _start_campaign_battle() -> void:
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
 		"terrain": c.map.terrain[pb["province"]],
+		"blight": Vector2(c.blight[pb["province"]], 1.0 if c.blight_kind[pb["province"]] == "scorched" else 0.5),
 		"ai_level": int(c.config.get("difficulty", 1)),
 		"ai_defends": not defends,
 		# race perks of a home defence (holy ground, stubborn): the defender owns the province

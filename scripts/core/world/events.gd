@@ -214,6 +214,9 @@ func choose(ev: Dictionary, i: int) -> bool:
 				if own_p and not c.is_capital(p):
 					c.owner[p] = -1
 					c.garrison[p] = 6 * c.level[p]
+					c.garrison_race[p] = String(c.factions[f]["race"])   # the rebels are the province's own people
+					c.invaders.erase(p)
+					c.garrison_base[p] = maxi(c.garrison_base[p], c.garrison[p])
 					for a in c.armies_in(p):
 						if a["faction"] == f:
 							a["province"] = int(c.factions[f]["capital"])   # a lone army walks home
