@@ -1,8 +1,8 @@
 {
- "build": 29,
+ "build": 30,
  "min_apk": 3,
  "notes": {
-  "pl": "Wzgórza: pagórki mają kolor podłoża (nie wyglądają już jak naklejki) i jest ich mniej — w zamian więcej drzew, krzaków i trawy.",
-  "en": "Hills: mounds use the ground colours (no longer look like stickers) and there are fewer of them — more trees, bushes and grass instead."
+  "pl": "Mapa: tereny płynnie przechodzą w siebie (rzeki nie mają już kanciastych granic obok), prowincje gracza i AI mają wyraźny kontur w swoim kolorze zamiast zabarwionego podłoża, wzgórza wyrastają z podłoża. Ekran nowej gry pokazuje podgląd mapy na żywo.",
+  "en": "Map: terrains blend smoothly (no more blocky borders beside rivers), player and AI realms get a clear outline in their colour instead of a tinted ground, hills grow out of the ground. The new game screen shows a live map preview."
  }
 }

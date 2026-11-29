@@ -20,7 +20,8 @@ const KINDS := {   # kind -> weight; "" = leave the spot empty
 }
 const SWAY := ["oak", "oak2", "oak_autumn", "birch", "pine", "pine_tall", "pine_snow", "bush", "reeds", "dead_tree",
 		"willow", "palm", "grass_tall", "flowers"]
-const FLAT := ["flowers", "lily_pond", "grass_tall", "mushrooms", "fallen_log", "stump", "snowdrift", "bones"]   # no shadow
+const FLAT := ["flowers", "lily_pond", "grass_tall", "mushrooms", "fallen_log", "stump", "snowdrift", "bones", "hill", "hill2",
+		"dune"]   # no contact shadow (low, or landforms that grow out of the ground)
 ## Space an object takes above / beside its ground point (half width, height) in px — kept clear of rivers.
 const FOOTPRINT := {"mountain": Vector2(32, 48), "mountain_snow": Vector2(32, 48), "mountain2": Vector2(32, 48),
 		"mountain2_snow": Vector2(32, 48), "mountain3": Vector2(32, 40), "hill": Vector2(24, 22), "hill2": Vector2(24, 26),
