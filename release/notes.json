@@ -1,8 +1,8 @@
 {
- "build": 32,
+ "build": 33,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa: kontynenty mają ciekawsze kształty — długie półwyspy, fiordy, zatoki i wysepki (nowe gry). Pustynia: zamiast wklejonych wydm prawdziwe pole wydm na podłożu, mniej i bardziej różnorodnych ozdób.",
-  "en": "Map: continents have more interesting shapes — long peninsulas, fjords, bays and islets (new games). Desert: a real dune field on the ground instead of pasted dunes, fewer and more varied decorations."
+  "pl": "Ujścia rzek: rzeka kończy się dokładnie na brzegu, lekko się rozszerza i płynnie przechodzi w morze.",
+  "en": "River mouths: rivers end exactly at the coast, open up slightly and fade smoothly into the sea."
  }
 }

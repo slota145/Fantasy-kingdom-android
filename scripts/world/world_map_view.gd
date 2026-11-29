@@ -25,6 +25,7 @@ var _labels: Node2D
 var _routes: Node2D
 var _rivers: MeshInstance2D
 var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
+var _river_mouth: Array[bool] = []                 # per river: it ends in the sea (not in another river)
 var _river_flank: Array[PackedInt32Array] = []    # per river point: the 4 provinces around it (fog)
 var _vis := PackedByteArray()
 var _smooth_img: Image
@@ -161,6 +162,7 @@ func _smooth_on_gpu() -> void:
 	if img and img.get_width() == vp.size.x and _valid_smooth(img, m.province_count):
 		img.convert(Image.FORMAT_RGB8)
 		_set_smooth(img)
+		_build_rivers()   # mouths end at the smoothed coast
 	_build_decor()
 	smoothed.emit()
 
@@ -407,18 +409,14 @@ func _build_decor() -> void:
 ## Smooths each river (Chaikin) into world px; remembers which provinces flank every point (for fog).
 func _build_rivers() -> void:
 	var m := campaign.map
+	_river_lines.clear()
+	_river_flank.clear()
+	_river_mouth.clear()
 	for r in m.rivers:
 		var pts := PackedVector2Array()
 		for i in r.size():   # every other corner: the grid staircase becomes a curve after smoothing
 			if i % 2 == 0 or i == r.size() - 1:
 				pts.append(r[i] * CELL_PX)
-		var last := r[r.size() - 1]
-		var sea := Vector2.ZERO   # the mouth runs a little out into the sea
-		for c in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
-			if m.cell_at(int(last.x) + c.x, int(last.y) + c.y) < 0:
-				sea += Vector2(c) + Vector2(0.5, 0.5)
-		if sea != Vector2.ZERO:
-			pts.append((last + sea.normalized() * 0.8) * CELL_PX)
 		for k in 3:
 			var sm := PackedVector2Array([pts[0]])
 			for i in pts.size() - 1:
@@ -426,13 +424,38 @@ func _build_rivers() -> void:
 				sm.append(pts[i].lerp(pts[i + 1], 0.75))
 			sm.append(pts[pts.size() - 1])
 			pts = sm
+		var last := r[r.size() - 1]
+		var mouth := Rivers._touches_sea(m, int(last.x), int(last.y))
+		if mouth:
+			pts = _to_coast(pts)
 		_river_lines.append(pts)
+		_river_mouth.append(mouth)
 		var flank := PackedInt32Array()   # provinces beside each point: the four cells around the nearest corner
 		for p in pts:
 			var c := Vector2i(roundi(p.x / CELL_PX), roundi(p.y / CELL_PX))
 			flank.append_array([m.cell_at(c.x - 1, c.y - 1), m.cell_at(c.x, c.y - 1), m.cell_at(c.x - 1, c.y), m.cell_at(c.x, c.y)])
 		_river_flank.append(flank)
 	_mesh_rivers()
+
+
+## Ends a river exactly where the drawn (smoothed) coast is: cut at the first point in the sea, or run on along
+## its last direction until it reaches the sea; then a few px out, where the mouth fades into the water.
+func _to_coast(pts: PackedVector2Array) -> PackedVector2Array:
+	for k in range(4, pts.size()):
+		if smooth_province(_smooth_img, pts[k]) < 0:
+			var cut := pts.slice(0, k)
+			var d := (pts[k] - pts[k - 1]).normalized()
+			cut.append(pts[k - 1] + d * 8.0)
+			return cut
+	var dir := (pts[pts.size() - 1] - pts[maxi(pts.size() - 6, 0)]).normalized()
+	var at := pts[pts.size() - 1]
+	for i in 40:
+		at += dir * 2.0
+		pts.append(at)
+		if smooth_province(_smooth_img, at) < 0:
+			break
+	pts.append(at + dir * 6.0)
+	return pts
 
 
 ## All rivers as one triangle mesh: a dark bank strip under a water strip, widening towards the mouth;
@@ -447,17 +470,25 @@ func _mesh_rivers() -> void:
 			var pts := _river_lines[ri]
 			var flank := _river_flank[ri]
 			var n := pts.size()
-			var last := n - 4 if pass_i == 0 else n   # no dark bank where the river meets the sea
-			if last < 2:
+			if n < 2:
 				continue
+			var total := 0.0
+			for i in range(1, n):
+				total += pts[i].distance_to(pts[i - 1])
+			var mouth := _river_mouth[ri]
 			var base := verts.size()
 			var along := 0.0   # px from the source: a tributary is thinner than the river it joins
-			for i in last:
+			for i in n:
 				if i > 0:
 					along += pts[i].distance_to(pts[i - 1])
+				var to_end := total - along
+				if mouth and pass_i == 0 and to_end < 14.0:
+					break   # no dark bank where the river opens into the sea
 				var dir := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
 				var nrm := Vector2(-dir.y, dir.x)
 				var half := clampf(3.0 + along / 45.0, 3.0, 10.0) * 0.5 + (1.5 if pass_i == 0 else 0.0)
+				if mouth and to_end < 18.0:
+					half += (1.0 - to_end / 18.0) * 3.0   # the mouth opens up
 				var seen := false
 				for k in 4:
 					var p := flank[i * 4 + k]
@@ -466,6 +497,8 @@ func _mesh_rivers() -> void:
 				var col := Color("#2c4f9a") if pass_i == 0 else Color("#6cc0ec")
 				if not seen:
 					col = col.lerp(fog, 0.72)
+				if mouth and pass_i == 1:
+					col.a = clampf(to_end / 12.0, 0.0, 1.0)   # and fades into the sea
 				verts.append_array([pts[i] + nrm * half, pts[i] - nrm * half])
 				cols.append_array([col, col])
 				if i > 0:
