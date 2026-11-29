@@ -9,6 +9,9 @@ const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8"
 const RECRUIT_BATCH := 10
 const MOVE_POINTS := 3
 const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1}   # the court and its lands
+const FLEET_MOVE_POINTS := 3   # sea zones a fleet sails per turn
+const BOARDING_SHARE := 0.25   # soldiers aboard add this share of their power to a fleet in a naval battle
+const SHIP_ROLES: PackedStringArray = ["transport", "warship", "flagship"]
 
 var config: Dictionary = {}
 var map: WorldMap
@@ -21,6 +24,10 @@ var upgraded: Array = []                # per province: Array of upgraded buildi
 var garrison: PackedInt32Array = []     # neutral defenders (knights)
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
+## Fleets at sea: {id, faction, zone, ships: {kind: n}, mp, path: [zones], cargo: {kind: n}} (docs/naval.md).
+## An army landing on a hostile coast is an army in the target province with "landing": fleet id until its battle.
+var fleets: Array[Dictionary] = []
+var next_fleet_id: int = 1
 var rng := RandomNumberGenerator.new()
 var winner: int = -1                    # faction id once only one is left
 ## AI attacks on the player waiting for the player's choice (fight / auto-resolve): [{army, province}].
@@ -180,13 +187,19 @@ func province_yield(p: int) -> Dictionary:
 
 func upkeep(f: int) -> Dictionary:
 	var out := {}
+	var groups: Array[Dictionary] = []   # armies, fleets' ships and the soldiers aboard
 	for a in armies:
-		if a["faction"] != f:
-			continue
-		for kind: String in a["units"]:
+		if a["faction"] == f:
+			groups.append(a["units"])
+	for fl in fleets:
+		if fl["faction"] == f:
+			groups.append(fl["ships"])
+			groups.append(fl["cargo"])
+	for units in groups:
+		for kind: String in units:
 			var u: Dictionary = GameData.unit(kind).get("upkeep", {})
 			for k: String in u:
-				out[k] = out.get(k, 0.0) + float(u[k]) * int(a["units"][kind])
+				out[k] = out.get(k, 0.0) + float(u[k]) * int(units[kind])
 	return out
 
 
@@ -245,9 +258,14 @@ func build_options(p: int) -> Array[String]:
 	if (buildings[p] as Array).size() >= slots(p):
 		return out
 	for b: String in GameData.table("buildings"):
-		if not (buildings[p] as Array).has(b):
+		if not (buildings[p] as Array).has(b) and (not GameData.building(b).get("coastal", false) or is_coastal(p)):
 			out.append(b)
 	return out
+
+
+## Does province p touch a sea zone (can it have a port)?
+func is_coastal(p: int) -> bool:
+	return not map.province_seas.is_empty() and not map.province_seas[p].is_empty()
 
 
 func build(f: int, p: int, b: String) -> bool:
@@ -592,8 +610,12 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 	var a := army_by_id(army_id)
 	if a.is_empty():
 		return {}
+	var landing := int(a.get("landing", -1))   # an army coming ashore from a fleet: it stands in the target already
 	var queued := int(a.get("queued_attack", -1)) == target and map.are_neighbors(a["province"], target)
-	if not can_move(a, target) and not queued:
+	if landing >= 0:
+		if int(a["province"]) != target:
+			return {}
+	elif not can_move(a, target) and not queued:
 		return {}
 	a.erase("queued_attack")
 	var f: int = a["faction"]
@@ -620,6 +642,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 					break
 		garrison[target] = 0
 		a["units"] = r["attacker_left"]
+		a.erase("landing")
 		if AutoBattle.count(a["units"]) == 0:
 			armies.erase(a)   # a pyrrhic victory: nobody left to hold the province
 		else:
@@ -629,6 +652,8 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 		a["units"] = r["attacker_left"]
 		if AutoBattle.count(a["units"]) == 0:
 			armies.erase(a)
+		elif landing >= 0:
+			_reembark(a)   # the survivors row back to their ships
 		var others := armies_in(target).filter(func(o: Dictionary) -> bool: return o["faction"] != f)
 		if others.is_empty():
 			if owner[target] == -1:
@@ -661,8 +686,13 @@ func _update_alive() -> void:
 	for fac in factions:
 		var f: int = fac["id"]
 		var has_land := owner.has(f)
-		var has_army := armies.any(func(a: Dictionary) -> bool: return a["faction"] == f)
+		var has_army := armies.any(func(a: Dictionary) -> bool: return a["faction"] == f) \
+				or fleets.any(func(fl: Dictionary) -> bool: return fl["faction"] == f and not (fl["cargo"] as Dictionary).is_empty())
 		fac["alive"] = has_land or has_army
+		if not fac["alive"]:
+			for fl in fleets.duplicate():   # empty ships of a fallen faction drift away
+				if fl["faction"] == f:
+					fleets.erase(fl)
 		if fac["alive"]:
 			alive_count += 1
 			last = f
@@ -713,10 +743,14 @@ func queue_defense(army_id: int, p: int) -> void:
 	a["queued_attack"] = p
 
 
-## Is a queued attack still possible (the attacker alive and next to the province)?
+## Is a queued attack still possible (the attacker alive and next to the province, or landing on it)?
 func defense_valid(d: Dictionary) -> bool:
 	var a := army_by_id(d["army"])
-	return not a.is_empty() and map.are_neighbors(a["province"], d["province"]) and not is_friendly(a["faction"], d["province"])
+	if a.is_empty() or is_friendly(a["faction"], d["province"]):
+		return false
+	if a.has("landing"):
+		return int(a["province"]) == int(d["province"])
+	return map.are_neighbors(a["province"], d["province"])
 
 
 ## Second half: income, upkeep, new turn, the player's standing orders, victory.
@@ -736,8 +770,13 @@ func finish_end_turn() -> Array[Dictionary]:
 			if fac["player"]:
 				events.append({"type": "starving"})
 	random_events.tick()
+	for a in armies.duplicate():
+		if a.has("landing"):
+			_reembark(a)   # a landing nobody fought out goes back aboard
 	for a in armies:
 		a["mp"] = MOVE_POINTS
+	for fl in fleets:
+		fl["mp"] = FLEET_MOVE_POINTS
 	turn += 1
 	# the player's standing orders continue: march through own land, stop at the border to ask
 	for a in armies.duplicate():
@@ -745,6 +784,11 @@ func finish_end_turn() -> Array[Dictionary]:
 			var r := advance(a["id"])
 			if r["battle"] >= 0:
 				events.append({"type": "army_waiting", "army": r["army"], "province": r["battle"]})
+	for fl in fleets.duplicate():   # the player's fleets sail on
+		if fl["faction"] == 0 and fleets.has(fl) and not (fl["path"] as Array).is_empty():
+			var r := advance_fleet(fl["id"])
+			if not (r["battle"] as Dictionary).is_empty():
+				events.append(r["battle"])
 	_update_alive()
 	if winner == -1:
 		random_events.roll()   # the player's wait in events.pending for an answer
@@ -830,16 +874,522 @@ func visible_to(f: int) -> PackedByteArray:
 		vis[p] = 1
 		for q in map.neighbors[p]:
 			vis[q] = 1
+	for fl in fleets:   # a fleet sees its zone's coasts
+		if friends.call(fl["faction"]):
+			for q in map.sea_coasts[fl["zone"]]:
+				vis[q] = 1
 	return vis
+
+
+## Sea zones faction f can see: those with its (or its allies') fleets and those off its coasts and armies.
+func sea_visible_to(f: int) -> PackedByteArray:
+	var vis := PackedByteArray()
+	vis.resize(map.sea_count)
+	var friends := func(g: int) -> bool: return g == f or (g >= 0 and diplomacy != null and diplomacy.allied(f, g))
+	for fl in fleets:
+		if friends.call(fl["faction"]):
+			vis[fl["zone"]] = 1
+	for p in map.province_count:
+		if friends.call(owner[p]):
+			for z in map.province_seas[p]:
+				vis[z] = 1
+	for a in armies:
+		if friends.call(a["faction"]):
+			for z in map.province_seas[a["province"]]:
+				vis[z] = 1
+	return vis
+
+
+# ------------------------------------------------------------------ ships and fleets (docs/naval.md)
+
+func is_ship(kind: String) -> bool:
+	return bool(GameData.unit(kind).get("naval", false))
+
+
+## Ship types faction f can build: its race's transport, warship and flagship.
+func ship_roster(f: int) -> Array[String]:
+	var out: Array[String] = []
+	var race: String = factions[f]["race"]
+	for role in SHIP_ROLES:
+		for k: String in GameData.table("units"):
+			var u: Dictionary = GameData.unit(k)
+			if u.get("naval", false) and u.get("race", "") == race and u.get("role", "") == role:
+				out.append(k)
+	return out
+
+
+## The sea zone of province p's harbour: the biggest zone it touches (the open sea rather than a lake); -1 inland.
+func port_zone(p: int) -> int:
+	var best := -1
+	for z in map.province_seas[p]:
+		if best < 0 or map.sea_area[z] > map.sea_area[best]:
+			best = z
+	return best
+
+
+## What province p lacks to build ship `kind`: recruit_missing (port, upgraded port, level), "blockade" when an
+## enemy fleet holds the harbour zone. Empty = can build.
+func ship_missing(p: int, kind: String) -> Array[String]:
+	var out := recruit_missing(p, kind)
+	var z := port_zone(p)
+	if z < 0:
+		out.append("coast")
+	elif owner[p] >= 0 and not hostile_fleets(owner[p], z).is_empty():
+		out.append("blockade")
+	return out
+
+
+func can_build_ship(p: int, kind: String) -> bool:
+	return owner[p] >= 0 and ship_roster(owner[p]).has(kind) and ship_missing(p, kind).is_empty()
+
+
+## Builds `count` ships in p's port; they join f's fleet in the harbour zone (a new fleet sails next turn).
+func build_ships(f: int, p: int, kind: String, count: int = 1) -> bool:
+	var cost := recruit_cost(kind, count)
+	if count <= 0 or owner[p] != f or not can_build_ship(p, kind) or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	var z := port_zone(p)
+	var fl := fleet_at(f, z)
+	if fl.is_empty():
+		fl = _add_fleet(f, z, {kind: count})
+		fl["mp"] = 0
+	else:
+		fl["ships"][kind] = int(fl["ships"].get(kind, 0)) + count
+	return true
+
+
+func _add_fleet(f: int, zone: int, ships: Dictionary, cargo: Dictionary = {}) -> Dictionary:
+	var fl := {"id": next_fleet_id, "faction": f, "zone": zone, "ships": ships.duplicate(), "mp": FLEET_MOVE_POINTS,
+			"path": [], "cargo": cargo.duplicate()}
+	next_fleet_id += 1
+	fleets.append(fl)
+	return fl
+
+
+func fleet_by_id(id: int) -> Dictionary:
+	for fl in fleets:
+		if fl["id"] == id:
+			return fl
+	return {}
+
+
+func fleet_at(f: int, zone: int) -> Dictionary:
+	for fl in fleets:
+		if fl["faction"] == f and fl["zone"] == zone:
+			return fl
+	return {}
+
+
+func fleets_in(zone: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fl in fleets:
+		if fl["zone"] == zone:
+			out.append(fl)
+	return out
+
+
+## Fleets in `zone` of factions f is at war with.
+func hostile_fleets(f: int, zone: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fl in fleets:
+		if fl["zone"] == zone and fl["faction"] != f and (diplomacy == null or diplomacy.at_war(f, fl["faction"])):
+			out.append(fl)
+	return out
+
+
+## Soldiers the fleet can carry.
+func fleet_capacity(fl: Dictionary) -> int:
+	var n := 0
+	for k: String in fl["ships"]:
+		n += int(GameData.unit(k).get("capacity", 0)) * int(fl["ships"][k])
+	return n
+
+
+func fleet_space(fl: Dictionary) -> int:
+	return fleet_capacity(fl) - AutoBattle.count(fl["cargo"])
+
+
+## Naval battle strength: the ships plus a boarding share of the soldiers aboard.
+func fleet_strength(fl: Dictionary) -> float:
+	return AutoBattle.power(fl["ships"]) + BOARDING_SHARE * AutoBattle.power(fl["cargo"])
+
+
+## Zones the fleet can reach this turn (zone -> points used). A zone with an enemy fleet can be entered (a naval
+## battle) but not sailed through.
+func fleet_reachable(fl: Dictionary) -> Dictionary:
+	var f: int = fl["faction"]
+	var start: int = fl["zone"]
+	var dist := {start: 0}
+	var queue: Array[int] = [start]
+	var head := 0
+	while head < queue.size():
+		var u := queue[head]
+		head += 1
+		if u != start and not hostile_fleets(f, u).is_empty():
+			continue
+		for v in map.sea_neighbors[u]:
+			var d: int = dist[u] + 1
+			if d <= int(fl["mp"]) and not dist.has(v):
+				dist[v] = d
+				queue.append(v)
+	dist.erase(start)
+	return dist
+
+
+## Shortest sea route for faction f (zones after `from`); only the last zone may hold an enemy fleet.
+func find_fleet_path(f: int, from: int, to: int) -> PackedInt32Array:
+	var prev := {from: -1}
+	var queue: Array[int] = [from]
+	var head := 0
+	while head < queue.size():
+		var u := queue[head]
+		head += 1
+		if u == to:
+			break
+		if u != from and not hostile_fleets(f, u).is_empty():
+			continue
+		for v in map.sea_neighbors[u]:
+			if not prev.has(v):
+				prev[v] = u
+				queue.append(v)
+	if from == to or not prev.has(to):
+		return PackedInt32Array()
+	var path: PackedInt32Array = []
+	var z := to
+	while z != from:
+		path.insert(0, z)
+		z = prev[z]
+	return path
+
+
+## For each zone of `path`: in which turn the fleet gets there (0 = this turn).
+func fleet_path_turns(fl: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	var left: int = fl["mp"]
+	var t := 0
+	for z in path:
+		if left < 1:
+			t += 1
+			left = FLEET_MOVE_POINTS
+		left -= 1
+		out.append(t)
+	return out
+
+
+func can_move_fleet(fl: Dictionary, zone: int) -> bool:
+	return not fl.is_empty() and int(fl["mp"]) >= 1 and map.sea_neighbors[fl["zone"]].has(zone)
+
+
+## Gives a fleet a route and sails it as far as it can this turn (the rest continues next turns).
+func order_fleet(fleet_id: int, path: PackedInt32Array) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	if fl.is_empty():
+		return {}
+	fl["path"] = Array(path)
+	return advance_fleet(fleet_id)
+
+
+## Sails along the fleet's route. Entering a zone with an enemy fleet is a naval battle (auto-resolved for now);
+## it ends the voyage. Returns {moved: [zones], battle: naval battle result or {}, fleet: id (gone if sunk)}.
+func advance_fleet(fleet_id: int) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	var moved: Array[int] = []
+	var battle := {}
+	while not fl.is_empty() and not (fl["path"] as Array).is_empty():
+		var nxt: int = fl["path"][0]
+		if not can_move_fleet(fl, nxt):
+			if not map.sea_neighbors[fl["zone"]].has(nxt):
+				fl["path"] = []   # a broken route
+			break
+		if not hostile_fleets(fl["faction"], nxt).is_empty():
+			battle = naval_battle(fl["id"], nxt)
+			if fleets.has(fl):
+				moved.append(nxt)
+			break
+		fl["mp"] = int(fl["mp"]) - 1
+		(fl["path"] as Array).pop_front()
+		moved.append(nxt)
+		fl = _enter_zone(fl, nxt)
+	return {"moved": moved, "battle": battle, "fleet": fl.get("id", fleet_id)}
+
+
+## One step (AI, tests): sail into a neighbouring zone (a naval battle if an enemy fleet is there).
+func move_fleet(fleet_id: int, zone: int) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	if not can_move_fleet(fl, zone):
+		return {}
+	fl["path"] = [zone]
+	var r := advance_fleet(fleet_id)
+	if not (r["battle"] as Dictionary).is_empty():
+		return r["battle"]
+	return {"type": "sail", "zone": zone, "fleet": r["fleet"]}
+
+
+## Puts the fleet into `zone` (an AI fleet joins its faction's fleet there). Returns the fleet that is there.
+func _enter_zone(fl: Dictionary, zone: int) -> Dictionary:
+	var there := fleet_at(fl["faction"], zone)
+	if fl["faction"] != 0 and not there.is_empty() and there["id"] != fl["id"]:
+		_join_fleet(there, fl)
+		return there
+	fl["zone"] = zone
+	return fl
+
+
+func _join_fleet(into: Dictionary, other: Dictionary) -> void:
+	for k: String in other["ships"]:
+		into["ships"][k] = int(into["ships"].get(k, 0)) + int(other["ships"][k])
+	for k: String in other["cargo"]:
+		into["cargo"][k] = int(into["cargo"].get(k, 0)) + int(other["cargo"][k])
+	into["mp"] = mini(int(into["mp"]), int(other["mp"]))
+	fleets.erase(other)
+
+
+## Joins fleet b into fleet a (same faction and zone); the joined fleet keeps the lower points.
+func merge_fleets(a_id: int, b_id: int) -> bool:
+	var a := fleet_by_id(a_id)
+	var b := fleet_by_id(b_id)
+	if a.is_empty() or b.is_empty() or a_id == b_id or a["faction"] != b["faction"] or a["zone"] != b["zone"]:
+		return false
+	_join_fleet(a, b)
+	return true
+
+
+## Moves `ships` ({kind: n}) into a new empty fleet in the same zone (the cargo stays and must still fit).
+## Returns the new fleet's id, or -1.
+func split_fleet(fleet_id: int, ships: Dictionary) -> int:
+	var fl := fleet_by_id(fleet_id)
+	if fl.is_empty():
+		return -1
+	var moved := {}
+	var cap_moved := 0
+	for k: String in ships:
+		var n := clampi(int(ships[k]), 0, int(fl["ships"].get(k, 0)))
+		if n > 0:
+			moved[k] = n
+			cap_moved += n * int(GameData.unit(k).get("capacity", 0))
+	if moved.is_empty() or AutoBattle.count(moved) >= AutoBattle.count(fl["ships"]) or fleet_space(fl) < cap_moved:
+		return -1
+	for k: String in moved:
+		fl["ships"][k] = int(fl["ships"][k]) - int(moved[k])
+		if int(fl["ships"][k]) == 0:
+			fl["ships"].erase(k)
+	var nf := _add_fleet(fl["faction"], fl["zone"], moved)
+	nf["mp"] = fl["mp"]
+	return nf["id"]
+
+
+## The fleet attacks the enemy fleets in a neighbouring zone (auto-resolved; `outcome` is for watched naval
+## battles later: {attacker_won, attacker_left, defender_left} in ships). The loser sinks with everyone aboard; the
+## winner loses ships (and some soldiers aboard) and holds the zone. It uses up the fleet's turn.
+## Returns {type: "naval_battle", won, zone, attacker, defender, attacker_lost, defender_lost, fleet} (lost = ships).
+func naval_battle(fleet_id: int, zone: int, outcome: Dictionary = {}) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	if fl.is_empty() or (fl["zone"] != zone and not map.sea_neighbors[fl["zone"]].has(zone)):
+		return {}
+	var f: int = fl["faction"]
+	var enemies := hostile_fleets(f, zone)
+	if enemies.is_empty():
+		return {}
+	var theirs := 0.0
+	var their_ships := 0
+	for e in enemies:
+		theirs += fleet_strength(e)
+		their_ships += AutoBattle.count(e["ships"])
+	var my_ships := AutoBattle.count(fl["ships"])
+	var won: bool
+	var left: float
+	if not outcome.is_empty():
+		won = bool(outcome["attacker_won"])
+		var mine_left := AutoBattle.count(outcome.get("attacker_left" if won else "defender_left", {}))
+		left = clampf(float(mine_left) / maxf(my_ships if won else their_ships, 1), 0.0, 1.0)
+	else:
+		var pa := fleet_strength(fl) * rng.randf_range(0.85, 1.15)
+		var pd := theirs * rng.randf_range(0.85, 1.15)
+		won = pa >= pd
+		var strong := maxf(pa, pd)
+		var weak := minf(pa, pd)
+		left = maxf(sqrt(maxf(1.0 - (weak / maxf(strong, 0.001)) * (weak / maxf(strong, 0.001)), 0.0)), 0.15)
+	var result := {"type": "naval_battle", "won": won, "zone": zone, "attacker": f, "defender": enemies[0]["faction"],
+			"fleet": fl["id"]}
+	fl["mp"] = 0
+	fl["path"] = []
+	if won:
+		for e in enemies:
+			fleets.erase(e)
+		_battle_losses(fl, left)
+		fl["zone"] = zone
+		result["attacker_lost"] = my_ships - AutoBattle.count(fl["ships"])
+		result["defender_lost"] = their_ships
+	else:
+		fleets.erase(fl)
+		var after := 0
+		for e in enemies:
+			_battle_losses(e, left)
+			after += AutoBattle.count(e["ships"])
+		result["attacker_lost"] = my_ships
+		result["defender_lost"] = their_ships - after
+	_update_alive()
+	return result
+
+
+## The winner of a naval battle keeps `left` of its ships (at least one) and a little more of its soldiers aboard
+## (as many as the ships left can carry).
+func _battle_losses(fl: Dictionary, left: float) -> void:
+	var ships := AutoBattle._scale(fl["ships"], left)
+	if ships.is_empty():
+		var best := ""
+		for k: String in fl["ships"]:
+			if best == "" or int(fl["ships"][k]) > int(fl["ships"][best]):
+				best = k
+		ships = {best: 1}
+	fl["ships"] = ships
+	fl["cargo"] = AutoBattle._scale(fl["cargo"], 0.5 + 0.5 * left)
+	_trim_cargo(fl)
+
+
+## Soldiers beyond the fleet's capacity are lost (drowned with the sunk ships).
+func _trim_cargo(fl: Dictionary) -> void:
+	var n := AutoBattle.count(fl["cargo"])
+	var cap := fleet_capacity(fl)
+	if n <= cap:
+		return
+	var out := {}
+	for k: String in fl["cargo"]:
+		var m := int(floor(float(fl["cargo"][k]) * cap / n))
+		if m > 0:
+			out[k] = m
+	fl["cargo"] = out
+
+
+# ------------------------------------------------------------------ embarking and landing
+
+## The army can board the fleet: same faction, the army stands on a coast of the fleet's zone, has points left,
+## and the fleet has room for all of it.
+func can_embark(army: Dictionary, fl: Dictionary) -> bool:
+	return not army.is_empty() and not fl.is_empty() and army["faction"] == fl["faction"] and not army.has("landing") \
+			and int(army["mp"]) > 0 and map.on_coast(army["province"], fl["zone"]) \
+			and fleet_space(fl) >= AutoBattle.count(army["units"])
+
+
+## Boards the army (or `units` of it, {kind: n}) onto the fleet. The soldiers aboard sail with the fleet.
+func embark(army_id: int, fleet_id: int, units: Dictionary = {}) -> bool:
+	var a := army_by_id(army_id)
+	var fl := fleet_by_id(fleet_id)
+	if a.is_empty() or fl.is_empty():
+		return false
+	var part := {}
+	for k: String in units:
+		var n := clampi(int(units[k]), 0, int(a["units"].get(k, 0)))
+		if n > 0:
+			part[k] = n
+	var whole := units.is_empty() or AutoBattle.count(part) >= AutoBattle.count(a["units"])
+	if whole:
+		part = (a["units"] as Dictionary).duplicate()
+	if part.is_empty() or not can_embark({"faction": a["faction"], "province": a["province"], "mp": a["mp"],
+			"units": part}, fl) or a.has("landing"):
+		return false
+	if whole:
+		armies.erase(a)
+	else:
+		for k: String in part:
+			a["units"][k] = int(a["units"][k]) - int(part[k])
+			if int(a["units"][k]) == 0:
+				a["units"].erase(k)
+	for k: String in part:
+		fl["cargo"][k] = int(fl["cargo"].get(k, 0)) + int(part[k])
+	return true
+
+
+## The fleet can put soldiers ashore in p: it lies off p's coast, carries soldiers, and p is f's own (a march)
+## or a province f may attack (a landing battle).
+func can_disembark(fl: Dictionary, p: int) -> bool:
+	if fl.is_empty() or (fl["cargo"] as Dictionary).is_empty() or not map.on_coast(p, fl["zone"]):
+		return false
+	return is_friendly(fl["faction"], p) or can_attack(fl["faction"], p)
+
+
+## Coasts where the fleet can land its soldiers.
+func landing_sites(fl: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	if fl.is_empty():
+		return out
+	for p in map.sea_coasts[fl["zone"]]:
+		if can_disembark(fl, p):
+			out.append(p)
+	return out
+
+
+## Puts the soldiers aboard (or `units` of them) ashore in p. Own land: a new army there, done for this turn
+## ({type: "landed", army, province}). Foreign land: a landing army in p that must fight for it
+## ({type: "landing", army, battle: p}) — resolve it with attack(army, p) (the same fight / auto-resolve choice
+## as a land attack), or cancel_landing(army) takes it back aboard.
+func disembark(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	if not can_disembark(fl, p):
+		return {}
+	var part := {}
+	if units.is_empty():
+		part = (fl["cargo"] as Dictionary).duplicate()
+	else:
+		for k: String in units:
+			var n := clampi(int(units[k]), 0, int(fl["cargo"].get(k, 0)))
+			if n > 0:
+				part[k] = n
+	if part.is_empty():
+		return {}
+	var f: int = fl["faction"]
+	var friendly := is_friendly(f, p)
+	for k: String in part:
+		fl["cargo"][k] = int(fl["cargo"][k]) - int(part[k])
+		if int(fl["cargo"][k]) == 0:
+			fl["cargo"].erase(k)
+	var a := _add_army(f, p, part)
+	a["mp"] = 0   # coming ashore takes the turn
+	if friendly:
+		a = _enter(a, p)
+		return {"type": "landed", "army": a["id"], "province": p}
+	a["landing"] = fleet_id
+	return {"type": "landing", "army": a["id"], "battle": p}
+
+
+## A landing army goes back aboard its fleet (if the fleet is still off the coast; else it is lost).
+func cancel_landing(army_id: int) -> bool:
+	var a := army_by_id(army_id)
+	if a.is_empty() or not a.has("landing"):
+		return false
+	_reembark(a)
+	return true
+
+
+func _reembark(a: Dictionary) -> void:
+	var fl := fleet_by_id(int(a.get("landing", -1)))
+	armies.erase(a)
+	if fl.is_empty() or fl["faction"] != a["faction"] or not map.on_coast(a["province"], fl["zone"]):
+		return
+	for k: String in a["units"]:
+		fl["cargo"][k] = int(fl["cargo"].get(k, 0)) + int(a["units"][k])
+	_trim_cargo(fl)
+
+
+## Lands and fights at once, auto-resolved (AI against AI, tests). Returns attack()'s result.
+func land_attack(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
+	var fl := fleet_by_id(fleet_id)
+	if fl.is_empty() or is_friendly(fl["faction"], p):
+		return {}
+	var r := disembark(fleet_id, p, units)
+	if r.is_empty():
+		return {}
+	return attack(r["army"], p)
 
 
 # ------------------------------------------------------------------ save / load
 
 func to_dict() -> Dictionary:
-	return {"version": 2, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
+	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
-			"pending_defenses": pending_defenses, "ending_turn": ending_turn,
+			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict()}
 
 
@@ -873,7 +1423,24 @@ static func from_dict(d: Dictionary) -> Campaign:
 		a["path"] = path
 		for k: String in a["units"]:
 			a["units"][k] = int(a["units"][k])
+		if a.has("landing"):
+			a["landing"] = int(a["landing"])
+		if a.has("queued_attack"):
+			a["queued_attack"] = int(a["queued_attack"])
 		c.armies.append(a)
+	for fl: Dictionary in d.get("fleets", []):   # saves from before fleets have none
+		var path: Array = []
+		for z in fl.get("path", []):
+			path.append(int(z))
+		var ships := {}
+		for k: String in fl.get("ships", {}):
+			ships[k] = int(fl["ships"][k])
+		var cargo := {}
+		for k: String in fl.get("cargo", {}):
+			cargo[k] = int(fl["cargo"][k])
+		c.fleets.append({"id": int(fl["id"]), "faction": int(fl["faction"]), "zone": int(fl["zone"]), "ships": ships,
+				"mp": int(fl.get("mp", FLEET_MOVE_POINTS)), "path": path, "cargo": cargo})
+	c.next_fleet_id = int(d.get("next_fleet_id", 1))
 	c.next_army_id = int(d["next_army_id"])
 	c.rng.state = int(d["rng_state"])
 	c.winner = int(d.get("winner", -1))

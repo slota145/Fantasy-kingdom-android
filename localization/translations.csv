@@ -628,3 +628,58 @@ UNIT_STEAM_TANK_PLURAL,Steam tanks,Czołgi parowe
 UNIT_STEAM_TANK_DESC,A slow armoured war machine whose cannon shells burst.,"Powolna pancerna machina, której pociski armatnie wybuchają."
 FACTION_FORTRESS,Fortress of %s,Twierdza %s
 ABILITY_SHIELD,runic shield (+%d armour for %.0f s),runiczna osłona (+%d pancerza na %.0f s)
+UNIT_LIGHT_TRANSPORT_SHIP,Cog,Koga
+UNIT_LIGHT_TRANSPORT_SHIP_PLURAL,Cogs,Kogi
+UNIT_LIGHT_TRANSPORT_SHIP_DESC,"A wide-bellied merchant ship: carries many soldiers, fights little.","Pękata koga kupiecka: wiezie wielu żołnierzy, słabo walczy."
+UNIT_LIGHT_WARSHIP_SHIP,Carrack,Karaka
+UNIT_LIGHT_WARSHIP_SHIP_PLURAL,Carracks,Karaki
+UNIT_LIGHT_WARSHIP_SHIP_DESC,"The kingdom's swift warship, bristling with crossbowmen.","Szybki okręt wojenny królestwa, pełen kuszników."
+UNIT_LIGHT_FLAGSHIP_SHIP,Royal galleon,Galeon królewski
+UNIT_LIGHT_FLAGSHIP_SHIP_PLURAL,Royal galleons,Galeony królewskie
+UNIT_LIGHT_FLAGSHIP_SHIP_DESC,"Three masts, gilded prow and a broadside of ballistas.","Trzy maszty, złocony dziób i salwy balist z burt."
+UNIT_ORCS_TRANSPORT_SHIP,War raft,Tratwa wojenna
+UNIT_ORCS_TRANSPORT_SHIP_PLURAL,War rafts,Tratwy wojenne
+UNIT_ORCS_TRANSPORT_SHIP_DESC,Logs lashed together: cheap and crammed with warriors.,Związane bale: tania i napchana wojownikami.
+UNIT_ORCS_WARSHIP_SHIP,Raider longboat,Łódź łupieżców
+UNIT_ORCS_WARSHIP_SHIP_PLURAL,Raider longboats,Łodzie łupieżców
+UNIT_ORCS_WARSHIP_SHIP_DESC,"A spiked longboat of axe throwers, cheap to lose.",Najeżona kolcami łódź miotaczy toporów — nie żal jej stracić.
+UNIT_ORCS_FLAGSHIP_SHIP,Ram-ship,Taranowiec
+UNIT_ORCS_FLAGSHIP_SHIP_PLURAL,Ram-ships,Taranowce
+UNIT_ORCS_FLAGSHIP_SHIP_DESC,A huge hulk with a skull ram that smashes hulls apart.,"Ogromny kadłub z czaszkowym taranem, który kruszy burty."
+UNIT_UNDEAD_TRANSPORT_SHIP,Corpse barge,Barka trupów
+UNIT_UNDEAD_TRANSPORT_SHIP_PLURAL,Corpse barges,Barki trupów
+UNIT_UNDEAD_TRANSPORT_SHIP_DESC,A rotten barge rowed by the dead; it never needs timber.,Spróchniała barka wiosłowana przez umarłych; nie potrzebuje drewna.
+UNIT_UNDEAD_WARSHIP_SHIP,Ghost ship,Okręt widmo
+UNIT_UNDEAD_WARSHIP_SHIP_PLURAL,Ghost ships,Okręty widma
+UNIT_UNDEAD_WARSHIP_SHIP_DESC,Tattered sails and green ghost-lights; its hull mends itself.,Postrzępione żagle i zielone ognie; kadłub sam się zrasta.
+UNIT_UNDEAD_FLAGSHIP_SHIP,Bone galleon,Kościany galeon
+UNIT_UNDEAD_FLAGSHIP_SHIP_PLURAL,Bone galleons,Kościane galeony
+UNIT_UNDEAD_FLAGSHIP_SHIP_DESC,A galleon built of dragon bones that heals as it sails.,"Galeon ze smoczych kości, który leczy się w rejsie."
+UNIT_WOOD_ELVES_TRANSPORT_SHIP,Swan boat,Łabędzia łódź
+UNIT_WOOD_ELVES_TRANSPORT_SHIP_PLURAL,Swan boats,Łabędzie łodzie
+UNIT_WOOD_ELVES_TRANSPORT_SHIP_DESC,A graceful white boat that glides fast with its warriors.,"Smukła biała łódź, szybko niesie wojowników."
+UNIT_WOOD_ELVES_WARSHIP_SHIP,Leaf frigate,Liściasta fregata
+UNIT_WOOD_ELVES_WARSHIP_SHIP_PLURAL,Leaf frigates,Liściaste fregaty
+UNIT_WOOD_ELVES_WARSHIP_SHIP_DESC,"Fast as the wind, with archers who shoot from afar.","Szybka jak wiatr, z łucznikami strzelającymi z daleka."
+UNIT_WOOD_ELVES_FLAGSHIP_SHIP,Living-tree ship,Okręt żywego drzewa
+UNIT_WOOD_ELVES_FLAGSHIP_SHIP_PLURAL,Living-tree ships,Okręty żywego drzewa
+UNIT_WOOD_ELVES_FLAGSHIP_SHIP_DESC,A ship grown from an ancient tree under a green canopy.,Okręt wyhodowany z pradawnego drzewa pod zieloną koroną.
+UNIT_DEMONS_TRANSPORT_SHIP,Hell barge,Piekielna barka
+UNIT_DEMONS_TRANSPORT_SHIP_PLURAL,Hell barges,Piekielne barki
+UNIT_DEMONS_TRANSPORT_SHIP_DESC,An obsidian barge glowing with embers.,Obsydianowa barka żarząca się od węgli.
+UNIT_DEMONS_WARSHIP_SHIP,Fire galley,Ognista galera
+UNIT_DEMONS_WARSHIP_SHIP_PLURAL,Fire galleys,Ogniste galery
+UNIT_DEMONS_WARSHIP_SHIP_DESC,Its braziers hurl fire that keeps burning enemy decks.,"Jej kosze ogniowe miotają płomienie, które palą wrogie pokłady."
+UNIT_DEMONS_FLAGSHIP_SHIP,Infernal dreadnought,Piekielny drednot
+UNIT_DEMONS_FLAGSHIP_SHIP_PLURAL,Infernal dreadnoughts,Piekielne drednoty
+UNIT_DEMONS_FLAGSHIP_SHIP_DESC,A horned fortress of the Abyss spewing lava fire.,Rogata twierdza Otchłani plująca lawowym ogniem.
+UNIT_DWARVES_TRANSPORT_SHIP,Steam barge,Barka parowa
+UNIT_DWARVES_TRANSPORT_SHIP_PLURAL,Steam barges,Barki parowe
+UNIT_DWARVES_TRANSPORT_SHIP_DESC,A paddle-wheel barge of iron plates: slow but sturdy.,"Barka z kołami łopatkowymi i żelaznymi płytami: wolna, lecz solidna."
+UNIT_DWARVES_WARSHIP_SHIP,Steam ironclad,Pancernik parowy
+UNIT_DWARVES_WARSHIP_SHIP_PLURAL,Steam ironclads,Pancerniki parowe
+UNIT_DWARVES_WARSHIP_SHIP_DESC,Iron-plated and armed with guns; shrugs off arrows.,Opancerzony żelazem i uzbrojony w działa; strzały się od niego odbijają.
+UNIT_DWARVES_FLAGSHIP_SHIP,Rune monitor,Monitor runiczny
+UNIT_DWARVES_FLAGSHIP_SHIP_PLURAL,Rune monitors,Monitory runiczne
+UNIT_DWARVES_FLAGSHIP_SHIP_DESC,A rune-forged floating fortress with one great gun.,Wykuta w runach pływająca twierdza z jednym wielkim działem.
+BUILD_PORT,Port,Port

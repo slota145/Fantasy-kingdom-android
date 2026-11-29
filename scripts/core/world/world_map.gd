@@ -21,6 +21,14 @@ var neighbors: Array[PackedInt32Array] = []
 var sea_routes: Array[Vector2i] = []     # province pairs linked across water (ships), also in `neighbors`
 var rivers: Array[PackedVector2Array] = []   # polylines along province borders (cell-corner coordinates), source → sea
 var river_pairs: Dictionary = {}         # Vector2i(min, max) of neighbouring provinces a river separates -> true
+# sea zones (SeaZones): fleets sail between them
+var sea_zone: PackedInt32Array = []      # zone per cell, -1 on land
+var sea_count: int = 0
+var sea_center: PackedVector2Array = []  # marker position (a cell of the zone near its middle)
+var sea_area: PackedInt32Array = []      # cells per zone
+var sea_neighbors: Array[PackedInt32Array] = []
+var sea_coasts: Array[PackedInt32Array] = []      # provinces touching the zone
+var province_seas: Array[PackedInt32Array] = []   # zones touching the province
 
 
 func cell_at(x: int, y: int) -> int:
@@ -35,3 +43,14 @@ func are_neighbors(a: int, b: int) -> bool:
 
 func is_sea_route(a: int, b: int) -> bool:
 	return sea_routes.has(Vector2i(mini(a, b), maxi(a, b)))
+
+
+func zone_at(x: int, y: int) -> int:
+	if x < 0 or y < 0 or x >= width or y >= height:
+		return -1
+	return sea_zone[y * width + x]
+
+
+## Does province p touch sea zone z?
+func on_coast(p: int, z: int) -> bool:
+	return z >= 0 and z < sea_count and province_seas[p].has(z)

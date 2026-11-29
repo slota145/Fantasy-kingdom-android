@@ -160,12 +160,15 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 
 
 ## Registers unit types from a JSON file like data/units.json. Sheets give the attack timings.
+## Ships ("naval") are left out: they fight in naval battles only.
 func load_unit_types(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	for key: String in data:
 		if key.begins_with("_"):
 			continue
 		var d: Dictionary = data[key]
+		if d.get("naval", false):
+			continue
 		var sheet := BattleSheet.load_from(d["sheet"])
 		add_unit_type(key, d, sheet)
 

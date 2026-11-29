@@ -8,8 +8,10 @@ extends RefCounted
 const CELLS_PER_PROVINCE := 300
 ## Generator version stored in a new game's config. Saves made before a version keep their old maps:
 ## 1 = round continents; 2 = continents of several blobs (peninsulas), ragged coasts with bays;
-## 3 = long arms and capes along random walks, offshore islets, twice-warped coasts (fjords, inlets).
-const VERSION := 3
+## 3 = long arms and capes along random walks, offshore islets, twice-warped coasts (fjords, inlets);
+## 4 = sea routes (armies crossing without ships) only over short straits; elsewhere fleets carry armies.
+const VERSION := 4
+const MAX_STRAIT := 5     # v4: water cells between two landmasses a sea route may cross
 const LAND_FRACTION := {"continents": 0.42, "pangaea": 0.4, "islands": 0.3}
 const MIN_ISLAND := 90    # cells; smaller islands sink
 const MIN_LAKE := 60      # cells; smaller lakes are filled
@@ -40,10 +42,11 @@ static func generate(config: Dictionary) -> WorldMap:
 	var masses := _label(m, land, 1)
 	_grow_provinces(m, rng, land, masses, n_prov)
 	_province_stats(m)
-	_sea_routes(m)
+	_sea_routes(m, int(config.get("gen", 1)))
 	_terrain(m, rng)
 	m.names = ProvinceNames.generate(rng, m.province_count)
 	Rivers.generate(m)   # uses no rng: adding rivers kept older maps the same
+	SeaZones.build(m, int(config.get("seed", 1)))   # own rng: old maps stay the same
 	return m
 
 
@@ -418,7 +421,11 @@ static func _province_stats(m: WorldMap) -> void:
 
 
 ## Links every landmass with the closest coastal provinces (minimum spanning tree + a few extra routes).
-static func _sea_routes(m: WorldMap) -> void:
+## v4: only across short straits (at most MAX_STRAIT water cells); other landmasses need ships.
+static func _sea_routes(m: WorldMap, gen: int = 1) -> void:
+	if gen >= 4:
+		_strait_routes(m)
+		return
 	var coastal: Array[int] = []
 	for p in m.province_count:
 		if m.coastal[p] == 1:
@@ -457,6 +464,100 @@ static func _sea_routes(m: WorldMap) -> void:
 		elif extra_budget > 0:
 			extra_budget -= 1
 			_add_route(m, e[1], e[2])
+
+
+## v4: water gaps between provinces of different landmasses (a breadth-first search over the water from every
+## coast); the narrowest gap per pair of landmasses up to MAX_STRAIT becomes a candidate, then a spanning tree
+## of those plus a few extras, as before.
+static func _strait_routes(m: WorldMap) -> void:
+	var w := m.width
+	var h := m.height
+	var dist := PackedInt32Array()
+	dist.resize(w * h)
+	dist.fill(-1)
+	var src := PackedInt32Array()
+	src.resize(w * h)
+	src.fill(-1)
+	var queue := PackedInt32Array()
+	for i in w * h:
+		if m.cell[i] != WorldMap.WATER:
+			continue
+		var x := i % w
+		var y := i / w
+		for dir in DIRS:
+			var q := m.cell_at(x + dir.x, y + dir.y)
+			if q >= 0 and x + dir.x >= 0 and y + dir.y >= 0 and x + dir.x < w and y + dir.y < h:
+				if src[i] < 0 or q < src[i]:
+					src[i] = q
+		if src[i] >= 0:
+			dist[i] = 1
+			queue.append(i)
+	var head := 0
+	while head < queue.size():
+		var c := queue[head]
+		head += 1
+		if dist[c] >= MAX_STRAIT:
+			continue
+		var x := c % w
+		var y := c / w
+		for dir in DIRS:
+			var nx := x + dir.x
+			var ny := y + dir.y
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
+				continue
+			var nb := ny * w + nx
+			if m.cell[nb] == WorldMap.WATER and dist[nb] < 0:
+				dist[nb] = dist[c] + 1
+				src[nb] = src[c]
+				queue.append(nb)
+	var best_pair := {}   # Vector2i(massA, massB) -> [gap, distance between centres, a, b]
+	for i in w * h:
+		if dist[i] < 0:
+			continue
+		var x := i % w
+		var y := i / w
+		var a := src[i]
+		for dir in DIRS:
+			var nx := x + dir.x
+			var ny := y + dir.y
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
+				continue
+			var nb := ny * w + nx
+			var b := -1
+			var gap := 0
+			if m.cell[nb] != WorldMap.WATER:
+				b = m.cell[nb]
+				gap = dist[i]
+			elif dist[nb] > 0:
+				b = src[nb]
+				gap = dist[i] + dist[nb]
+			if b < 0 or m.landmass[a] == m.landmass[b] or gap > MAX_STRAIT:
+				continue
+			var key := Vector2i(mini(m.landmass[a], m.landmass[b]), maxi(m.landmass[a], m.landmass[b]))
+			var dd := m.center[a].distance_to(m.center[b])
+			var old: Array = best_pair.get(key, [])
+			if old.is_empty() or gap < old[0] or (gap == old[0] and dd < old[1]):
+				best_pair[key] = [gap, dd, mini(a, b), maxi(a, b)]
+	var edges: Array = best_pair.values()
+	edges.sort_custom(func(x: Array, y: Array) -> bool:
+		return x[0] < y[0] or (x[0] == y[0] and (x[1] < y[1] or (x[1] == y[1] and x[2] < y[2]))))
+	var parent := {}
+	for p in m.province_count:
+		parent[m.landmass[p]] = m.landmass[p]
+	var extra_budget := maxi(1, parent.size() / 3)
+	for e: Array in edges:
+		var ra: int = m.landmass[e[2]]
+		while parent[ra] != ra:
+			ra = parent[ra]
+		var rb: int = m.landmass[e[3]]
+		while parent[rb] != rb:
+			rb = parent[rb]
+		if ra != rb:
+			parent[ra] = rb
+			_add_route(m, e[2], e[3])
+		elif extra_budget > 0:
+			extra_budget -= 1
+			_add_route(m, e[2], e[3])
 
 
 static func _add_route(m: WorldMap, a: int, b: int) -> void:
