@@ -4,7 +4,8 @@ extends SceneTree
 ## army: light | orcs | undead | elves | demons | mixed (light vs orcs) | a:b (race a vs race b, e.g. light:undead);
 ## a "+" after a race = its elite units for the same gold (e.g. light+:orcs+); terrain: a province terrain key for the battlefield (default: open);
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
-## env: PERKS_OFF=1 (race perks off), HOME_SIDE=A|B (that side defends its own province: home perks)
+## env: PERKS_OFF=1 (race perks off), PERKS_ONLY=<perk> (only that battle perk works),
+##      HOME_RACE=<race> (that race defends its own province: holy ground, stubborn)
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
@@ -34,7 +35,7 @@ func _initialize() -> void:
 		var comp1: Dictionary = _army(pair[pair.size() - 1])
 		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
 				(1 - a_side) if siege > 0 else -1, siege,
-				{"A": a_side, "B": 1 - a_side}.get(OS.get_environment("HOME_SIDE"), -1))
+				_home_team(pair))
 		if r["winner"] == a_side:
 			wins += 1
 			left_sum += r["left"][a_side] / float(r["start"][a_side])
@@ -43,6 +44,16 @@ func _initialize() -> void:
 	print("A (level %d) vs B (level %d): A won %d/%d, A kept %.0f%% of its army when winning, avg %.0f s" %
 			[la, lb, wins, battles, 100.0 * left_sum / maxi(wins, 1), secs / battles])
 	quit()
+
+
+## The team of HOME_RACE (it defends its own province), -1 if not set or not in this pair.
+static func _home_team(pair: PackedStringArray) -> int:
+	var home := OS.get_environment("HOME_RACE")
+	if home == "":
+		return -1
+	if pair[0].trim_suffix("+") == home:
+		return 0
+	return 1 if pair[pair.size() - 1].trim_suffix("+") == home else -1
 
 
 ## "light" = the base army; "light+" = the same gold in elite units (count / 1.6).
@@ -66,6 +77,7 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 	var h := w * 0.48
 	var sim := BattleSim.new(seed_value, w, h)
 	BattleSim.perks_off = OS.get_environment("PERKS_OFF") == "1"   # PERKS_OFF=1: race perks switched off
+	BattleSim.perks_only = OS.get_environment("PERKS_ONLY")        # PERKS_ONLY=frenzy: just this one
 	sim.home_team = home_team
 	sim.load_unit_types("res://data/units.json")
 	sim.mana = PackedFloat32Array([100.0, 100.0])

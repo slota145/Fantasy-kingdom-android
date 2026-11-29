@@ -51,8 +51,9 @@ func test_holy_ground_armours_home_defenders_only() -> String:
 	var home := sim.add_unit(k, 1, 300, 100)
 	sim._damage(away, 10.0)
 	sim._damage(home, 10.0)
-	if not is_equal_approx(sim.hp[away], 90.0) or not is_equal_approx(sim.hp[home], 92.0):
-		return "holy ground: away %.1f (want 90), home %.1f (want 92)" % [sim.hp[away], sim.hp[home]]
+	var want := 90.0 + float(GameData.perk("holy_ground")["armor"])
+	if not is_equal_approx(sim.hp[away], 90.0) or not is_equal_approx(sim.hp[home], want):
+		return "holy ground: away %.1f (want 90), home %.1f (want %.1f)" % [sim.hp[away], sim.hp[home], want]
 	return ""
 
 
@@ -63,8 +64,9 @@ func test_stubborn_dwarves_tougher_at_home_and_not_pushed() -> String:
 	var orc := _kind(sim, "orcs")
 	var d := sim.add_unit(dwarf, 0, 300, 200)
 	var d_away := sim.add_unit(dwarf, 1, 600, 200)
-	if not is_equal_approx(sim.max_hp[d], 120.0) or not is_equal_approx(sim.max_hp[d_away], 100.0):
-		return "stubborn hp: home %.0f (want 120), away %.0f (want 100)" % [sim.max_hp[d], sim.max_hp[d_away]]
+	var want := 100.0 * float(GameData.perk("stubborn")["hp_home"])
+	if not is_equal_approx(sim.max_hp[d], want) or not is_equal_approx(sim.max_hp[d_away], 100.0):
+		return "stubborn hp: home %.0f (want %.0f), away %.0f (want 100)" % [sim.max_hp[d], want, sim.max_hp[d_away]]
 	sim.add_unit(orc, 1, 305, 200)   # an enemy right on top of the dwarf
 	sim._rebuild_grid()
 	sim._separate()
@@ -79,7 +81,7 @@ func test_frenzy_wounded_orcs_hit_harder() -> String:
 	var o := sim.add_unit(orc, 0, 100, 100)
 	if sim._frenzy(o) != 1.0:
 		return "a healthy orc is already in frenzy"
-	sim.hp[o] = 30.0
+	sim.hp[o] = 20.0
 	if not is_equal_approx(sim._frenzy(o), float(GameData.perk("frenzy")["damage"])):
 		return "a wounded orc is not in frenzy"
 	return ""

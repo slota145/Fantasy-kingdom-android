@@ -1,15 +1,108 @@
 {
  "_comment": "Race perks (docs/game-design.md, owner survey 2026-11-29): every race has one map perk and one battle perk (races.json -> perks). name_key / desc_key = translations. auto_power = the auto-resolve power factor of the race's units (battle perks; measured by AI duels with the perk on and off), auto_power_home = the same, only when defending its own province.",
- "diplomats": {"type": "map", "race": "light", "name_key": "PERK_DIPLOMATS", "desc_key": "PERK_DIPLOMATS_DESC", "opinion": 15, "trade_mult": 1.5},
- "holy_ground": {"type": "battle", "race": "light", "name_key": "PERK_HOLY_GROUND", "desc_key": "PERK_HOLY_GROUND_DESC", "armor": 2, "auto_power_home": 1.15},
- "plunder": {"type": "map", "race": "orcs", "name_key": "PERK_PLUNDER", "desc_key": "PERK_PLUNDER_DESC", "kill_gold_share": 0.25, "treasury_share": 0.2},
- "frenzy": {"type": "battle", "race": "orcs", "name_key": "PERK_FRENZY", "desc_key": "PERK_FRENZY_DESC", "below": 0.5, "damage": 1.25, "auto_power": 1.08},
- "soul_harvest": {"type": "map", "race": "undead", "name_key": "PERK_SOUL_HARVEST", "desc_key": "PERK_SOUL_HARVEST_DESC", "share": 0.25, "mana_per_gold": 0.25, "tier_exp": 1.6},
- "unfeeling": {"type": "battle", "race": "undead", "name_key": "PERK_UNFEELING", "desc_key": "PERK_UNFEELING_DESC", "auto_power": 1.04},
- "forest_grows": {"type": "map", "race": "wood_elves", "name_key": "PERK_FOREST_GROWS", "desc_key": "PERK_FOREST_GROWS_DESC", "battle_forest": 0.22},
- "keen_eye": {"type": "battle", "race": "wood_elves", "name_key": "PERK_KEEN_EYE", "desc_key": "PERK_KEEN_EYE_DESC", "range": 1.15, "auto_power": 1.06},
- "blood_sacrifice": {"type": "map", "race": "demons", "name_key": "PERK_BLOOD_SACRIFICE", "desc_key": "PERK_BLOOD_SACRIFICE_DESC", "gold": 0.6, "mana": 0.25},
- "hellfire": {"type": "battle", "race": "demons", "name_key": "PERK_HELLFIRE", "desc_key": "PERK_HELLFIRE_DESC", "fire_taken": 0.5, "blast_radius": 46, "burn": 4, "burn_time": 3, "auto_power": 1.06},
- "mines": {"type": "map", "race": "dwarves", "name_key": "PERK_MINES", "desc_key": "PERK_MINES_DESC", "terrain": ["hills", "mountains"], "mult": 1.5, "quarry_cost": 0.6},
- "stubborn": {"type": "battle", "race": "dwarves", "name_key": "PERK_STUBBORN", "desc_key": "PERK_STUBBORN_DESC", "hp_home": 1.2, "auto_power_home": 1.2}
+ "diplomats": {
+  "type": "map",
+  "race": "light",
+  "name_key": "PERK_DIPLOMATS",
+  "desc_key": "PERK_DIPLOMATS_DESC",
+  "opinion": 15,
+  "trade_mult": 1.5
+ },
+ "holy_ground": {
+  "type": "battle",
+  "race": "light",
+  "name_key": "PERK_HOLY_GROUND",
+  "desc_key": "PERK_HOLY_GROUND_DESC",
+  "armor": 0.5,
+  "auto_power_home": 1.07
+ },
+ "plunder": {
+  "type": "map",
+  "race": "orcs",
+  "name_key": "PERK_PLUNDER",
+  "desc_key": "PERK_PLUNDER_DESC",
+  "kill_gold_share": 0.25,
+  "treasury_share": 0.2
+ },
+ "frenzy": {
+  "type": "battle",
+  "race": "orcs",
+  "name_key": "PERK_FRENZY",
+  "desc_key": "PERK_FRENZY_DESC",
+  "below": 0.25,
+  "damage": 1.12,
+  "auto_power": 1.05
+ },
+ "soul_harvest": {
+  "type": "map",
+  "race": "undead",
+  "name_key": "PERK_SOUL_HARVEST",
+  "desc_key": "PERK_SOUL_HARVEST_DESC",
+  "share": 0.25,
+  "mana_per_gold": 0.25,
+  "tier_exp": 1.6
+ },
+ "unfeeling": {
+  "type": "battle",
+  "race": "undead",
+  "name_key": "PERK_UNFEELING",
+  "desc_key": "PERK_UNFEELING_DESC",
+  "auto_power": 1.03
+ },
+ "forest_grows": {
+  "type": "map",
+  "race": "wood_elves",
+  "name_key": "PERK_FOREST_GROWS",
+  "desc_key": "PERK_FOREST_GROWS_DESC",
+  "battle_forest": 0.22
+ },
+ "keen_eye": {
+  "type": "battle",
+  "race": "wood_elves",
+  "name_key": "PERK_KEEN_EYE",
+  "desc_key": "PERK_KEEN_EYE_DESC",
+  "range": 1.15,
+  "auto_power": 1.03,
+  "damage": 1.1
+ },
+ "blood_sacrifice": {
+  "type": "map",
+  "race": "demons",
+  "name_key": "PERK_BLOOD_SACRIFICE",
+  "desc_key": "PERK_BLOOD_SACRIFICE_DESC",
+  "gold": 0.6,
+  "mana": 0.25
+ },
+ "hellfire": {
+  "type": "battle",
+  "race": "demons",
+  "name_key": "PERK_HELLFIRE",
+  "desc_key": "PERK_HELLFIRE_DESC",
+  "fire_taken": 1.0,
+  "blast_radius": 36,
+  "burn": 2,
+  "burn_time": 3,
+  "auto_power": 1.03
+ },
+ "mines": {
+  "type": "map",
+  "race": "dwarves",
+  "name_key": "PERK_MINES",
+  "desc_key": "PERK_MINES_DESC",
+  "terrain": [
+   "hills",
+   "mountains"
+  ],
+  "mult": 1.5,
+  "quarry_cost": 0.6
+ },
+ "stubborn": {
+  "type": "battle",
+  "race": "dwarves",
+  "name_key": "PERK_STUBBORN",
+  "desc_key": "PERK_STUBBORN_DESC",
+  "hp_home": 1.05,
+  "auto_power_home": 1.05,
+  "auto_power": 1.05
+ }
 }

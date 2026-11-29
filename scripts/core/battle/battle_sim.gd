@@ -148,13 +148,15 @@ const PERK_NONE := 0
 const PERK_HOLY_GROUND := 1   # Light: +armour defending its own province
 const PERK_FRENZY := 2        # Orcs: wounded units hit harder
 const PERK_UNFEELING := 3     # Undead: no poison, no charm
-const PERK_KEEN_EYE := 4      # Wood elves: archers shoot further
+const PERK_KEEN_EYE := 4      # Wood elves: archers shoot further and harder
 const PERK_HELLFIRE := 5      # Demons: fire-proof, burst into flames when they fall
 const PERK_STUBBORN := 6      # Dwarves: never pushed back, more health defending its own province
 const PERK_CODES := {"holy_ground": PERK_HOLY_GROUND, "frenzy": PERK_FRENZY, "unfeeling": PERK_UNFEELING,
 		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN}
 ## Off: race perks do nothing (AI duels measuring a perk's worth). Set before load_unit_types.
 static var perks_off: bool = false
+## Not empty: only this battle perk works (measuring one perk at a time).
+static var perks_only: String = ""
 ## The team defending its own province (holy ground, stubborn); -1 = none (an open field, a neutral province).
 var home_team: int = -1
 var _p_holy_armor := 0.0
@@ -240,10 +242,12 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_time.append(float(d.get("shield_time", 0)))
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
-	var perk: int = 0 if perks_off else int(PERK_CODES.get(GameData.race_perk(String(d.get("race", "")), "battle"), PERK_NONE))
+	var perk_key := GameData.race_perk(String(d.get("race", "")), "battle")
+	var perk: int = 0 if perks_off or (perks_only != "" and perks_only != perk_key) else int(PERK_CODES.get(perk_key, PERK_NONE))
 	k_perk.append(perk)
-	if perk == PERK_KEEN_EYE and d.get("projectile", false):
+	if perk == PERK_KEEN_EYE and d.get("projectile", false):   # elven archers: further and harder
 		k_range[k_range.size() - 1] *= float(GameData.perk("keen_eye").get("range", 1))
+		k_dmg[k_dmg.size() - 1] *= float(GameData.perk("keen_eye").get("damage", 1))
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
