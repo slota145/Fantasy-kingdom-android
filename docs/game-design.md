@@ -166,6 +166,34 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 - **Grafiki (SpriteKiln):** figurka bohatera na mapie (zamiast sztandaru armii) + portret do UI i bitwy, po 1 na rasę.
 - **AI** też ma bohaterów: wynajmuje, awansuje, uczy się i rzuca czary.
 
+**Perki bohatera (ankieta 2026-11-29):**
+- Pula awansu = 4 grupy: **Wojna** (atak, pancerz, szarża konnicy, zasięg strzelców, morale), **Magia** (mana,
+  moc czarów, tańsze czary, odnowa many, czar na start bitwy), **Dowództwo** (ruch armii +1, niższe utrzymanie,
+  więcej doświadczenia, wywiad we mgle), **Władanie** (gdy stoi w prowincji: złoto/plony, tańsza rekrutacja,
+  szybsza budowa, opinia sąsiadów).
+- Perki mają **do 3 stopni** (ponowny wybór wzmacnia, np. +10% → +20% → +30%).
+- **2 perki rasy** bohatera w puli każdej rasy (losowane jak inne). Propozycja do zatwierdzenia:
+  Światło — Paladyn (aura +pancerz), Pobożny (−koszt czarów leczących); orkowie — Herszt (+łupy z najazdów),
+  Krwiożerczy (szał dłużej); nieumarli — Pan grobów (+wskrzeszenia), Lisz (+mana z poległych); elfy —
+  Strażnik puszczy (armia niewidoczna w lesie na mapie), Mistrz łuku (+zasięg łuczników); demony — Pan ognia
+  (+podpalenia), Kusiciel (+szansa uroku); krasnoludy — Mistrz run (dłuższa osłona runiczna), Inżynier (+machiny).
+- Siła bohatera na 10. poziomie: **wyraźnie odczuwalna — ok. +30–40% siły armii** (perki + czary); duża armia
+  nadal wygrywa z małą. Mierzyć pojedynkami AI.
+
+**Księga czarów (ankieta 2026-11-29)** — kręgi szkoły rasy 1 / 2 / 1 (krąg 3 = najsilniejszy):
+
+| Szkoła | Krąg 1 | Krąg 2 | Krąg 3 |
+|---|---|---|---|
+| Wspólne (wszyscy) | Leczenie, Przyspieszenie | Kula ognia, Spowolnienie | Błyskawica (łańcuch), Tarcza (−obrażenia od pocisków) |
+| Światło — Święta wiara | Błogosławieństwo (+obrażenia) | Święty krąg (strefa leczenia), Osąd (słup światła, ×2 vs nieumarli/demony) | Wskrzeszenie poległych |
+| Orkowie — Szamani krwi | Żądza krwi (+szybkość i obrażenia, −pancerz) | Ryk wodza (strach), Totem wściekłości (strefa szału) | Trzęsienie ziemi |
+| Nieumarli — Nekromancja | Wyssanie życia | Powstanie zmarłych, Zaraza (przenosi się) | Taniec śmierci (polegli wstają na chwilę) |
+| Elfy — Mowa natury | Splątanie (korzenie) | Ostrza liści, Gaj (las na polu bitwy) | Gniew prastarych (przyzwanie entu) |
+| Demony — Piekielny ogień | Ogniste piętno (wybuch przy śmierci) | Krwawy pakt, Szczelina piekieł (ściana ognia) | Deszcz siarki |
+| Krasnoludy — Runy | Runa żelaza (+pancerz) | Runa gromu (pułapka), Kamienna ściana | Runa przodków (duch przodka) |
+
+Kolejność czarów w kręgach 1–2 szkoły rasy (który jest pierwszy) — propozycja agenta, do korekty po testach.
+
 **Etapy wdrożenia:**
 1. Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
    armii, doświadczenie, poziomy, perki 1 z 3, mana, ucieczka po porażce, zapis; AI. Testy.
