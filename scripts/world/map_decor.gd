@@ -7,15 +7,25 @@ extends RefCounted
 const SPACING := {"plains": 34.0, "forest": 12.0, "hills": 30.0, "mountains": 26.0, "snow": 22.0, "desert": 30.0,
 		"swamp": 22.0}
 const KINDS := {   # kind -> weight; "" = leave the spot empty
-	"plains": {"": 50, "oak": 16, "oak2": 8, "bush": 18, "rock": 6},
-	"forest": {"oak": 42, "oak2": 26, "pine": 28, "bush": 4},
-	"hills": {"hill": 50, "oak": 12, "bush": 14, "rock": 12, "": 12},
-	"mountains": {"mountain": 64, "rock": 14, "pine": 14, "": 8},
-	"snow": {"pine_snow": 52, "rock": 14, "mountain_snow": 8, "": 26},
-	"desert": {"dune": 44, "cactus": 22, "rock": 10, "": 24},
-	"swamp": {"reeds": 46, "dead_tree": 18, "bush": 14, "oak": 6, "": 16},
+	"plains": {"": 46, "oak": 10, "oak2": 6, "oak_autumn": 4, "birch": 5, "bush": 10, "flowers": 9, "grass_tall": 6,
+			"rock": 3, "stump": 2, "lily_pond": 1},
+	"forest": {"oak": 30, "oak2": 20, "pine": 18, "pine_tall": 10, "birch": 8, "oak_autumn": 3, "mushrooms": 3,
+			"fallen_log": 3, "boulder_moss": 2, "bush": 3},
+	"hills": {"hill": 30, "hill2": 14, "oak": 8, "oak_autumn": 6, "bush": 10, "rock": 8, "grass_tall": 8, "flowers": 4,
+			"": 12},
+	"mountains": {"mountain": 30, "mountain2": 22, "mountain3": 16, "rock": 10, "pine_tall": 8, "pine": 6, "": 8},
+	"snow": {"pine_snow": 40, "rock_snow": 14, "snowdrift": 12, "mountain2_snow": 4, "mountain_snow": 4, "": 26},
+	"desert": {"dune": 34, "cactus": 14, "rock_sand": 12, "mesa": 6, "palm": 4, "bones": 4, "": 26},
+	"swamp": {"reeds": 32, "willow": 14, "dead_tree": 12, "lily_pond": 10, "grass_tall": 8, "boulder_moss": 4, "": 20},
 }
-const SWAY := ["oak", "oak2", "pine", "pine_snow", "bush", "reeds", "dead_tree", "cactus"]
+const SWAY := ["oak", "oak2", "oak_autumn", "birch", "pine", "pine_tall", "pine_snow", "bush", "reeds", "dead_tree",
+		"willow", "palm", "grass_tall", "flowers"]
+const FLAT := ["flowers", "lily_pond", "grass_tall", "mushrooms", "fallen_log", "stump", "snowdrift", "bones"]   # no shadow
+## Space an object takes above / beside its ground point (half width, height) in px — kept clear of rivers.
+const FOOTPRINT := {"mountain": Vector2(32, 48), "mountain_snow": Vector2(32, 48), "mountain2": Vector2(32, 48),
+		"mountain2_snow": Vector2(32, 48), "mountain3": Vector2(32, 40), "hill": Vector2(24, 22), "hill2": Vector2(24, 26),
+		"dune": Vector2(24, 20), "mesa": Vector2(24, 24), "snowdrift": Vector2(24, 18), "lily_pond": Vector2(24, 14)}
+const FOOTPRINT_TREE := Vector2(12, 30)
 const CLEAR_RX := 70.0     # around a province centre: castle / village, its name and armies stay clear
 const CLEAR_TOP := 80.0
 const CLEAR_BOTTOM := 44.0
@@ -26,6 +36,10 @@ const BORDER_MARGIN := 9.0
 static func plan(m: WorldMap, cell_px: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var sub_px := cell_px / 2.0
+	var river := {}   # river corners (cell-corner coordinates) -> true
+	for r in m.rivers:
+		for q in r:
+			river[Vector2i(int(q.x), int(q.y))] = true
 	var size := Vector2(m.width, m.height) * cell_px
 	var step := 12.0   # the finest grid; coarser terrains skip points
 	var ny := int(size.y / step)
@@ -57,12 +71,28 @@ static func plan(m: WorldMap, cell_px: float) -> Array[Dictionary]:
 			if not inside:
 				continue
 			var kind := _pick(KINDS.get(t, {}), fmod(h * 31.0, 1.0))
-			if kind == "mountain" and m.elevation[int(pos.y / cell_px) * m.width + int(pos.x / cell_px)] > 0.86:
-				kind = "mountain_snow"
+			if kind.begins_with("mountain") and not kind.ends_with("_snow") and kind != "mountain3" and m.elevation[int(pos.y / cell_px) * m.width + int(pos.x / cell_px)] > 0.86:
+				kind += "_snow"
+			if kind != "" and _on_river(river, pos, FOOTPRINT.get(kind, FOOTPRINT_TREE), cell_px):
+				kind = ""
 			if kind != "":
 				out.append({"kind": kind, "pos": pos, "province": p})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	return out
+
+
+static func _on_river(river: Dictionary, pos: Vector2, fp: Vector2, cell_px: float) -> bool:
+	if river.is_empty():
+		return false
+	var x0 := floori((pos.x - fp.x) / cell_px)
+	var x1 := ceili((pos.x + fp.x) / cell_px)
+	var y0 := floori((pos.y - fp.y) / cell_px)
+	var y1 := ceili((pos.y + 6.0) / cell_px)
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			if river.has(Vector2i(x, y)):
+				return true
+	return false
 
 
 static func _province(m: WorldMap, pos: Vector2, sub_px: float) -> int:
