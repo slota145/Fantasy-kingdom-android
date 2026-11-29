@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 32 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 33 (2026-11-28).
 
-## Stan gry (build 32, main = PR #30)
+## Stan gry (build 33, main = PR #31)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -71,7 +71,7 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 środek. Mnożniki elity: `tools/elite_mult.py` (hp/obrażenia z bazy × mnożnik rasy, pancerz +1).
 
 **Zrzuty:** `tools/shot_battle.gd -- /tmp/b 400 [--auto] [--terrain forest] [--siege]`, `tools/shot_city.gd -- /tmp/c [rasa]`,
-`tools/screenshot.gd ... --campaign [--event KEY] [--no-fog] [--ai 5] [--capital N] [--terrain T] [--zoom Z]` (N = frakcja, kamera na jej stolicy). Zawsze obejrzyj PNG.
+`tools/screenshot.gd ... --campaign [--event KEY] [--no-fog] [--ai 5] [--capital N] [--terrain T] [--river N] [--zoom Z]` (N = frakcja, kamera na jej stolicy). Zawsze obejrzyj PNG.
 
 ## Uwagi techniczne (łatwo się potknąć)
 - Godot 4.7: tablice Packed* są współdzielone przez referencję (kopiuj `.duplicate()`); `Array.shuffle()` nie jest

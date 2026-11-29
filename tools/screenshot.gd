@@ -40,6 +40,12 @@ func _initialize() -> void:
 				break
 		for i in 3:
 			await process_frame
+	if args.has("--river"):   # world map: centre on the mouth of river N
+		var camp = root.get_node("GameState").campaign
+		var r: PackedVector2Array = camp.map.rivers[int(args[args.find("--river") + 1]) % camp.map.rivers.size()]
+		scene.camera.position = r[r.size() - 1] * WorldMapView.CELL_PX
+		for i in 3:
+			await process_frame
 	if args.has("--zoom"):   # world map: camera zoom (e.g. 0.3 to see a whole continent)
 		var z := float(args[args.find("--zoom") + 1])
 		scene.camera.zoom = Vector2(z, z)
