@@ -1,0 +1,80 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a low, wide, rocky double peak, for mountain provinces (mixes with deco_mountain).
+name: deco_mountain3
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.62, -0.62]}   # pivot (front foot of the ridge) near the frame bottom
+shadow: null                     # peaks overlap in a range: ground ellipses would make mud
+
+brief:
+  summary: a low, wide fairytale double peak for the painted campaign map - two blunt faceted summits joined by a saddle, a few broken boulders tumbled at the front foot, grey-violet rock with sunlit left faces and violet shaded right faces, a dab of snow on the higher summit
+  must_keep: [two summits with a saddle, wider than tall, grey-violet rock darker than the mountain ground, boulders at the foot, lit left faces and shaded right faces]
+  simplify: [no cracks, no trees, no paths, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 30 px tall and 56 px wide, the low member of a range next to deco_mountain (44 px) and deco_mountain2 (50 px); same `rock` and `snow` ramps, materials and pyramid-by-planes construction as deco_mountain; the summits are blunter (wider bases) and the saddle is a low prism between them; "rocky" is carried by chamfered boulders at the foot in the same rock material (inner lines between parts); pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  range: {parent: root, pos: [0, 0, -0.62], scale: 0.9}
+  peak_l: {parent: range, pos: [-0.42, 0, -0.05], rot: [0, 0.4, 0]}
+  peak_r: {parent: range, pos: [0.5, 0, 0.02], rot: [0, -0.35, 0]}
+
+ramps:
+  rock: ["#221c3a", "#3c335e", "#5a5080", "#7e74a4", "#a69cc4", "#d2cae4"]
+  snow: ["#3e3a72", "#7e7cb4", "#b4b6e0", "#dce2f6", "#f6f9ff", "#ffffff"]
+
+materials:
+  rock: {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  snow: {ramp: snow, finish: matte, bands: [2, 4], crease: true}
+
+parts:
+  summit_l:                      # the higher, blunt summit
+    material: rock
+    space: peak_l
+    prims:
+      - box: {c: [0, 0.6, 0], half: [0.72, 0.6, 0.55]}
+    cut:
+      - plane: {n: [-1.2, 0.8, 0], c: [0.08, 1.2, 0]}
+      - plane: {n: [1.2, 0.64, 0], c: [0.08, 1.2, 0]}
+      - plane: {n: [0, 0.55, 1.2], c: [0.08, 1.2, 0]}
+      - plane: {n: [0, 0.55, -1.2], c: [0.08, 1.2, 0]}
+    paint:
+      - material: snow
+        prims:
+          - box: {c: [0.08, 1.16, 0], half: [0.4, 0.13, 0.4], rot: [0.1, 0, 0.15]}
+  summit_r:                      # the lower summit on the right
+    material: rock
+    space: peak_r
+    prims:
+      - box: {c: [0, 0.48, 0], half: [0.66, 0.48, 0.5]}
+    cut:
+      - plane: {n: [-0.96, 0.6, 0], c: [-0.06, 0.96, 0]}
+      - plane: {n: [0.96, 0.72, 0], c: [-0.06, 0.96, 0]}
+      - plane: {n: [0, 0.5, 0.96], c: [-0.06, 0.96, 0]}
+      - plane: {n: [0, 0.5, -0.96], c: [-0.06, 0.96, 0]}
+  saddle:                        # a low ridge joining them
+    material: rock
+    space: range
+    prims:
+      - box: {c: [0.05, 0.3, -0.1], half: [0.5, 0.3, 0.4]}
+    cut:
+      - plane: {n: [0, 0.4, 0.6], c: [0, 0.6, -0.1]}
+      - plane: {n: [0, 0.4, -0.6], c: [0, 0.6, -0.1]}
+  boulders:                      # broken blocks tumbled at the front foot
+    material: rock
+    space: range
+    blend: {mode: chamfer, k: 0.05}
+    prims:
+      - box: {c: [-0.2, 0.12, 0.52], half: [0.2, 0.13, 0.15], rot: [0, 0.5, 0.1], round: 0.06}
+      - box: {c: [0.14, 0.08, 0.6], half: [0.13, 0.09, 0.1], rot: [0, -0.4, 0], round: 0.05}
+      - box: {c: [0.95, 0.1, 0.42], half: [0.16, 0.11, 0.13], rot: [0, 0.7, -0.15], round: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    rock: {materials: [rock], min_px: 400}
+    boulders: {parts: [boulders], min_px: 15}

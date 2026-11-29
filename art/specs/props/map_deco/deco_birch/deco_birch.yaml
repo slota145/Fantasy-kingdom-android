@@ -11,7 +11,7 @@ camera: {pitch: 38, scale: 0.04, center: [0, 0.62, 0]}   # pivot (ground under t
 shadow: null                     # hundreds overlap in a forest: ground ellipses would make mud
 
 brief:
-  summary: a slim fairytale birch for the painted campaign map - a tall white trunk with two dark bark marks under a light, yellow-green oval crown of two small leaning lobes
+  summary: a slim fairytale birch for the painted campaign map - a tall white trunk with two dark bark marks under a light, yellow-green oval crown of three small lobes, the top one tall
   must_keep: [white trunk, light yellow-green crown, slimmer than deco_oak]
   simplify: [no leaves, no twigs, 2-3 tones per material]
   decisions: one direction (s), a static 1-frame idle; about 24 px tall; more trunk shows than on the oaks so the white reads; a local `bark` ramp (white with lilac shadows) and a local `birchleaf` ramp a step lighter and yellower than the shared leaf so a forest of mixed trees has a light accent; pivot at the base of the trunk; no ground shadow
@@ -38,20 +38,30 @@ parts:
       - cone: {a: [0, 0, 0], b: [0.01, 0.6, 0], r: [0.055, 0.035]}
     paint:
       - material: bark_mark
-        stripes: {axis: y, at: [0.12, 0.27], width: 0.045}
+        prims:                   # two short dashes on alternate sides, not rings
+          - box: {c: [-0.04, 0.12, 0.06], half: [0.04, 0.022, 0.06]}
+          - box: {c: [0.035, 0.3, 0.06], half: [0.035, 0.022, 0.06]}
   crown_low:
     material: leaf
     space: tree
     prims:
-      - ellipsoid: {c: [0.05, 0.6, 0.02], r: [0.18, 0.16, 0.17]}
+      - ellipsoid: {c: [0.07, 0.58, 0.02], r: [0.19, 0.16, 0.18]}
     paint:
       - material: leaf_top
-        prims: [{sphere: {c: [-0.04, 0.72, 0.1], r: 0.12}}]
+        prims: [{sphere: {c: [-0.02, 0.7, 0.1], r: 0.12}}]
+  crown_left:
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [-0.13, 0.62, 0.05], r: [0.13, 0.13, 0.13]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.18, 0.72, 0.1], r: 0.08}}]
   crown_high:
     material: leaf
     space: tree
     prims:
-      - ellipsoid: {c: [-0.04, 0.82, -0.02], r: [0.15, 0.17, 0.14]}
+      - ellipsoid: {c: [-0.02, 0.84, -0.02], r: [0.17, 0.18, 0.16]}
     paint:
       - material: leaf_top
         prims: [{sphere: {c: [-0.11, 0.95, 0.06], r: 0.11}}]
