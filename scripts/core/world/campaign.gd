@@ -858,6 +858,14 @@ func _desert(f: int) -> void:
 			a["units"][k] = int(floor(int(a["units"][k]) * 0.9))
 		if AutoBattle.count(a["units"]) == 0:
 			armies.erase(a)
+	for fl in fleets:   # soldiers aboard go hungry too
+		if fl["faction"] == f:
+			var left := {}
+			for k: String in fl["cargo"]:
+				var n := int(floor(int(fl["cargo"][k]) * 0.9))
+				if n > 0:
+					left[k] = n
+			fl["cargo"] = left
 
 
 ## Provinces faction f can see: its own, those with its armies, and their neighbours.
