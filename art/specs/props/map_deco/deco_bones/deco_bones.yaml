@@ -1,0 +1,86 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a sun-bleached horned skull and ribs half buried in sand, for desert provinces.
+name: deco_bones
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.03, 0.24, -0.04]}   # pivot (ground under the bones) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: the bleached remains of a big horned beast half sunk in a little drift of sand - a row of four curved ribs arching out of the sand, a horned skull lying in front of them on the left with two dark eye sockets
+  must_keep: [arching ribs, horned skull with dark eye sockets, ivory bone lighter than the desert ground, sand drift at the base]
+  simplify: [no vertebrae detail, no teeth, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 12 px tall and 26 px wide; the ribs are curved tube pairs rising from the sand on both sides of a sagging spine, spaced about 4 px so each reads as its own stroke (the classic desert-carcass row of prongs); a local `bone` ramp (ivory with lilac shading, never black) above the desert ground #e8cf7e so the bones pop through value and the cool shade; the drift is deco_dune's `sand` ramp, low and without an outline so it melts into the ground and the bones sit in it, not on top of it; eye sockets are paint in a plum tone; pivot at the middle of the drift; no ground shadow
+
+bones:
+  remains: {parent: root, pos: [0.06, 0, -0.08], rot: [0, 0.3, 0]}
+  skull: {parent: root, pos: [-0.26, 0.0, 0.18], rot: [0, -0.25, 0]}
+
+ramps:
+  bone: ["#4a3a62", "#8a7a9c", "#c4b8c0", "#ece2cc", "#fbf6e6", "#ffffff"]
+  sand: ["#b4846c", "#cc9c70", "#dcb078", "#eec27c", "#f8dea2", "#fff4d6"]   # deco_dune sand with soft lower tones: shade on a drift, never a dark hole
+  socket: ["#3c2440", "#5a3450"]
+
+materials:
+  bone: {ramp: bone, finish: matte, bands: [1, 4], edge_highlight: true}
+  sand: {ramp: sand, finish: matte, bands: [3, 4], outline: false}
+  socket: {ramp: socket, finish: matte, bands: [1, 1], outline: false}
+
+parts:
+  drift:                         # the little sand drift that swallows the carcass: no outline, close to the ground
+    material: sand
+    space: remains
+    prims:
+      - ellipsoid: {c: [0.08, 0, 0], r: [0.42, 0.05, 0.28]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+  ribs:                          # curved rib pairs rising from the sand and meeting at the spine
+    material: bone
+    space: remains
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.1, -0.02, 0.17], [-0.1, 0.255, 0.196], [-0.07, 0.3, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[-0.1, -0.02, -0.17], [-0.1, 0.255, -0.196], [-0.07, 0.3, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.06, -0.02, 0.17], [0.06, 0.255, 0.196], [0.09, 0.3, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.06, -0.02, -0.17], [0.06, 0.255, -0.196], [0.09, 0.3, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.22, -0.02, 0.17], [0.22, 0.221, 0.196], [0.25, 0.26, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.22, -0.02, -0.17], [0.22, 0.221, -0.196], [0.25, 0.26, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.37, -0.02, 0.17], [0.37, 0.17, 0.196], [0.4, 0.2, 0]], r: [0.034, 0.024]}
+      - tube: {pts: [[0.37, -0.02, -0.17], [0.37, 0.17, -0.196], [0.4, 0.2, 0]], r: [0.034, 0.024]}
+  spine:                         # the backbone along the rib tops, sagging into the sand at the tail
+    material: bone
+    space: remains
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.16, 0.3, 0], [0.14, 0.34, 0], [0.46, 0.04, 0]], r: [0.035, 0.025]}
+  skull:                         # a long horned skull lying on the sand
+    material: bone
+    space: skull
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 0.08, 0], r: [0.1, 0.085, 0.09]}         # the cranium
+      - ellipsoid: {c: [0, 0.05, 0.13], r: [0.065, 0.05, 0.1]}     # the long snout towards the viewer
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: [-0.05, 0.11, 0.07], r: 0.04}
+          - sphere: {c: [0.05, 0.11, 0.07], r: 0.04}
+  horns:
+    material: bone
+    space: skull
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.07, 0.13, -0.03], [-0.19, 0.14, -0.04], [-0.2, 0.22, -0.08]], r: [0.032, 0.018]}
+      - tube: {pts: [[0.07, 0.13, -0.03], [0.19, 0.14, -0.04], [0.2, 0.22, -0.08]], r: [0.032, 0.018]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    ribs: {parts: [ribs], min_px: 12}
+    skull: {parts: [skull, horns], min_px: 12}

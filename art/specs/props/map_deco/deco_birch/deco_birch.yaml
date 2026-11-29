@@ -1,0 +1,75 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a slim birch with a white trunk and a light, airy crown, for plains and forests.
+name: deco_birch
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.62, 0]}   # pivot (ground under the trunk) near the frame bottom
+shadow: null                     # hundreds overlap in a forest: ground ellipses would make mud
+
+brief:
+  summary: a slim fairytale birch for the painted campaign map - a tall white trunk with two dark bark marks under a light, yellow-green oval crown of three small lobes, the top one tall
+  must_keep: [white trunk, light yellow-green crown, slimmer than deco_oak]
+  simplify: [no leaves, no twigs, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 24 px tall; more trunk shows than on the oaks so the white reads; a local `bark` ramp (white with lilac shadows) and a local `birchleaf` ramp a step lighter and yellower than the shared leaf so a forest of mixed trees has a light accent; pivot at the base of the trunk; no ground shadow
+
+bones:
+  tree: {parent: root, scale: 1.0}
+
+ramps:
+  bark: ["#2c2848", "#6a6690", "#a6a4c8", "#d8d8ec", "#f4f4fa", "#ffffff"]
+  bark_mark: ["#241e3a", "#3c3456", "#56506e"]
+  birchleaf: ["#1c2c44", "#2e6448", "#5aa044", "#8cc850", "#bce670", "#e8faac"]
+
+materials:
+  bark: {ramp: bark, finish: soft, bands: [2, 4]}
+  bark_mark: {ramp: bark_mark, bands: [1, 2], outline: false, line: false}
+  leaf: {ramp: birchleaf, finish: matte, bands: [2, 3]}
+  leaf_top: {ramp: birchleaf, finish: matte, bands: [4, 4], outline: false}   # sunlit tops of the lobes
+
+parts:
+  trunk:
+    material: bark
+    space: tree
+    prims:
+      - cone: {a: [0, 0, 0], b: [0.01, 0.6, 0], r: [0.055, 0.035]}
+    paint:
+      - material: bark_mark
+        prims:                   # two short dashes on alternate sides, not rings
+          - box: {c: [-0.04, 0.12, 0.06], half: [0.04, 0.022, 0.06]}
+          - box: {c: [0.035, 0.3, 0.06], half: [0.035, 0.022, 0.06]}
+  crown_low:
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [0.07, 0.58, 0.02], r: [0.19, 0.16, 0.18]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.02, 0.7, 0.1], r: 0.12}}]
+  crown_left:
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [-0.13, 0.62, 0.05], r: [0.13, 0.13, 0.13]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.18, 0.72, 0.1], r: 0.08}}]
+  crown_high:
+    material: leaf
+    space: tree
+    prims:
+      - ellipsoid: {c: [-0.02, 0.84, -0.02], r: [0.17, 0.18, 0.16]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.11, 0.95, 0.06], r: 0.11}}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    white_trunk: {parts: [trunk], min_px: 10}
+    light_crown: {materials: [leaf, leaf_top], min_px: 80}

@@ -20,7 +20,7 @@ var _states_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
-var _rivers: Node2D
+var _rivers: MeshInstance2D
 var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
 var _river_flank: Array[PackedInt32Array] = []    # per river point: the 4 provinces around it (fog)
 var _vis := PackedByteArray()
@@ -58,10 +58,9 @@ func setup(c: Campaign) -> void:
 	sprite.material = _mat
 	add_child(sprite)
 
-	_rivers = Node2D.new()
+	_rivers = MeshInstance2D.new()   # one mesh (rebuilt only when the fog changes): cheap to draw every frame
 	_rivers.material = ShaderMaterial.new()
 	(_rivers.material as ShaderMaterial).shader = RIVER_SHADER
-	_rivers.draw.connect(_draw_rivers)
 	add_child(_rivers)
 	_build_rivers()
 	_build_decor()
@@ -146,7 +145,7 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 	_rebuild_markers(vis)
 	if vis != _vis:
 		_vis = vis.duplicate()
-		_rivers.queue_redraw()
+		_mesh_rivers()
 	_routes.queue_redraw()
 
 
@@ -335,8 +334,11 @@ func _build_decor() -> void:
 		mm.set_instance_transform_2d(n, Transform2D(Vector2(fs, 0), Vector2(0, fs), origin.round()))
 		var r: Rect2i = info[0]
 		mm.set_instance_color(n, Color(r.position.x / aw, 0.0, fs / aw, fs / 64.0))
-		var sway := 1.0 if MapDecor.SWAY.has(it["kind"]) else 0.0
-		mm.set_instance_custom_data(n, Color(float(it["province"]), sway, MapDecor._hash(n, 7), 0.0))
+		var k: String = it["kind"]
+		var flags := (1.0 if MapDecor.SWAY.has(k) else 0.0) + (0.0 if MapDecor.FLAT.has(k) else 2.0)
+		var h := MapDecor._hash(n, 7)
+		var mirror := 2.0 if MapDecor.SWAY.has(k) and h > 0.5 else 0.0   # plants only: big landforms keep their light
+		mm.set_instance_custom_data(n, Color(float(it["province"]), flags, h, info[1].y / fs + mirror))
 	var layer := MultiMeshInstance2D.new()
 	layer.multimesh = mm
 	layer.texture = ImageTexture.create_from_image(atlas)
@@ -377,32 +379,52 @@ func _build_rivers() -> void:
 			var c := Vector2i(roundi(p.x / CELL_PX), roundi(p.y / CELL_PX))
 			flank.append_array([m.cell_at(c.x - 1, c.y - 1), m.cell_at(c.x, c.y - 1), m.cell_at(c.x - 1, c.y), m.cell_at(c.x, c.y)])
 		_river_flank.append(flank)
+	_mesh_rivers()
 
 
-func _draw_rivers() -> void:
-	for ri in _river_lines.size():
-		var pts := _river_lines[ri]
-		var flank := _river_flank[ri]
-		var n := pts.size()
-		for pass_i in 2:   # dark bank first, then the water
-			for i in n - 1:
+## All rivers as one triangle mesh: a dark bank strip under a water strip, widening towards the mouth;
+## points beside no visible province are dimmed like the fog.
+func _mesh_rivers() -> void:
+	var verts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var fog := Color(0.16, 0.14, 0.24)
+	for pass_i in 2:   # dark bank first, then the water
+		for ri in _river_lines.size():
+			var pts := _river_lines[ri]
+			var flank := _river_flank[ri]
+			var n := pts.size()
+			var last := n - 4 if pass_i == 0 else n   # no dark bank where the river meets the sea
+			if last < 2:
+				continue
+			var base := verts.size()
+			for i in last:
+				var dir := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+				var nrm := Vector2(-dir.y, dir.x)
+				var half := lerpf(3.5, 10.0, float(i) / n) * 0.5 + (1.5 if pass_i == 0 else 0.0)
 				var seen := false
 				for k in 4:
 					var p := flank[i * 4 + k]
 					if p >= 0 and (_vis.is_empty() or _vis[p] == 1):
 						seen = true
-				var t := float(i) / n
-				var width := lerpf(3.5, 10.0, t)
 				var col := Color("#2c4f9a") if pass_i == 0 else Color("#6cc0ec")
-				if pass_i == 0:
-					width += 3.0
 				if not seen:
-					col = col.lerp(Color(0.16, 0.14, 0.24), 0.72)
-				if pass_i == 0 and i >= n - 4:
-					continue   # no dark bank where the river meets the sea
-				_rivers.draw_line(pts[i], pts[i + 1], col, width)
-				if i < n - 2:
-					_rivers.draw_circle(pts[i + 1], width * 0.5, col)
+					col = col.lerp(fog, 0.72)
+				verts.append_array([pts[i] + nrm * half, pts[i] - nrm * half])
+				cols.append_array([col, col])
+				if i > 0:
+					var a := base + (i - 1) * 2
+					idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+	if verts.is_empty():
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_rivers.mesh = mesh
 
 
 func _draw_routes() -> void:
@@ -440,40 +462,39 @@ static func _id_image(m: WorldMap) -> Image:
 	return img
 
 
-## Pixel-art terrain: terrain colour per province, per-cell noise and height shading, sand on coasts, sea by depth.
+## Terrain colour per cell (RGB) and its ground pattern for the shader (A = GROUND[terrain] / 255, 0 = sea):
+## province colour, sand on coasts, sea by depth. The detail (grass, ripples, strata...) is drawn by the shader.
+const GROUND := {"plains": 1, "forest": 2, "hills": 3, "mountains": 4, "snow": 5, "desert": 6, "swamp": 7}
+
+
 static func _base_image(m: WorldMap) -> Image:
 	var w := m.width
 	var h := m.height
 	var colors := {}
 	for t: String in GameData.table("terrain"):
-		colors[t] = Color(GameData.terrain(t)["color"])
+		if not t.begins_with("_"):
+			colors[t] = Color(GameData.terrain(t)["color"])
 	var data := PackedByteArray()
-	data.resize(w * h * 3)
+	data.resize(w * h * 4)
 	for y in h:
 		for x in w:
 			var i := y * w + x
 			var p := m.cell[i]
 			var e := m.elevation[i]
-			var n := float((x * 73856093 ^ y * 19349663) & 1023) / 1023.0
 			var c: Color
+			var g := 0
 			if p < 0:
 				var depth := clampf(-e, 0.0, 1.0)
 				c = Color("#7cc8ea").lerp(Color("#2d5fae"), clampf(depth * 2.2, 0.0, 1.0))
-				if n > 0.97:
-					c = c.lightened(0.08)
 			else:
 				var t := m.terrain[p]
-				c = colors.get(t, Color.GREEN)
-				c = c.darkened(0.08 * n) if n < 0.5 else c.lightened(0.06 * (n - 0.5))
-				if t == "mountains" and e > 0.75:
-					c = c.lerp(Color("#eeeaf2"), 0.6)
-				elif t == "forest" and n > 0.7:
-					c = c.darkened(0.18)
-				c = c.lightened(e * 0.12)
+				g = GROUND.get(t, 1)
+				c = colors.get(t, Color.GREEN).lightened(e * 0.06)
 				var coast := m.cell_at(x + 1, y) < 0 or m.cell_at(x - 1, y) < 0 or m.cell_at(x, y + 1) < 0 or m.cell_at(x, y - 1) < 0
 				if coast and t != "snow":
 					c = c.lerp(Color("#ecdca2"), 0.55)
-			data[i * 3] = int(c.r8)
-			data[i * 3 + 1] = int(c.g8)
-			data[i * 3 + 2] = int(c.b8)
-	return Image.create_from_data(w, h, false, Image.FORMAT_RGB8, data)
+			data[i * 4] = int(c.r8)
+			data[i * 4 + 1] = int(c.g8)
+			data[i * 4 + 2] = int(c.b8)
+			data[i * 4 + 3] = g
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)

@@ -26,3 +26,22 @@ COLOURS: do NOT edit the shared palette (other work goes on in parallel); add an
 LOOP per asset: validate -> pose (look at the PNG, also at 1x) -> fix; render; fix QA; `spritekiln export <spec>` (writes assets/spritekiln/deco_<kind>/). At the end put them all on the province colours at 1x (a forest of 20 overlapping trees, a mountain range of 5 peaks) and check they read. Do NOT touch other specs, game code or data; do NOT commit.
 
 REPORT (short): per asset — export path, frame size, object bbox in px, anything imperfect.
+
+## Set 2 (more variety, 2026-11-29)
+
+Same rules as above. The owner wants the objects to **sit on their ground**: build each from the colours of the terrain it
+stands on (ground hexes in data/terrain.json: plains #8cc65a, forest #3f8f4a, hills, mountains, snow, desert, swamp —
+read them) — e.g. desert rocks are warm sandstone, rocks on snow wear snow caps, swamp plants are murky olive. Ground-level
+pieces (flowers, lily_pond, grass) must not look like stickers: low, soft, few outline pixels, colours close to the ground.
+
+Vegetation (agent A): birch (white trunk, light leaves, 32), oak_autumn (gold-orange oak for variety, 32), pine_tall
+(narrow tall conifer, 32), willow (drooping swamp tree, murky green, 32), palm (desert oasis palm, 32), flowers (a low
+patch of tiny flowers, white/yellow/pink, ~6 px tall, 32), grass_tall (a tuft of tall grass, ~10 px, 32), mushrooms
+(a little red/white toadstool group, ~8 px, 32), fallen_log (mossy log on the ground, ~8 px tall, 32), stump (tree
+stump, ~8 px, 32).
+
+Minerals and landforms (agent B): mountain2 (one tall sharp peak, 64) + mountain2_snow, mountain3 (low wide double
+peak, rocky, 64), hill2 (a hill with a rocky crag on top, 48), rock_sand (warm sandstone rocks, 32), mesa (a small
+flat-topped sandstone butte, ~20 px, 48), bones (a sun-bleached skull and ribs half in sand, 32), rock_snow (boulders
+with snow caps, 32), snowdrift (soft wind-shaped drift with a few ice shards, 48), lily_pond (a small murky pond with
+lily pads, flat, ~8 px, 48), boulder_moss (mossy boulder, forest/swamp, 32).

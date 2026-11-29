@@ -1,0 +1,70 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a small flat-topped sandstone butte, for desert provinces.
+name: deco_mesa
+kind: prop
+view: topdown
+size: 48
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.5, -0.3]}   # pivot (front foot of the butte) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a small fairytale desert butte - a flat-topped block of terracotta sandstone with steep, slightly tapering cliff walls striped by two darker strata, a pale apricot sunlit top, and a skirt of fallen scree sloping out at its foot in sand tones
+  must_keep: [flat top, steep cliff walls, darker strata stripes, warm sandstone darker than the desert ground, scree skirt at the foot]
+  simplify: [no cracks, no plants, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 22 px tall to the rim (28 px with the flat top and scree) and 33 px wide; the same local `sandstone` ramp as deco_rock_sand (terracotta, plum-brown darks) so desert rocks match; the butte is a box with four steep cut planes (a frustum) turned a little about y so two walls show, with a lower ledge on the right (a butte breaking down in steps), crease and edge highlight draw its rims; strata are painted stripes; the scree is a low ellipsoid in the deco_dune `sand` ramp's ground tones without an outline, so the foot melts into the desert ground (#e8cf7e) instead of a hard sticker edge; pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  mesa: {parent: root, pos: [0, 0, -0.3], rot: [0, 0.35, 0]}
+
+ramps:
+  sandstone: ["#4a2440", "#8a4440", "#c06a48", "#e0935a", "#f4bf80", "#fde2b0"]
+  sand: ["#5c3446", "#a06a4c", "#d29e62", "#eec27c", "#f8dea2", "#fff4d6"]
+
+materials:
+  sandstone: {ramp: sandstone, finish: matte, bands: [1, 4], gamma: 1.4, crease: true, edge_highlight: true}
+  stratum: {ramp: sandstone, finish: matte, bands: [1, 2], gamma: 2.5}
+  scree: {ramp: sand, finish: matte, bands: [3, 4], outline: false}
+
+parts:
+  butte:                         # a frustum: steep walls, flat top
+    material: sandstone
+    space: mesa
+    prims:
+      - box: {c: [-0.08, 0.42, -0.04], half: [0.42, 0.42, 0.3]}
+    cut:
+      - plane: {n: [-1, 0.2, 0], c: [-0.5, 0, 0]}
+      - plane: {n: [1, 0.2, 0], c: [0.34, 0, 0]}
+      - plane: {n: [0, 0.2, 1], c: [0, 0, 0.26]}
+      - plane: {n: [0, 0.2, -1], c: [0, 0, -0.34]}
+    paint:
+      - material: stratum
+        stripes: {axis: y, at: [0.2, 0.56], width: 0.1}
+  ledge:                         # a lower step on the right: the butte breaks down in stages
+    material: sandstone
+    space: mesa
+    prims:
+      - box: {c: [0.36, 0.2, 0.06], half: [0.22, 0.2, 0.22], rot: [0, -0.25, 0]}
+    cut:
+      - plane: {n: [1, 0.3, 0], c: [0.56, 0, 0]}
+      - plane: {n: [0, 0.3, 1], c: [0, 0, 0.26]}
+    paint:
+      - material: stratum
+        stripes: {axis: y, at: [0.2], width: 0.1}
+  scree:                         # fallen rubble sloping out at the foot
+    material: scree
+    space: mesa
+    prims:
+      - ellipsoid: {c: [0.04, 0, 0.02], r: [0.66, 0.11, 0.44]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    butte: {materials: [sandstone], min_px: 120}
+    strata: {materials: [stratum], min_px: 10}

@@ -1,0 +1,57 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a big rounded boulder under a cap of moss, with a small stone beside it, for forest and swamp provinces.
+name: deco_boulder_moss
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.42, -0.14]}   # pivot (ground under the boulder) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: an old rounded forest boulder - a big lumpy grey-lilac stone wearing a thick cushion of yellow-green moss over its top and lit left side, a few moss patches running down, a small bare stone leaning at its right foot
+  must_keep: [rounded grey-lilac boulder, yellow-green moss cap, small stone at the foot]
+  simplify: [no cracks, no ferns, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 12 px tall and 17 px wide; a rounder, softer boulder than deco_rock (an old forest stone, not fresh scree); the shared `stone` ramp so it matches the other rocks and contrasts with the green grounds; moss is paint in a local `moss` ramp, yellower and lighter than both the forest (#3f8f4a) and swamp (#6e8f5c) grounds so it reads on either, with violet-green darks; the moss lies on top and drips in blotches (`spots`), not as a hat with a straight edge; pivot at the middle of the base; no ground shadow
+
+bones:
+  stones: {parent: root, pos: [0, 0, -0.14]}
+
+ramps:
+  moss: ["#26304a", "#3e6a3a", "#5e9440", "#8cbc4c", "#b8dc70", "#e4f4a8"]
+
+materials:
+  stone: {ramp: stone, finish: matte, bands: [1, 3], edge_highlight: true}
+  moss: {ramp: moss, finish: matte, bands: [2, 4], gamma: 1.3}
+
+parts:
+  boulder:                       # a lumpy rounded mass
+    material: stone
+    space: stones
+    blend: 0.08
+    prims:
+      - box: {c: [-0.04, 0.2, -0.02], half: [0.26, 0.2, 0.22], rot: [0, 0.35, 0.05], round: 0.14}
+      - ellipsoid: {c: [-0.08, 0.36, -0.04], r: [0.2, 0.14, 0.18]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+    paint:
+      - material: moss
+        prims:
+          - box: {c: [-0.14, 0.56, -0.04], half: [0.4, 0.18, 0.4], rot: [0, 0, 0.35]}
+      - material: moss
+        spots: {scale: 0.07, density: 0.35, seed: 3}
+  stone:                         # a small bare stone leaning at the right foot
+    material: stone
+    space: stones
+    prims:
+      - box: {c: [0.28, 0.07, 0.12], half: [0.1, 0.07, 0.08], rot: [0, -0.5, -0.2], round: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone: {materials: [stone], min_px: 25}
+    moss: {materials: [moss], min_px: 20}

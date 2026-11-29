@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 27 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 28 (2026-11-28).
 
-## Stan gry (build 27, main = PR #25)
+## Stan gry (build 28, main = PR #26)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -24,7 +24,10 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   Logika mapy bez zmian (zapisy działają). Rzeki: `scripts/core/world/rivers.gd` (po granicach, od gór do morza,
   bez rng; `map.rivers`, `map.river_pairs` — na razie tylko ozdoba). Ozdoby: `scripts/world/map_decor.gd`
   (rozmieszczenie wg terenu) + jeden MultiMesh (`world_decor.gdshader`: kołysanie, mgła), grafiki `deco_<kind>`
-  (`art/specs/props/map_deco/`, brief `docs/art-briefs/map-deco.md`). ~6800 ozdób na mapie 60 prowincji.
+  (`art/specs/props/map_deco/`, brief `docs/art-briefs/map-deco.md`, 34 rodzaje). Build 28: podłoże rysuje shader
+  (wzór per teren: trawa, warstwy skał, zmarszczki wydm, kałuże — `ground()` w `world_map.gdshader`), ozdoby z cieniem,
+  odcieniem i odbiciem, omijają rzeki (`MapDecor.FOOTPRINT`); rzeki to jeden mesh (wcześniej draw_line = lag).
+  Koszt mierz `tools/bench_map.gd -- 160 0.9 [decor|rivers|map|markers]` (software GL — porównuj warianty).
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).

@@ -1,0 +1,69 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: deco_mountain2 mostly covered in snow, for snow provinces and the high ranges.
+name: deco_mountain2_snow
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.98, -0.45]}   # pivot (front foot of the peak) near the frame bottom
+shadow: null                     # peaks overlap in a range: ground ellipses would make mud
+
+brief:
+  summary: deco_mountain2 under deep snow - the same slim faceted spire and right spur, white snow with pale-lilac shaded faces over most of them, grey-violet rock only along the feet and on one exposed rib
+  must_keep: [one tall sharp peak, mostly white snow, a band of grey-violet rock at the feet, lit left faces and shaded right faces]
+  simplify: [no cracks, no trees, no paths, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; taller and narrower than deco_mountain (about 50 px tall, 40 px wide) so a range mixing both has a varied skyline; same `rock` and `snow` ramps, materials and pyramid-by-planes construction as deco_mountain so they read as one range; identical geometry and framing to deco_mountain2, snow is paint above a tilted line like deco_mountain_snow, with its violet outline and shading so it reads on the snow ground (#e6eef7); the apex sits a little left of the base centre for a less symmetric spire; pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  range: {parent: root, pos: [0, 0, -0.5], scale: 0.9}
+  peak_main: {parent: range, pos: [-0.08, 0, 0], rot: [0, 0.3, 0]}
+  spur: {parent: range, pos: [0.46, 0, 0.18], rot: [0, -0.5, 0]}
+
+ramps:
+  rock: ["#221c3a", "#3c335e", "#5a5080", "#7e74a4", "#a69cc4", "#d2cae4"]
+  snow: ["#3e3a72", "#7e7cb4", "#b4b6e0", "#dce2f6", "#f6f9ff", "#ffffff"]
+
+materials:
+  rock: {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  snow: {ramp: snow, finish: matte, bands: [1, 4], gamma: 1.3, crease: true}
+
+parts:
+  main:                          # the tall spire: a box cut by four planes through an off-centre apex
+    material: rock
+    space: peak_main
+    prims:
+      - box: {c: [0, 1.06, 0], half: [0.6, 1.06, 0.5]}
+    cut:
+      - plane: {n: [-2.12, 0.52, 0], c: [-0.08, 2.12, 0]}
+      - plane: {n: [2.12, 0.68, 0], c: [-0.08, 2.12, 0]}
+      - plane: {n: [0, 0.5, 2.12], c: [-0.08, 2.12, 0]}
+      - plane: {n: [0, 0.5, -2.12], c: [-0.08, 2.12, 0]}
+    paint:
+      - material: snow
+        prims:
+          - box: {c: [-0.08, 1.6, 0], half: [0.9, 0.95, 0.9], rot: [0.12, 0, 0.12]}
+          - box: {c: [-0.3, 0.6, 0.45], half: [0.12, 0.3, 0.3], rot: [0, 0, 0.3]}       # snow runs down a gully
+  spur:                          # a low rocky knee at the right foot
+    material: rock
+    space: spur
+    prims:
+      - box: {c: [0, 0.4, 0], half: [0.4, 0.4, 0.36]}
+    cut:
+      - plane: {n: [-0.8, 0.4, 0], c: [0, 0.8, 0]}
+      - plane: {n: [0.8, 0.4, 0], c: [0, 0.8, 0]}
+      - plane: {n: [0, 0.36, 0.8], c: [0, 0.8, 0]}
+      - plane: {n: [0, 0.36, -0.8], c: [0, 0.8, 0]}
+    paint:
+      - material: snow
+        prims:
+          - box: {c: [0, 0.78, 0], half: [0.6, 0.42, 0.6], rot: [0.1, 0, -0.15]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    rock: {materials: [rock], min_px: 100}
+    snow: {materials: [snow], min_px: 400}

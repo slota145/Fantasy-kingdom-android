@@ -1,0 +1,70 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a little group of red-and-white toadstools, for forests and swamps.
+name: deco_mushrooms
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.5, -0.06]}   # pivot (ground under the group) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a little group of fairytale toadstools for the painted campaign map - one big and two small red caps with white dots on pale cream stems, the big one behind, the small ones in front leaning out
+  must_keep: [red domed caps, white dots on the big cap, pale stems, three mushrooms of different sizes]
+  simplify: [no gills, no ring on the stem, dots are painted pixels, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 9 px tall and 12 px wide; caps use the shared `cape` red (the classic toadstool, a strong accent on the green and murky ground, a warm red far from the team magenta); stems the `plaster` cream; caps are flat-bottomed revolves so the dark underside line reads under each; pivot at the middle of the group; no ground shadow
+
+bones:
+  group: {parent: root, pos: [0, 0, -0.06], scale: 1.0}
+
+ramps:
+  spot: ["#6a5a7a", "#c4c0d8", "#f2f0fa", "#ffffff"]
+
+materials:
+  cap: {ramp: cape, finish: soft, bands: [2, 4]}
+  spot: {ramp: spot, bands: [2, 3], outline: false, line: false}
+  stem: {ramp: plaster, finish: matte, bands: [2, 4]}
+
+parts:
+  stems:
+    material: stem
+    space: group
+    prims:
+      - cone: {a: [-0.02, 0, -0.06], b: [-0.02, 0.26, -0.06], r: [0.05, 0.04]}         # the big one, behind
+      - cone: {a: [-0.2, 0, 0.08], b: [-0.24, 0.14, 0.08], r: [0.035, 0.03]}          # small, front left, leaning out
+      - cone: {a: [0.19, 0, 0.1], b: [0.22, 0.11, 0.1], r: [0.032, 0.028]}            # smallest, front right
+  cap_big:
+    material: cap
+    space: group
+    prims:
+      - revolve: {c: [-0.02, 0.25, -0.06], rot: [0.1, 0, 0.05], profile: {polygon: [[-0.15, 0], [0.15, 0], [0.13, 0.05], [0.07, 0.09], [0, 0.1], [-0.07, 0.09], [-0.13, 0.05]], round: 0.01}}
+    paint:
+      - material: spot
+        prims:
+          - sphere: {c: [-0.09, 0.31, 0.04], r: 0.034}
+          - sphere: {c: [0.06, 0.33, 0.03], r: 0.034}
+          - sphere: {c: [-0.01, 0.36, -0.08], r: 0.034}
+  cap_left:
+    material: cap
+    space: group
+    prims:
+      - revolve: {c: [-0.245, 0.13, 0.08], rot: [0.15, 0, 0.35], profile: {polygon: [[-0.09, 0], [0.09, 0], [0.075, 0.04], [0.035, 0.07], [0, 0.075], [-0.035, 0.07], [-0.075, 0.04]], round: 0.01}}
+    paint:
+      - material: spot
+        prims: [{sphere: {c: [-0.26, 0.2, 0.12], r: 0.032}}]
+  cap_right:
+    material: cap
+    space: group
+    prims:
+      - revolve: {c: [0.22, 0.1, 0.1], rot: [0.15, 0, -0.3], profile: {polygon: [[-0.075, 0], [0.075, 0], [0.06, 0.035], [0.03, 0.058], [0, 0.062], [-0.03, 0.058], [-0.06, 0.035]], round: 0.01}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    red_caps: {materials: [cap], min_px: 25}
+    white_dots: {materials: [spot], min_px: 2}
+    stems: {materials: [stem], min_px: 3}

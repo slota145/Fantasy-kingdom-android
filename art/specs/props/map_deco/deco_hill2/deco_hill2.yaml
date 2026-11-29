@@ -1,0 +1,65 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a grassy hill crowned by a rocky crag, for hill provinces (mixes with deco_hill).
+name: deco_hill2
+kind: prop
+view: topdown
+size: 48
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.68, -0.3]}   # pivot (front foot of the mound) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a rounded grassy hill with a rocky crag breaking out of its top for the painted campaign map - olive-green grass, sunlit yellow-green on top and left, violet-olive at the foot, a tilted cluster of grey-lilac rock slabs on the crown, slightly right of centre
+  must_keep: [rounded grass mound, olive-green grass lighter than the hill ground, rocky crag on top]
+  simplify: [no grass blades, no paths, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 24 px tall and 38 px wide (a little narrower and higher than deco_hill, so the two vary in a cluster); the same local `grass` ramp and material as deco_hill; the crag is three chamfered stone slabs leaning together (inner lines between them), shared `stone` ramp as deco_hill's rock so it pops on olive; pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  hill: {parent: root, pos: [0, 0, -0.3], scale: [0.8, 0.95, 0.85]}
+  crag: {parent: hill, pos: [0.08, 0.56, -0.04], rot: [0, 0.4, 0]}
+
+ramps:
+  grass: ["#2c2a4a", "#4c5c3c", "#6e8c3a", "#98b646", "#c2da68", "#e8f49e"]
+
+materials:
+  grass: {ramp: grass, finish: matte, bands: [1, 4], gamma: 1.8}
+  stone: {ramp: stone, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+
+parts:
+  mound:
+    material: grass
+    space: hill
+    blend: 0.15
+    prims:
+      - ellipsoid: {c: [0.02, 0, -0.04], r: [0.52, 0.7, 0.38]}       # the rounded top
+      - ellipsoid: {c: [0.42, 0, 0.02], r: [0.36, 0.26, 0.26]}        # right shoulder
+      - ellipsoid: {c: [-0.4, 0, 0.04], r: [0.38, 0.3, 0.26]}         # left shoulder
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}                              # nothing under the ground
+  crag:                          # tilted slabs breaking out of the crown
+    material: stone
+    space: crag
+    prims:
+      - box: {c: [0, 0.2, 0], half: [0.14, 0.32, 0.12], rot: [0, 0, -0.18], round: 0.03}
+    cut:
+      - plane: {n: [-0.6, 1, 0.3], c: [0, 0.44, 0]}
+  crag_l:
+    material: stone
+    space: crag
+    prims:
+      - box: {c: [-0.22, 0.08, 0.06], half: [0.12, 0.2, 0.11], rot: [0, 0.3, 0.32], round: 0.03}
+  crag_r:
+    material: stone
+    space: crag
+    prims:
+      - box: {c: [0.2, 0.02, 0.05], half: [0.11, 0.14, 0.1], rot: [0, -0.4, -0.4], round: 0.03}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    grass_mound: {materials: [grass], min_px: 300}
+    crag: {parts: [crag, crag_l, crag_r], min_px: 30}
