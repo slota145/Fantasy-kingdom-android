@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 37 (2026-11-29).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 38 (2026-11-29).
 
-## Stan gry (build 37)
+## Stan gry (build 38)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -47,10 +47,23 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   okno Żniw dusz po bitwie, „Ofiara krwi” w panelu armii, łupy w raporcie. Las elfów na mapie = drzewa „woods” w
   `MapDecor` chowane shaderem (`states.a`). Testy `tests/test_perks.gd`. Balans: `tools/race_matrix.sh`
   (`PERKS_OFF`, `PERKS_ONLY`, `HOME_RACE`), wyniki w `docs/units.md` (rasy 44–55%).
+- **Żywsza kampania (build 38)** — decyzje właściciela: `docs/game-design.md` sekcja „Żywsza kampania”.
+  Reguły w `data/campaign.json` (tydzień, rasy neutralnych wg terenu, składy garnizonów wg tygodnia `garrison_tiers`,
+  tempo wzrostu = `config.neutral_growth`, Ratusz, najazd, ziemia ras), `data/traits.json` (13 cech prowincji,
+  ikony generuje `tools/make_trait_icons.py` → `assets/ui/traits/`), `data/weekly.json` (9 wydarzeń tygodnia).
+  W `Campaign`: `week()/day()/quality_week()`, `garrison_units(strength, race, qweek)` (deterministyczne, budżet mocy
+  w rycerzach rozdzielany od najlepszego tieru w dół), `garrison_base/garrison_race`, `traits/trait_data/rare_goods`,
+  `attack(..., raid)` + `_raid_won/raid_loot/devastated`, `blight/blight_kind/_spread_blight` (shader mapy
+  `blighted()`, ozdoby `dead`, pole bitwy `battle_ground.blight` + `battle_unit.prop_blight`), `week_event/_roll_week`,
+  `invaders` (prowincja → {race, units}; `defender_faction()` = -1 dla najeźdźców we własnej prowincji).
+  Stolica = MAX_LEVEL 4 przez Ratusz (`upgrade()`/`upgrade_cost()` z danych), karta Ratusza w `city_screen.gd`.
+  Zrzuty: `tools/screenshot.gd ... --race undead --blight`, `--raid`, `--invade`; `tools/shot_battle.gd ... --blight scorched`.
+  Testy: `tests/test_weeks.gd` (tygodnie, garnizony, najazdy, ziemia, wydarzenia tygodnia), `tests/test_traits.gd`.
+  Symulacja 120 tur AI: ~6 ms/turę, wolne ziemie znikają ok. 8. tygodnia.
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 115 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 144 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -108,9 +121,18 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    królestwa w Dyplomacji, las elfów na mapie. Do potwierdzenia przez właściciela: zmiany liczb względem ankiety
    (`docs/game-design.md` pkt 5 „Wdrożone”). AI nie używa Ofiar krwi.
 
-Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), bohaterowie (na razie nie), dźwięk (PixelLab
+5. ~~Żywsza kampania~~ — zrobione (build 38). Do sprawdzenia na telefonie: karta Ratusza, ikonki cech (czytelność),
+   okno najazdu (4 przyciski), dwulinijkowy licznik tygodnia w pasku, pustkowie/spalona ziemia (mapa i bitwa), FPS
+   mapy z nowym shaderem. Znane uproszczenia: AI rzadko rozbudowuje Ratusze poza stolicą; najeźdźcy w zajętej
+   prowincji bronią murów; ikony cech rysowane skryptem (nie SpriteKiln) — można zlecić ładniejsze.
+6. **Następny etap (plan właściciela): bohaterowie + księga czarów** — bohater dowodzi armią (doświadczenie, poziomy,
+   perki, księga czarów); czar: wybór w księdze pauzuje bitwę → czar na pasku → przeciągnięcie na pole z oznaczeniem
+   zasięgu; ładne efekty. Szczegóły ustalić ankietami (ilu bohaterów, skąd, grafiki per rasa w SpriteKiln, czy giną,
+   ekwipunek?). Potem: technologie + nowe budynki.
+
+Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), szczegóły bohaterów (ankieta), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Perki ras (build 37) są gotowe —
-> najpierw zapytaj mnie, co wyszło na telefonie, potem zaproponuj w ankiecie następny krok.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. „Żywsza kampania” (build 38) jest
+> gotowa — najpierw zapytaj mnie, co wyszło na telefonie, potem zaplanujmy ankietami bohaterów i księgę czarów.
