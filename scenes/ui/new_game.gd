@@ -18,6 +18,7 @@ var _ai: OptionButton
 var _aggression: OptionButton
 var _difficulty: OptionButton
 var _events: OptionButton
+var _growth: OptionButton
 var _fog: CheckButton
 var _seed: LineEdit
 var _mods: Dictionary = {}
@@ -90,6 +91,9 @@ func _ready() -> void:
 	_difficulty.select(1)
 	_events = _option(left, "SETUP_EVENTS", LEVELS_EVENTS.map(func(k: String) -> String: return tr(k)))
 	_events.select(CampaignEvents.DEFAULT_FREQUENCY)
+	_growth = _option(left, "NG_GROWTH", (GameData.table("campaign")["growth"] as Array).map(
+			func(g: Dictionary) -> String: return tr(g["name_key"])))
+	_growth.select(int(GameData.table("campaign")["growth_default"]))
 	left.add_child(_label("SETUP_FOG", 22))
 	_fog = CheckButton.new()
 	_fog.button_pressed = true
@@ -228,6 +232,7 @@ func config() -> Dictionary:
 		"ai_aggression": _aggression.selected,
 		"difficulty": _difficulty.selected,
 		"events": _events.selected,
+		"neutral_growth": _growth.selected,
 		"fog": _fog.button_pressed,
 		"modifiers": mods,
 		"gen": MapGenerator.VERSION,

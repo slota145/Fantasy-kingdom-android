@@ -1,0 +1,45 @@
+{
+	"_comment": "Campaign rules. week_turns = turns in a week. neutral_races: race of a free province's defenders by terrain (first = most likely), other_race_chance = chance of any other race. growth: new-game options for how fast neutral garrisons grow each week (rate = share of the starting strength added per week, quality = how fast better units come). garrison_tiers: composition by (quality) week; mix = share of the garrison's power per tier (t0 = no building, t1 = barracks, t2 = temple/stables, t3 = province level 2 units, t4 = level 3 units), elite = share of each tier fielded as the upgraded unit. militia = defenders of an owned province per level (power in knights). town_hall: cost of raising the province to level i+2 (index 0 = level 2), gold = gold per turn per level above 1. raid: loot = turns of the province's income, devastation turns and income multiplier, neutral_loss = share of a free province's garrison lost. blight: race -> ground it turns its land into; turns to turn fully, turns for the land to recover, food multiplier for other races while blighted.",
+	"week_turns": 7,
+	"neutral_races": {
+		"plains": ["light"],
+		"forest": ["wood_elves"],
+		"hills": ["dwarves", "orcs"],
+		"mountains": ["dwarves"],
+		"desert": ["orcs", "demons"],
+		"swamp": ["undead"],
+		"snow": ["demons", "undead"]
+	},
+	"other_race_chance": 0.25,
+	"growth": [
+		{"key": "off", "name_key": "NG_GROWTH_OFF", "rate": 0.0, "quality": 0.0},
+		{"key": "slow", "name_key": "NG_GROWTH_SLOW", "rate": 0.1, "quality": 0.75},
+		{"key": "normal", "name_key": "NG_GROWTH_NORMAL", "rate": 0.15, "quality": 1.0},
+		{"key": "fast", "name_key": "NG_GROWTH_FAST", "rate": 0.25, "quality": 1.5}
+	],
+	"growth_default": 2,
+	"growth_cap": 4.0,
+	"garrison_tiers": [
+		{"week": 1, "mix": {"t0": 0.6, "t1": 0.4}, "elite": 0.0},
+		{"week": 2, "mix": {"t0": 0.4, "t1": 0.6}, "elite": 0.0},
+		{"week": 4, "mix": {"t0": 0.3, "t1": 0.45, "t2": 0.25}, "elite": 0.0},
+		{"week": 5, "mix": {"t0": 0.2, "t1": 0.4, "t2": 0.25, "t3": 0.15}, "elite": 0.15},
+		{"week": 6, "mix": {"t0": 0.15, "t1": 0.35, "t2": 0.2, "t3": 0.15, "t4": 0.15}, "elite": 0.35},
+		{"week": 8, "mix": {"t0": 0.1, "t1": 0.3, "t2": 0.25, "t3": 0.15, "t4": 0.2}, "elite": 0.6}
+	],
+	"militia": 4,
+	"town_hall": [
+		{"gold": 150, "wood": 60, "stone": 60},
+		{"gold": 300, "wood": 120, "stone": 120},
+		{"gold": 550, "wood": 200, "stone": 220}
+	],
+	"town_hall_gold": 3,
+	"raid": {"loot_turns": 3, "devastation_turns": 3, "devastation_mult": 0.5, "neutral_loot": 40, "neutral_loss": 0.5},
+	"blight": {
+		"undead": "wasteland",
+		"demons": "scorched"
+	},
+	"blight_turns": 4,
+	"blight_recover_turns": 6,
+	"blight_food": 0.7
+}

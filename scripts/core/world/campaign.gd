@@ -4,7 +4,7 @@ extends RefCounted
 ## Pure data (no nodes). The map is regenerated from config on load, so a save holds only the state.
 
 const RESOURCES: PackedStringArray = ["gold", "wood", "stone", "food", "mana"]
-const MAX_LEVEL := 3
+const MAX_LEVEL := 4
 const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
 const RECRUIT_BATCH := 10
 const MOVE_POINTS := 3
@@ -21,7 +21,9 @@ var owner: PackedInt32Array = []        # faction id or -1 (neutral)
 var level: PackedInt32Array = []
 var buildings: Array = []               # per province: Array of building keys
 var upgraded: Array = []                # per province: Array of upgraded building keys (elite units)
-var garrison: PackedInt32Array = []     # neutral defenders (knights)
+var garrison: PackedInt32Array = []     # neutral defenders: their power in knights
+var garrison_base: PackedInt32Array = []  # the garrison's starting strength (weekly growth is a share of it)
+var garrison_race: PackedStringArray = []  # race of a free province's defenders
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
 ## Fleets at sea: {id, faction, zone, ships: {kind: n}, mp, path: [zones], cargo: {kind: n}} (docs/naval.md).
@@ -57,6 +59,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.level.resize(n)
 	c.level.fill(1)
 	c.garrison.resize(n)
+	c.garrison_race.resize(n)
 	for p in n:
 		c.buildings.append([])
 		c.upgraded.append([])
@@ -64,6 +67,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		if c.has_modifier("barbarian_lands"):
 			g *= 2.0
 		c.garrison[p] = int(round(g * c.rng.randf_range(0.8, 1.3)))
+		c.garrison_race[p] = c._roll_neutral_race(p)
 	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, AI_COLORS.size())
 	var capitals := c._pick_capitals(ai_count + 1)
 	var quick := c.has_modifier("quick_start")
@@ -86,10 +90,63 @@ static func new_game(cfg: Dictionary) -> Campaign:
 			for k: String in army:
 				army[k] *= 2
 		c._add_army(i, cap, army)
+	c.garrison_base = c.garrison.duplicate()
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
 	c.random_events = CampaignEvents.new(c)
 	return c
+
+
+## Race of a free province's defenders: the terrain's race(s), sometimes any other.
+func _roll_neutral_race(p: int) -> String:
+	var rules := GameData.table("campaign")
+	var own: Array = (rules["neutral_races"] as Dictionary).get(map.terrain[p], ["light"])
+	if rng.randf() < float(rules["other_race_chance"]):
+		var others: Array[String] = []
+		for k: String in GameData.table("races"):
+			if GameData.table("races")[k]["enabled"] and not own.has(k):
+				others.append(k)
+		if not others.is_empty():
+			return others[rng.randi() % others.size()]
+	return String(own[0] if own.size() == 1 or rng.randf() < 0.65 else own[rng.randi() % own.size()])
+
+
+## The terrain's main defender race (saves from before neutral races).
+func default_neutral_race(p: int) -> String:
+	return String(((GameData.table("campaign")["neutral_races"] as Dictionary).get(map.terrain[p], ["light"]) as Array)[0])
+
+
+## Week of the campaign (7 turns each) and the day in it, from 1.
+func week() -> int:
+	return (turn - 1) / int(GameData.table("campaign")["week_turns"]) + 1
+
+
+func day() -> int:
+	return (turn - 1) % int(GameData.table("campaign")["week_turns"]) + 1
+
+
+## Neutral growth option chosen in the new game (data/campaign.json -> growth).
+func growth() -> Dictionary:
+	var opts: Array = GameData.table("campaign")["growth"]
+	return opts[clampi(int(config.get("neutral_growth", GameData.table("campaign")["growth_default"])), 0, opts.size() - 1)]
+
+
+## The week that sets how good neutral troops are (faster or slower than the calendar by the growth option).
+func quality_week() -> int:
+	return 1 + int(floor(float(week() - 1) * float(growth()["quality"])))
+
+
+## A new week: free provinces' garrisons regrow (by the growth rate, up to their starting strength × weeks).
+func _weekly_growth() -> void:
+	var g := growth()
+	var rate := float(g["rate"])
+	if rate <= 0.0:
+		return
+	var cap := minf(1.0 + rate * float(week() - 1), float(GameData.table("campaign")["growth_cap"]))
+	for p in map.province_count:
+		if owner[p] == -1 and garrison_base[p] > 0:
+			var limit := int(round(garrison_base[p] * cap))
+			garrison[p] = mini(limit, garrison[p] + maxi(1, int(round(garrison_base[p] * rate * 1.5))))
 
 
 ## AI races: every playable race takes turns, starting with the one the player did not pick.
@@ -296,6 +353,8 @@ func province_yield(p: int) -> Dictionary:
 	if o >= 0 and factions[o]["capital"] == p:
 		for k: String in CAPITAL_YIELD:
 			out[k] = out.get(k, 0.0) + float(CAPITAL_YIELD[k])
+	if o >= 0 and level[p] > 1:   # the town hall's taxes
+		out["gold"] = out.get("gold", 0.0) + float(GameData.table("campaign")["town_hall_gold"]) * (level[p] - 1)
 	var lvl_mult := 1.0 + 0.5 * (level[p] - 1)
 	var rich := 1.5 if has_modifier("rich_lands") else 1.0
 	for k: String in out:
@@ -408,8 +467,12 @@ func build(f: int, p: int, b: String) -> bool:
 	return true
 
 
+## Town hall: raising it raises the province level (data/campaign.json -> town_hall). Empty at the top level.
 func upgrade_cost(p: int) -> Dictionary:
-	return {"gold": 150 * level[p], "wood": 60 * level[p], "stone": 60 * level[p]}
+	var costs: Array = GameData.table("campaign")["town_hall"]
+	if level[p] >= MAX_LEVEL:
+		return {}
+	return (costs[clampi(level[p] - 1, 0, costs.size() - 1)] as Dictionary).duplicate()
 
 
 func upgrade(f: int, p: int) -> bool:
@@ -571,17 +634,70 @@ func defenders(p: int, f: int) -> Dictionary:
 				units[k] = int(units.get(k, 0)) + int(a["units"][k])
 	if units.is_empty():
 		if owner[p] == -1:
-			units = garrison_units(garrison[p])
-		elif owner[p] != f:
-			units = {"knight": 4 * level[p]}   # militia
+			units = garrison_units(garrison[p], garrison_race[p], quality_week())
+		elif owner[p] != f:   # militia of the owner's race
+			units = garrison_units(int(GameData.table("campaign")["militia"]) * level[p],
+					String(factions[owner[p]]["race"]), 1)
 	return units
 
 
-## Free lands are held by militia: peasants and archers worth `strength` knights.
-static func garrison_units(strength: int) -> Dictionary:
+## Defenders worth `strength` knights of `race`, as good as week `qweek` allows (data/campaign.json ->
+## garrison_tiers). Deterministic: the same numbers give the same troops.
+static func garrison_units(strength: int, race: String = "light", qweek: int = 1) -> Dictionary:
 	if strength <= 0:
 		return {}
-	return {"peasant": int(ceil(strength * 1.5)), "archer": int(ceil(strength * 0.5))}
+	var rule: Dictionary = {}
+	for t: Dictionary in GameData.table("campaign")["garrison_tiers"]:
+		if qweek >= int(t["week"]):
+			rule = t
+	var tiers := [[], [], [], [], []]
+	for kind: String in GameData.table("races").get(race, GameData.table("races")["light"])["units"]:
+		tiers[unit_tier(kind)].append(kind)
+	var mix: Dictionary = rule["mix"]
+	var elite := float(rule.get("elite", 0.0))
+	var budget := float(strength) * GameData.unit_power("knight")
+	var out := {}
+	var carry := 0.0
+	for ti in range(4, -1, -1):   # from the best tier down; what a big unit cannot use goes to the tier below
+		var share := float(mix.get("t%d" % ti, 0.0))
+		var kinds: Array = tiers[ti]
+		var power := budget * share + carry
+		carry = 0.0
+		if kinds.is_empty() or power <= 0.0:
+			carry = power
+			continue
+		var each := power / kinds.size()
+		for kind: String in kinds:
+			var left := each
+			var up_kind := String(GameData.unit(kind).get("upgrade", ""))
+			if elite > 0.0 and up_kind != "":
+				var n_el := int(floor(each * elite / GameData.unit_power(up_kind)))
+				if n_el > 0:
+					out[up_kind] = int(out.get(up_kind, 0)) + n_el
+					left -= n_el * GameData.unit_power(up_kind)
+			var n := int(ceil(left / GameData.unit_power(kind))) if ti == 0 else int(floor(left / GameData.unit_power(kind)))
+			if n > 0:
+				out[kind] = int(out.get(kind, 0)) + n
+				left -= n * GameData.unit_power(kind)
+			carry += maxf(left, 0.0)
+	if carry > 0.0 and not tiers[0].is_empty():   # what is left: more of the basic unit
+		var k0: String = tiers[0][0]
+		out[k0] = int(out.get(k0, 0)) + int(ceil(carry / GameData.unit_power(k0)))
+	return out
+
+
+## Tier of a base unit by what it needs: 0 = nothing, 1 = barracks, 2 = temple/stables, 3 = level 2, 4 = level 3.
+static func unit_tier(kind: String) -> int:
+	var req: Dictionary = GameData.unit(kind).get("requires", {})
+	var lvl := int(req.get("level", 1))
+	if lvl >= 3:
+		return 4
+	if lvl == 2:
+		return 3
+	var b: Array = req.get("buildings", [])
+	if b.is_empty():
+		return 0
+	return 1 if b.has("barracks") else 2
 
 
 func defense_bonus(p: int) -> float:
@@ -939,6 +1055,9 @@ func finish_end_turn() -> Array[Dictionary]:
 	for fl in fleets:
 		fl["mp"] = FLEET_MOVE_POINTS
 	turn += 1
+	if day() == 1:
+		_weekly_growth()
+		events.append({"type": "new_week", "week": week()})
 	# the player's standing orders continue: march through own land, stop at the border to ask
 	for a in armies.duplicate():
 		if a["faction"] == 0 and armies.has(a) and not (a["path"] as Array).is_empty():
@@ -1619,7 +1738,8 @@ func land_attack(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
-			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "armies": armies,
+			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "garrison_base": Array(garrison_base),
+			"garrison_race": Array(garrison_race), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
@@ -1644,6 +1764,12 @@ static func from_dict(d: Dictionary) -> Campaign:
 		for p in c.buildings.size():
 			c.upgraded.append([])
 	c.garrison = PackedInt32Array(d["garrison"])
+	c.garrison_base = PackedInt32Array(d.get("garrison_base", d["garrison"]))
+	c.garrison_race = PackedStringArray(d.get("garrison_race", []))
+	if c.garrison_race.size() != c.garrison.size():   # saves from before neutral races
+		c.garrison_race.resize(c.garrison.size())
+		for p in c.garrison.size():
+			c.garrison_race[p] = c.default_neutral_race(p)
 	for a: Dictionary in d["armies"]:
 		a["id"] = int(a["id"])
 		a["faction"] = int(a["faction"])

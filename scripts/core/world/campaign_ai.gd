@@ -100,6 +100,8 @@ static func _economy(c: Campaign, f: int) -> void:
 				break
 	if c.rng.randf() < 0.3:
 		c.upgrade(f, capital)
+	elif c.rng.randf() < 0.15 and not options.is_empty():   # town halls in the other provinces
+		c.upgrade(f, options[c.rng.randi() % options.size()])
 
 
 static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed_edge: float) -> int:

@@ -920,7 +920,7 @@ func _refresh_top() -> void:
 		var d := int(round(inc[k]))
 		(_res_labels[k] as Label).text = "%s %d %s%d" % [tr("RES_" + k.to_upper()), int(res[k]), "+" if d >= 0 else "", d]
 		(_res_labels[k] as Label).add_theme_color_override("font_color", Color(1, 0.6, 0.55) if d < 0 else Color.WHITE)
-	_turn_label.text = tr("HUD_TURN") % campaign.turn
+	_turn_label.text = tr("HUD_WEEK") % [campaign.week(), campaign.day(), campaign.turn]
 
 
 func _faction_name(f: int) -> String:
@@ -1295,6 +1295,8 @@ func _finish_turn() -> void:
 		match e["type"]:
 			"starving":
 				lines.append(tr("EVENT_STARVING"))
+			"new_week":
+				lines.append(tr("TURN_NEW_WEEK") % int(e["week"]))
 			"army_waiting":
 				lines.append(tr("EVENT_ARMY_WAITING") % campaign.map.names[e["province"]])
 				waiting.append(e)

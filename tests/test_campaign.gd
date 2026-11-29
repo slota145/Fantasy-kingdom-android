@@ -29,7 +29,9 @@ func test_build_and_upgrade_spend_resources() -> String:
 	c.player()["res"]["gold"] = 5000.0
 	c.player()["res"]["wood"] = 5000.0
 	c.player()["res"]["stone"] = 5000.0
-	return "" if c.upgrade(0, cap) and c.level[cap] == 3 and not c.upgrade(0, cap) else "upgrade to level 3 (max) failed"
+	if not (c.upgrade(0, cap) and c.level[cap] == 3 and c.upgrade(0, cap) and c.level[cap] == 4):
+		return "town hall upgrades to level 4 failed"
+	return "" if not c.upgrade(0, cap) and c.upgrade_cost(cap).is_empty() else "level 4 should be the top"
 
 
 func test_conquer_neutral_neighbour() -> String:
@@ -330,3 +332,21 @@ func test_every_race_has_town_art() -> String:
 	if KilnFrames.building_base("farm", "no_such_race") != "res://assets/spritekiln/building_farm/building_farm":
 		return "a race without its own building art should fall back to the shared one"
 	return ""
+
+
+func test_town_hall_adds_gold_and_slots() -> String:
+	var c := _game()
+	var p := -1
+	for q in c.map.neighbors[int(c.player()["capital"])]:
+		if c.owner[q] == -1:
+			p = q
+			break
+	c.owner[p] = 0
+	var gold := float(c.province_yield(p).get("gold", 0.0))
+	var slots := c.slots(p)
+	c.player()["res"] = {"gold": 9000.0, "wood": 9000.0, "stone": 9000.0, "food": 100.0, "mana": 0.0}
+	if not c.upgrade(0, p):
+		return "could not raise the town hall"
+	if c.slots(p) != slots + 1:
+		return "a town hall level should add a building slot"
+	return "" if float(c.province_yield(p)["gold"]) > gold * 1.5 else "a town hall level should add gold"

@@ -803,3 +803,15 @@ PERK_SACRIFICE_BUTTON,Blood sacrifice,Ofiara krwi
 PERK_SACRIFICE_TITLE,Blood Sacrifice — give up soldiers for gold or mana.,Ofiara krwi — poświęć żołnierzy za złoto albo manę.
 PERK_SACRIFICE_GOLD,Sacrifice %d × %s: +%d gold,Poświęć %d × %s: +%d złota
 PERK_SACRIFICE_MANA,Sacrifice %d × %s: +%d mana,Poświęć %d × %s: +%d many
+BUILD_TOWN_HALL,Town Hall,Ratusz
+CITY_TOWN_HALL_LEVEL,Town hall level %d/%d,Ratusz: poziom %d/%d
+CITY_TOWN_HALL_EFFECT,"Its level is the province level. Each level: +1 building slot, +%d gold, +50%% yields and stronger units to recruit.","Jego poziom to poziom prowincji. Każdy poziom: +1 miejsce na budynek, +%d złota, +50%% plonów i silniejsze jednostki do rekrutacji."
+CITY_TOWN_HALL_LVL,level %d/%d,poziom %d/%d
+CITY_TOWN_HALL_UP,Raise to level %d,Rozbuduj do poziomu %d
+HUD_WEEK,"Week %d, day %d · turn %d","Tydzień %d, dzień %d · tura %d"
+TURN_NEW_WEEK,Week %d begins: free lands' defenders grow stronger.,Zaczyna się tydzień %d: obrońcy wolnych ziem rosną w siłę.
+NG_GROWTH,Neutral growth,Wzrost neutralnych
+NG_GROWTH_OFF,None,Brak
+NG_GROWTH_SLOW,Slow,Wolny
+NG_GROWTH_NORMAL,Normal,Normalny
+NG_GROWTH_FAST,Fast,Szybki

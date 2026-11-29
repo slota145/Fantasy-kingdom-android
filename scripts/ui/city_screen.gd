@@ -165,17 +165,7 @@ func _overview_tab() -> Control:
 	for b: String in c.buildings[p]:
 		names.append(tr(GameData.building(b)["name_key"]))
 	info.add_child(_label(tr("PROV_BUILDINGS") % [(c.buildings[p] as Array).size(), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 20))
-	if c.level[p] < Campaign.MAX_LEVEL:
-		var cost := c.upgrade_cost(p)
-		info.add_child(_label(tr("CITY_UPGRADE_INFO"), 16, Color(0.78, 0.78, 0.86)))
-		var up := _button(tr("PROV_UPGRADE") % [c.level[p] + 1, _cost_text(cost)], func() -> void:
-			if c.upgrade(0, p):
-				_after_purchase())
-		up.disabled = not c.can_afford(0, cost)
-		up.custom_minimum_size = Vector2(480, 64)
-		info.add_child(up)
-	else:
-		info.add_child(_label(tr("CITY_MAX_LEVEL"), 18, Color(0.78, 0.78, 0.86)))
+	info.add_child(_label(tr("CITY_TOWN_HALL_LEVEL") % [c.level[p], Campaign.MAX_LEVEL], 18, Color(1, 0.88, 0.5)))
 	var army := c.army_of(0, p)
 	info.add_child(_label(tr("PROV_YOUR_ARMY") % _units_text(army.get("units", {})), 20, Color(0.7, 0.85, 1.0)))
 	return row
@@ -201,6 +191,7 @@ func _build_tab() -> Control:
 	box.add_child(grid)
 	var options := c.build_options(p)
 	var team := KilnFrames.team_material(Color(c.factions[maxi(c.owner[p], 0)]["color"]))
+	grid.add_child(_town_hall_card(team))
 	for b: String in GameData.table("buildings"):
 		var bd := GameData.building(b)
 		var card := PanelContainer.new()
@@ -254,6 +245,45 @@ func _build_tab() -> Control:
 			col.add_child(btn)
 		grid.add_child(card)
 	return scroll
+
+
+## The town hall: its level is the province level (more building slots, income, higher units).
+func _town_hall_card(team: Material) -> Control:
+	var c := campaign
+	var p := province
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _style(Color(0.24, 0.2, 0.12)))
+	card.custom_minimum_size = Vector2(600, 190)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	card.add_child(row)
+	var pic := TextureRect.new()
+	pic.texture = KilnFrames.first_frame(KilnFrames.town_base(_race(), false))[0]
+	pic.material = team
+	pic.custom_minimum_size = Vector2(160, 160)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	row.add_child(pic)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	col.add_child(_label(tr("BUILD_TOWN_HALL") + " · " + tr("CITY_TOWN_HALL_LVL") % [c.level[p], Campaign.MAX_LEVEL], 22))
+	var eff := _label(tr("CITY_TOWN_HALL_EFFECT") % int(GameData.table("campaign")["town_hall_gold"]), 16, Color(0.8, 0.92, 0.78))
+	eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	eff.custom_minimum_size = Vector2(390, 0)
+	col.add_child(eff)
+	if c.level[p] < Campaign.MAX_LEVEL:
+		var cost := c.upgrade_cost(p)
+		col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
+		var up := _button(tr("CITY_TOWN_HALL_UP") % (c.level[p] + 1), func() -> void:
+			if c.upgrade(0, p):
+				_after_purchase())
+		up.disabled = not c.can_afford(0, cost)
+		col.add_child(up)
+	else:
+		col.add_child(_label(tr("CITY_MAX_LEVEL"), 18, Color(1.0, 0.85, 0.45)))
+	return card
 
 
 func _building_effect(b: String) -> String:
