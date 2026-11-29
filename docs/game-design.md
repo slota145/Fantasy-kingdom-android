@@ -198,6 +198,12 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
   są w grze → kolej na ulepszenia jednostek i perki ras (decyzje właściciela w sekcji ulepszeń).
 - **Balans ras** (build 18): wyrównany pojedynkami AI (`docs/units.md`) — tymczasowy, do przeliczenia po ulepszeniach
   jednostek i unikalnych perkach ras (pomysł właściciela: każda rasa dostanie własne perki).
+- **Żywsza kampania** (build 38): tygodnie (7 tur, `data/campaign.json`), neutralni 6 ras wg terenu rosnący co
+  tydzień liczebnie i jakościowo (tempo w nowej grze: brak / wolny / normalny / szybki), Ratusz = poziom prowincji
+  1–4 (karta w zakładce Budowa), cechy prowincji (`data/traits.json`, 13 cech, ikony `tools/make_trait_icons.py`),
+  najazdy (łupy + spustoszenie; AI też, orkowie częściej), pustkowie nieumarłych / spalona ziemia demonów (mapa,
+  ozdoby, pole bitwy, −30% żywności innym rasom), wydarzenie tygodnia (`data/weekly.json`, 9 rodzajów, w tym
+  najazd wolnych wojowników blokujący dochód prowincji). Testy: `tests/test_weeks.gd`, `tests/test_traits.gd`.
 - Jeszcze nie ma: bohaterów.
 
 ## [DO USTALENIA]
