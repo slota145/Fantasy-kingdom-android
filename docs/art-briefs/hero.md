@@ -1,0 +1,23 @@
+PROJECT: /home/user/Fantasy-kingdom-android (Godot mobile strategy game, art from SpriteKiln). The art style IS recorded (`spritekiln style`): top-down 3/4 (pitch 38), palette `fairytale`, stylized proportions (head ~1.25x), minimal faces (eyes only), selective outline, soft shading, bright fairytale colours with violet (never black) shadows. Read first: CLAUDE.md, docs/art-briefs/battle-unit.md (the battle-variant rules apply), .spritekiln/agent/workflow.md, style.md, spec.md, modeling.md, animation.md. Reference look: art/specs/characters/knight/knight.yaml. Look at the race's own units (art/specs/characters/<unit>_battle/ and their exports in assets/spritekiln/) and reuse their ramps (copy them into your spec's `ramps:`) so the hero reads as THEIR commander.
+
+TASK: the HERO of a race — one commander character per race. It is shown (1) on the campaign map standing in front of its army (scaled 0.75, frame 0 of `idle`), (2) as a portrait in the UI: the game crops the UPPER part of `idle` frame 0 and scales it up 3x, so the head, shoulders and the iconic weapon/staff must read well up close (check with `spritekiln pose <spec> --focus head`), and (3) in the battle HUD playing `cast` when the player casts a spell.
+
+Spec at art/specs/characters/hero_<race>/hero_<race>.yaml, `name: hero_<race>`, `directions: [se]`, `size: 96` (a hero is a bit bigger and grander than a soldier — taller helmet/hat/crown, cape, banner or staff — but the same camera.scale 0.04: physically bigger, not zoomed). Clips: `idle` (a calm breathing loop, 4-6 frames, the cape/hair may sway) and `cast` (6-8 frames, 700-900 ms, `loop: false`, raises weapon/staff, exactly one event `cast` at the peak + a `timing` target). No walk.
+
+Team colour: only the Kingdom of Light's hero uses the knight's royal blue `cloth` (it is recoloured for enemies). Other races must NOT use royal blue (hue 0.55-0.72) at all — check `tools/scan_team_blue.py <png>`.
+
+Do NOT edit the shared palette, other specs, game code or data; do NOT commit (the lead commits your work in progress). Loop: validate -> pose --dirs se (look at the PNG) -> pose --focus head -> fix; arcs --anim cast; render, fix QA; `spritekiln export <spec>` (writes assets/spritekiln/hero_<race>/). Original designs only.
+
+REPORT (short): per hero — spec path, export path, cast event frame/time, anything imperfect.
+
+## Heroes (adapt freely, keep each race's look)
+- **light** — hero_light: a paladin-king: shining plate with gold trim, a royal-blue tabard and long cape, a winged or crowned great-helm (visor up: eyes), sword raised in `cast` with a burst of golden light; a small sun emblem on the chest.
+- **orcs** — hero_orcs: a warchief-shaman: big green orc, wolf-pelt mantle over the shoulders, bone-and-feather headdress, red war paint, a huge cleaver-axe in one hand and a bone totem staff in the other (or a totem on the back); `cast` = slams the totem / roars with a red glow.
+- **undead** — hero_undead: a lich: skeletal face with green eye-lights, tall spiked crown, layered violet-grey robes with grave-green trim, a staff topped with a skull or a green crystal; `cast` = raises the staff, green flare.
+- **wood_elves** — hero_wood_elves: a forest warden: slender elf, antler-and-leaf circlet, golden-green leaf cloak, white-gold armour accents, a living-wood staff that is also a bow (or a staff with glowing leaves); `cast` = staff up, leaves swirl.
+- **demons** — hero_demons: a demon lord: crimson skin, big curved horns, obsidian armour with orange lava seams, small bat wings folded, a flaming sword; `cast` = sword up, fire flares.
+- **dwarves** — hero_dwarves: a rune thane: stocky, huge braided beard, horned or crested helm, bronze-and-steel armour with gold runes, a rune hammer that glows; `cast` = hammer raised, runes light up.
+
+---
+
+TAVERN (building, 6 versions) — follow docs/art-briefs/building-race.md (same rules: prop, `directions: [s]`, `size: 96`, 1-frame idle, camera unchanged). Specs: Kingdom of Light = art/specs/props/buildings/building_tavern/building_tavern.yaml (`name: building_tavern`); other races = art/specs/props/buildings/<race>/building_tavern_<race>/building_tavern_<race>.yaml (`name: building_tavern_<race>`). It must say "inn where heroes are hired" at a glance: a hanging sign, warm lit windows, a bench/barrel outside. Ideas: light = half-timbered inn with a sign and lanterns; orcs = grog tent with a skull sign and a cauldron; undead = crypt-tavern with a coffin bar and green lanterns; wood_elves = treehouse inn with hanging lanterns; demons = obsidian tavern with a brimstone hearth and horned sign; dwarves = stone alehouse dug into the rock with a big barrel door. Small `team` (magenta) banner allowed. Export each with `spritekiln export <spec>`.
