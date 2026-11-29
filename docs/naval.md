@@ -41,13 +41,13 @@ Decyzje właściciela (ankieta 2026-11-29):
 - AI: port + kilka okrętów, gdy wróg jest za morzem; inwazja (zaokrętuj, płyń, wyląduj i atakuj); atak na słabsze floty.
 - Zapis/odczyt flot; stare zapisy bez flot działają.
 
-## Stan (build 34)
-- Etap 1 zrobiony: logika (`sea_zones.gd`, floty w `campaign.gd`, AI w `campaign_ai.gd`, `tests/test_naval.gd`), UI
+## Stan
+- Etap 1 (build 34): logika (`sea_zones.gd`, floty w `campaign.gd`, AI w `campaign_ai.gd`, `tests/test_naval.gd`), UI
   (akweny i floty w `world_map_view.gd` + `world_map.gdshader`, sterowanie w `scenes/world/world_map.gd`, zakładka
   „Okręty” w `city_screen.gd`, e2e `tests/e2e_naval_ui.gd`), grafiki 18 okrętów i portu 6 ras.
+- Etap 3 (build 35): bitwy morskie w czasie rzeczywistym — opis niżej.
 - Znane braki: granice akwenów kanciaste (komórki 16 px), ikony okrętów na liście w mieście bez koloru flagi, proste AI
-  morskie (bez eskort i blokad), bitwa przy dopłynięciu w kolejnej turze rozstrzyga się bez okna, balans okrętów
-  niezmierzony.
+  morskie w kampanii (bez eskort i blokad), balans transportów z wojskiem (abordaż) niezmierzony.
 
 ## Etap 2 — grafiki: `docs/art-briefs/ship.md` (zrobione)
 ## Etap 3 — bitwy morskie w czasie rzeczywistym
@@ -76,3 +76,42 @@ Decyzje właściciela (ankieta 2026-11-29):
 
 Kolejność: symulacja + testy → render 8 kierunków okrętów → widok (woda, okręty, tonięcie, wiatr) → postawy i AI →
 kampania (okno, wynik, auto = symulacja) → balans → wydanie.
+
+### Jak to działa (build 35)
+
+```
+scripts/core/battle/naval_sim.gd      symulacja: okręty w tablicach (kilkadziesiąt — bez siatki), 20 Hz, deterministyczna
+scripts/core/battle/naval_terrain.gd  pole: brzeg (góra/dół), skały (blokują ruch i pociski), mielizny (zwalniają)
+scripts/core/battle/naval_ai.gd       dowódca floty: wybór postawy + czary (poziomy jak BattleAI); też przycisk Auto
+scripts/battle/naval_view.gd          widok: woda (assets/shaders/naval_water.gdshader), Sprite2D na okręt
+                                      (assets/shaders/naval_ship.gdshader: kolor flagi, błysk, tonięcie), efekty
+scenes/battle/naval_battle.tscn/.gd   scena: postawy, czary, kamera, HUD; test z menu albo bitwa z kampanii
+data/naval.json                       strojenie: skręt i załoga wg roli, abordaż, taran, wiatr, czary, limit czasu
+```
+
+- **Okręt**: kurs, skręt (`turn` °/s wg roli; wolniej w miejscu), bezwładność, odpychanie kadłubów (cięższy mniej).
+  Grafika: kierunek najbliższy kursowi (8 kierunków, `BattleSheet.dir_idle/dir_attack`).
+- **Ostrzał**: pocisk rasy z celowaniem w przyszłą pozycję i rozrzutem rosnącym z odległością (szybki okręt trudniej
+  trafić); skała na linii strzału zatrzymuje pocisk; rozprysk, podpalenie (demony), regeneracja (nieumarli).
+- **Taran**: dziób w kierunku wroga (cos ≥ 0,7) przy ≥ 55% prędkości: obrażenia = 10% hp taranującego × `charge`
+  × prędkość; taranujący dostaje 30%; 3 s przerwy.
+- **Abordaż**: w postawie „Abordaż” okręt z siłą ≥ 80% siły celu sczepia się przy kontakcie (liny, pasek
+  przeciągania). Siła = załoga (`crew` wg roli: 120 / 300 / 700) + wojsko na pokładzie (moc jednostek
+  `GameData.unit_power`, rozdzielona wg ładowności). Co sekundę każda strona traci `board_rate` (10%) siły drugiej +
+  10. Okręt bez siły przechodzi do zwycięzcy (30% jego siły przechodzi jako załoga pryzowa); wojsko na nim ginie.
+- **Postawy** (jedyny rozkaz gracza, zmiana w każdej chwili): Ostrzał (trzymaj ~85% zasięgu), Abordaż, Taran,
+  Osłona (transporty uciekają za własną krawędź i opuszczają bitwę z wojskiem, okręty wojenne stają między nimi a wrogiem).
+- **Wiatr**: losowy kierunek, żaglowce ×(1 + 0,3·cos(kurs − wiatr)), min 0,55; parowce krasnoludów (`steam`) bez zmian.
+  Czar „Pomyślny wiatr” (30 many): wiatr w stronę wroga rzucającego, siła 0,45, 20 s.
+- **Czary**: kula ognia (podpala), naprawa (zamiast leczenia), błyskawica (łańcuch po okrętach), pomyślny wiatr.
+- **Koniec**: strona bez okrętów na polu przegrywa (uciekłe transporty przeżywają); limit 300 s → wygrywa większa
+  pozostała siła, przy remisie obrońca.
+- **Kampania**: okno przed bitwą „Walcz / Rozstrzygnij / Wstrzymaj”; atak AI na flotę gracza czeka na odpowiedź
+  (`pending_defenses` z `fleet`/`zone`, zapisywane); flota gracza płynąca dalej w nowej turze zatrzymuje się przed
+  wrogą flotą (`fleet_waiting`). Auto-rozstrzyganie = ta sama symulacja bez grafiki (`Campaign.simulate_naval`,
+  ~0,3 s dla 8 na 8 okrętów na PC). Wynik (`Campaign.naval_battle(..., outcome)`): zwycięzca zajmuje akwen z
+  pozostałymi i zdobytymi okrętami, wojsko na pokładzie wg `cargo_left`; ocalałe okręty przegranego cofają się do
+  wolnego sąsiedniego akwenu (brak — toną). Pole bitwy: jezioro (akwen bez sąsiadów), wybrzeże (akwen przy lądzie),
+  otwarte morze.
+- **Narzędzia**: `tools/shot_naval.gd` (zrzuty), `tools/naval_duel.gd` (pojedynek dwóch flot), `tools/naval_balance.gd`
+  (macierz ras przy równym budżecie). Testy: `tests/test_naval_battle.gd`, e2e `tests/e2e_naval_battle.gd`.

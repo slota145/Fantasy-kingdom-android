@@ -168,6 +168,28 @@ dostali mocniejsze, rzadsze ciosy (pierwsza wersja: 0/30 ze wszystkimi).
 **To balans tymczasowy** (decyzja właściciela): ulepszenia jednostek i unikalne cechy (perki) ras wszystko
 przetasują — wtedy liczymy od nowa tym samym narzędziem.
 
+## Balans okrętów (bitwy morskie, 2026-11-29)
+
+Pomiar: `tools/naval_balance.gd -- 16 1200 1` — każda rasa z każdą, flota za ~1200 złota (1 okręt flagowy +
+okręty wojenne: Światło 6, orkowie 10, nieumarli 6, elfy 7, demony 6, krasnoludy 5), obie strony prowadzi NavalAI
+(normalny), strony i teren (otwarte morze / wybrzeże / jezioro) zmieniane co bitwę, 16 bitew na parę.
+
+|            | light | orcs | undead | elves | demons | dwarves | razem |
+|---|---|---|---|---|---|---|---|
+| light      | -     | 13/16 | 4/16 | 3/16 | 8/16 | 8/16 | 45% |
+| orcs       | 3/16  | -    | 12/16 | 9/16 | 7/16 | 9/16 | 50% |
+| undead     | 12/16 | 4/16 | -    | 9/16 | 4/16 | 7/16 | 45% |
+| wood_elves | 13/16 | 7/16 | 7/16 | -    | 9/16 | 7/16 | 54% |
+| demons     | 8/16  | 9/16 | 12/16 | 7/16 | -    | 6/16 | 53% |
+| dwarves    | 8/16  | 7/16 | 9/16 | 9/16 | 10/16 | -   | 54% |
+
+Zmiany względem etapu 1 (okręty wojenne / flagowe): Światło hp 1150 / 2500, pancerz okrętu wojennego 5 (transport
+hp 800); orkowie hp 760 / 1680, obrażenia 27 / 50 (transport 560) — 10 tanich okrętów wygrywało wszystko;
+nieumarli regeneracja 3,5 / 6,5 (transport 2) zamiast 6 / 10; elfy hp 935 / 2040; krasnoludy hp 1150, pancerz 6 / 8.
+Wynik jest bardzo czuły (prawo kwadratów: +70 hp elfów zmieniało 36% na 79%) — zmieniaj małymi krokami.
+Pary są „kamień-papier-nożyce” (Światło bije orków, przegrywa z elfami i nieumarłymi). Nie mierzone jeszcze:
+transporty z wojskiem (abordaż) i trudny poziom AI.
+
 ## Jak dodać jednostkę
 
 1. Spec bitewny (agent `character-modeler`, brief jak w `docs/units.md` → reguły w CLAUDE.md), `spritekiln export`.
