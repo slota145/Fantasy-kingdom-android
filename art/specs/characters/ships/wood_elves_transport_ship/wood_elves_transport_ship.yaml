@@ -31,6 +31,7 @@ materials:
   gold:   {ramp: gold, finish: metal}
   sail:   {ramp: elsail, finish: matte, two_sided: true, bands: [2, 5]}
   hood:   {ramp: elhood, finish: matte, bands: [1, 5]}
+  leather: {ramp: leather, finish: soft, bands: [2, 4]}
   skin:   {ramp: skin, finish: soft, bands: [2, 4]}
   basket: {ramp: gold, finish: soft, bands: [1, 4]}
   mast:   {ramp: wood, finish: soft}
@@ -51,7 +52,7 @@ bones:
   mast: {parent: ship, pos: [0, 0.6, -0.25]}
   sail: {parent: mast, pos: [0, 0.45, 0.06], rot: "[-0.12 - sail_b, 0, 0]"}
   pennant: {parent: mast, pos: [0, 1.82, 0], rot: "[0, -0.6 + flutter, 0]"}
-  troops: {parent: ship, pos: [0, 0.66, 0], rot: "[-0.15*aim, 0, 0]"}
+  troops: {parent: ship, pos: [0, 0.86, 0], rot: "[-0.15*aim, 0, 0]"}
 
 parts:
   hull:
@@ -90,28 +91,28 @@ parts:
     space: ship
     prims:
       - tube: {pts: [[0, 0.65, -1.2], [0, 0.95, -1.55], [0, 1.3, -1.35], [0, 1.2, -1.15]], r: [0.09, 0.05]}
-  # the troops: elves in green hoods, one part each so outlines part them
-  elf1: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.3, 0.1, 0.55], r: 0.12}}, {ellipsoid: {c: [0.3, -0.1, 0.55], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [0.3, 0.14, 0.55], b: [0.3, 0.33, 0.48], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [0.3, 0.09, 0.69], r: 0.085}}]}]}
-  elf2: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.0, 0.1, 0.62], r: 0.12}}, {ellipsoid: {c: [0.0, -0.1, 0.62], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [0.0, 0.14, 0.62], b: [0.0, 0.33, 0.55], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [0.0, 0.09, 0.76], r: 0.085}}]}]}
-  elf3: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.3, 0.1, 0.55], r: 0.12}}, {ellipsoid: {c: [-0.3, -0.1, 0.55], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [-0.3, 0.14, 0.55], b: [-0.3, 0.33, 0.48], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [-0.3, 0.09, 0.69], r: 0.085}}]}]}
-  elf4: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.4, 0.1, 0.18], r: 0.12}}, {ellipsoid: {c: [0.4, -0.1, 0.18], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [0.4, 0.14, 0.18], b: [0.4, 0.33, 0.11], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [0.4, 0.09, 0.32], r: 0.085}}]}]}
-  elf5: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.14, 0.1, 0.25], r: 0.12}}, {ellipsoid: {c: [0.14, -0.1, 0.25], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [0.14, 0.14, 0.25], b: [0.14, 0.33, 0.18], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [0.14, 0.09, 0.39], r: 0.085}}]}]}
-  elf6: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.14, 0.1, 0.25], r: 0.12}}, {ellipsoid: {c: [-0.14, -0.1, 0.25], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [-0.14, 0.14, 0.25], b: [-0.14, 0.33, 0.18], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [-0.14, 0.09, 0.39], r: 0.085}}]}]}
-  elf7: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.4, 0.1, 0.18], r: 0.12}}, {ellipsoid: {c: [-0.4, -0.1, 0.18], r: [0.16, 0.14, 0.13]}},
-         {cone: {a: [-0.4, 0.14, 0.18], b: [-0.4, 0.33, 0.11], r: [0.07, 0.02]}}],
-         paint: [{material: skin, prims: [{sphere: {c: [-0.4, 0.09, 0.32], r: 0.085}}]}]}
+  # the troops: elves in green hoods over tan leather, one part each so outlines part them
+  elf1: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.3, 0.12, 0.55], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [0.3, 0.11, 0.69], r: 0.085}}]}]}
+  body1: {material: leather, space: troops, prims: [{ellipsoid: {c: [0.3, -0.14, 0.55], r: [0.17, 0.2, 0.14]}}]}
+  elf2: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.0, 0.12, 0.62], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [0.0, 0.11, 0.76], r: 0.085}}]}]}
+  body2: {material: leather, space: troops, prims: [{ellipsoid: {c: [0.0, -0.14, 0.62], r: [0.17, 0.2, 0.14]}}]}
+  elf3: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.3, 0.12, 0.55], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [-0.3, 0.11, 0.69], r: 0.085}}]}]}
+  body3: {material: leather, space: troops, prims: [{ellipsoid: {c: [-0.3, -0.14, 0.55], r: [0.17, 0.2, 0.14]}}]}
+  elf4: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.4, 0.12, 0.18], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [0.4, 0.11, 0.32], r: 0.085}}]}]}
+  body4: {material: leather, space: troops, prims: [{ellipsoid: {c: [0.4, -0.14, 0.18], r: [0.17, 0.2, 0.14]}}]}
+  elf5: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [0.14, 0.12, 0.25], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [0.14, 0.11, 0.39], r: 0.085}}]}]}
+  body5: {material: leather, space: troops, prims: [{ellipsoid: {c: [0.14, -0.14, 0.25], r: [0.17, 0.2, 0.14]}}]}
+  elf6: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.14, 0.12, 0.25], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [-0.14, 0.11, 0.39], r: 0.085}}]}]}
+  body6: {material: leather, space: troops, prims: [{ellipsoid: {c: [-0.14, -0.14, 0.25], r: [0.17, 0.2, 0.14]}}]}
+  elf7: {material: hood, space: troops, blend: 0.03, prims: [{sphere: {c: [-0.4, 0.12, 0.18], r: 0.12}}],
+         paint: [{material: skin, prims: [{sphere: {c: [-0.4, 0.11, 0.32], r: 0.085}}]}]}
+  body7: {material: leather, space: troops, prims: [{ellipsoid: {c: [-0.4, -0.14, 0.18], r: [0.17, 0.2, 0.14]}}]}
   baskets:          # honey-gold cargo baskets at the stern
     material: basket
     space: ship

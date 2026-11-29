@@ -32,12 +32,13 @@ bones:
   hook_fly:  {parent: ship, pos: "[-0.3, 0.9 + 1.2*fly, 1.5 + 0.7*fly]", rot: "[2.5*fly, 0, 0]", scale: 1.5}
 
 ramps:
-  rust:  ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  rust:  ["#2a1420", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
   bone:  ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
   hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
   log:   ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
   stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
   tenthide: ["#2a2030", "#4e4434", "#7a6a44", "#a4945c", "#c8b97a", "#e6dca0"]   # olive tent hide
+  void:  ["#1c1014", "#2a1a1e"]                                                  # eye sockets, openings (no blue)
   keel:  ["#1e1020", "#34202c", "#4a3036", "#604044"]                            # waterline band
 
 materials:
@@ -53,7 +54,7 @@ materials:
   tenthide: {ramp: tenthide, finish: matte}
   paint: {ramp: cape, finish: matte}
   flag:  {ramp: team, finish: matte, two_sided: true}
-  dark:  {ramp: slit, outline: false, line: false}
+  dark:  {ramp: void, outline: false, line: false}
 
 parts:
   # --- the raft: big logs side by side along the ship, cut flat at the waterline, two alternating tones

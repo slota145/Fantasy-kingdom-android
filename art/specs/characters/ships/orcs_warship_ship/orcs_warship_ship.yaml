@@ -31,10 +31,11 @@ bones:
   skull:  {parent: ship, pos: [0, 1.0, 1.9], scale: 1.4}          # figurehead, drawn around its own origin
 
 ramps:
-  rust:  ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  rust:  ["#2a1420", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
   bone:  ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
   hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
   log:   ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  void:  ["#1c1014", "#2a1a1e"]                                                  # eye sockets, openings (no blue)
   keel:  ["#1e1020", "#34202c", "#4a3036", "#604044"]                            # waterline band
   darkwood: ["#22102a", "#3e2030", "#5e3434", "#82503e", "#a46e4e", "#c89466"]   # tarred dark planks
 
@@ -50,7 +51,7 @@ materials:
   shield: {ramp: hidepale, finish: soft}
   paint: {ramp: cape, finish: matte}
   flag:  {ramp: team, finish: matte, two_sided: true}
-  dark:  {ramp: slit, outline: false, line: false}
+  dark:  {ramp: void, outline: false, line: false}
 
 parts:
   # --- hull: a long narrow hollow half-ellipsoid of planks, cut flat at the waterline
