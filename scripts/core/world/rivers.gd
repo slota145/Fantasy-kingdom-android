@@ -5,7 +5,7 @@ extends RefCounted
 ## saves stay the same. Decoration for now; WorldMap.river_pairs says which neighbours a river separates.
 
 const MIN_LENGTH := 8      # border edges; shorter rivers are dropped
-const PROVINCES_PER_RIVER := 5
+const PROVINCES_PER_RIVER := 7
 
 
 static func generate(m: WorldMap) -> void:
@@ -46,7 +46,7 @@ static func generate(m: WorldMap) -> void:
 	for s in sources:
 		if m.rivers.size() >= target:
 			break
-		if _near(on_river, s, vw, 3):
+		if _near(on_river, s, vw, 6):
 			continue
 		var path: Array[int] = [s]
 		var v := s

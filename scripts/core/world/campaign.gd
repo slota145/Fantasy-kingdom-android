@@ -38,6 +38,8 @@ var random_events: CampaignEvents               # random events and their timed 
 static func new_game(cfg: Dictionary) -> Campaign:
 	var c := Campaign.new()
 	c.config = cfg.duplicate(true)
+	if not c.config.has("gen"):
+		c.config["gen"] = MapGenerator.VERSION   # loaded saves keep the version they were made with
 	c.map = MapGenerator.generate(c.config)
 	c.rng.seed = int(cfg.get("seed", 1)) * 7919 + 1
 	var n := c.map.province_count

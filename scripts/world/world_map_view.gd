@@ -1,14 +1,17 @@
 class_name WorldMapView
 extends Node2D
+
+signal smoothed   # the GPU border smoothing has run and the decorations are placed
 ## Draws a Campaign: the map (one shader quad), sea routes, castles/villages, armies and names.
 ## refresh() after any change: it rewrites only the small per-province textures and the markers.
 
-const CELL_PX := 16.0   # one map cell; drawn as 2x2 rounded sub-cells (see world_map.gdshader)
-const SUB_PX := CELL_PX / 2.0
+const CELL_PX := 16.0   # one map cell; borders are smoothed by a vote of samples (see world_map.gdshader)
 const SHADER := preload("res://assets/shaders/world_map.gdshader")
 const RIVER_SHADER := preload("res://assets/shaders/world_river.gdshader")
 const DECOR_SHADER := preload("res://assets/shaders/world_decor.gdshader")
 const DECOR_DIR := "res://assets/spritekiln/deco_%s/deco_%s"
+const SMOOTH_SHADER := preload("res://assets/shaders/province_smooth.gdshader")
+const SMOOTH_SUB := 4   # smooth province map texels per cell (4 px each)
 const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
 
 var campaign: Campaign
@@ -24,6 +27,7 @@ var _rivers: MeshInstance2D
 var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
 var _river_flank: Array[PackedInt32Array] = []    # per river point: the 4 provinces around it (fog)
 var _vis := PackedByteArray()
+var _smooth_img: Image
 var decor_count := 0   # decorations on the map (for benchmarks / tests)
 var _town_frames: Dictionary = {}     # "race/capital" -> [AtlasTexture, pivot] of the race's castle or village
 var _team_materials: Dictionary = {}  # owner colour (html) -> flag-repainting material
@@ -55,6 +59,11 @@ func setup(c: Campaign) -> void:
 		rp.set_pixel(pair.x, pair.y, Color.WHITE)
 		rp.set_pixel(pair.y, pair.x, Color.WHITE)
 	_mat.set_shader_parameter("river_pairs", ImageTexture.create_from_image(rp))
+	var pat := Image.create_empty(maxi(m.province_count, 1), 1, false, Image.FORMAT_R8)
+	for p in m.province_count:
+		pat.set_pixel(p, 0, Color(GROUND.get(m.terrain[p], 1) / 255.0, 0, 0))
+	_mat.set_shader_parameter("patterns", ImageTexture.create_from_image(pat))
+	_set_smooth(_blocky_smooth(m))   # until the GPU pass below has run (and for good without a GPU)
 	_owners_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
 	_states_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
 	_owners_tex = ImageTexture.create_from_image(_owners_img)
@@ -69,7 +78,10 @@ func setup(c: Campaign) -> void:
 	(_rivers.material as ShaderMaterial).shader = RIVER_SHADER
 	add_child(_rivers)
 	_build_rivers()
-	_build_decor()
+	if DisplayServer.get_name() == "headless":
+		_build_decor()
+	else:
+		_smooth_on_gpu.call_deferred()
 	_routes = Node2D.new()
 	_routes.draw.connect(_draw_routes)
 	add_child(_routes)
@@ -102,29 +114,64 @@ func world_size() -> Vector2:
 
 
 func province_at(world_pos: Vector2) -> int:
-	var src := sub_source(campaign.map, Vector2i(floori(world_pos.x / SUB_PX), floori(world_pos.y / SUB_PX)))
-	return campaign.map.cell_at(src.x, src.y)
+	return smooth_province(_smooth_img, world_pos)
 
 
-## The cell whose province sub-cell s (2x the cell grid) shows: the EPX rule of world_map.gdshader.
-static func sub_source(m: WorldMap, s: Vector2i) -> Vector2i:
-	var c := Vector2i(floori(s.x / 2.0), floori(s.y / 2.0))
-	var qx := s.x - c.x * 2
-	var qy := s.y - c.y * 2
-	var p := m.cell_at(c.x, c.y)
-	var a := m.cell_at(c.x, c.y - 1)
-	var b := m.cell_at(c.x + 1, c.y)
-	var l := m.cell_at(c.x - 1, c.y)
-	var d := m.cell_at(c.x, c.y + 1)
-	if qx == 0 and qy == 0 and l == a and l != d and a != b and a != p:
-		return c + Vector2i(0, -1)
-	if qx == 1 and qy == 0 and a == b and a != l and b != d and b != p:
-		return c + Vector2i(1, 0)
-	if qx == 0 and qy == 1 and d == l and d != b and l != a and l != p:
-		return c + Vector2i(-1, 0)
-	if qx == 1 and qy == 1 and b == d and b != a and d != l and d != p:
-		return c + Vector2i(0, 1)
-	return c
+## The province (-1 = sea) at a world position in a smooth province map (see province_smooth.gdshader).
+static func smooth_province(img: Image, world_pos: Vector2) -> int:
+	var x := floori(world_pos.x / (CELL_PX / SMOOTH_SUB))
+	var y := floori(world_pos.y / (CELL_PX / SMOOTH_SUB))
+	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+		return -1
+	var c := img.get_pixel(x, y)
+	return c.r8 + c.g8 * 256 - 1
+
+
+## The smooth province map without smoothing: every cell as SMOOTH_SUB x SMOOTH_SUB texels.
+static func _blocky_smooth(m: WorldMap) -> Image:
+	var img := _id_image(m)
+	img.resize(m.width * SMOOTH_SUB, m.height * SMOOTH_SUB, Image.INTERPOLATE_NEAREST)
+	return img
+
+
+func _set_smooth(img: Image) -> void:
+	_smooth_img = img
+	_mat.set_shader_parameter("smooth_ids", ImageTexture.create_from_image(img))
+
+
+## Renders province_smooth.gdshader once into a viewport, reads it back for the map, taps and decorations.
+func _smooth_on_gpu() -> void:
+	var m := campaign.map
+	var vp := SubViewport.new()
+	vp.size = Vector2i(m.width * SMOOTH_SUB, m.height * SMOOTH_SUB)
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var rect := ColorRect.new()
+	rect.size = Vector2(vp.size)
+	var mat := ShaderMaterial.new()
+	mat.shader = SMOOTH_SHADER
+	mat.set_shader_parameter("ids", ImageTexture.create_from_image(_id_image(m)))
+	mat.set_shader_parameter("map_size", Vector2(m.width, m.height))
+	rect.material = mat
+	vp.add_child(rect)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img and img.get_width() == vp.size.x and _valid_smooth(img, m.province_count):
+		img.convert(Image.FORMAT_RGB8)
+		_set_smooth(img)
+	_build_decor()
+	smoothed.emit()
+
+
+## A read-back must hold only province ids (guards against colour conversion on some GPUs).
+static func _valid_smooth(img: Image, count: int) -> bool:
+	for i in 200:
+		var c := img.get_pixel((i * 7919) % img.get_width(), (i * 104729) % img.get_height())
+		if c.b8 != 0 or c.r8 + c.g8 * 256 > count:
+			return false
+	return true
 
 
 func province_pos(p: int) -> Vector2:
@@ -315,7 +362,7 @@ func _build_decor() -> void:
 	for k: String in kinds:
 		atlas.blit_rect(images[i], Rect2i(0, 0, kinds[k][2], kinds[k][2]), kinds[k][0].position)
 		i += 1
-	var items := MapDecor.plan(campaign.map, CELL_PX).filter(func(it: Dictionary) -> bool: return kinds.has(it["kind"]))
+	var items := MapDecor.plan(campaign.map, CELL_PX, _smooth_img).filter(func(it: Dictionary) -> bool: return kinds.has(it["kind"]))
 	var quad := ArrayMesh.new()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -404,10 +451,13 @@ func _mesh_rivers() -> void:
 			if last < 2:
 				continue
 			var base := verts.size()
+			var along := 0.0   # px from the source: a tributary is thinner than the river it joins
 			for i in last:
+				if i > 0:
+					along += pts[i].distance_to(pts[i - 1])
 				var dir := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
 				var nrm := Vector2(-dir.y, dir.x)
-				var half := lerpf(3.5, 10.0, float(i) / n) * 0.5 + (1.5 if pass_i == 0 else 0.0)
+				var half := clampf(3.0 + along / 45.0, 3.0, 10.0) * 0.5 + (1.5 if pass_i == 0 else 0.0)
 				var seen := false
 				for k in 4:
 					var p := flank[i * 4 + k]
