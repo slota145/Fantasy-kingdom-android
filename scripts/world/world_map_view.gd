@@ -20,7 +20,7 @@ var _states_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
-var _rivers: Node2D
+var _rivers: MeshInstance2D
 var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
 var _river_flank: Array[PackedInt32Array] = []    # per river point: the 4 provinces around it (fog)
 var _vis := PackedByteArray()
@@ -58,10 +58,9 @@ func setup(c: Campaign) -> void:
 	sprite.material = _mat
 	add_child(sprite)
 
-	_rivers = Node2D.new()
+	_rivers = MeshInstance2D.new()   # one mesh (rebuilt only when the fog changes): cheap to draw every frame
 	_rivers.material = ShaderMaterial.new()
 	(_rivers.material as ShaderMaterial).shader = RIVER_SHADER
-	_rivers.draw.connect(_draw_rivers)
 	add_child(_rivers)
 	_build_rivers()
 	_build_decor()
@@ -146,7 +145,7 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 	_rebuild_markers(vis)
 	if vis != _vis:
 		_vis = vis.duplicate()
-		_rivers.queue_redraw()
+		_mesh_rivers()
 	_routes.queue_redraw()
 
 
@@ -377,32 +376,52 @@ func _build_rivers() -> void:
 			var c := Vector2i(roundi(p.x / CELL_PX), roundi(p.y / CELL_PX))
 			flank.append_array([m.cell_at(c.x - 1, c.y - 1), m.cell_at(c.x, c.y - 1), m.cell_at(c.x - 1, c.y), m.cell_at(c.x, c.y)])
 		_river_flank.append(flank)
+	_mesh_rivers()
 
 
-func _draw_rivers() -> void:
-	for ri in _river_lines.size():
-		var pts := _river_lines[ri]
-		var flank := _river_flank[ri]
-		var n := pts.size()
-		for pass_i in 2:   # dark bank first, then the water
-			for i in n - 1:
+## All rivers as one triangle mesh: a dark bank strip under a water strip, widening towards the mouth;
+## points beside no visible province are dimmed like the fog.
+func _mesh_rivers() -> void:
+	var verts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var fog := Color(0.16, 0.14, 0.24)
+	for pass_i in 2:   # dark bank first, then the water
+		for ri in _river_lines.size():
+			var pts := _river_lines[ri]
+			var flank := _river_flank[ri]
+			var n := pts.size()
+			var last := n - 4 if pass_i == 0 else n   # no dark bank where the river meets the sea
+			if last < 2:
+				continue
+			var base := verts.size()
+			for i in last:
+				var dir := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+				var nrm := Vector2(-dir.y, dir.x)
+				var half := lerpf(3.5, 10.0, float(i) / n) * 0.5 + (1.5 if pass_i == 0 else 0.0)
 				var seen := false
 				for k in 4:
 					var p := flank[i * 4 + k]
 					if p >= 0 and (_vis.is_empty() or _vis[p] == 1):
 						seen = true
-				var t := float(i) / n
-				var width := lerpf(3.5, 10.0, t)
 				var col := Color("#2c4f9a") if pass_i == 0 else Color("#6cc0ec")
-				if pass_i == 0:
-					width += 3.0
 				if not seen:
-					col = col.lerp(Color(0.16, 0.14, 0.24), 0.72)
-				if pass_i == 0 and i >= n - 4:
-					continue   # no dark bank where the river meets the sea
-				_rivers.draw_line(pts[i], pts[i + 1], col, width)
-				if i < n - 2:
-					_rivers.draw_circle(pts[i + 1], width * 0.5, col)
+					col = col.lerp(fog, 0.72)
+				verts.append_array([pts[i] + nrm * half, pts[i] - nrm * half])
+				cols.append_array([col, col])
+				if i > 0:
+					var a := base + (i - 1) * 2
+					idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+	if verts.is_empty():
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_rivers.mesh = mesh
 
 
 func _draw_routes() -> void:
