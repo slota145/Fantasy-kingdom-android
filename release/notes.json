@@ -1,8 +1,8 @@
 {
- "build": 36,
+ "build": 37,
  "min_apk": 3,
  "notes": {
-  "pl": "Naprawiona woda w bitwach morskich: zniknęły widoczne prostokąty na telefonie (to samo dotyczyło podłoża bitew lądowych).",
-  "en": "Fixed naval battle water: no more visible rectangles on phones (same fix for land battle ground)."
+  "pl": "Perki ras: każda rasa ma perk na mapie i w bitwie (Dyplomaci/Święta ziemia, Łupy/Szał, Żniwa dusz/Nieczuli, Puszcza rośnie/Bystre oko, Ofiary krwi/Piekielny żar, Kopalnie/Upór). Opis przy wyborze rasy i w Dyplomacji (karta królestwa). Balans ras przeliczony.",
+  "en": "Race perks: every race has a map perk and a battle perk (Diplomats/Holy Ground, Plunder/Frenzy, Soul Harvest/Unfeeling, The Forest Grows/Keen Eye, Blood Sacrifice/Hellfire, Deep Mines/Stubborn). Shown when picking a race and in Diplomacy (kingdom card). Race balance recalculated."
  }
 }
