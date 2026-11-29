@@ -336,6 +336,7 @@ func auto_factor(h: Dictionary) -> float:
 	if h.is_empty():
 		return 1.0
 	var f := 1.0 + float(rules()["auto_per_level"]) * (int(h["level"]) - 1)
+	f += float(rules().get("auto_per_mana", 0.0)) * float(h["mana"]) * (1.0 + value(h, "spell_power"))   # its spells
 	for k: String in h["perks"]:
 		f += float(perk_data(k).get("auto", 0.0)) * int(h["perks"][k])
 	return f

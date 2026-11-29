@@ -44,6 +44,7 @@ materials:
   eye: {ramp: glow, emissive: true, band: 3, outline: false}
   magic: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
   flare: {ramp: glow, emissive: true, band: 4, glow: {color: "#7dff9a", mix: 0.6, radius: 1}}
+  flare_core: {ramp: glow, emissive: true, band: 5, glow: {color: "#c8ffd4", mix: 0.6, radius: 1}}
   wood: {ramp: darkwood, finish: matte, bands: [2, 5]}
 
 channels:
@@ -229,11 +230,19 @@ parts:
     when: "flare > 0"
     floating: true
     prims:
-      - cone: {a: [0.09, 0.2, 0], b: "[0.09 + 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.032, 0.01]}
-      - cone: {a: [-0.09, 0.2, 0], b: "[-0.09 - 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.032, 0.01]}
-      - cone: {a: [0, 0.36, 0], b: "[0, 0.36 + 0.2*flare, 0]", r: [0.032, 0.01]}
-      - cone: {a: [0.1, 0.08, 0], b: "[0.1 + 0.2*flare, 0.06, 0]", r: [0.032, 0.01]}
-      - cone: {a: [-0.1, 0.08, 0], b: "[-0.1 - 0.2*flare, 0.06, 0]", r: [0.032, 0.01]}
+      - cone: {a: [0.09, 0.2, 0], b: "[0.09 + 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.04, 0.012]}
+      - cone: {a: [-0.09, 0.2, 0], b: "[-0.09 - 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.04, 0.012]}
+      - cone: {a: [0, 0.36, 0], b: "[0, 0.36 + 0.2*flare, 0]", r: [0.04, 0.012]}
+      - cone: {a: [0.1, 0.08, 0], b: "[0.1 + 0.2*flare, 0.06, 0]", r: [0.04, 0.012]}
+      - cone: {a: [-0.1, 0.08, 0], b: "[-0.1 - 0.2*flare, 0.06, 0]", r: [0.04, 0.012]}
+  flare_core:       # the crystal blazing white-green
+    material: flare_core
+    space: staff_top
+    when: "flare > 0"
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: [0, 0.16, 0.02], r: "0.08 + 0.05*min(flare, 1)"}
   flare_ring:       # a ring of green light widening round the crystal
     material: magic
     space: staff_top
@@ -263,15 +272,15 @@ animations:
     keys:
       - {ms: 100, set: {hand_L: [0.3, 0.12, 0.24], hand_R: [0.3, 0.3, 0.24], staff_pitch: 0.15, lean: 0.08, squash: 0.97, bob: -0.02,
                         head_pitch: 0.06, hem: 0.3}}
-      - {ms: 140, set: {hand_L: [0.3, 0.5, 0.16], hand_R: [0.34, 0.44, 0.2], staff_pitch: -0.05, staff_splay: -0.22, lean: -0.04,
+      - {ms: 140, set: {hand_L: [0.3, 0.5, 0.16], hand_R: [0.3, 0.34, 0.26], staff_pitch: -0.05, staff_splay: -0.22, lean: -0.04,
                         head_pitch: -0.1, coat: -0.2, hem: 0.5}}
-      - {ms: 120, set: {hand_L: [0.24, 0.86, 0.04], hand_R: [0.44, 0.62, 0.1], staff_pitch: -0.12, staff_splay: -0.18, lean: -0.1,
+      - {ms: 120, set: {hand_L: [0.24, 0.86, 0.04], hand_R: [0.26, 0.4, 0.28], staff_pitch: -0.12, staff_splay: -0.18, lean: -0.1,
                         squash: 1.04, bob: 0.03, head_pitch: -0.22, coat: -0.3, hem: 0.7}}
-      - {ms: 90, event: cast, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.46, 0.7, 0.06], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
+      - {ms: 90, event: cast, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.24, 0.42, 0.3], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
                                     squash: 1.05, bob: 0.04, head_pitch: -0.26, coat: 0.3, hem: -0.4, flare: 0.5}}
-      - {ms: 110, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.46, 0.7, 0.06], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
+      - {ms: 110, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.24, 0.42, 0.3], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
                         squash: 1.04, bob: 0.04, head_pitch: -0.26, coat: 0.4, hem: -0.6, flare: 1.0}}
-      - {ms: 120, set: {hand_L: [0.23, 0.86, 0.03], hand_R: [0.46, 0.66, 0.07], staff_pitch: -0.1, staff_splay: -0.16, lean: -0.1,
+      - {ms: 120, set: {hand_L: [0.23, 0.86, 0.03], hand_R: [0.24, 0.4, 0.3], staff_pitch: -0.1, staff_splay: -0.16, lean: -0.1,
                         squash: 1.02, bob: 0.03, head_pitch: -0.22, coat: 0.2, hem: -0.3, flare: 1.4}}
       - {ms: 110, set: {hand_L: [0.3, 0.46, 0.16], hand_R: [0.34, 0.3, 0.18], staff_pitch: -0.05, staff_splay: -0.2, lean: -0.02,
                         head_pitch: -0.08, hem: 0.1}}

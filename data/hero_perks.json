@@ -5,34 +5,34 @@
    "group": "war",
    "effects": {
     "damage": [
-     0.1,
-     0.2,
-     0.3
+     0.04,
+     0.07,
+     0.1
     ]
    },
-   "auto": 0.04
+   "auto": 0.035
   },
   "defense": {
    "group": "war",
    "effects": {
     "armor": [
-     1,
-     2,
-     3
+     0.3,
+     0.6,
+     1.0
     ]
    },
-   "auto": 0.04
+   "auto": 0.035
   },
   "charge": {
    "group": "war",
    "effects": {
     "charge": [
-     0.15,
-     0.3,
-     0.45
+     0.1,
+     0.2,
+     0.3
     ]
    },
-   "auto": 0.02,
+   "auto": 0.015,
    "_note": "cavalry charge damage"
   },
   "archery": {
@@ -56,7 +56,7 @@
      1.0
     ]
    },
-   "auto": 0.01,
+   "auto": 0.005,
    "_note": "resistance to fear and charm"
   },
   "mana": {
@@ -67,8 +67,7 @@
      0.5,
      0.75
     ]
-   },
-   "auto": 0.02
+   }
   },
   "spell_power": {
    "group": "magic",
@@ -79,7 +78,7 @@
      0.45
     ]
    },
-   "auto": 0.03
+   "auto": 0.02
   },
   "thrift": {
    "group": "magic",
@@ -90,7 +89,7 @@
      0.3
     ]
    },
-   "auto": 0.02
+   "auto": 0.015
   },
   "channeling": {
    "group": "magic",
@@ -101,7 +100,6 @@
      1.5
     ]
    },
-   "auto": 0.01,
    "_note": "extra share of the turn's mana regen"
   },
   "opening": {
@@ -215,7 +213,7 @@
      1.0
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "light",
    "_note": "vs undead and demons"
   },
@@ -233,7 +231,7 @@
      0.3
     ]
    },
-   "auto": 0.02,
+   "auto": 0.01,
    "race": "light"
   },
   "warlord": {
@@ -267,7 +265,7 @@
      0.75
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "orcs"
   },
   "grave_lord": {
@@ -284,7 +282,7 @@
      0.3
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "undead"
   },
   "lich": {
@@ -354,7 +352,7 @@
      0.3
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "demons"
   },
   "tempter": {
@@ -371,7 +369,7 @@
      1
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "demons"
   },
   "rune_master": {
@@ -388,7 +386,7 @@
      1
     ]
    },
-   "auto": 0.03,
+   "auto": 0.025,
    "race": "dwarves"
   },
   "engineer": {
