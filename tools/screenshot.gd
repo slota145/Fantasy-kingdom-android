@@ -31,6 +31,15 @@ func _initialize() -> void:
 		scene.camera.position = scene.view.province_pos(camp.factions[int(args[args.find("--capital") + 1])]["capital"])
 		for i in 3:
 			await process_frame
+	if args.has("--terrain"):   # world map: centre on the first province of that terrain (e.g. desert)
+		var camp = root.get_node("GameState").campaign
+		var t: String = args[args.find("--terrain") + 1]
+		for p in camp.map.province_count:
+			if camp.map.terrain[p] == t:
+				scene.camera.position = scene.view.province_pos(p)
+				break
+		for i in 3:
+			await process_frame
 	if args.has("--zoom"):   # world map: camera zoom (e.g. 0.3 to see a whole continent)
 		var z := float(args[args.find("--zoom") + 1])
 		scene.camera.zoom = Vector2(z, z)

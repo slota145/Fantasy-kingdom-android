@@ -7,8 +7,9 @@ extends RefCounted
 
 const CELLS_PER_PROVINCE := 300
 ## Generator version stored in a new game's config. Saves made before a version keep their old maps:
-## 1 = round continents; 2 = continents of several blobs (peninsulas), ragged coasts with bays.
-const VERSION := 2
+## 1 = round continents; 2 = continents of several blobs (peninsulas), ragged coasts with bays;
+## 3 = long arms and capes along random walks, offshore islets, twice-warped coasts (fjords, inlets).
+const VERSION := 3
 const LAND_FRACTION := {"continents": 0.42, "pangaea": 0.4, "islands": 0.3}
 const MIN_ISLAND := 90    # cells; smaller islands sink
 const MIN_LAKE := 60      # cells; smaller lakes are filled
@@ -68,7 +69,7 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 	match map_type:
 		"pangaea":
 			k = 1
-			radius = sqrt(w * h * 0.75 / PI)
+			radius = sqrt(w * h * (0.42 if int(config.get("gen", 1)) >= 3 else 0.75) / PI)
 		"islands":
 			k = maxi(6, int(config.get("provinces", 60)) / 6)
 			radius = sqrt(w * h * 0.35 / k / PI)
@@ -104,7 +105,28 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 		blob_pos.append(centers[i])
 		blob_r.append(radii[i])
 		blob_of.append(i)
-		if gen >= 2:
+		if gen >= 3:
+			blob_r[blob_r.size() - 1] *= 0.8   # a smaller core: the arms shape the landmass
+			# arms: chains of shrinking blobs walking out from the core in a bending direction
+			var arms := rng.randi_range(1, 2) if map_type == "islands" else rng.randi_range(2, 4)
+			for a in arms:
+				var ang := rng.randf() * TAU
+				var at := centers[i]
+				var r := radii[i] * rng.randf_range(0.42, 0.55)
+				for step in rng.randi_range(3, 6):
+					ang += rng.randf_range(-0.7, 0.7)
+					at += Vector2(cos(ang), sin(ang)) * r * 1.05
+					r *= rng.randf_range(0.72, 0.9)
+					blob_pos.append(at)
+					blob_r.append(r)
+					blob_of.append(i)
+			# islets off the coast
+			for j in (rng.randi_range(0, 1) if map_type == "islands" else rng.randi_range(1, 3)):
+				var ang2 := rng.randf() * TAU
+				blob_pos.append(centers[i] + Vector2(cos(ang2), sin(ang2)) * radii[i] * rng.randf_range(1.25, 1.6))
+				blob_r.append(radii[i] * rng.randf_range(0.16, 0.26))
+				blob_of.append(i)
+		elif gen >= 2:
 			var extra := rng.randi_range(1, 2) if map_type == "islands" else rng.randi_range(2, 4)
 			for j in extra:
 				var ang := rng.randf() * TAU
@@ -129,6 +151,8 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 			var best := -10.0
 			var second := -10.0
 			var wp := Vector2(x + warp.get_noise_2d(x, y) * warp_amp, y + warp.get_noise_2d(x + 1000.0, y) * warp_amp)
+			if gen >= 3:   # warp the warp: coasts fold into inlets and fjord-like bays
+				wp += Vector2(detail.get_noise_2d(wp.x * 0.5 + 77.0, wp.y * 0.5), detail.get_noise_2d(wp.x * 0.5, wp.y * 0.5 + 191.0)) * warp_amp * 0.45
 			mass.fill(-10.0)
 			for j in blob_pos.size():   # a landmass = the best of its blobs
 				mass[blob_of[j]] = maxf(mass[blob_of[j]], 1.0 - wp.distance_to(blob_pos[j]) / blob_r[j])
@@ -142,7 +166,7 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 			g[y * w + x] = best - second + noise.get_noise_2d(x * 2.5 + 500.0, y * 2.5) * 0.08   # wavy straits
 			var v := best + noise.get_noise_2d(x, y) * noise_amp
 			if gen >= 2:
-				v += detail.get_noise_2d(x, y) * 0.22
+				v += detail.get_noise_2d(x, y) * (0.3 if gen >= 3 else 0.22)
 			var d_edge := float(mini(mini(x, w - 1 - x), mini(y, h - 1 - y)))
 			if d_edge < edge:
 				v -= (1.0 - d_edge / edge) * 1.2
