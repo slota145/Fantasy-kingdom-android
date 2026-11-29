@@ -627,6 +627,8 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,
 			"defender": def_faction, "attacker_lost": AutoBattle.count(a["units"]) - AutoBattle.count(r["attacker_left"]),
 			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
+	if landing >= 0:
+		result["landing"] = true   # came from the sea
 	if r["attacker_won"]:
 		var escaped: Dictionary = r.get("defender_left", {}) if r.get("defender_escape", false) else {}
 		for other in armies_in(target):

@@ -12,6 +12,9 @@ const BUILD_PREFERENCE := {"plains": "farm", "forest": "sawmill", "hills": "quar
 
 static func play(c: Campaign, f: int) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	var by_sea := c.map.sea_count > 0 and not _land_frontier(c, f)
+	if by_sea:
+		_shipyard(c, f)   # ships before soldiers: nothing is left to take by land
 	_economy(c, f)
 	var aggression: float = [0.15, 0.5, 0.9][clampi(int(c.config.get("ai_aggression", 1)), 0, 2)]
 	var needed_edge: float = [1.5, 1.25, 1.05][clampi(int(c.config.get("difficulty", 1)), 0, 2)]
@@ -34,7 +37,7 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 				break
 			c.move_army(army["id"], next)
 			army = c.army_of(f, next)
-	events.append_array(_naval(c, f, needed_edge))
+	events.append_array(_naval(c, f, needed_edge, by_sea))
 	return events
 
 
@@ -148,20 +151,26 @@ static func _step_to_frontier(c: Campaign, a: Dictionary) -> int:
 
 const MAX_SHIPS := 8          # per faction
 const MAX_TRANSPORTS := 5
-const SHIP_GOLD_RESERVE := 80.0
+const SHIP_GOLD_RESERVE := 30.0
 
 
-static func _naval(c: Campaign, f: int, needed_edge: float) -> Array[Dictionary]:
+## A port on a useful sea (built if missing) and ships for it.
+static func _shipyard(c: Campaign, f: int) -> void:
+	var port := _port_province(c, f)
+	if port < 0:
+		_build_port(c, f)
+	else:
+		_build_fleet(c, f, port)
+
+
+static func _naval(c: Campaign, f: int, needed_edge: float, by_sea: bool) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if c.map.sea_count == 0:
 		return events
-	if not _land_frontier(c, f):
+	if by_sea:
 		var port := _port_province(c, f)
-		if port < 0:
-			_build_port(c, f)
-		else:
-			_build_fleet(c, f, port)
-			_gather_and_embark(c, f, port)
+		if port >= 0:
+			_gather_and_embark(c, f, port, needed_edge)
 	for fl in c.fleets.duplicate():
 		if fl["faction"] != f or not c.fleets.has(fl):
 			continue
@@ -281,7 +290,7 @@ static func _build_fleet(c: Campaign, f: int, port: int) -> void:
 
 ## Armies walk to the harbour; at the harbour they board the fleet there (all of them, or as many as fit once the
 ## fleet is as big as it gets).
-static func _gather_and_embark(c: Campaign, f: int, port: int) -> void:
+static func _gather_and_embark(c: Campaign, f: int, port: int, needed_edge: float) -> void:
 	var zone := c.port_zone(port)
 	for a in c.armies.duplicate():
 		if a["faction"] != f or not c.armies.has(a) or a.has("landing") or int(a["mp"]) <= 0:
@@ -298,13 +307,15 @@ static func _gather_and_embark(c: Campaign, f: int, port: int) -> void:
 		var space := c.fleet_space(fl)
 		if space >= n:
 			c.embark(a["id"], fl["id"])
-		elif space >= 10 and _transports(c, fl) >= MAX_TRANSPORTS:
+		elif space >= 10:   # part of the army, if that part can already take a coast
 			var part := {}
 			for k: String in a["units"]:
 				var m := int(floor(float(a["units"][k]) * space / n))
 				if m > 0:
 					part[k] = m
-			c.embark(a["id"], fl["id"], part)
+			var t := _landing_target(c, f, fl["zone"], AutoBattle.power(part), c.fleet_strength(fl), needed_edge)
+			if t.x >= 0 or _transports(c, fl) >= MAX_TRANSPORTS:
+				c.embark(a["id"], fl["id"], part)
 
 
 static func _transports(c: Campaign, fl: Dictionary) -> int:
@@ -318,29 +329,9 @@ static func _transports(c: Campaign, fl: Dictionary) -> int:
 ## A fleet with soldiers aboard: sail to the nearest coast the soldiers can take and land there.
 static func _invade(c: Campaign, fl: Dictionary, needed_edge: float, events: Array[Dictionary]) -> void:
 	var f: int = fl["faction"]
-	var mine := AutoBattle.power(fl["cargo"])
-	var my_fleet := c.fleet_strength(fl)
-	var dist := _sea_dist(c, f, fl["zone"])
-	var best := -1
-	var best_zone := -1
-	var best_key := INF
-	for z: int in dist:
-		var enemy_fleet := 0.0
-		for e in c.hostile_fleets(f, z):
-			enemy_fleet += c.fleet_strength(e)
-		if enemy_fleet * needed_edge > my_fleet:
-			continue
-		for q in c.map.sea_coasts[z]:
-			if c.owner[q] == f or not c.can_attack(f, q):
-				continue
-			var theirs := AutoBattle.power(c.defenders(q, f)) * (1.0 + c.defense_bonus(q))
-			if mine < theirs * needed_edge:
-				continue
-			var key := float(dist[z]) * 1000.0 + theirs * 0.01 - (5.0 if c.owner[q] >= 0 else 0.0) + q * 0.0001
-			if key < best_key:
-				best_key = key
-				best = q
-				best_zone = z
+	var t := _landing_target(c, f, fl["zone"], AutoBattle.power(fl["cargo"]), c.fleet_strength(fl), needed_edge)
+	var best := t.x
+	var best_zone := t.y
 	if best < 0:
 		# nothing to take: bring the soldiers home if an own coast is in reach
 		for q in c.map.sea_coasts[fl["zone"]]:
@@ -365,8 +356,32 @@ static func _invade(c: Campaign, fl: Dictionary, needed_edge: float, events: Arr
 	else:
 		var res := c.attack(land["army"], best)
 		if not res.is_empty():
-			res["landing"] = true
 			events.append(res)
+
+
+## The nearest coast soldiers worth `power` can take, sailing from `zone` past no stronger enemy fleet:
+## Vector2i(province, zone off its coast), or (-1, -1).
+static func _landing_target(c: Campaign, f: int, zone: int, power: float, fleet_power: float, needed_edge: float) -> Vector2i:
+	var dist := _sea_dist(c, f, zone)
+	var best := Vector2i(-1, -1)
+	var best_key := INF
+	for z: int in dist:
+		var enemy_fleet := 0.0
+		for e in c.hostile_fleets(f, z):
+			enemy_fleet += c.fleet_strength(e)
+		if enemy_fleet * needed_edge > fleet_power:
+			continue
+		for q in c.map.sea_coasts[z]:
+			if c.owner[q] == f or not c.can_attack(f, q):
+				continue
+			var theirs := AutoBattle.power(c.defenders(q, f)) * (1.0 + c.defense_bonus(q))
+			if power < theirs * needed_edge:
+				continue
+			var key := float(dist[z]) * 1000.0 + theirs * 0.01 - (5.0 if c.owner[q] >= 0 else 0.0) + q * 0.0001
+			if key < best_key:
+				best_key = key
+				best = Vector2i(q, z)
+	return best
 
 
 ## An empty fleet attacks a weaker enemy fleet within reach this turn.
