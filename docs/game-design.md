@@ -107,6 +107,15 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
      na ogień, poległy demon wybucha słabym ogniem).
    - **Krasnoludy** — mapa: *Kopalnie* (góry i wzgórza +50% kamienia i złota, kopalnia tańsza); bitwa: *Upór*
      (nie cofają się, +20% hp w obronie).
+   - **Wdrożone (build 37)** — `data/perks.json`, liczby strojone pojedynkami AI (`docs/units.md`). Zmiany względem
+     ankiety (do potwierdzenia przez właściciela): Święta ziemia +0,5 pancerza (+2 dawało 78% wygranych w obronie);
+     Szał +12% poniżej ¼ hp; Piekielny żar bez osłabienia kuli ognia (tylko brak podpalenia + wybuch); Bystre oko
+     +15% zasięgu **i +10% obrażeń** (strzelanie nad swoimi nie ma kary w grze, a sam zasięg nic nie dawał); Upór
+     „nie cofają się” = wróg ich nie spycha, +5% hp w domu. Ofiary krwi: 60% ceny w złocie albo 25% w manie, po 10
+     żołnierzy; AI ich nie używa. Żniwa dusz: ¼ poległych wrogów każdego rodzaju, mana = cena w złocie^1,6 × 0,25
+     (chłop 1, rycerz 7, anioł 175); AI wydaje do połowy many. Łupy: 25% ceny zabitych w złocie + 20% skarbca przy
+     zdobyciu prowincji. Puszcza: plon lasu w prowincjach elfów (bez lasu), las w bitwie obronnej ≥ 22% pola, drzewa
+     na mapie (`MapDecor` „woods”, shader chowa je poza prowincjami elfów).
 
 ## Stan implementacji (2026-11-28)
 
