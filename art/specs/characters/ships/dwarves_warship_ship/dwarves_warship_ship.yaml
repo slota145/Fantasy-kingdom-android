@@ -2,13 +2,13 @@ spritekiln: 1
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
 # Dwarves' warship (naval battles and the campaign fleet marker): a sleek steam ironclad - riveted warm-iron hull,
 # a sloped casemate with a bronze bow cannon, a tall funnel puffing smoke, side paddle wheels and gold runes; no sails.
-# A rigid rig: the `hull` bone rocks on the waterline (y = 0). Only `se` is rendered; the game mirrors it.
+# A rigid rig: the `hull` bone rocks on the waterline (y = 0). All 8 directions are rendered (naval battles turn the ship).
 # No water and no ground shadow: the game draws the sea.
 name: dwarves_warship_ship
 kind: character
 palette: fairytale
 size: 96
-directions: [se]
+directions: [s, se, e, ne, n, nw, w, sw]   # the game picks the one nearest the heading
 camera: {pitch: 38, scale: 0.040, center: [0, 0.85, 0]}
 shadow: null
 snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)

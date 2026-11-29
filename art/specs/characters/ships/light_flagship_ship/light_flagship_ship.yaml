@@ -6,7 +6,7 @@ name: light_flagship_ship
 kind: prop
 view: topdown
 size: 128
-directions: [se]                 # the game mirrors it for left/right
+directions: [s, se, e, ne, n, nw, w, sw]   # the game picks the one nearest the heading
 palette: fairytale
 camera: {pitch: 38, scale: 0.04, center: [0.3, 1.45, 0]}
 shadow: null                     # it floats: the game draws the sea, no ground shadow

@@ -1,9 +1,135 @@
 {
  "frames": {
-  "idle_se_0": {
+  "idle_s_0": {
    "frame": {
     "x": 0,
     "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_s_1": {
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_s_2": {
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_s_3": {
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_s_4": {
+   "frame": {
+    "x": 512,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_s_5": {
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_se_0": {
+   "frame": {
+    "x": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -24,7 +150,7 @@
   "idle_se_1": {
    "frame": {
     "x": 128,
-    "y": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -45,7 +171,7 @@
   "idle_se_2": {
    "frame": {
     "x": 256,
-    "y": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -66,7 +192,7 @@
   "idle_se_3": {
    "frame": {
     "x": 384,
-    "y": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -87,7 +213,7 @@
   "idle_se_4": {
    "frame": {
     "x": 512,
-    "y": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -108,7 +234,7 @@
   "idle_se_5": {
    "frame": {
     "x": 640,
-    "y": 0,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -126,10 +252,913 @@
    },
    "duration": 190
   },
+  "idle_e_0": {
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_e_1": {
+   "frame": {
+    "x": 128,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_e_2": {
+   "frame": {
+    "x": 256,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_e_3": {
+   "frame": {
+    "x": 384,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_e_4": {
+   "frame": {
+    "x": 512,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_e_5": {
+   "frame": {
+    "x": 640,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_0": {
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_1": {
+   "frame": {
+    "x": 128,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_2": {
+   "frame": {
+    "x": 256,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_3": {
+   "frame": {
+    "x": 384,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_4": {
+   "frame": {
+    "x": 512,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_ne_5": {
+   "frame": {
+    "x": 640,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_0": {
+   "frame": {
+    "x": 0,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_1": {
+   "frame": {
+    "x": 128,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_2": {
+   "frame": {
+    "x": 256,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_3": {
+   "frame": {
+    "x": 384,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_4": {
+   "frame": {
+    "x": 512,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_n_5": {
+   "frame": {
+    "x": 640,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_0": {
+   "frame": {
+    "x": 0,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_1": {
+   "frame": {
+    "x": 128,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_2": {
+   "frame": {
+    "x": 256,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_3": {
+   "frame": {
+    "x": 384,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_4": {
+   "frame": {
+    "x": 512,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_nw_5": {
+   "frame": {
+    "x": 640,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_0": {
+   "frame": {
+    "x": 0,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_1": {
+   "frame": {
+    "x": 128,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_2": {
+   "frame": {
+    "x": 256,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_3": {
+   "frame": {
+    "x": 384,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_4": {
+   "frame": {
+    "x": 512,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_w_5": {
+   "frame": {
+    "x": 640,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_0": {
+   "frame": {
+    "x": 0,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_1": {
+   "frame": {
+    "x": 128,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_2": {
+   "frame": {
+    "x": 256,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_3": {
+   "frame": {
+    "x": 384,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_4": {
+   "frame": {
+    "x": 512,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "idle_sw_5": {
+   "frame": {
+    "x": 640,
+    "y": 896,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 190
+  },
+  "attack_s_0": {
+   "frame": {
+    "x": 0,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_s_1": {
+   "frame": {
+    "x": 128,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_s_2": {
+   "frame": {
+    "x": 256,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_s_3": {
+   "frame": {
+    "x": 384,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_s_4": {
+   "frame": {
+    "x": 512,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_s_5": {
+   "frame": {
+    "x": 640,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_s_6": {
+   "frame": {
+    "x": 768,
+    "y": 1024,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
   "attack_se_0": {
    "frame": {
     "x": 0,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -150,7 +1179,7 @@
   "attack_se_1": {
    "frame": {
     "x": 128,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -171,7 +1200,7 @@
   "attack_se_2": {
    "frame": {
     "x": 256,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -192,7 +1221,7 @@
   "attack_se_3": {
    "frame": {
     "x": 384,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -213,7 +1242,7 @@
   "attack_se_4": {
    "frame": {
     "x": 512,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -234,7 +1263,7 @@
   "attack_se_5": {
    "frame": {
     "x": 640,
-    "y": 128,
+    "y": 1152,
     "w": 128,
     "h": 128
    },
@@ -255,7 +1284,889 @@
   "attack_se_6": {
    "frame": {
     "x": 768,
-    "y": 128,
+    "y": 1152,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_e_0": {
+   "frame": {
+    "x": 0,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_e_1": {
+   "frame": {
+    "x": 128,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_e_2": {
+   "frame": {
+    "x": 256,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_e_3": {
+   "frame": {
+    "x": 384,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_e_4": {
+   "frame": {
+    "x": 512,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_e_5": {
+   "frame": {
+    "x": 640,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_e_6": {
+   "frame": {
+    "x": 768,
+    "y": 1280,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_ne_0": {
+   "frame": {
+    "x": 0,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_ne_1": {
+   "frame": {
+    "x": 128,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_ne_2": {
+   "frame": {
+    "x": 256,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_ne_3": {
+   "frame": {
+    "x": 384,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_ne_4": {
+   "frame": {
+    "x": 512,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_ne_5": {
+   "frame": {
+    "x": 640,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_ne_6": {
+   "frame": {
+    "x": 768,
+    "y": 1408,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_n_0": {
+   "frame": {
+    "x": 0,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_n_1": {
+   "frame": {
+    "x": 128,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_n_2": {
+   "frame": {
+    "x": 256,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_n_3": {
+   "frame": {
+    "x": 384,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_n_4": {
+   "frame": {
+    "x": 512,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_n_5": {
+   "frame": {
+    "x": 640,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_n_6": {
+   "frame": {
+    "x": 768,
+    "y": 1536,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_nw_0": {
+   "frame": {
+    "x": 0,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_nw_1": {
+   "frame": {
+    "x": 128,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_nw_2": {
+   "frame": {
+    "x": 256,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_nw_3": {
+   "frame": {
+    "x": 384,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_nw_4": {
+   "frame": {
+    "x": 512,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_nw_5": {
+   "frame": {
+    "x": 640,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_nw_6": {
+   "frame": {
+    "x": 768,
+    "y": 1664,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_w_0": {
+   "frame": {
+    "x": 0,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_w_1": {
+   "frame": {
+    "x": 128,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_w_2": {
+   "frame": {
+    "x": 256,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_w_3": {
+   "frame": {
+    "x": 384,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_w_4": {
+   "frame": {
+    "x": 512,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_w_5": {
+   "frame": {
+    "x": 640,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_w_6": {
+   "frame": {
+    "x": 768,
+    "y": 1792,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 150
+  },
+  "attack_sw_0": {
+   "frame": {
+    "x": 0,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 140
+  },
+  "attack_sw_1": {
+   "frame": {
+    "x": 128,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 200
+  },
+  "attack_sw_2": {
+   "frame": {
+    "x": 256,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 70
+  },
+  "attack_sw_3": {
+   "frame": {
+    "x": 384,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 90
+  },
+  "attack_sw_4": {
+   "frame": {
+    "x": 512,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 110
+  },
+  "attack_sw_5": {
+   "frame": {
+    "x": 640,
+    "y": 1920,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 120
+  },
+  "attack_sw_6": {
+   "frame": {
+    "x": 768,
+    "y": 1920,
     "w": 128,
     "h": 128
    },
@@ -281,20 +2192,104 @@
   "format": "RGBA8888",
   "size": {
    "w": 896,
-   "h": 256
+   "h": 2048
   },
   "scale": "1",
   "frameTags": [
    {
-    "name": "idle_se",
+    "name": "idle_s",
     "from": 0,
     "to": 5,
     "direction": "forward"
    },
    {
-    "name": "attack_se",
+    "name": "idle_se",
     "from": 6,
-    "to": 12,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_e",
+    "from": 12,
+    "to": 17,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_ne",
+    "from": 18,
+    "to": 23,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_n",
+    "from": 24,
+    "to": 29,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_nw",
+    "from": 30,
+    "to": 35,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_w",
+    "from": 36,
+    "to": 41,
+    "direction": "forward"
+   },
+   {
+    "name": "idle_sw",
+    "from": 42,
+    "to": 47,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_s",
+    "from": 48,
+    "to": 54,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_se",
+    "from": 55,
+    "to": 61,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_e",
+    "from": 62,
+    "to": 68,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_ne",
+    "from": 69,
+    "to": 75,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_n",
+    "from": 76,
+    "to": 82,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_nw",
+    "from": 83,
+    "to": 89,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_w",
+    "from": 90,
+    "to": 96,
+    "direction": "forward"
+   },
+   {
+    "name": "attack_sw",
+    "from": 97,
+    "to": 103,
     "direction": "forward"
    }
   ]
@@ -309,10 +2304,24 @@
    "y": 89.61
   },
   "directions": [
-   "se"
+   "s",
+   "se",
+   "e",
+   "ne",
+   "n",
+   "nw",
+   "w",
+   "sw"
   ],
   "direction_yaw": {
-   "se": 45
+   "s": 0,
+   "se": 45,
+   "e": 90,
+   "ne": 135,
+   "n": 180,
+   "nw": -135,
+   "w": -90,
+   "sw": -45
   },
   "view": "topdown",
   "camera": {
@@ -334,8 +2343,94 @@
    "idle": {
     "loop": true,
     "directions": {
-     "se": {
+     "s": {
       "row": 0,
+      "frames": [
+       "idle_s_0",
+       "idle_s_1",
+       "idle_s_2",
+       "idle_s_3",
+       "idle_s_4",
+       "idle_s_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         25.84,
+         -14.51,
+         0.18
+        ],
+        [
+         25.74,
+         -15.68,
+         -0.21
+        ],
+        [
+         26.03,
+         -15.47,
+         -0.39
+        ],
+        [
+         26.41,
+         -14.09,
+         -0.18
+        ],
+        [
+         26.5,
+         -12.92,
+         0.21
+        ],
+        [
+         26.22,
+         -13.14,
+         0.39
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -26.41,
+         -13.86,
+         0.18
+        ],
+        [
+         -26.5,
+         -14.81,
+         -0.21
+        ],
+        [
+         -26.22,
+         -15.25,
+         -0.39
+        ],
+        [
+         -25.84,
+         -14.74,
+         -0.18
+        ],
+        [
+         -25.74,
+         -13.79,
+         0.21
+        ],
+        [
+         -26.03,
+         -13.36,
+         0.39
+        ]
+       ]
+      }
+     },
+     "se": {
+      "row": 1,
       "frames": [
        "idle_se_0",
        "idle_se_1",
@@ -419,14 +2514,632 @@
         ]
        ]
       }
+     },
+     "e": {
+      "row": 2,
+      "frames": [
+       "idle_e_0",
+       "idle_e_1",
+       "idle_e_2",
+       "idle_e_3",
+       "idle_e_4",
+       "idle_e_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         0.18,
+         -30.53,
+         -25.84
+        ],
+        [
+         0.09,
+         -31.58,
+         -26.04
+        ],
+        [
+         -0.09,
+         -31.44,
+         -26.33
+        ],
+        [
+         -0.18,
+         -30.23,
+         -26.41
+        ],
+        [
+         -0.09,
+         -29.18,
+         -26.2
+        ],
+        [
+         0.09,
+         -29.34,
+         -25.92
+        ]
+       ],
+       "muzzle_R": [
+        [
+         0.18,
+         2.28,
+         26.41
+        ],
+        [
+         0.09,
+         1.45,
+         26.2
+        ],
+        [
+         -0.09,
+         0.95,
+         25.92
+        ],
+        [
+         -0.18,
+         1.28,
+         25.84
+        ],
+        [
+         -0.09,
+         2.11,
+         26.04
+        ],
+        [
+         0.09,
+         2.61,
+         26.33
+        ]
+       ]
+      }
+     },
+     "ne": {
+      "row": 3,
+      "frames": [
+       "idle_ne_0",
+       "idle_ne_1",
+       "idle_ne_2",
+       "idle_ne_3",
+       "idle_ne_4",
+       "idle_ne_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         -18.14,
+         -25.95,
+         -18.4
+        ],
+        [
+         -18.13,
+         -26.98,
+         -18.56
+        ],
+        [
+         -18.47,
+         -26.7,
+         -18.64
+        ],
+        [
+         -18.8,
+         -25.39,
+         -18.55
+        ],
+        [
+         -18.8,
+         -24.36,
+         -18.38
+        ],
+        [
+         -18.48,
+         -24.65,
+         -18.31
+        ]
+       ],
+       "muzzle_R": [
+        [
+         18.8,
+         -2.56,
+         18.55
+        ],
+        [
+         18.8,
+         -3.36,
+         18.38
+        ],
+        [
+         18.48,
+         -3.74,
+         18.31
+        ],
+        [
+         18.14,
+         -3.3,
+         18.4
+        ],
+        [
+         18.13,
+         -2.49,
+         18.56
+        ],
+        [
+         18.47,
+         -2.12,
+         18.64
+        ]
+       ]
+      }
+     },
+     "n": {
+      "row": 4,
+      "frames": [
+       "idle_n_0",
+       "idle_n_1",
+       "idle_n_2",
+       "idle_n_3",
+       "idle_n_4",
+       "idle_n_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         -25.84,
+         -14.74,
+         -0.18
+        ],
+        [
+         -25.74,
+         -15.79,
+         -0.39
+        ],
+        [
+         -26.03,
+         -15.36,
+         -0.21
+        ],
+        [
+         -26.41,
+         -13.86,
+         0.18
+        ],
+        [
+         -26.5,
+         -12.81,
+         0.39
+        ],
+        [
+         -26.22,
+         -13.25,
+         0.21
+        ]
+       ],
+       "muzzle_R": [
+        [
+         26.41,
+         -14.09,
+         -0.18
+        ],
+        [
+         26.5,
+         -14.92,
+         -0.39
+        ],
+        [
+         26.22,
+         -15.14,
+         -0.21
+        ],
+        [
+         25.84,
+         -14.51,
+         0.18
+        ],
+        [
+         25.74,
+         -13.68,
+         0.39
+        ],
+        [
+         26.03,
+         -13.47,
+         0.21
+        ]
+       ]
+      }
+     },
+     "nw": {
+      "row": 5,
+      "frames": [
+       "idle_nw_0",
+       "idle_nw_1",
+       "idle_nw_2",
+       "idle_nw_3",
+       "idle_nw_4",
+       "idle_nw_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         -18.4,
+         -3.46,
+         18.14
+        ],
+        [
+         -18.26,
+         -4.57,
+         17.83
+        ],
+        [
+         -18.34,
+         -4.04,
+         18.17
+        ],
+        [
+         -18.55,
+         -2.4,
+         18.8
+        ],
+        [
+         -18.68,
+         -1.29,
+         19.11
+        ],
+        [
+         -18.61,
+         -1.82,
+         18.78
+        ]
+       ],
+       "muzzle_R": [
+        [
+         18.55,
+         -25.55,
+         -18.8
+        ],
+        [
+         18.68,
+         -26.44,
+         -19.11
+        ],
+        [
+         18.61,
+         -26.57,
+         -18.78
+        ],
+        [
+         18.4,
+         -25.79,
+         -18.14
+        ],
+        [
+         18.26,
+         -24.9,
+         -17.83
+        ],
+        [
+         18.34,
+         -24.78,
+         -18.17
+        ]
+       ]
+      }
+     },
+     "w": {
+      "row": 6,
+      "frames": [
+       "idle_w_0",
+       "idle_w_1",
+       "idle_w_2",
+       "idle_w_3",
+       "idle_w_4",
+       "idle_w_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         -0.18,
+         1.28,
+         25.84
+        ],
+        [
+         -0.09,
+         0.11,
+         25.43
+        ],
+        [
+         0.09,
+         0.61,
+         25.73
+        ],
+        [
+         0.18,
+         2.28,
+         26.41
+        ],
+        [
+         0.09,
+         3.45,
+         26.8
+        ],
+        [
+         -0.09,
+         2.95,
+         26.52
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -0.18,
+         -30.23,
+         -26.41
+        ],
+        [
+         -0.09,
+         -31.18,
+         -26.8
+        ],
+        [
+         0.09,
+         -31.34,
+         -26.52
+        ],
+        [
+         0.18,
+         -30.53,
+         -25.84
+        ],
+        [
+         0.09,
+         -29.58,
+         -25.43
+        ],
+        [
+         -0.09,
+         -29.44,
+         -25.73
+        ]
+       ]
+      }
+     },
+     "sw": {
+      "row": 7,
+      "frames": [
+       "idle_sw_0",
+       "idle_sw_1",
+       "idle_sw_2",
+       "idle_sw_3",
+       "idle_sw_4",
+       "idle_sw_5"
+      ],
+      "durations": [
+       190,
+       190,
+       190,
+       190,
+       190,
+       190
+      ],
+      "events": {},
+      "sockets": {
+       "muzzle_L": [
+        [
+         18.14,
+         -3.3,
+         18.4
+        ],
+        [
+         18.13,
+         -4.49,
+         17.96
+        ],
+        [
+         18.47,
+         -4.12,
+         18.04
+        ],
+        [
+         18.8,
+         -2.56,
+         18.55
+        ],
+        [
+         18.8,
+         -1.36,
+         18.98
+        ],
+        [
+         18.48,
+         -1.74,
+         18.91
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -18.8,
+         -25.39,
+         -18.55
+        ],
+        [
+         -18.8,
+         -26.36,
+         -18.98
+        ],
+        [
+         -18.48,
+         -26.65,
+         -18.91
+        ],
+        [
+         -18.14,
+         -25.95,
+         -18.4
+        ],
+        [
+         -18.13,
+         -24.98,
+         -17.96
+        ],
+        [
+         -18.47,
+         -24.7,
+         -18.04
+        ]
+       ]
+      }
      }
     }
    },
    "attack": {
     "loop": false,
     "directions": {
+     "s": {
+      "row": 8,
+      "frames": [
+       "attack_s_0",
+       "attack_s_1",
+       "attack_s_2",
+       "attack_s_3",
+       "attack_s_4",
+       "attack_s_5",
+       "attack_s_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         25.94,
+         -14.56,
+         -0.09
+        ],
+        [
+         25.76,
+         -14.71,
+         0.0
+        ],
+        [
+         26.66,
+         -13.68,
+         0.0
+        ],
+        [
+         26.74,
+         -13.57,
+         0.0
+        ],
+        [
+         26.39,
+         -13.99,
+         0.0
+        ],
+        [
+         26.03,
+         -14.41,
+         0.0
+        ],
+        [
+         26.12,
+         -14.3,
+         0.0
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -26.31,
+         -14.15,
+         -0.09
+        ],
+        [
+         -26.48,
+         -13.89,
+         0.0
+        ],
+        [
+         -25.57,
+         -14.91,
+         0.0
+        ],
+        [
+         -25.47,
+         -15.01,
+         0.0
+        ],
+        [
+         -25.85,
+         -14.61,
+         0.0
+        ],
+        [
+         -26.22,
+         -14.2,
+         0.0
+        ],
+        [
+         -26.12,
+         -14.3,
+         0.0
+        ]
+       ]
+      }
+     },
      "se": {
-      "row": 1,
+      "row": 9,
       "frames": [
        "attack_se_0",
        "attack_se_1",
@@ -523,6 +3236,618 @@
          -18.47,
          -2.93,
          18.47
+        ]
+       ]
+      }
+     },
+     "e": {
+      "row": 10,
+      "frames": [
+       "attack_e_0",
+       "attack_e_1",
+       "attack_e_2",
+       "attack_e_3",
+       "attack_e_4",
+       "attack_e_5",
+       "attack_e_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         -0.09,
+         -30.48,
+         -25.94
+        ],
+        [
+         0.0,
+         -30.57,
+         -25.76
+        ],
+        [
+         0.0,
+         -30.09,
+         -26.66
+        ],
+        [
+         0.0,
+         -30.04,
+         -26.74
+        ],
+        [
+         0.0,
+         -30.24,
+         -26.39
+        ],
+        [
+         0.0,
+         -30.43,
+         -26.03
+        ],
+        [
+         0.0,
+         -30.39,
+         -26.12
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -0.09,
+         2.1,
+         26.31
+        ],
+        [
+         0.0,
+         2.42,
+         26.48
+        ],
+        [
+         0.0,
+         0.83,
+         25.57
+        ],
+        [
+         0.0,
+         0.67,
+         25.47
+        ],
+        [
+         0.0,
+         1.31,
+         25.85
+        ],
+        [
+         0.0,
+         1.94,
+         26.22
+        ],
+        [
+         0.0,
+         1.78,
+         26.12
+        ]
+       ]
+      }
+     },
+     "ne": {
+      "row": 11,
+      "frames": [
+       "attack_ne_0",
+       "attack_ne_1",
+       "attack_ne_2",
+       "attack_ne_3",
+       "attack_ne_4",
+       "attack_ne_5",
+       "attack_ne_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         -18.41,
+         -25.76,
+         -18.28
+        ],
+        [
+         -18.21,
+         -25.92,
+         -18.21
+        ],
+        [
+         -18.85,
+         -25.28,
+         -18.85
+        ],
+        [
+         -18.91,
+         -25.22,
+         -18.91
+        ],
+        [
+         -18.66,
+         -25.48,
+         -18.66
+        ],
+        [
+         -18.41,
+         -25.74,
+         -18.41
+        ],
+        [
+         -18.47,
+         -25.68,
+         -18.47
+        ]
+       ],
+       "muzzle_R": [
+        [
+         18.54,
+         -2.6,
+         18.66
+        ],
+        [
+         18.73,
+         -2.36,
+         18.73
+        ],
+        [
+         18.08,
+         -3.78,
+         18.08
+        ],
+        [
+         18.01,
+         -3.92,
+         18.01
+        ],
+        [
+         18.28,
+         -3.36,
+         18.28
+        ],
+        [
+         18.54,
+         -2.79,
+         18.54
+        ],
+        [
+         18.47,
+         -2.93,
+         18.47
+        ]
+       ]
+      }
+     },
+     "n": {
+      "row": 12,
+      "frames": [
+       "attack_n_0",
+       "attack_n_1",
+       "attack_n_2",
+       "attack_n_3",
+       "attack_n_4",
+       "attack_n_5",
+       "attack_n_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         -25.94,
+         -14.45,
+         0.09
+        ],
+        [
+         -25.76,
+         -14.71,
+         -0.0
+        ],
+        [
+         -26.66,
+         -13.68,
+         -0.0
+        ],
+        [
+         -26.74,
+         -13.57,
+         -0.0
+        ],
+        [
+         -26.39,
+         -13.99,
+         -0.0
+        ],
+        [
+         -26.03,
+         -14.41,
+         -0.0
+        ],
+        [
+         -26.12,
+         -14.3,
+         -0.0
+        ]
+       ],
+       "muzzle_R": [
+        [
+         26.31,
+         -14.04,
+         0.09
+        ],
+        [
+         26.48,
+         -13.89,
+         0.0
+        ],
+        [
+         25.57,
+         -14.91,
+         0.0
+        ],
+        [
+         25.47,
+         -15.01,
+         0.0
+        ],
+        [
+         25.85,
+         -14.61,
+         0.0
+        ],
+        [
+         26.22,
+         -14.2,
+         0.0
+        ],
+        [
+         26.12,
+         -14.3,
+         0.0
+        ]
+       ]
+      }
+     },
+     "nw": {
+      "row": 13,
+      "frames": [
+       "attack_nw_0",
+       "attack_nw_1",
+       "attack_nw_2",
+       "attack_nw_3",
+       "attack_nw_4",
+       "attack_nw_5",
+       "attack_nw_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         -18.28,
+         -3.17,
+         18.41
+        ],
+        [
+         -18.21,
+         -3.5,
+         18.21
+        ],
+        [
+         -18.85,
+         -2.07,
+         18.85
+        ],
+        [
+         -18.91,
+         -1.93,
+         18.91
+        ],
+        [
+         -18.66,
+         -2.5,
+         18.66
+        ],
+        [
+         -18.41,
+         -3.07,
+         18.41
+        ],
+        [
+         -18.47,
+         -2.93,
+         18.47
+        ]
+       ],
+       "muzzle_R": [
+        [
+         18.66,
+         -25.51,
+         -18.54
+        ],
+        [
+         18.73,
+         -25.42,
+         -18.73
+        ],
+        [
+         18.08,
+         -26.04,
+         -18.08
+        ],
+        [
+         18.01,
+         -26.1,
+         -18.01
+        ],
+        [
+         18.28,
+         -25.86,
+         -18.28
+        ],
+        [
+         18.54,
+         -25.61,
+         -18.54
+        ],
+        [
+         18.47,
+         -25.68,
+         -18.47
+        ]
+       ]
+      }
+     },
+     "w": {
+      "row": 14,
+      "frames": [
+       "attack_w_0",
+       "attack_w_1",
+       "attack_w_2",
+       "attack_w_3",
+       "attack_w_4",
+       "attack_w_5",
+       "attack_w_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         0.09,
+         1.46,
+         25.94
+        ],
+        [
+         0.0,
+         1.15,
+         25.76
+        ],
+        [
+         0.0,
+         2.73,
+         26.66
+        ],
+        [
+         0.0,
+         2.89,
+         26.74
+        ],
+        [
+         0.0,
+         2.26,
+         26.39
+        ],
+        [
+         0.0,
+         1.62,
+         26.03
+        ],
+        [
+         0.0,
+         1.78,
+         26.12
+        ]
+       ],
+       "muzzle_R": [
+        [
+         0.09,
+         -30.29,
+         -26.31
+        ],
+        [
+         0.0,
+         -30.19,
+         -26.48
+        ],
+        [
+         0.0,
+         -30.66,
+         -25.57
+        ],
+        [
+         0.0,
+         -30.7,
+         -25.47
+        ],
+        [
+         0.0,
+         -30.52,
+         -25.85
+        ],
+        [
+         0.0,
+         -30.34,
+         -26.22
+        ],
+        [
+         0.0,
+         -30.39,
+         -26.12
+        ]
+       ]
+      }
+     },
+     "sw": {
+      "row": 15,
+      "frames": [
+       "attack_sw_0",
+       "attack_sw_1",
+       "attack_sw_2",
+       "attack_sw_3",
+       "attack_sw_4",
+       "attack_sw_5",
+       "attack_sw_6"
+      ],
+      "durations": [
+       140,
+       200,
+       70,
+       90,
+       110,
+       120,
+       150
+      ],
+      "events": {
+       "2": [
+        "release"
+       ]
+      },
+      "sockets": {
+       "muzzle_L": [
+        [
+         18.41,
+         -3.25,
+         18.28
+        ],
+        [
+         18.21,
+         -3.5,
+         18.21
+        ],
+        [
+         18.85,
+         -2.07,
+         18.85
+        ],
+        [
+         18.91,
+         -1.93,
+         18.91
+        ],
+        [
+         18.66,
+         -2.5,
+         18.66
+        ],
+        [
+         18.41,
+         -3.07,
+         18.41
+        ],
+        [
+         18.47,
+         -2.93,
+         18.47
+        ]
+       ],
+       "muzzle_R": [
+        [
+         -18.54,
+         -25.59,
+         -18.66
+        ],
+        [
+         -18.73,
+         -25.42,
+         -18.73
+        ],
+        [
+         -18.08,
+         -26.04,
+         -18.08
+        ],
+        [
+         -18.01,
+         -26.1,
+         -18.01
+        ],
+        [
+         -18.28,
+         -25.86,
+         -18.28
+        ],
+        [
+         -18.54,
+         -25.61,
+         -18.54
+        ],
+        [
+         -18.47,
+         -25.68,
+         -18.47
         ]
        ]
       }

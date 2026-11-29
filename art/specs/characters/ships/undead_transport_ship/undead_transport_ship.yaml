@@ -5,7 +5,7 @@ name: undead_transport_ship
 kind: prop
 view: topdown
 size: 96
-directions: [se]                 # one direction, the game mirrors it
+directions: [s, se, e, ne, n, nw, w, sw]   # the game picks the one nearest the heading
 palette: fairytale
 camera: {pitch: 38, scale: 0.04, center: [0, 0.9, 0]}
 shadow: null                     # the hull sits on the waterline; the game draws the sea

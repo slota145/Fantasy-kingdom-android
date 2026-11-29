@@ -3,12 +3,12 @@ spritekiln: 1
 # Dwarves' flagship (naval battles and the campaign fleet marker): a rune monitor - a long, low, heavy iron hull,
 # a great round rune-banded turret with one huge bronze gun, two funnels, an armoured bridge, big side paddle wheels
 # and glowing gold runes; no sails. A rigid rig: the `hull` bone rocks on the waterline (y = 0).
-# Only `se` is rendered; the game mirrors it. No water and no ground shadow: the game draws the sea.
+# All 8 directions are rendered (naval battles turn the ship). No water and no ground shadow: the game draws the sea.
 name: dwarves_flagship_ship
 kind: character
 palette: fairytale
 size: 128
-directions: [se]
+directions: [s, se, e, ne, n, nw, w, sw]   # the game picks the one nearest the heading
 camera: {pitch: 38, scale: 0.040, center: [0, 1.0, 0]}
 shadow: null
 snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)
