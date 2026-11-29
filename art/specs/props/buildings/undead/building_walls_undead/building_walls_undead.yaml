@@ -22,8 +22,8 @@ bones:
   flag:    {parent: root, rot: [0, 0.18, 0], scale: 1.02}
 
 ramps:
-  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
-  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
   bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
   ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
 

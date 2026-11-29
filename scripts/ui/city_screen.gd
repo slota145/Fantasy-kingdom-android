@@ -280,26 +280,32 @@ func _recruit_tab() -> Control:
 	var roster := c.roster(0)
 	if _unit == "" or not roster.has(_unit):
 		_unit = roster[0]
+	# one row per unit type: its button (icon + name) and, beside it, a square button for its elite version
 	for kind in roster:
-		var missing := c.recruit_missing(province, kind)
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_pressed = kind == _unit
-		b.custom_minimum_size = Vector2(380, 78)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.icon = KilnFrames.first_frame(KilnFrames.unit_base(kind))[0]
-		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 64)
-		b.add_theme_font_size_override("font_size", 19)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.text = tr(GameData.unit(kind)["plural_key"]) + ("" if missing.is_empty() else " — " + tr("CITY_LOCKED"))
-		if not missing.is_empty():
-			b.modulate = Color(0.75, 0.75, 0.8)
-		b.pressed.connect(func() -> void:
-			_unit = kind
-			_amount = 1
-			_rebuild())
-		list.add_child(b)
+		if String(GameData.unit(kind).get("upgrade_of", "")) != "":
+			continue
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 6)
+		list.add_child(line)
+		var b := _unit_button(kind)
+		b.custom_minimum_size = Vector2(296, 72)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text = tr(GameData.unit(kind)["plural_key"])
+		line.add_child(b)
+		for elite in roster:
+			if String(GameData.unit(elite).get("upgrade_of", "")) == kind:
+				var e := _unit_button(elite)
+				e.custom_minimum_size = Vector2(80, 72)
+				e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+				e.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				var gold := Color(0.95, 0.78, 0.3)
+				for st in ["normal", "hover", "pressed", "hover_pressed"]:
+					var box := _style(Color(0.2, 0.16, 0.1) if st.begins_with("normal") or st == "hover" else Color(0.36, 0.28, 0.1))
+					box.set_border_width_all(3)
+					box.border_color = gold
+					box.set_content_margin_all(4)
+					e.add_theme_stylebox_override(st, box)
+				line.add_child(e)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -378,6 +384,28 @@ func _recruit_tab() -> Control:
 				break
 	_set_amount(clampi(_amount, 1, maxi(max_n, 1)))
 	return row
+
+
+## A toggle button with a unit's battle sprite as its icon (dimmed while it cannot be recruited here).
+func _unit_button(kind: String) -> Button:
+	var b := Button.new()
+	b.toggle_mode = true
+	b.button_pressed = kind == _unit
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.icon = KilnFrames.first_frame(KilnFrames.unit_base(kind))[0]
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 60)
+	b.add_theme_font_size_override("font_size", 19)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.clip_text = true
+	b.tooltip_text = tr(GameData.unit(kind)["plural_key"])
+	if not campaign.recruit_missing(province, kind).is_empty():
+		b.modulate = Color(0.6, 0.6, 0.66)
+	b.pressed.connect(func() -> void:
+		_unit = kind
+		_amount = 1
+		_rebuild())
+	return b
 
 
 func _fill_stats() -> void:

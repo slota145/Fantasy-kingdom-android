@@ -1,8 +1,8 @@
 {
- "build": 25,
+ "build": 26,
  "min_apk": 3,
  "notes": {
-  "pl": "Elfy, demony i krasnoludy mają własne budynki w mieście — teraz każda rasa ma swój zamek, wioskę i 9 budynków.",
-  "en": "Elves, demons and dwarves have their own city buildings — every race now has its own castle, village and 9 buildings."
+  "pl": "Budynki, zamek i wioska nieumarłych są teraz prawie czarne. Rekrutacja: jeden wiersz na jednostkę — obok zwykłej jest przycisk jej ulepszonej wersji (złota ramka), lista mieści się bez przewijania.",
+  "en": "Undead buildings, castle and village are now near-black. Recruitment: one row per unit with its upgraded version as a gold-framed button beside it; the list fits without scrolling."
  }
 }
