@@ -975,6 +975,8 @@ func _refresh_panel() -> void:
 				_refresh())
 		if AutoBattle.count(army["units"]) > 1 and not army.has("landing"):
 			_add_button(tr("PROV_SPLIT"), func() -> void: _open_split(id))
+		if c.has_perk(0, "blood_sacrifice") and not army.has("landing"):
+			_add_button(tr("PERK_SACRIFICE_BUTTON"), func() -> void: _show_sacrifice(id))
 		if army.has("landing"):   # came ashore from a fleet: fight for the land, or back to the ships
 			_add_text(tr("PROV_LANDING_ARMY"), 16, Color(1, 0.8, 0.55))
 			_add_button(tr("ROUTE_ATTACK"), func() -> void: _pre_battle(id, c.army_by_id(id)["province"]))
@@ -1273,9 +1275,11 @@ func _show_defense_result(r: Dictionary) -> void:
 	text += "\n" + tr("BATTLE_LOSSES") % [r["defender_lost"], r["attacker_lost"]]
 	if r.has("escaped_to"):
 		text += "\n" + tr("DEFENSE_ESCAPED") % campaign.map.names[r["escaped_to"]]
+	text += _plunder_text(r, false)
 	_show_popup(text, [["OK", func() -> void:
-		_popup.visible = false
-		_continue_turn()]])
+		_harvest_then(func() -> void:
+			_popup.visible = false
+			_continue_turn())]])
 
 
 func _finish_turn() -> void:
@@ -1462,12 +1466,78 @@ func _event_mods_text(p: int) -> PackedStringArray:
 func _show_battle(r: Dictionary) -> void:
 	var where: String = campaign.map.names[r["province"]]
 	var head := tr("BATTLE_WON_AT") % where if r["won"] else tr("BATTLE_LOST_AT") % where
-	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]]
+	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]] + _plunder_text(r, true)
 	if campaign.winner == 0:
 		GameState.delete_save()
 		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])
 	else:
-		_show_popup(text, [["OK", _close_popup]])
+		_show_popup(text, [["OK", func() -> void: _harvest_then(_close_popup)]])
+
+
+## Plunder (orc race perk) taken by the player in this battle, as a line for the result ("" if none).
+func _plunder_text(r: Dictionary, player_attacked: bool) -> String:
+	var gold := int(r.get("plunder", 0))
+	var ours: bool = (r["won"] and player_attacked) or (not r["won"] and not player_attacked)
+	if gold <= 0 or not ours or not campaign.has_perk(0, "plunder"):
+		return ""
+	return "\n" + tr("PERK_PLUNDER_GOT") % gold
+
+
+## Soul harvest (undead race perk) waiting for the player after a battle: the chooser, then `then`.
+func _harvest_then(then: Callable) -> void:
+	var h := campaign.pending_harvest
+	if h.is_empty() or int(h["faction"]) != 0 or (h["pool"] as Dictionary).is_empty() \
+			or campaign.army_by_id(h["army"]).is_empty():
+		campaign.pending_harvest = {}
+		then.call()
+		return
+	var mana := int(campaign.player()["res"]["mana"])
+	_show_popup(tr("PERK_HARVEST_TITLE") % mana, [[tr("PERK_HARVEST_DONE"), func() -> void:
+		campaign.pending_harvest = {}
+		GameState.save_campaign()
+		_refresh()
+		then.call()]])
+	for k: String in h["pool"]:
+		var cost := campaign.harvest_cost(k)
+		var n := mini(int(h["pool"][k]), mana / cost)
+		var b := _make_button(tr("PERK_HARVEST_ITEM") % [int(h["pool"][k]), _unit_name(k), cost], func() -> void:
+			campaign.harvest(k, n)
+			_harvest_then(then))
+		b.disabled = n <= 0
+		if n > 0 and n < int(h["pool"][k]):
+			b.text += "  " + tr("PERK_HARVEST_AFFORD") % n
+		b.custom_minimum_size = Vector2(560, 60)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_popup_list.add_child(b)
+	_popup_list.visible = true
+
+
+## Blood sacrifice (demon race perk): give up soldiers of an army (a batch of a kind) for gold or mana.
+func _show_sacrifice(army_id: int) -> void:
+	var a := campaign.army_by_id(army_id)
+	if a.is_empty():
+		_close_popup()
+		_refresh()
+		return
+	_show_popup(tr("PERK_SACRIFICE_TITLE"), [[tr("PERK_HARVEST_DONE"), func() -> void:
+		_close_popup()
+		GameState.save_campaign()
+		_refresh()]])
+	for k: String in a["units"]:
+		var n := mini(int(a["units"][k]), Campaign.RECRUIT_BATCH)
+		for into in ["gold", "mana"]:
+			var gain: int = campaign.sacrifice_value(k, n, into)[into]
+			var b := _make_button(tr("PERK_SACRIFICE_" + into.to_upper()) % [n, _unit_name(k), gain], func() -> void:
+				campaign.sacrifice(army_id, k, n, into)
+				_show_sacrifice(army_id))
+			b.disabled = gain <= 0
+			b.custom_minimum_size = Vector2(560, 56)
+			_popup_list.add_child(b)
+	_popup_list.visible = true
+
+
+func _unit_name(kind: String) -> String:
+	return tr(String(GameData.unit(kind).get("plural_key", GameData.unit(kind).get("name_key", kind))))
 
 
 ## buttons: [[text, callable], ...]

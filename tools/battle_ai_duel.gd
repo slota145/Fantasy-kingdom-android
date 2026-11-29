@@ -4,6 +4,7 @@ extends SceneTree
 ## army: light | orcs | undead | elves | demons | mixed (light vs orcs) | a:b (race a vs race b, e.g. light:undead);
 ## a "+" after a race = its elite units for the same gold (e.g. light+:orcs+); terrain: a province terrain key for the battlefield (default: open);
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
+## env: PERKS_OFF=1 (race perks off), HOME_SIDE=A|B (that side defends its own province: home perks)
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
@@ -32,7 +33,8 @@ func _initialize() -> void:
 		var comp0: Dictionary = _army(pair[0])
 		var comp1: Dictionary = _army(pair[pair.size() - 1])
 		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
-				(1 - a_side) if siege > 0 else -1, siege)
+				(1 - a_side) if siege > 0 else -1, siege,
+				{"A": a_side, "B": 1 - a_side}.get(OS.get_environment("HOME_SIDE"), -1))
 		if r["winner"] == a_side:
 			wins += 1
 			left_sum += r["left"][a_side] / float(r["start"][a_side])
@@ -55,7 +57,7 @@ static func _army(key: String) -> Dictionary:
 
 
 static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: int, level1: int,
-		terrain: String = "", wall_team: int = -1, walls: int = 0) -> Dictionary:
+		terrain: String = "", wall_team: int = -1, walls: int = 0, home_team: int = -1) -> Dictionary:
 	var total := 0
 	for c: Dictionary in [comp0, comp1]:
 		for k: String in c:
@@ -63,6 +65,8 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 	var w := clampf(sqrt(float(total)) * 90.0 + 1500.0, 2300.0, 6000.0)
 	var h := w * 0.48
 	var sim := BattleSim.new(seed_value, w, h)
+	BattleSim.perks_off = OS.get_environment("PERKS_OFF") == "1"   # PERKS_OFF=1: race perks switched off
+	sim.home_team = home_team
 	sim.load_unit_types("res://data/units.json")
 	sim.mana = PackedFloat32Array([100.0, 100.0])
 	sim.mana_regen = 0.0

@@ -21,7 +21,7 @@ func open(c: Campaign, f: int = -1) -> void:
 			if not fac["player"] and fac["alive"]:
 				f = fac["id"]
 				break
-	faction = maxi(f, 1)
+	faction = maxi(f, 0)
 	_answer = ""
 	_confirm_war = false
 	visible = true
@@ -79,9 +79,7 @@ func _rebuild() -> void:
 	for n in _detail.get_children():
 		n.queue_free()
 	var d := campaign.diplomacy
-	for fac in campaign.factions:
-		if fac["player"]:
-			continue
+	for fac in campaign.factions:   # the player's own kingdom first (its card: race perks), then the others
 		var f: int = fac["id"]
 		var b := Button.new()
 		b.toggle_mode = true
@@ -91,6 +89,8 @@ func _rebuild() -> void:
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.add_theme_font_size_override("font_size", 19)
 		var status := tr("DIPLO_STATE_" + d.state(0, f).to_upper()) if fac["alive"] else tr("DIPLO_DEFEATED")
+		if fac["player"]:
+			status = tr("DIPLO_YOUR_KINGDOM")
 		b.text = "■ %s\n     %s" % [_name(f), status]
 		b.add_theme_color_override("font_color", Color(fac["color"]).lightened(0.35))
 		b.add_theme_color_override("font_pressed_color", Color(fac["color"]).lightened(0.5))
@@ -110,6 +110,15 @@ func _fill_detail() -> void:
 	var head := _label(_name(f), 28, Color(fac["color"]).lightened(0.35))
 	_detail.add_child(head)
 	_detail.add_child(_label(tr(GameData.table("races")[fac["race"]]["name_key"]), 18, Color(0.8, 0.8, 0.88)))
+	for k: String in GameData.table("races")[fac["race"]].get("perks", []):   # the race's perks
+		var p := GameData.perk(k)
+		var pl := _label(tr("PERK_LINE") % [tr(p["name_key"]), tr("PERK_TYPE_" + String(p["type"]).to_upper())] \
+				+ " — " + tr(p["desc_key"]), 16, Color(1.0, 0.86, 0.5))
+		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pl.custom_minimum_size = Vector2(420, 0)
+		_detail.add_child(pl)
+	if fac["player"]:
+		return   # your own kingdom: no relations with itself
 	if not fac["alive"]:
 		_detail.add_child(_label(tr("DIPLO_DEFEATED"), 20))
 		return

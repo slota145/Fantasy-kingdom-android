@@ -764,3 +764,42 @@ NAVAL_TERRAIN_LAKE,Lake,Jezioro
 NAVAL_ATTACKED,%s attacks your fleet!,%s atakuje twoją flotę!
 NAVAL_TAKEN,Ships taken by boarding: %d,Okręty zdobyte abordażem: %d
 EVENT_FLEET_WAITING,Your fleet reached an enemy fleet and awaits orders.,Twoja flota dopłynęła do floty wroga i czeka na rozkaz.
+SETUP_PERKS,Race perks,Perki rasy
+PERK_LINE,%s (%s),%s (%s)
+PERK_TYPE_MAP,map,mapa
+PERK_TYPE_BATTLE,battle,bitwa
+PERK_DIPLOMATS,Diplomats,Dyplomaci
+PERK_DIPLOMATS_DESC,Every kingdom likes you more (+15 opinion): peace and alliances come easier; trade agreements bring 50% more gold.,Wszystkie królestwa lubią cię bardziej (+15 opinii): łatwiej o pokój i sojusz; umowy handlowe dają o 50% więcej złota.
+PERK_HOLY_GROUND,Holy Ground,Święta ziemia
+PERK_HOLY_GROUND_DESC,"Defending your own province, all your soldiers have +2 armour.",W obronie własnej prowincji wszyscy twoi żołnierze mają +2 pancerza.
+PERK_PLUNDER,Plunder,Łupy
+PERK_PLUNDER_DESC,Every won battle brings gold for the enemies killed; taking a province seizes a fifth of its owner's treasury.,Każda wygrana bitwa daje złoto za zabitych wrogów; zdobycie prowincji zabiera piątą część skarbca jej właściciela.
+PERK_FRENZY,Frenzy,Szał
+PERK_FRENZY_DESC,A wounded orc (below half health) deals 25% more damage.,Ranny ork (poniżej połowy zdrowia) zadaje o 25% więcej obrażeń.
+PERK_SOUL_HARVEST,Soul Harvest,Żniwa dusz
+PERK_SOUL_HARVEST_DESC,"After a won battle you can raise a quarter of the fallen enemies of every kind into your army for mana; the better the unit, the far dearer its soul.","Po wygranej bitwie możesz za manę wskrzesić do armii ćwierć poległych wrogów każdego rodzaju; im lepsza jednostka, tym znacznie droższa jej dusza."
+PERK_UNFEELING,Unfeeling,Nieczuli
+PERK_UNFEELING_DESC,The undead cannot be poisoned or charmed.,Nieumarłych nie da się otruć ani oczarować.
+PERK_FOREST_GROWS,The Forest Grows,Puszcza rośnie
+PERK_FOREST_GROWS_DESC,"Every elven province grows a forest too: its wood and food on top of the land's own, and more forest when it is defended. The forest is gone when the province is lost.","Każda prowincja elfów porasta też lasem: jego drewno i żywność oprócz własnych, a w bitwie obronnej więcej lasu. Las znika po utracie prowincji."
+PERK_KEEN_EYE,Keen Eye,Bystre oko
+PERK_KEEN_EYE_DESC,Elven archers and every other ranged unit shoot 15% further.,Elfi łucznicy i wszystkie inne jednostki strzelające mają o 15% większy zasięg.
+PERK_BLOOD_SACRIFICE,Blood Sacrifice,Ofiary krwi
+PERK_BLOOD_SACRIFICE_DESC,Sacrifice soldiers of an army for gold (60% of their price) or mana (25%).,Poświęć żołnierzy armii za złoto (60% ich ceny) albo manę (25%).
+PERK_HELLFIRE,Hellfire,Piekielny żar
+PERK_HELLFIRE_DESC,Demons do not burn and take half damage from fireballs; a fallen demon bursts into flames that set the enemies around alight.,"Demony nie płoną, a od kul ognia dostają połowę obrażeń; poległy demon wybucha płomieniem, który podpala wrogów wokół."
+PERK_MINES,Deep Mines,Kopalnie
+PERK_MINES_DESC,Hills and mountains give 50% more stone and gold; the quarry costs 40% less.,Wzgórza i góry dają o 50% więcej kamienia i złota; kamieniołom kosztuje o 40% mniej.
+PERK_STUBBORN,Stubborn,Upór
+PERK_STUBBORN_DESC,Dwarves are never pushed back by enemies and have 20% more health defending their own province.,"Wrogowie nigdy nie spychają krasnoludów, a w obronie własnej prowincji mają o 20% więcej zdrowia."
+OPINION_DIPLOMATS,Skilled diplomats,Zręczni dyplomaci
+DIPLO_YOUR_KINGDOM,Your kingdom,Twoje królestwo
+PERK_PLUNDER_GOT,Plunder: +%d gold,Łupy: +%d złota
+PERK_HARVEST_TITLE,Soul Harvest — raise fallen enemies into your army for mana (you have %d).,Żniwa dusz — wskrześ poległych wrogów do armii za manę (masz %d).
+PERK_HARVEST_ITEM,%d × %s — %d mana each,%d × %s — po %d many
+PERK_HARVEST_AFFORD,(you can afford %d),(stać cię na %d)
+PERK_HARVEST_DONE,Done,Gotowe
+PERK_SACRIFICE_BUTTON,Blood sacrifice,Ofiara krwi
+PERK_SACRIFICE_TITLE,Blood Sacrifice — give up soldiers for gold or mana.,Ofiara krwi — poświęć żołnierzy za złoto albo manę.
+PERK_SACRIFICE_GOLD,Sacrifice %d × %s: +%d gold,Poświęć %d × %s: +%d złota
+PERK_SACRIFICE_MANA,Sacrifice %d × %s: +%d mana,Poświęć %d × %s: +%d many
