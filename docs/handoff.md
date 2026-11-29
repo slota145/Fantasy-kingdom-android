@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 30 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 31 (2026-11-28).
 
-## Stan gry (build 30, main = PR #28)
+## Stan gry (build 31, main = PR #29)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -29,6 +29,10 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   odcieniem i odbiciem, omijają rzeki (`MapDecor.FOOTPRINT`); rzeki to jeden mesh (wcześniej draw_line = lag).
   Build 30: kolor lądu z wygładzonej tekstury `land` (płynne przejścia terenów), granice państw = pas w kolorze
   właściciela (zamiast zalewania), brak linii granicy pod rzeką (`river_pairs`); podgląd mapy w `new_game.gd`.
+  Build 31: gładkie granice — `province_smooth.gdshader` liczy raz (SubViewport) mapę prowincji 4 px/texel
+  (31 ważonych próbek), obraz wraca na CPU (`smooth_province`: dotyk, ozdoby); bez GPU (headless) = kanciaste komórki.
+  Generator ma wersje (`MapGenerator.VERSION`, `config.gen`; stare zapisy bez `gen` = 1 = okrągłe lądy, 2 = półwyspy,
+  zatoki). Rzeki: mniej, dopływy węższe (szerokość wg drogi od źródła).
   Koszt mierz `tools/bench_map.gd -- 160 0.9 [decor|rivers|map|markers]` (software GL — porównuj warianty).
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.

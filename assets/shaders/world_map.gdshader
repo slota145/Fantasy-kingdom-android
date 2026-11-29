@@ -3,9 +3,8 @@ shader_type canvas_item;
 //   base   — terrain colour per cell (static), ids — province id + 1 per cell (R + G*256, 0 = water),
 //   owners — per province: rgb owner colour, a = 1 when owned,
 //   states — per province: r = visible (fog), g = move target, b = selected.
-// Each cell is drawn as 2x2 sub-cells, rounded with the EPX (Scale2x) rule: a sub-cell takes its corner's
-// neighbour when both neighbours on that corner agree — staircase borders and coasts become smooth diagonals.
-// WorldMapView.sub_source() is the same rule on the CPU (taps, decorations). Borders: a band of a sub-cell.
+// Smooth borders: `smooth_ids` holds the province of every 4x4 px texel, made once by province_smooth.gdshader;
+// WorldMapView reads the same image back for taps and decorations.
 
 uniform sampler2D base : filter_nearest;
 uniform sampler2D ids : filter_nearest;
@@ -13,9 +12,9 @@ uniform sampler2D owners : filter_nearest;
 uniform sampler2D states : filter_nearest;
 uniform sampler2D land : filter_linear;      // terrain colour per cell, spread 1 cell into the sea: smooth blends
 uniform sampler2D river_pairs : filter_nearest;   // N x N: r = 1 where a river separates provinces (x, y)
+uniform sampler2D smooth_ids : filter_nearest;   // SUB texels per cell: province id + 1 in r + g * 256 (0 = sea)
+uniform sampler2D patterns : filter_nearest; // per province: r = ground pattern id / 255
 uniform vec2 map_size;
-uniform float border = 0.24;   // thin province border, fraction of a sub-cell
-uniform float realm = 0.62;    // realm (owner) border band, fraction of a sub-cell
 
 int pid(ivec2 c) {
 	if (c.x < 0 || c.y < 0 || c.x >= int(map_size.x) || c.y >= int(map_size.y)) {
@@ -25,24 +24,15 @@ int pid(ivec2 c) {
 	return int(round(v.r * 255.0)) + int(round(v.g * 255.0)) * 256 - 1;
 }
 
-// EPX: the cell whose id/colour sub-cell s (2x the cell grid) shows.
-ivec2 src(ivec2 s) {
-	ivec2 c = s / 2;
-	ivec2 q = s - c * 2;
-	int p = pid(c);
-	int a = pid(c + ivec2(0, -1));
-	int b = pid(c + ivec2(1, 0));
-	int l = pid(c + ivec2(-1, 0));
-	int d = pid(c + ivec2(0, 1));
-	if (q.x == 0 && q.y == 0 && l == a && l != d && a != b && a != p) { return c + ivec2(0, -1); }
-	if (q.x == 1 && q.y == 0 && a == b && a != l && b != d && b != p) { return c + ivec2(1, 0); }
-	if (q.x == 0 && q.y == 1 && d == l && d != b && l != a && l != p) { return c + ivec2(-1, 0); }
-	if (q.x == 1 && q.y == 1 && b == d && b != a && d != l && d != p) { return c + ivec2(0, 1); }
-	return c;
-}
+const float SUB = 4.0;
 
-int spid(ivec2 s) {
-	return pid(src(s));
+int sid(vec2 s) {   // province at texel position s of the smooth map (-1 = sea)
+	ivec2 c = ivec2(floor(s));
+	if (c.x < 0 || c.y < 0 || c.x >= int(map_size.x * SUB) || c.y >= int(map_size.y * SUB)) {
+		return -1;
+	}
+	vec4 v = texelFetch(smooth_ids, c, 0);
+	return int(round(v.r * 255.0)) + int(round(v.g * 255.0)) * 256 - 1;
 }
 
 float hash(vec2 p) {   // no sin(): stays precise on phone GPUs for big coordinates
@@ -103,53 +93,64 @@ vec4 owner_of(int id) {
 	return id < 0 ? vec4(0.0) : texelFetch(owners, ivec2(id, 0), 0);
 }
 
+bool other_realm(int id, vec4 ow, int q) {
+	if (q == id) {
+		return false;
+	}
+	vec4 o = owner_of(q);
+	return q < 0 || o.a < 0.5 || distance(o.rgb, ow.rgb) > 0.01;
+}
+
 void fragment() {
-	vec2 p = UV * map_size * 2.0;
-	ivec2 c = ivec2(floor(p));   // sub-cell
-	vec2 f = fract(p);
-	ivec2 sc = src(c);
-	vec4 col = texelFetch(base, sc, 0);
-	int id = pid(sc);
+	vec2 pc = UV * map_size;   // position in cells
+	vec2 s = pc * SUB;         // position in smooth-map texels (4 px)
+	int id = sid(s);
+	ivec2 c = ivec2(floor(pc * 2.0));
 	if (id < 0) {
-		// water: slow shimmer
+		vec4 col = texelFetch(base, ivec2(floor(pc)), 0);
+		if (pid(ivec2(floor(pc))) >= 0) { col = vec4(0.49, 0.78, 0.92, 1.0); }   // a land corner smoothed off: shallow sea
 		float w = sin(TIME * 0.8 + float(c.x) * 0.22 + float(c.y) * 0.15) * sin(TIME * 0.5 + float(c.y) * 0.25);
 		col.rgb += vec3(0.025, 0.03, 0.04) * step(0.6, w);
 		col.a = 1.0;
 		COLOR = col;
 	} else {
-		int g = int(round(col.a * 255.0));
-		col.rgb = ground(texture(land, UV).rgb, g, floor(p * 8.0));   // p is in sub-cells of 8 px
-		col.a = 1.0;
-		vec4 ow = owner_of(id);
-		vec4 st = texelFetch(states, ivec2(id, 0), 0);
-		if (ow.a > 0.5) {
-			col.rgb = mix(col.rgb, ow.rgb, 0.1);   // a light wash: the ground stays the ground
+	int g = int(round(texelFetch(patterns, ivec2(id, 0), 0).r * 255.0));
+	vec4 col = vec4(ground(texture(land, UV).rgb, g, floor(pc * 16.0)), 1.0);
+	vec4 ow = owner_of(id);
+	vec4 st = texelFetch(states, ivec2(id, 0), 0);
+	// the edge: a neighbour 1.4 px away belonging to another province
+	int n = id;
+	const float EO = 0.35;
+	int q = sid(s + vec2(EO, 0.0)); if (q != id) { n = q; }
+	q = sid(s - vec2(EO, 0.0)); if (q != id) { n = q; }
+	q = sid(s + vec2(0.0, EO)); if (q != id) { n = q; }
+	q = sid(s - vec2(0.0, EO)); if (q != id) { n = q; }
+	if (ow.a > 0.5) {
+		col.rgb = mix(col.rgb, ow.rgb, 0.1);   // a light wash: the ground stays the ground
+		int other = 0;   // how much of a 7 px ring belongs to another realm (or the sea): the realm's edge is near
+		for (int i = 0; i < 8; i++) {
+			float a = float(i) * 0.7854;
+			other += other_realm(id, ow, sid(s + vec2(cos(a), sin(a)) * 1.75)) ? 1 : 0;
 		}
-		// the neighbour this fragment borders, and how deep into the band it is (0 = on the edge)
-		int n = id;
-		float depth = 1.0;
-		if (f.x > 1.0 - realm) { int q = spid(c + ivec2(1, 0)); if (q != id) { n = q; depth = 1.0 - f.x; } }
-		if (n == id && f.x < realm) { int q = spid(c - ivec2(1, 0)); if (q != id) { n = q; depth = f.x; } }
-		if (n == id && f.y > 1.0 - realm) { int q = spid(c + ivec2(0, 1)); if (q != id) { n = q; depth = 1.0 - f.y; } }
-		if (n == id && f.y < realm) { int q = spid(c - ivec2(0, 1)); if (q != id) { n = q; depth = f.y; } }
-		if (n != id) {
-			vec4 on = owner_of(n);
-			bool realm_edge = ow.a > 0.5 && (n < 0 || on.a < 0.5 || distance(on.rgb, ow.rgb) > 0.01);
-			if (realm_edge) {   // the owner's colour: a dark rim on the edge, a bright band inside
-				col.rgb = depth < border ? ow.rgb * 0.55 : mix(col.rgb, ow.rgb, 0.78);
-			} else if (n >= 0 && depth < border && texelFetch(river_pairs, ivec2(id, n), 0).r < 0.5) {
-				col.rgb *= 0.58;   // a thin line between provinces (none where a river is the border)
-			}
+		if (n != id && other_realm(id, ow, n)) {
+			col.rgb = ow.rgb * 0.55;   // dark rim on the realm's edge
+		} else if (other > 0) {
+			col.rgb = mix(col.rgb, ow.rgb, clamp(0.3 + float(other) * 0.12, 0.3, 0.8));   // bright band inside it
+		} else if (n != id && n >= 0 && texelFetch(river_pairs, ivec2(id, n), 0).r < 0.5) {
+			col.rgb *= 0.58;
 		}
-		if (st.g > 0.5) {
-			col.rgb = mix(col.rgb, vec3(1.0, 0.93, 0.45), 0.32 + 0.12 * sin(TIME * 5.0));
-		}
-		if (st.b > 0.5) {
-			col.rgb = mix(col.rgb, vec3(1.0), 0.28);
-		}
-		if (st.r < 0.5) {
-			col.rgb = mix(col.rgb, vec3(0.16, 0.14, 0.24), 0.72);
-		}
-		COLOR = col;
+	} else if (n != id && n >= 0 && texelFetch(river_pairs, ivec2(id, n), 0).r < 0.5) {
+		col.rgb *= 0.58;   // a thin line between provinces (none where a river is the border)
+	}
+	if (st.g > 0.5) {
+		col.rgb = mix(col.rgb, vec3(1.0, 0.93, 0.45), 0.32 + 0.12 * sin(TIME * 5.0));
+	}
+	if (st.b > 0.5) {
+		col.rgb = mix(col.rgb, vec3(1.0), 0.28);
+	}
+	if (st.r < 0.5) {
+		col.rgb = mix(col.rgb, vec3(0.16, 0.14, 0.24), 0.72);
+	}
+	COLOR = col;
 	}
 }

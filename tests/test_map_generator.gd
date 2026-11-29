@@ -94,3 +94,23 @@ func test_decorations_stay_off_water_and_town_centres() -> String:
 	if MapDecor.plan(m, WorldMapView.CELL_PX) != items:
 		return "decorations should be deterministic"
 	return ""
+
+
+func test_generator_version_keeps_old_saves() -> String:
+	var cfg := {"seed": 9, "provinces": 60, "map_type": "continents", "continents": 3}
+	var old := MapGenerator.generate(cfg)   # a save from before versions has no "gen": version 1
+	var v1 := cfg.duplicate()
+	v1["gen"] = 1
+	if MapGenerator.generate(v1).cell != old.cell:
+		return "gen 1 must be the map of a config without a version"
+	var v2 := cfg.duplicate()
+	v2["gen"] = MapGenerator.VERSION
+	if MapGenerator.generate(v2).cell == old.cell:
+		return "the new generator should make a different (ragged) map"
+	var c := Campaign.new_game(cfg)
+	if int(c.config.get("gen", 0)) != MapGenerator.VERSION:
+		return "a new game should store the generator version"
+	var loaded := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	if loaded.map.cell != c.map.cell:
+		return "a saved game must load the same map"
+	return ""

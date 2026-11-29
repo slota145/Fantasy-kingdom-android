@@ -6,6 +6,9 @@ extends RefCounted
 ## Deterministic: the same config (incl. "seed") always gives the same map.
 
 const CELLS_PER_PROVINCE := 300
+## Generator version stored in a new game's config. Saves made before a version keep their old maps:
+## 1 = round continents; 2 = continents of several blobs (peninsulas), ragged coasts with bays.
+const VERSION := 2
 const LAND_FRACTION := {"continents": 0.42, "pangaea": 0.4, "islands": 0.3}
 const MIN_ISLAND := 90    # cells; smaller islands sink
 const MIN_LAKE := 60      # cells; smaller lakes are filled
@@ -92,19 +95,45 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 	var radii: PackedFloat32Array = []
 	for c in centers:
 		radii.append(radius * rng.randf_range(0.8, 1.2))
+	var gen := int(config.get("gen", 1))
+	# v2: every landmass is its core blob plus a few smaller ones around it (peninsulas, lobes)
+	var blob_pos: Array[Vector2] = []
+	var blob_r: PackedFloat32Array = []
+	var blob_of: PackedInt32Array = []
+	for i in centers.size():
+		blob_pos.append(centers[i])
+		blob_r.append(radii[i])
+		blob_of.append(i)
+		if gen >= 2:
+			var extra := rng.randi_range(1, 2) if map_type == "islands" else rng.randi_range(2, 4)
+			for j in extra:
+				var ang := rng.randf() * TAU
+				blob_pos.append(centers[i] + Vector2(cos(ang), sin(ang)) * radii[i] * rng.randf_range(0.55, 0.95))
+				blob_r.append(radii[i] * rng.randf_range(0.3, 0.55))
+				blob_of.append(i)
+	var detail := FastNoiseLite.new()   # v2: small bays and capes along the coasts
+	detail.seed = rng.randi() if gen >= 2 else 0
+	detail.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	detail.frequency = 11.0 / w
+	detail.fractal_octaves = 3
+	var mass := PackedFloat32Array()
+	mass.resize(centers.size())
 	var e := PackedFloat32Array()
 	e.resize(w * h)
 	var g := PackedFloat32Array()
 	g.resize(w * h)
 	var edge := minf(w, h) * 0.16
-	var warp_amp := 0.14 * minf(w, h)
+	var warp_amp := (0.19 if int(config.get("gen", 1)) >= 2 else 0.14) * minf(w, h)
 	for y in h:
 		for x in w:
 			var best := -10.0
 			var second := -10.0
 			var wp := Vector2(x + warp.get_noise_2d(x, y) * warp_amp, y + warp.get_noise_2d(x + 1000.0, y) * warp_amp)
+			mass.fill(-10.0)
+			for j in blob_pos.size():   # a landmass = the best of its blobs
+				mass[blob_of[j]] = maxf(mass[blob_of[j]], 1.0 - wp.distance_to(blob_pos[j]) / blob_r[j])
 			for i in centers.size():
-				var b := 1.0 - wp.distance_to(centers[i]) / radii[i]
+				var b := mass[i]
 				if b > best:
 					second = best
 					best = b
@@ -112,6 +141,8 @@ static func _elevation(m: WorldMap, rng: RandomNumberGenerator, config: Dictiona
 					second = b
 			g[y * w + x] = best - second + noise.get_noise_2d(x * 2.5 + 500.0, y * 2.5) * 0.08   # wavy straits
 			var v := best + noise.get_noise_2d(x, y) * noise_amp
+			if gen >= 2:
+				v += detail.get_noise_2d(x, y) * 0.22
 			var d_edge := float(mini(mini(x, w - 1 - x), mini(y, h - 1 - y)))
 			if d_edge < edge:
 				v -= (1.0 - d_edge / edge) * 1.2

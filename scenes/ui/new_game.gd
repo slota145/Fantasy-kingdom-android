@@ -208,6 +208,7 @@ func config() -> Dictionary:
 		"events": _events.selected,
 		"fog": _fog.button_pressed,
 		"modifiers": mods,
+		"gen": MapGenerator.VERSION,
 	}
 
 

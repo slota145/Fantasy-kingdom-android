@@ -30,13 +30,13 @@ const FOOTPRINT_TREE := Vector2(12, 30)
 const CLEAR_RX := 70.0     # around a province centre: castle / village, its name and armies stay clear
 const CLEAR_TOP := 80.0
 const CLEAR_BOTTOM := 44.0
-const BORDER_MARGIN := 9.0
+const BORDER_MARGIN := 10.0
 
 
 ## [{kind, pos (ground point, world px), province}] sorted by y (draw order).
-static func plan(m: WorldMap, cell_px: float) -> Array[Dictionary]:
+## smooth: the smooth province map (WorldMapView); null = plain cells.
+static func plan(m: WorldMap, cell_px: float, smooth: Image = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var sub_px := cell_px / 2.0
 	var river := {}   # river corners (cell-corner coordinates) -> true
 	for r in m.rivers:
 		for q in r:
@@ -56,7 +56,7 @@ static func plan(m: WorldMap, cell_px: float) -> Array[Dictionary]:
 			var every := maxi(1, roundi(float(SPACING.get(m.terrain[p0], 30.0)) / step))
 			if gx % every != 0 or gy % every != 0:
 				continue
-			var p := _province(m, pos, sub_px)
+			var p := _province(m, pos, cell_px, smooth)
 			if p != p0:
 				continue
 			var t: String = m.terrain[p]
@@ -66,7 +66,7 @@ static func plan(m: WorldMap, cell_px: float) -> Array[Dictionary]:
 				continue
 			var inside := true
 			for o in [Vector2(BORDER_MARGIN, 0), Vector2(-BORDER_MARGIN, 0), Vector2(0, BORDER_MARGIN), Vector2(0, -BORDER_MARGIN * 2.0)]:
-				if _province(m, pos + o, sub_px) != p:
+				if _province(m, pos + o, cell_px, smooth) != p:
 					inside = false
 					break
 			if not inside:
@@ -96,9 +96,10 @@ static func _on_river(river: Dictionary, pos: Vector2, fp: Vector2, cell_px: flo
 	return false
 
 
-static func _province(m: WorldMap, pos: Vector2, sub_px: float) -> int:
-	var src := WorldMapView.sub_source(m, Vector2i(floori(pos.x / sub_px), floori(pos.y / sub_px)))
-	return m.cell_at(src.x, src.y)
+static func _province(m: WorldMap, pos: Vector2, cell_px: float, smooth: Image) -> int:
+	if smooth:
+		return WorldMapView.smooth_province(smooth, pos)
+	return m.cell_at(floori(pos.x / cell_px), floori(pos.y / cell_px))
 
 
 static func _pick(weights: Dictionary, r: float) -> String:
