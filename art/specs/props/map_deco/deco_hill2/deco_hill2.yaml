@@ -21,7 +21,7 @@ bones:
   crag: {parent: hill, pos: [0.08, 0.56, -0.04], rot: [0, 0.4, 0]}
 
 ramps:
-  grass: ["#2c2a4a", "#4c5c3c", "#6e8c3a", "#98b646", "#c2da68", "#e8f49e"]
+  grass: ["#6e5e4a", "#8c7c50", "#a29458", "#bcae66", "#d2c47c", "#e6da98"]   # the hills ground (#b3a35e): reads as relief, not a sticker
 
 materials:
   grass: {ramp: grass, finish: matte, bands: [1, 4], gamma: 1.8}
