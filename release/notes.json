@@ -1,8 +1,8 @@
 {
- "build": 28,
+ "build": 29,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa: usunięty lag przy dużych mapach (rzeki rysowały się bardzo kosztownie). Nowe podłoże prowincji (trawa, skały, wydmy, kałuże), rzeki nie płyną już pod górami, ozdoby mają cienie i 21 nowych rodzajów (brzozy, wierzby, palmy, kwiaty, płaskowyże, zaspy, stawki...).",
-  "en": "Map: fixed lag on big maps (rivers were very costly to draw). New province ground (grass, rock, dunes, pools), rivers no longer run under mountains, decorations have shadows and 21 new kinds (birches, willows, palms, flowers, mesas, snowdrifts, ponds...)."
+  "pl": "Wzgórza: pagórki mają kolor podłoża (nie wyglądają już jak naklejki) i jest ich mniej — w zamian więcej drzew, krzaków i trawy.",
+  "en": "Hills: mounds use the ground colours (no longer look like stickers) and there are fewer of them — more trees, bushes and grass instead."
  }
 }
