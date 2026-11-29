@@ -1,8 +1,8 @@
 {
- "build": 35,
+ "build": 36,
  "min_apk": 3,
  "notes": {
-  "pl": "Bitwy morskie w czasie rzeczywistym: wybierz postawę floty (Ostrzał, Abordaż, Taran, Osłona), rzucaj czary (nowe: Naprawa, Pomyślny wiatr), zdobywaj okręty abordażem. Wiatr, skały, mielizny, wybrzeże. Przycisk Walcz w oknie bitwy morskiej, obrona floty przed atakiem AI, Bitwa morska w menu. Okręty skręcają (8 kierunków). Balans okrętów.",
-  "en": "Real-time naval battles: pick your fleet's stance (Bombard, Board, Ram, Escort), cast spells (new: Repair, Fair wind), take ships by boarding. Wind, rocks, shallows, coasts. Fight button in the naval pre-battle window, defend your fleet against AI attacks, Sea battle in the menu. Ships turn (8 directions). Ship balance."
+  "pl": "Naprawiona woda w bitwach morskich: zniknęły widoczne prostokąty na telefonie (to samo dotyczyło podłoża bitew lądowych).",
+  "en": "Fixed naval battle water: no more visible rectangles on phones (same fix for land battle ground)."
  }
 }
