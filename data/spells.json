@@ -1,0 +1,362 @@
+{
+ "_comment": "Spellbook (docs/game-design.md): 6 common + 4 per race school, circles 1-3. mana = the hero's mana per cast; learn = the kingdom's price to learn it (in a province with a mage tower of that circle, data/heroes.json -> circles). kind and the other fields drive the battle effect (stage 2; numbers are a first guess).",
+ "spells": {
+  "heal": {
+   "school": "common",
+   "circle": 1,
+   "mana": 12,
+   "kind": "heal",
+   "radius": 90,
+   "amount": 45,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "haste": {
+   "school": "common",
+   "circle": 1,
+   "mana": 12,
+   "kind": "buff",
+   "radius": 100,
+   "speed": 0.4,
+   "time": 8,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "fireball": {
+   "school": "common",
+   "circle": 2,
+   "mana": 20,
+   "kind": "damage",
+   "radius": 70,
+   "damage": 70,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "slow": {
+   "school": "common",
+   "circle": 2,
+   "mana": 18,
+   "kind": "debuff",
+   "radius": 110,
+   "speed": -0.4,
+   "time": 8,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "lightning": {
+   "school": "common",
+   "circle": 3,
+   "mana": 28,
+   "kind": "chain",
+   "radius": 130,
+   "damage": 55,
+   "chain": 6,
+   "jump": 110,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "shield": {
+   "school": "common",
+   "circle": 3,
+   "mana": 25,
+   "kind": "buff",
+   "radius": 120,
+   "missile_taken": -0.5,
+   "time": 12,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "bless": {
+   "school": "light",
+   "circle": 1,
+   "mana": 14,
+   "kind": "buff",
+   "radius": 110,
+   "damage_mult": 0.25,
+   "time": 10,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "holy_circle": {
+   "school": "light",
+   "circle": 2,
+   "mana": 22,
+   "kind": "zone",
+   "radius": 110,
+   "heal_per_s": 8,
+   "time": 8,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "judgment": {
+   "school": "light",
+   "circle": 2,
+   "mana": 24,
+   "kind": "damage",
+   "radius": 60,
+   "damage": 90,
+   "vs_evil": 2.0,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "resurrection": {
+   "school": "light",
+   "circle": 3,
+   "mana": 40,
+   "kind": "revive",
+   "radius": 140,
+   "share": 0.3,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "bloodlust": {
+   "school": "orcs",
+   "circle": 1,
+   "mana": 14,
+   "kind": "buff",
+   "radius": 110,
+   "speed": 0.3,
+   "damage_mult": 0.2,
+   "armor": -1,
+   "time": 10,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "war_cry": {
+   "school": "orcs",
+   "circle": 2,
+   "mana": 20,
+   "kind": "fear",
+   "radius": 140,
+   "time": 3,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "fury_totem": {
+   "school": "orcs",
+   "circle": 2,
+   "mana": 22,
+   "kind": "zone",
+   "radius": 120,
+   "damage_mult": 0.3,
+   "time": 10,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "earthquake": {
+   "school": "orcs",
+   "circle": 3,
+   "mana": 40,
+   "kind": "damage",
+   "radius": 220,
+   "damage": 45,
+   "stun": 1.5,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "drain_life": {
+   "school": "undead",
+   "circle": 1,
+   "mana": 14,
+   "kind": "drain",
+   "radius": 70,
+   "damage": 40,
+   "heal_share": 1.0,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "raise_dead": {
+   "school": "undead",
+   "circle": 2,
+   "mana": 22,
+   "kind": "raise",
+   "radius": 120,
+   "max": 12,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "plague": {
+   "school": "undead",
+   "circle": 2,
+   "mana": 22,
+   "kind": "dot",
+   "radius": 90,
+   "dps": 6,
+   "time": 10,
+   "spread": 60,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "dance_of_death": {
+   "school": "undead",
+   "circle": 3,
+   "mana": 42,
+   "kind": "raise_all",
+   "time": 15,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "entangle": {
+   "school": "wood_elves",
+   "circle": 1,
+   "mana": 14,
+   "kind": "root",
+   "radius": 90,
+   "time": 4,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "leaf_blades": {
+   "school": "wood_elves",
+   "circle": 2,
+   "mana": 22,
+   "kind": "zone_damage",
+   "radius": 100,
+   "dps": 18,
+   "time": 4,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "grove": {
+   "school": "wood_elves",
+   "circle": 2,
+   "mana": 20,
+   "kind": "forest",
+   "radius": 130,
+   "time": 30,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "wrath_of_ancients": {
+   "school": "wood_elves",
+   "circle": 3,
+   "mana": 40,
+   "kind": "summon",
+   "unit": "ent",
+   "count": 1,
+   "time": 30,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "brand": {
+   "school": "demons",
+   "circle": 1,
+   "mana": 14,
+   "kind": "brand",
+   "radius": 50,
+   "burn": 8,
+   "blast": 60,
+   "blast_damage": 40,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "blood_pact": {
+   "school": "demons",
+   "circle": 2,
+   "mana": 18,
+   "kind": "buff",
+   "radius": 120,
+   "damage_mult": 0.5,
+   "hp_cost": 0.15,
+   "time": 10,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "hell_rift": {
+   "school": "demons",
+   "circle": 2,
+   "mana": 24,
+   "kind": "wall",
+   "length": 260,
+   "dps": 20,
+   "time": 8,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "brimstone_rain": {
+   "school": "demons",
+   "circle": 3,
+   "mana": 42,
+   "kind": "damage",
+   "radius": 230,
+   "damage": 40,
+   "burn": 6,
+   "learn": {
+    "mana": 50
+   }
+  },
+  "iron_rune": {
+   "school": "dwarves",
+   "circle": 1,
+   "mana": 14,
+   "kind": "buff",
+   "radius": 110,
+   "armor": 2,
+   "time": 12,
+   "learn": {
+    "mana": 10
+   }
+  },
+  "thunder_rune": {
+   "school": "dwarves",
+   "circle": 2,
+   "mana": 20,
+   "kind": "trap",
+   "radius": 80,
+   "damage": 80,
+   "time": 30,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "stone_wall": {
+   "school": "dwarves",
+   "circle": 2,
+   "mana": 20,
+   "kind": "wall",
+   "length": 220,
+   "hp": 600,
+   "time": 20,
+   "learn": {
+    "mana": 25
+   }
+  },
+  "ancestor_rune": {
+   "school": "dwarves",
+   "circle": 3,
+   "mana": 40,
+   "kind": "summon",
+   "unit": "ancestor",
+   "count": 1,
+   "time": 25,
+   "learn": {
+    "mana": 50
+   }
+  }
+ }
+}

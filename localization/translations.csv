@@ -875,3 +875,8 @@ WEEK_INVASION,Week of invasion,Tydzień najazdu
 WEEK_INVASION_DESC,"warriors from the free lands seize a province of every kingdom: it gives nothing until they are beaten.","wojownicy z wolnych ziem zajmują po jednej prowincji każdego królestwa: nic z niej nie ma, dopóki ich nie pokonasz."
 WEEK_INVADED_YOU,Invaders hold %s! Beat them to get its income back.,Najeźdźcy zajęli %s! Pokonaj ich, żeby odzyskać dochód.
 PROV_INVADED,"Held by invaders (%s): no income until you beat them — attack them with an army from a neighbouring province.","Zajęta przez najeźdźców (%s): brak dochodu, dopóki ich nie pokonasz — zaatakuj armią z sąsiedniej prowincji."
+BUILD_TAVERN,Tavern,Tawerna
+CITY_EFFECT_TAVERN,Hire heroes here (new candidates every week).,Tu wynajmiesz bohaterów (nowi kandydaci co tydzień).
+CITY_EFFECT_SPELLS,Heroes standing here learn spells (circle 1; upgraded: circle 2; upgraded at level 3: circle 3).,Bohaterowie stojący tutaj uczą się czarów (krąg 1; ulepszona: krąg 2; ulepszona na poziomie 3: krąg 3).
+CITY_UPGRADED_TOWER,Upgraded: higher spell circles,Ulepszona: wyższe kręgi czarów
+OPINION_HERO_ENVOY,Their hero's envoys,Posłowie ich bohatera

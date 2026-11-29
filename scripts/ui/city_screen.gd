@@ -227,7 +227,7 @@ func _build_tab() -> Control:
 		if built.has(b):
 			col.add_child(_label(tr("CITY_BUILT"), 18, Color(0.6, 1.0, 0.6)))
 			if c.is_upgraded(p, b):
-				col.add_child(_label(tr("CITY_UPGRADED_PORT" if bd.get("ships", false) else "CITY_UPGRADED"), 18,
+				col.add_child(_label(tr(String(bd.get("upgraded_key", "CITY_UPGRADED_PORT" if bd.get("ships", false) else "CITY_UPGRADED"))), 18,
 						Color(1.0, 0.85, 0.45)))
 			elif c.can_upgrade_building(p, b):
 				var ucost: Dictionary = bd["upgrade_cost"]
@@ -237,7 +237,7 @@ func _build_tab() -> Control:
 				ub.disabled = not c.can_afford(0, ucost)
 				col.add_child(ub)
 		else:
-			var cost := c.building_cost(0, b)
+			var cost := c.building_cost(0, b, p)
 			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
 			var btn := _button(tr("CITY_BUILD"), func() -> void:
 				if c.build(0, p, b):
@@ -316,6 +316,8 @@ func _building_effect(b: String) -> String:
 		for kind in campaign.ship_roster(0):
 			ships.append(tr(GameData.unit(kind)["plural_key"]))
 		parts.append(tr("CITY_EFFECT_SHIPS") % ", ".join(ships))
+	if bd.has("effect_key"):
+		parts.append(tr(String(bd["effect_key"])))
 	return "\n".join(parts)
 
 

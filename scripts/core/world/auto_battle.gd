@@ -30,11 +30,12 @@ static func count(units: Dictionary) -> int:
 
 ## Returns {attacker_won, attacker_left, defender_left}. The loser is routed: an attacker keeps 10 % (retreat),
 ## a defender nothing. `defense` is a bonus for the defender (walls: 0.3 = +30 %).
-## `home`: the defender holds its own province (race perks).
+## `home`: the defender holds its own province (race perks). att_hero / def_hero: the sides' heroes' worth
+## (Heroes.auto_factor, 1 = no hero).
 static func resolve(attacker: Dictionary, defender: Dictionary, defense: float, rng: RandomNumberGenerator,
-		home: bool = false) -> Dictionary:
-	var pa := power(attacker) * rng.randf_range(0.85, 1.15)
-	var pd := power(defender, home) * (1.0 + defense) * rng.randf_range(0.85, 1.15)
+		home: bool = false, att_hero: float = 1.0, def_hero: float = 1.0) -> Dictionary:
+	var pa := power(attacker) * att_hero * rng.randf_range(0.85, 1.15)
+	var pd := power(defender, home) * def_hero * (1.0 + defense) * rng.randf_range(0.85, 1.15)
 	if count(defender) == 0:
 		return {"attacker_won": true, "attacker_left": attacker.duplicate(), "defender_left": {}}
 	if count(attacker) == 0:

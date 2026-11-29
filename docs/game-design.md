@@ -146,7 +146,8 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 
 ## Bohaterowie i księga czarów (decyzje właściciela z ankiet, 2026-11-29)
 
-- **Liczba:** limit bohaterów rośnie — start 1, +1 za każdy poziom Ratusza stolicy powyżej 1 (maks. 4). Armia bez
+- **Liczba:** limit bohaterów rośnie — start 1, +1 za Tawernę (gdziekolwiek w królestwie), +1 za Ratusz stolicy
+  poz. 3 i jeszcze +1 za poz. 4 (maks. 4; stolica startuje na poz. 2). Armia bez
   bohatera działa jak dziś, ale **nie rzuca czarów** w bitwie.
 - **Rekrutacja:** nowy budynek **Tawerna** — co tydzień 2–3 kandydatów do wynajęcia za złoto. Pierwszy bohater
   na start gry za darmo.
@@ -182,7 +183,7 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 | Orkowie | Krwiożerczy | Wojna | perk Szał włącza się wcześniej (próg HP +10 / 20 / 30 pkt. proc.); Żądza krwi trwa +25 / 50 / 75% |
 | Nieumarli | Pan grobów | Magia | wskrzeszanie (nekromanci, Powstanie zmarłych) +20 / 40 / 60% szybciej i więcej; Żniwa dusz +10 / 20 / 30% |
 | Nieumarli | Lisz | Magia | każdy poległy (wróg lub swój) w bitwie daje bohaterowi 1 / 2 / 3 many — jedyna odnowa many w bitwie |
-| Elfy | Strażnik puszczy | Dowództwo | I: armia w lesie niewidoczna dla wrogów na mapie; II: las kosztuje 1 ruch; III: bitwa w lesie — +20% obrażeń przez pierwsze 20 s (zasadzka) |
+| Elfy | Strażnik puszczy | Dowództwo | I: armia w lesie niewidoczna dla wrogów na mapie; II: +1 ruch, gdy armia zaczyna turę w lesie (las i tak kosztuje 1); III: bitwa w lesie — +20% obrażeń przez pierwsze 20 s (zasadzka) |
 | Elfy | Mistrz łuku | Wojna | strzelcy +10 / 20 / 30% zasięgu i +5 / 10 / 15% obrażeń |
 | Demony | Pan ognia | Magia | podpalenia (perk Piekielny ogień, Ogniste piętno) +25 / 50 / 75% obrażeń; czary ogniste −10 / 20 / 30% many |
 | Demony | Kusiciel | Wojna | szansa i czas uroku (sukkubusy) +25 / 50 / 75%; od III stopnia Krwawy pakt nie kosztuje HP |
@@ -207,7 +208,7 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 Kolejność czarów w kręgach 1–2 szkoły rasy (który jest pierwszy) — propozycja agenta, do korekty po testach.
 
 **Etapy wdrożenia:**
-1. Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
+1. ✅ (2026-11-29, bez wydania — gracz nie ma jeszcze UI) Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
    armii, doświadczenie, poziomy, perki 1 z 3, mana, ucieczka po porażce, zapis; AI. Testy.
 2. Czary: `data/spells.json` (30 czarów), `BattleSim` czyta księgę bohatera i jego manę; nowe efekty (spowolnienie,
    przyspieszenie, tarcza + szkoły ras); Wieża magów 1–3 i nauka. Auto-rozstrzyganie liczy bohatera. Testy, balans.

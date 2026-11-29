@@ -15,6 +15,7 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 	var by_sea := c.map.sea_count > 0 and not _land_frontier(c, f)
 	if by_sea:
 		_shipyard(c, f)   # ships before soldiers: nothing is left to take by land
+	c.heroes.ai_turn(f)   # before recruiting spends the gold
 	_economy(c, f)
 	var aggression: float = [0.15, 0.5, 0.9][clampi(int(c.config.get("ai_aggression", 1)), 0, 2)]
 	var needed_edge: float = [1.5, 1.25, 1.05][clampi(int(c.config.get("difficulty", 1)), 0, 2)]
@@ -98,6 +99,12 @@ static func _economy(c: Campaign, f: int) -> void:
 		for kind: String in army["units"].keys():
 			if c.upgrade_units(army["id"], kind, mini(int(army["units"][kind]), Campaign.RECRUIT_BATCH)):
 				break
+	# room for another hero: a tavern in the capital; a mage tower there teaches the heroes spells
+	if c.heroes.of_faction(f).size() < c.heroes.limit(f) and not owned.any(func(q: int) -> bool: return c.heroes.has_tavern(q)) \
+			and float(c.factions[f]["res"]["gold"]) > 300.0 and c.build(f, capital, "tavern"):
+		return
+	if gold > 600.0 and c.can_upgrade_building(capital, "mage_tower"):
+		c.upgrade_building(f, capital, "mage_tower")
 	for p in options:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
 		if c.build_options(p).has(want) and c.build(f, p, want):

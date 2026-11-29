@@ -130,6 +130,25 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    zasięgu; ładne efekty. **Ustalone ankietami (2026-11-29)** — decyzje i 4 etapy wdrożenia w `docs/game-design.md`,
    sekcja „Bohaterowie i księga czarów”. Build 38 na telefonie: bez uwag. Potem: technologie + nowe budynki.
 
+**Bohaterowie — etap 1 zrobiony (logika, bez UI i bez wydania):** `scripts/core/world/heroes.gd` (`Campaign.heroes`),
+dane `data/heroes.json` (zasady: limit, koszt, XP, mana, kręgi), `data/hero_perks.json` (18 wspólnych + 12 rasowych,
+3 stopnie), `data/spells.json` (30 czarów: krąg, mana, koszt nauki; liczby efektów to pierwsze przymiarki — etap 2).
+Nowy budynek `tavern` (`heroes: true`; grafiki jeszcze brak — test `test_every_race_has_town_art` go pomija jak port),
+Wieża magów ma ulepszenie (krąg 2; krąg 3 = ulepszona + poziom prowincji 3). Bohater: `{id, faction, race, name,
+level, xp, mana, perks, spells, army|fleet|province, wounded, offer, pending}`; jedno źródło prawdy = pole `army`
+bohatera (armie nie wiedzą o bohaterze). Zaczepienia w `Campaign`: łączenie/dzielenie armii, `_enter` (AI łączy),
+zaokrętowanie/desant/powrót na okręt, Ofiara krwi i głód (`on_army_gone`), `attack()` (`auto_factor` w
+`AutoBattle.resolve`, `after_battle`: XP + ranny do stolicy), `_update_alive()` → `heroes.sync()` (bohater bez
+armii / na utraconej ziemi ucieka), `finish_end_turn` (`move_points`, `tick`: rany, mana, kandydaci co tydzień),
+koszty (rekrutacja, budowa z `p`, utrzymanie), plony, widoczność (zwiad), opinia (`OPINION_HERO_ENVOY`).
+AI: `heroes.ai_turn` przed ekonomią (perki, wynajem, przydział, nauka), buduje Tawernę i ulepsza Wieżę.
+Testy `tests/test_heroes.gd` (16). Sim 100 tur AI: ~7 ms/turę, bohaterowie AI dochodzą do poz. 8–10, rzadko się
+uczą czarów (Wieże stoją z dala od frontu) — do poprawy w etapie 2.
+Zmiany względem ankiety (powiedziane właścicielowi): limit = 1 +1 za Tawernę +1 za Ratusz stolicy 3 i 4 (maks. 4);
+Strażnik puszczy II = +1 ruch na start tury w lesie (las już kosztuje 1).
+**Następny krok: etap 2** — czary w `BattleSim` z księgi i many bohatera (armia bez bohatera bez czarów), efekty
+bojowe perków (Wojna/Magia/rasowe), auto-rozstrzyganie z czarami, balans pojedynkami. Potem etap 3 (UI) i wydanie.
+
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
