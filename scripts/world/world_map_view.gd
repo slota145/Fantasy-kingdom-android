@@ -398,7 +398,7 @@ func _draw_rivers() -> void:
 					width += 3.0
 				if not seen:
 					col = col.lerp(Color(0.16, 0.14, 0.24), 0.72)
-				if pass_i == 0 and i == n - 2:
+				if pass_i == 0 and i >= n - 4:
 					continue   # no dark bank where the river meets the sea
 				_rivers.draw_line(pts[i], pts[i + 1], col, width)
 				if i < n - 2:

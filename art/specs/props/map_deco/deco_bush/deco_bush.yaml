@@ -7,7 +7,7 @@ view: topdown
 size: 32
 directions: [s]                  # a map decoration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 0.5, 0]}   # pivot (ground under the bush) in the lower part of the frame
+camera: {pitch: 38, scale: 0.04, center: [0, 0.55, -0.14]}   # pivot (ground under the bush) in the lower part of the frame
 shadow: null                     # many overlap: ground ellipses would make mud
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s), a static 1-frame idle; about 10 px tall and 14 px wide; the battle bush's clumps scaled down by the bone; the berries are a single paint dot (cape ramp) - a sprinkle of flowers would be noise at 1x; pivot at the middle of its base; no ground shadow
 
 bones:
-  bush: {parent: root, scale: [0.34, 0.35, 0.34]}
+  bush: {parent: root, pos: [0, 0, -0.14], scale: [0.34, 0.35, 0.34]}
 
 materials:
   leaf: {ramp: leaf, finish: matte, bands: [1, 2]}

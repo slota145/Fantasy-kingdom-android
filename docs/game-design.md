@@ -87,7 +87,7 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
 1. ~~Krasnoludy~~ — zrobione (build 22).
 2. ~~**Wygląd ras na mapie i w mieście**~~ — zrobione (build 23–25): każda rasa własny zamek i wioska na mapie (12 znaczników), potem własne
    grafiki budynków w mieście (6 × 9).
-3. **Większe, ozdobione prowincje:** ozdoby zależne od terenu (drzewa, szczyty gór, wydmy, trzciny) jako jeden
+3. ~~**Większe, ozdobione prowincje**~~ — zrobione (build 27): ozdoby zależne od terenu (drzewa, szczyty gór, wydmy, trzciny) jako jeden
    MultiMesh sortowany po y, rzeki wzdłuż granic (najpierw ozdoba, później może koszt ruchu). Zmierzyć wydajność.
 4. **Żegluga:** stocznia/port w prowincji nadmorskiej, okręty, przeprawy przez morze (dziś są tylko stałe trasy
    morskie z +1 ruchu). **[DO USTALENIA]** okręty jako jednostki czy „przeprawa z portu”, zasięg, bitwy morskie.
