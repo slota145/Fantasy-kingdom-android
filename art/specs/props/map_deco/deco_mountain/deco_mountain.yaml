@@ -1,0 +1,75 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a rocky mountain peak with a little snow cap, for mountain provinces.
+name: deco_mountain
+kind: prop
+view: topdown
+size: 64
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.02, -0.5]}   # pivot (front foot of the mountain) near the frame bottom
+shadow: null                     # peaks overlap in a range: ground ellipses would make mud
+
+brief:
+  summary: a fairytale rocky mountain for the painted campaign map - a tall faceted main peak, a lower shoulder peak on the right and a small foothill on the left, grey-violet rock with sunlit left faces and violet shaded right faces, a small white snow cap on the main summit
+  must_keep: [faceted pointed peak, grey-violet rock darker than the mountain ground, lit left faces and shaded right faces, small snow cap]
+  simplify: [no cracks, no trees, no paths, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 44 px tall and 58 px wide in a 64 px frame; each peak is a pyramid (a box cut by four planes through its apex) turned about y, so crease lines draw the ridges; a local `rock` ramp a step darker and more violet than the shared `stone`, so it reads on the grey-violet mountain ground (#9a8f9e) and the snow contrasts; snow is paint (local `snow` ramp, shared with deco_pine_snow) on the summit; pivot is the front foot of the range (bottom centre) so the game can y-sort a row of peaks; no ground shadow
+
+bones:
+  range: {parent: root, pos: [0, 0, -0.62], scale: 0.9}                     # the range's middle behind the pivot
+  peak_main: {parent: range, pos: [-0.12, 0, -0.05], rot: [0, 0.35, 0]}
+  peak_r: {parent: range, pos: [0.62, 0, 0.12], rot: [0, -0.45, 0]}
+  peak_l: {parent: range, pos: [-0.74, 0, 0.18], rot: [0, 0.7, 0]}
+
+ramps:
+  rock: ["#221c3a", "#3c335e", "#5a5080", "#7e74a4", "#a69cc4", "#d2cae4"]
+  snow: ["#3e3a72", "#7e7cb4", "#b4b6e0", "#dce2f6", "#f6f9ff", "#ffffff"]
+
+materials:
+  rock: {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  snow: {ramp: snow, finish: matte, bands: [2, 4], crease: true}
+
+parts:
+  main:                          # the tall summit
+    material: rock
+    space: peak_main
+    prims:
+      - box: {c: [0, 0.875, 0], half: [0.72, 0.875, 0.6]}
+    cut:
+      - plane: {n: [-1.75, 0.72, 0], c: [0, 1.75, 0]}
+      - plane: {n: [1.75, 0.72, 0], c: [0, 1.75, 0]}
+      - plane: {n: [0, 0.6, 1.75], c: [0, 1.75, 0]}
+      - plane: {n: [0, 0.6, -1.75], c: [0, 1.75, 0]}
+    paint:
+      - material: snow
+        prims:
+          - box: {c: [0, 1.62, 0], half: [0.8, 0.3, 0.8], rot: [0.1, 0, 0.12]}
+  shoulder:                      # the lower peak on the right
+    material: rock
+    space: peak_r
+    prims:
+      - box: {c: [0, 0.55, 0], half: [0.5, 0.55, 0.45]}
+    cut:
+      - plane: {n: [-1.1, 0.5, 0], c: [0, 1.1, 0]}
+      - plane: {n: [1.1, 0.5, 0], c: [0, 1.1, 0]}
+      - plane: {n: [0, 0.45, 1.1], c: [0, 1.1, 0]}
+      - plane: {n: [0, 0.45, -1.1], c: [0, 1.1, 0]}
+  foothill:                      # the small rocky knee on the left
+    material: rock
+    space: peak_l
+    prims:
+      - box: {c: [0, 0.35, 0], half: [0.42, 0.35, 0.36]}
+    cut:
+      - plane: {n: [-0.7, 0.42, 0], c: [0, 0.7, 0]}
+      - plane: {n: [0.7, 0.42, 0], c: [0, 0.7, 0]}
+      - plane: {n: [0, 0.36, 0.7], c: [0, 0.7, 0]}
+      - plane: {n: [0, 0.36, -0.7], c: [0, 0.7, 0]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    rock: {materials: [rock], min_px: 600}
+    snow_cap: {materials: [snow], min_px: 15}

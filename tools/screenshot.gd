@@ -31,6 +31,11 @@ func _initialize() -> void:
 		scene.camera.position = scene.view.province_pos(camp.factions[int(args[args.find("--capital") + 1])]["capital"])
 		for i in 3:
 			await process_frame
+	if args.has("--zoom"):   # world map: camera zoom (e.g. 0.3 to see a whole continent)
+		var z := float(args[args.find("--zoom") + 1])
+		scene.camera.zoom = Vector2(z, z)
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
 	print("saved ", out)

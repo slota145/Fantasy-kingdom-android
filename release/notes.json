@@ -1,8 +1,8 @@
 {
- "build": 26,
+ "build": 27,
  "min_apk": 3,
  "notes": {
-  "pl": "Budynki, zamek i wioska nieumarłych są teraz prawie czarne. Rekrutacja: jeden wiersz na jednostkę — obok zwykłej jest przycisk jej ulepszonej wersji (złota ramka), lista mieści się bez przewijania.",
-  "en": "Undead buildings, castle and village are now near-black. Recruitment: one row per unit with its upgraded version as a gold-framed button beside it; the list fits without scrolling."
+  "pl": "Mapa kampanii: prowincje są 2× większe z gładkimi granicami, pełne ozdób zależnych od terenu (lasy, góry, wzgórza, wydmy, trzciny...), drzewa lekko się kołyszą. Z gór do morza płyną rzeki (na razie tylko ozdoba).",
+  "en": "Campaign map: provinces are 2x bigger with smooth borders and full of terrain decorations (forests, mountains, hills, dunes, reeds...), trees sway gently. Rivers flow from the mountains to the sea (decoration for now)."
  }
 }

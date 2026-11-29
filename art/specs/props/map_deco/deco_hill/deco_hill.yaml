@@ -1,0 +1,52 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a gentle grassy mound with a small rock, for hill provinces.
+name: deco_hill
+kind: prop
+view: topdown
+size: 48
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.76, -0.32]}   # pivot (front foot of the mound) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a gentle, rounded grassy hill for the painted campaign map - a wide low mound of olive-green grass, sunlit yellow-green on its top and left, violet-olive at its foot, a small grey-lilac rock half sunk in its right shoulder
+  must_keep: [wide low rounded mound, olive-green grass lighter than the hill ground, small rock]
+  simplify: [no grass blades, no paths, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 18 px tall and 44 px wide; the pivot is the front foot of the mound (the bottom centre of the sprite) so the game can y-sort a row of hills; a local `grass` ramp (olive green, violet-olive dark, never black) so the mound reads on the olive hills ground (#b3a35e) through hue and a brighter top; the mound is an ellipsoid cut at the ground; no ground shadow (the outline gives the dark foot)
+
+bones:
+  hill: {parent: root, pos: [0, 0, -0.32], scale: [0.94, 0.92, 1]}   # mound centre behind the pivot: the pivot is its front foot
+
+ramps:
+  grass: ["#2c2a4a", "#4c5c3c", "#6e8c3a", "#98b646", "#c2da68", "#e8f49e"]
+
+materials:
+  grass: {ramp: grass, finish: matte, bands: [1, 4], gamma: 1.8}
+  stone: {ramp: stone, finish: matte, bands: [1, 3], edge_highlight: true}
+
+parts:
+  mound:
+    material: grass
+    space: hill
+    blend: 0.15
+    prims:
+      - ellipsoid: {c: [0.04, 0, -0.04], r: [0.48, 0.58, 0.34]}       # the rounded top
+      - ellipsoid: {c: [0.46, 0, 0.02], r: [0.4, 0.28, 0.28]}         # right shoulder
+      - ellipsoid: {c: [-0.42, 0, 0.04], r: [0.44, 0.32, 0.28]}       # left shoulder: a soft bell, not a pill
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}                              # nothing under the ground
+  rock:
+    material: stone
+    space: hill
+    prims:
+      - box: {c: [0.38, 0.33, 0.16], half: [0.11, 0.08, 0.09], rot: [0.2, 0.5, -0.25], round: 0.04}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    grass_mound: {materials: [grass], min_px: 400}
+    rock: {parts: [rock], min_px: 6}

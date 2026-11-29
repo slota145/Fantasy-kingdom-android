@@ -19,6 +19,8 @@ var coastal: PackedByteArray = []
 var names: PackedStringArray = []
 var neighbors: Array[PackedInt32Array] = []
 var sea_routes: Array[Vector2i] = []     # province pairs linked across water (ships), also in `neighbors`
+var rivers: Array[PackedVector2Array] = []   # polylines along province borders (cell-corner coordinates), source → sea
+var river_pairs: Dictionary = {}         # Vector2i(min, max) of neighbouring provinces a river separates -> true
 
 
 func cell_at(x: int, y: int) -> int:

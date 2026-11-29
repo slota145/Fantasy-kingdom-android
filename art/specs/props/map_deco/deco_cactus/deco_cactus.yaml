@@ -1,0 +1,54 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a saguaro-like cactus with two arms, for desert provinces.
+name: deco_cactus
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}   # pivot (ground under the stem) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a fairytale cactus for the painted campaign map - a round-topped green stem with two upturned arms at different heights (the left one higher), a little yellow flower on top
+  must_keep: [stem with two upturned arms, cactus green against the sand, rounded tops]
+  simplify: [no spines, no ribs, one painted flower dot, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 18 px tall; arms at different heights so the silhouette is not a symbol; a local `cactus` ramp (cool sage-teal green, navy dark) so it differs from tree leaves and contrasts with the warm desert ground; pivot at the foot of the stem; no ground shadow
+
+bones:
+  cactus: {parent: root, scale: 1.0}
+
+ramps:
+  cactus: ["#1c2846", "#285a50", "#3a8a5c", "#62b26a", "#9cd486", "#d4f0b0"]
+
+materials:
+  cactus: {ramp: cactus, finish: matte, bands: [1, 4]}
+  flower: {ramp: cape, bands: [4, 5], outline: false, line: false}
+
+parts:
+  stem:
+    material: cactus
+    space: cactus
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.62, 0], r: 0.085, round: 0.08}
+    paint:
+      - material: flower
+        prims: [{sphere: {c: [0.0, 0.62, 0.08], r: 0.055}}]
+  arm_left:                      # the higher arm, screen left
+    material: cactus
+    space: cactus
+    prims:
+      - tube: {pts: [[-0.03, 0.36, 0], [-0.24, 0.34, 0.02], [-0.21, 0.56, 0.02]], r: [0.055, 0.05]}
+  arm_right:                     # the lower arm, screen right
+    material: cactus
+    space: cactus
+    prims:
+      - tube: {pts: [[0.03, 0.24, 0], [0.22, 0.22, 0.03], [0.2, 0.42, 0.03]], r: [0.055, 0.048]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    cactus: {materials: [cactus], min_px: 40}

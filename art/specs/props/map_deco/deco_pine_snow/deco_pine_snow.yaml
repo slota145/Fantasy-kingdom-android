@@ -1,0 +1,70 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: the map pine (deco_pine) with snow lying on its tiers, for snow provinces and high mountains.
+name: deco_pine_snow
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}   # same framing as deco_pine
+shadow: null                     # hundreds overlap in a forest: ground ellipses would make mud
+
+brief:
+  summary: deco_pine under snow - the same three blue-green cone tiers and trunk stub, each tier's upper face covered with white, pale-lilac-shaded snow, the drooping needle rims and undersides still blue-green
+  must_keep: [three cone tiers, white snow on top of each tier, blue-green rims, pointed top]
+  simplify: [snow is paint on the tiers, no icicles, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; identical geometry and framing to deco_pine (they swap freely); snow is a local `snow` ramp (white to pale lilac, violet outline) painted on the upper surface of each tier by a copy of its cone moved up, so a green fringe stays at every rim and the tree still reads on white snow ground
+
+bones:
+  tree: {parent: root, scale: 0.285}
+
+ramps:
+  snow: ["#3e3a72", "#7e7cb4", "#b4b6e0", "#dce2f6", "#f6f9ff", "#ffffff"]
+
+materials:
+  wood: {ramp: wood, finish: soft, bands: [1, 3]}
+  needles: {ramp: pine, finish: matte, bands: [1, 3]}
+  snow: {ramp: snow, finish: matte, bands: [2, 4]}
+
+parts:
+  trunk:
+    material: wood
+    space: tree
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 1.5, 0], r: [0.2, 0.14]}
+  tier_low:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 1.12, 0], profile: {polygon: [[-1.0, 0.0], [-0.9, -0.12], [0, 0.18], [0.9, -0.12], [1.0, 0.0], [0.42, 0.52], [0, 1.3], [-0.42, 0.52]], round: 0.04}}
+    paint:
+      - material: snow
+        prims:
+          - revolve: {c: [0, 1.3, 0], profile: {polygon: [[-0.92, 0.0], [0.92, 0.0], [0.42, 0.52], [0, 1.4], [-0.42, 0.52]]}}
+  tier_mid:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 1.95, 0], profile: {polygon: [[-0.8, 0.0], [-0.72, -0.12], [0, 0.18], [0.72, -0.12], [0.8, 0.0], [0.34, 0.48], [0, 1.2], [-0.34, 0.48]], round: 0.04}}
+    paint:
+      - material: snow
+        prims:
+          - revolve: {c: [0, 2.12, 0], profile: {polygon: [[-0.74, 0.0], [0.74, 0.0], [0.34, 0.48], [0, 1.3], [-0.34, 0.48]]}}
+  tier_top:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 2.72, 0], profile: {polygon: [[-0.58, 0.0], [-0.52, -0.12], [0, 0.18], [0.52, -0.12], [0.58, 0.0], [0.24, 0.5], [0, 1.35], [-0.24, 0.5]], round: 0.04}}
+    paint:
+      - material: snow
+        prims:
+          - revolve: {c: [0, 2.88, 0], profile: {polygon: [[-0.54, 0.0], [0.54, 0.0], [0.24, 0.5], [0, 1.45], [-0.24, 0.5]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    needles: {materials: [needles], min_px: 40}
+    snow: {materials: [snow], min_px: 60}

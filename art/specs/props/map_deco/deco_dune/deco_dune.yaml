@@ -1,0 +1,50 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a crescent sand dune with a curved crest, for desert provinces.
+name: deco_dune
+kind: prop
+view: topdown
+size: 48
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.82, -0.3]}   # pivot (front foot of the dune) near the frame bottom
+shadow: null                     # dunes overlap in a sea of sand: ground ellipses would make mud
+
+brief:
+  summary: a fairytale crescent dune for the painted campaign map - a long low ridge of warm sand, the sunlit back slope pale cream, a curved crest line, and a scooped slip face towards the viewer in a deeper warm ochre, its two horns trailing forward
+  must_keep: [curved crest, pale sand lighter than the desert ground, darker slip face below the crest]
+  simplify: [no ripples, no grains, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 14 px tall and 44 px wide; a long ellipsoid cut at the ground with a big ellipsoid scooped out of its front, which leaves a crescent with a sharp curved crest; the slip face is paint in a second material (deeper sand tones) so the crest reads as an edge between two values; local `sand` ramp (warm cream to ochre, plum-brown dark, never black), its lit tones above the desert ground #e8cf7e; pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  dune: {parent: root, pos: [0, 0, -0.27], scale: [1.02, 0.8, 0.82]}
+
+ramps:
+  sand: ["#5c3446", "#a06a4c", "#d29e62", "#eec27c", "#f8dea2", "#fff4d6"]
+
+materials:
+  sand: {ramp: sand, finish: matte, bands: [3, 5], gamma: 1.2}
+  sand_slip: {ramp: sand, finish: matte, bands: [2, 3]}   # the shaded slip face
+
+parts:
+  dune:
+    material: sand
+    space: dune
+    prims:
+      - ellipsoid: {c: [0, 0, -0.05], r: [0.8, 0.34, 0.58]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+      - ellipsoid: {c: [0.08, 0.12, 0.5], r: [0.56, 0.3, 0.42]}
+    cut_blend: 0.02
+    paint:
+      - material: sand_slip
+        prims:
+          - ellipsoid: {c: [0.08, 0.12, 0.5], r: [0.6, 0.33, 0.46]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    sand: {materials: [sand], min_px: 200}
+    slip_face: {materials: [sand_slip], min_px: 40}

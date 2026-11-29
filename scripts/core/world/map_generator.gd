@@ -39,6 +39,7 @@ static func generate(config: Dictionary) -> WorldMap:
 	_sea_routes(m)
 	_terrain(m, rng)
 	m.names = ProvinceNames.generate(rng, m.province_count)
+	Rivers.generate(m)   # uses no rng: adding rivers kept older maps the same
 	return m
 
 

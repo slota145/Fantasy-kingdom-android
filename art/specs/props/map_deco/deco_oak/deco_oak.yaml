@@ -1,0 +1,64 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a small round deciduous tree, scattered by the hundreds over plains and forests.
+name: deco_oak
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}   # pivot (ground under the trunk) near the frame bottom
+shadow: null                     # hundreds overlap in a forest: ground ellipses would make mud
+
+brief:
+  summary: a small round fairytale broadleaf tree for the painted campaign map - a short brown trunk under a round crown of three leafy clumps, sunlit yellow-green on top, like village_map's tree
+  must_keep: [round green crown, bright crown top, brown trunk]
+  simplify: [no leaves, no branches, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 22 px tall in a 32 px frame; pivot at the base of the trunk; no ground shadow (the outline gives the dark contact edge); crown clumps are separate parts so inner lines split them
+
+bones:
+  tree: {parent: root, scale: 1.2}
+
+materials:
+  wood: {ramp: wood, finish: soft, bands: [1, 3]}
+  leaf: {ramp: leaf, finish: matte, bands: [1, 3]}
+  leaf_top: {ramp: leaf, finish: matte, bands: [3, 4], outline: false}   # sunlit tops of the clumps
+
+parts:
+  trunk:
+    material: wood
+    space: tree
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 0.34, 0], r: [0.065, 0.05]}
+  crown_main:
+    material: leaf
+    space: tree
+    prims:
+      - sphere: {c: [0, 0.48, -0.02], r: 0.23}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.06, 0.68, 0.04], r: 0.16}}]
+  crown_left:
+    material: leaf
+    space: tree
+    prims:
+      - sphere: {c: [-0.16, 0.33, 0.06], r: 0.15}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.21, 0.46, 0.1], r: 0.1}}]
+  crown_right:
+    material: leaf
+    space: tree
+    prims:
+      - sphere: {c: [0.16, 0.35, 0.05], r: 0.15}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [0.11, 0.48, 0.1], r: 0.09}}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    green_crown: {materials: [leaf, leaf_top], min_px: 150}
+    brown_trunk: {parts: [trunk], min_px: 4}

@@ -1,0 +1,55 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a bare, twisted dead tree, for swamps and wastelands.
+name: deco_dead_tree
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.6, 0]}   # pivot (ground under the trunk) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a bare, twisted dead tree for the painted campaign map - a crooked grey-brown trunk with root flares, leaning and bending back, splitting into three gnarled forked branches with no leaves
+  must_keep: [crooked bare trunk, forked leafless branches, grey-brown dead wood]
+  simplify: [no bark, no twigs thinner than a pixel, 2-3 tones]
+  decisions: one direction (s), a static 1-frame idle; about 22 px tall; trunk and branches are tapered tubes (thick enough to keep a 1 px core and an outline); a local `deadwood` ramp (greyed mauve-brown, violet dark) so it reads as dead next to the warm live trunks of the oaks and against the murky green swamp ground; pivot at the foot of the trunk; no ground shadow
+
+bones:
+  tree: {parent: root, scale: 0.93}
+
+ramps:
+  deadwood: ["#241c34", "#463850", "#6c5866", "#927e82", "#b8a6a0", "#dacec2"]
+
+materials:
+  deadwood: {ramp: deadwood, finish: matte, bands: [1, 4]}
+
+parts:
+  trunk:
+    material: deadwood
+    space: tree
+    blend: 0.03
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.15, 0.2, 0], [-0.1, 0.42, 0], [0.02, 0.6, 0]], r: [0.075, 0.04]}   # crooked trunk
+      - cone: {a: [0, 0.02, 0], b: [0.16, 0.0, 0.05], r: [0.05, 0.02]}       # root flares
+      - cone: {a: [0, 0.02, 0], b: [-0.14, 0.0, 0.07], r: [0.05, 0.02]}
+  branches:
+    material: deadwood
+    space: tree
+    blend: 0.02
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0.0, 0.56, 0], [-0.18, 0.66, 0], [-0.3, 0.86, 0]], r: [0.036, 0.016]}     # left, up
+      - tube: {pts: [[-0.2, 0.68, 0], [-0.34, 0.66, 0], [-0.42, 0.74, 0]], r: [0.024, 0.018]}    # its side fork
+      - tube: {pts: [[0.02, 0.58, 0], [0.06, 0.8, 0], [0.02, 0.98, 0]], r: [0.034, 0.016]}       # middle, up
+      - tube: {pts: [[0.04, 0.42, 0], [0.22, 0.48, 0], [0.34, 0.7, 0]], r: [0.034, 0.016]}       # right, lower
+      - tube: {pts: [[0.24, 0.52, 0], [0.36, 0.5, 0], [0.42, 0.56, 0]], r: [0.024, 0.018]}        # its hooked twig
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    dead_wood: {materials: [deadwood], min_px: 40}
