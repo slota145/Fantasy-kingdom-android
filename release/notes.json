@@ -1,8 +1,8 @@
 {
- "build": 31,
+ "build": 32,
  "min_apk": 3,
  "notes": {
-  "pl": "Mapa: gładkie, zaokrąglone granice prowincji i wybrzeża (bez kanciastych schodków), kontynenty i wyspy mają nieregularne kształty z półwyspami i zatokami (w nowych grach), rzek jest mniej i łączą się naturalniej (dopływy są węższe).",
-  "en": "Map: smooth, rounded province borders and coasts (no blocky steps), continents and islands have ragged shapes with peninsulas and bays (new games), fewer rivers joining more naturally (tributaries are thinner)."
+  "pl": "Mapa: kontynenty mają ciekawsze kształty — długie półwyspy, fiordy, zatoki i wysepki (nowe gry). Pustynia: zamiast wklejonych wydm prawdziwe pole wydm na podłożu, mniej i bardziej różnorodnych ozdób.",
+  "en": "Map: continents have more interesting shapes — long peninsulas, fjords, bays and islets (new games). Desert: a real dune field on the ground instead of pasted dunes, fewer and more varied decorations."
  }
 }

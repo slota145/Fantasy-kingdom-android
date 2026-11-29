@@ -75,11 +75,16 @@ vec3 ground(vec3 col, int g, vec2 w) {
 	} else if (g == 5) {      // snow: faint lilac shading and sparkles
 		if (vnoise(w, 18.0) > 0.66) { col = mix(col, vec3(0.78, 0.8, 0.95), 0.25); }
 		if (h1 > 0.997) { col = vec3(1.0); }
-	} else if (g == 6) {      // desert: wind ripples
-		float r = fract((w.y * 0.8 + w.x * 0.3 + vnoise(w, 40.0) * 16.0) / 7.0);
-		if (r < 0.16) { col *= 0.93; }
-		else if (r < 0.3) { col *= 1.03; }
-		if (h2 > 0.985) { col *= 0.85; }
+	} else if (g == 6) {      // desert: a field of dunes — long bent crests, a lit windward slope rising to a
+		// bright crest, then a short steep shadowed lee side; small wind ripples on top
+		vec2 q = w + vec2(vnoise(w, 90.0), vnoise(w + 300.0, 90.0)) * 70.0;
+		float d = fract((q.y * 0.85 + q.x * 0.4 + vnoise(w, 160.0) * 60.0) / 46.0);
+		if (d > 0.86) { col *= 0.84; }               // lee side in shadow
+		else if (d > 0.82) { col = mix(col, vec3(1.0, 0.96, 0.82), 0.45); }   // crest
+		else if (d > 0.5) { col *= 1.04; }           // upper windward slope, in the sun
+		float r = fract((w.y * 0.8 + w.x * 0.3 + vnoise(w, 40.0) * 16.0) / 6.0);
+		if (r < 0.14 && d < 0.8) { col *= 0.95; }
+		if (h2 > 0.99) { col *= 0.85; }
 	} else if (g == 7) {      // swamp: murky pools with a light rim, dark tussocks
 		float pool = vnoise(w, 24.0);
 		if (pool > 0.7) { col = vec3(0.33, 0.45, 0.43); }

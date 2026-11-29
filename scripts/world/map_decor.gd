@@ -4,7 +4,7 @@ extends RefCounted
 ## kinds picked by weight, deterministic from the map (a hash, no rng state), kept off borders, coasts and the
 ## space of each province's castle/village, label and armies. Pure placement; WorldMapView draws it.
 
-const SPACING := {"plains": 34.0, "forest": 12.0, "hills": 30.0, "mountains": 26.0, "snow": 22.0, "desert": 30.0,
+const SPACING := {"plains": 34.0, "forest": 12.0, "hills": 30.0, "mountains": 26.0, "snow": 22.0, "desert": 44.0,
 		"swamp": 22.0}
 const KINDS := {   # kind -> weight; "" = leave the spot empty
 	"plains": {"": 46, "oak": 10, "oak2": 6, "oak_autumn": 4, "birch": 5, "bush": 10, "flowers": 9, "grass_tall": 6,
@@ -15,7 +15,7 @@ const KINDS := {   # kind -> weight; "" = leave the spot empty
 			"flowers": 5, "stump": 2, "": 24},
 	"mountains": {"mountain": 30, "mountain2": 22, "mountain3": 16, "rock": 10, "pine_tall": 8, "pine": 6, "": 8},
 	"snow": {"pine_snow": 40, "rock_snow": 14, "snowdrift": 12, "mountain2_snow": 4, "mountain_snow": 4, "": 26},
-	"desert": {"dune": 34, "cactus": 14, "rock_sand": 12, "mesa": 6, "palm": 4, "bones": 4, "": 26},
+	"desert": {"cactus": 16, "rock_sand": 14, "mesa": 6, "palm": 5, "bones": 3, "": 56},
 	"swamp": {"reeds": 32, "willow": 14, "dead_tree": 12, "lily_pond": 10, "grass_tall": 8, "boulder_moss": 4, "": 20},
 }
 const SWAY := ["oak", "oak2", "oak_autumn", "birch", "pine", "pine_tall", "pine_snow", "bush", "reeds", "dead_tree",
@@ -56,6 +56,9 @@ static func plan(m: WorldMap, cell_px: float, smooth: Image = null) -> Array[Dic
 			var every := maxi(1, roundi(float(SPACING.get(m.terrain[p0], 30.0)) / step))
 			if gx % every != 0 or gy % every != 0:
 				continue
+			# jitter over the whole coarse cell, so sparse terrains show no rows or columns
+			pos = Vector2((gx + every * (0.5 + (fmod(h * 7.0, 1.0) - 0.5) * 0.95)) * step,
+					(gy + every * (0.5 + (fmod(h * 13.0, 1.0) - 0.5) * 0.95)) * step)
 			var p := _province(m, pos, cell_px, smooth)
 			if p != p0:
 				continue
