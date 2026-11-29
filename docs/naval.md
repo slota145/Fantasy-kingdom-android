@@ -41,5 +41,13 @@ Decyzje właściciela (ankieta 2026-11-29):
 - AI: port + kilka okrętów, gdy wróg jest za morzem; inwazja (zaokrętuj, płyń, wyląduj i atakuj); atak na słabsze floty.
 - Zapis/odczyt flot; stare zapisy bez flot działają.
 
-## Etap 2 — grafiki: `docs/art-briefs/ship.md`
+## Stan (build 34)
+- Etap 1 zrobiony: logika (`sea_zones.gd`, floty w `campaign.gd`, AI w `campaign_ai.gd`, `tests/test_naval.gd`), UI
+  (akweny i floty w `world_map_view.gd` + `world_map.gdshader`, sterowanie w `scenes/world/world_map.gd`, zakładka
+  „Okręty” w `city_screen.gd`, e2e `tests/e2e_naval_ui.gd`), grafiki 18 okrętów i portu 6 ras.
+- Znane braki: granice akwenów kanciaste (komórki 16 px), ikony okrętów na liście w mieście bez koloru flagi, proste AI
+  morskie (bez eskort i blokad), bitwa przy dopłynięciu w kolejnej turze rozstrzyga się bez okna, balans okrętów
+  niezmierzony.
+
+## Etap 2 — grafiki: `docs/art-briefs/ship.md` (zrobione)
 ## Etap 3 — bitwy morskie w czasie rzeczywistym (BattleSim na wodzie, abordaż) — do zaplanowania po etapie 1.

@@ -146,14 +146,14 @@ void fragment() {
 				col.rgb = mix(col.rgb, vec3(0.92, 0.97, 1.0), 0.3);
 			}
 			vec4 zs = texelFetch(sea_states, ivec2(z, 0), 0);
+			if (zs.r < 0.5) {   // fog first: a reachable zone still lights up through it
+				col.rgb = mix(col.rgb, vec3(0.16, 0.14, 0.24), 0.5);
+			}
 			if (zs.g > 0.5) {
 				col.rgb = mix(col.rgb, vec3(1.0, 0.93, 0.45), 0.26 + 0.1 * sin(TIME * 5.0));
 			}
 			if (zs.b > 0.5) {
 				col.rgb = mix(col.rgb, vec3(1.0), 0.22);
-			}
-			if (zs.r < 0.5) {
-				col.rgb = mix(col.rgb, vec3(0.16, 0.14, 0.24), 0.5);
 			}
 		}
 		COLOR = col;

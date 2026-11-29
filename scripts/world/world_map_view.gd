@@ -326,7 +326,7 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 
 ## Where the i-th of n fleets in a zone stands, from the zone's centre.
 static func fleet_offset(i: int, n: int) -> Vector2:
-	return Vector2((i - (n - 1) * 0.5) * 46.0, (i % 2) * 14.0)
+	return Vector2((i - (n - 1) * 0.5) * 64.0, (i % 2) * 16.0)
 
 
 ## The kind of the fleet's strongest ship (its marker).

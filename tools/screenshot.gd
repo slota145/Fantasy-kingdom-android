@@ -17,6 +17,31 @@ func _initialize() -> void:
 		var camp = root.get_node("GameState").campaign
 		camp.turn = 10
 		camp.random_events.pending.append(camp.random_events.make_event(0, args[args.find("--event") + 1]))
+	var fleet_zone := -1
+	var fleet_id := -1
+	var enemy_zone := -1
+	if args.has("--fleet"):   # world map: a fleet with soldiers aboard (and a second one, and an AI fleet) off the coast near the capital
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		var coast := cap if camp.is_coastal(cap) else -1
+		var queue: Array = [cap]
+		var seen := {cap: true}
+		while coast < 0 and not queue.is_empty():
+			var u: int = queue.pop_front()
+			if camp.is_coastal(u):
+				coast = u
+				break
+			for q in camp.map.neighbors[u]:
+				if not seen.has(q):
+					seen[q] = true
+					queue.append(q)
+		fleet_zone = camp.port_zone(coast)
+		var ships: Array = camp.ship_roster(0)
+		var fl: Dictionary = camp._add_fleet(0, fleet_zone, {ships[0]: 3, ships[1]: 2}, {"knight": 60, "archer": 20})
+		fleet_id = fl["id"]
+		camp._add_fleet(0, fleet_zone, {ships[2]: 1})
+		enemy_zone = camp.map.sea_neighbors[fleet_zone][0]
+		camp._add_fleet(1, enemy_zone, {camp.ship_roster(1)[1]: 4})
 	var scene := (load(scene_path) as PackedScene).instantiate()
 	root.add_child(scene)
 	var frames := int(args[3]) if args.size() > 3 else 10
@@ -44,6 +69,23 @@ func _initialize() -> void:
 		var camp = root.get_node("GameState").campaign
 		var r: PackedVector2Array = camp.map.rivers[int(args[args.find("--river") + 1]) % camp.map.rivers.size()]
 		scene.camera.position = r[r.size() - 1] * WorldMapView.CELL_PX
+		for i in 3:
+			await process_frame
+	if fleet_zone >= 0:   # select the fleet (and with --fleet-plan, plan a voyage to the AI fleet's zone)
+		scene._select_zone(fleet_zone, fleet_id)
+		if args.has("--fleet-battle"):   # at war with the AI fleet: confirm the voyage → the naval pre-battle dialog
+			scene.campaign.diplomacy.declare_war(0, 1)
+			scene._on_tap(scene.view.zone_pos(enemy_zone) + Vector2(0, 40))
+			scene._on_tap(scene.view.zone_pos(enemy_zone) + Vector2(0, 40))
+			for i in 30:
+				await process_frame
+		if args.has("--fleet-plan"):
+			scene._on_tap(scene.view.zone_pos(enemy_zone) + Vector2(0, 30))
+		if args.has("--fleet-land"):   # tap the first lit coast once: the landing panel
+			var sites: Array = scene.campaign.landing_sites(scene.campaign.fleet_by_id(fleet_id))
+			sites.sort_custom(func(a: int, b: int) -> bool: return scene.campaign.owner[a] > scene.campaign.owner[b])
+			scene._on_tap(scene.view.province_pos(sites[sites.size() - 1]))
+		scene.camera.position = scene.view.zone_pos(fleet_zone)
 		for i in 3:
 			await process_frame
 	if args.has("--zoom"):   # world map: camera zoom (e.g. 0.3 to see a whole continent)
