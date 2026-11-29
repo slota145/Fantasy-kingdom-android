@@ -17,6 +17,7 @@ uniform sampler2D smooth_ids : filter_nearest;   // SUB texels per cell: provinc
 uniform sampler2D patterns : filter_nearest; // per province: r = ground pattern id / 255
 uniform sampler2D zones : filter_nearest;
 uniform sampler2D sea_states : filter_nearest;
+uniform sampler2D blight : filter_nearest;   // per province: r = how far the land has turned, g = 0.5 wasteland / 1 scorched
 uniform vec2 map_size;
 
 int pid(ivec2 c) {
@@ -105,6 +106,35 @@ vec3 ground(vec3 col, int g, vec2 w) {
 	return col;
 }
 
+// The undead's barren black-grey wasteland and the demons' scorched earth, spreading in patches as it grows.
+vec3 blighted(vec3 col, vec4 bl, vec2 w) {
+	float spread = vnoise(w, 40.0) * 0.8 + vnoise(w, 13.0) * 0.2;
+	float edge = bl.r * 1.2 - 0.1 - spread;
+	if (edge < 0.0) {
+		return col;
+	}
+	float lum = dot(col, vec3(0.3, 0.59, 0.11));
+	float hh = hash(floor(w / 2.0));
+	vec3 o;
+	if (bl.g < 0.75) {   // wasteland: ash-grey dust, violet shade, cracks, bleached bones
+		o = mix(vec3(lum) * vec3(0.5, 0.49, 0.55), vec3(0.2, 0.19, 0.25), 0.55);
+		if (vnoise(w + 90.0, 30.0) > 0.68) { o *= 0.82; }
+		if (abs(vnoise(w, 20.0) - 0.5) < 0.028) { o *= 0.58; }
+		if (hh > 0.993) { o = vec3(0.9, 0.88, 0.82); }
+	} else {             // scorched: charred earth, glowing ember cracks, ash drifts
+		o = mix(vec3(0.3, 0.19, 0.17), vec3(lum) * vec3(0.5, 0.37, 0.33), 0.35);
+		float cr = abs(vnoise(w, 18.0) - 0.5);
+		if (cr < 0.022) {
+			o = mix(vec3(1.0, 0.42, 0.14), vec3(1.0, 0.78, 0.32), 0.5 + 0.5 * sin(TIME * 2.0 + w.x * 0.05 + w.y * 0.03));
+		} else if (cr < 0.04) {
+			o = vec3(0.55, 0.2, 0.14);
+		} else if (vnoise(w + 40.0, 26.0) > 0.72) {
+			o = mix(o, vec3(0.55, 0.52, 0.56), 0.45);
+		}
+	}
+	return mix(col, o, edge < 0.04 ? 0.5 : 1.0);
+}
+
 vec4 owner_of(int id) {
 	return id < 0 ? vec4(0.0) : texelFetch(owners, ivec2(id, 0), 0);
 }
@@ -160,6 +190,10 @@ void fragment() {
 	} else {
 	int g = int(round(texelFetch(patterns, ivec2(id, 0), 0).r * 255.0));
 	vec4 col = vec4(ground(texture(land, UV).rgb, g, floor(pc * 16.0)), 1.0);
+	vec4 bl = texelFetch(blight, ivec2(id, 0), 0);
+	if (bl.r > 0.0) {
+		col.rgb = blighted(col.rgb, bl, floor(pc * 16.0));
+	}
 	vec4 ow = owner_of(id);
 	vec4 st = texelFetch(states, ivec2(id, 0), 0);
 	// the edge: a neighbour 1.4 px away belonging to another province

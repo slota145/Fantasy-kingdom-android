@@ -168,3 +168,41 @@ func test_ai_raids_sometimes() -> String:
 		c.pending_defenses.clear()
 		c.finish_end_turn()
 	return "the AI never raided in 80 turns"
+
+
+# ------------------------------------------------------------------ blight
+
+func test_undead_land_withers_and_heals() -> String:
+	var c := Campaign.new_game({"seed": 5, "provinces": 50, "map_type": "continents", "continents": 2,
+			"ai_count": 2, "ai_aggression": 0, "difficulty": 1, "race": "undead", "modifiers": []})
+	var cap: int = c.player()["capital"]
+	if c.blight[cap] < 1.0 or c.blight_kind[cap] != "wasteland":
+		return "the undead capital should start as wasteland"
+	var p := -1
+	for q in c.map.neighbors[cap]:
+		if c.owner[q] == -1:
+			p = q
+			break
+	c.owner[p] = 0
+	for i in 2:
+		c._spread_blight()
+	if c.blight[p] <= 0.0 or c.blight[p] >= 1.0:
+		return "new undead land should wither step by step (%.2f)" % c.blight[p]
+	for i in 4:
+		c._spread_blight()
+	var food_undead := float(c.province_yield(p).get("food", 0.0))
+	c.owner[p] = 1   # taken by a living race
+	if c.blight_of(1) != "":
+		return "faction 1 should be a living race for this test"
+	if float(c.province_yield(p).get("food", 0.0)) >= food_undead:
+		return "the wasteland should feed a living race less"
+	for i in 10:
+		c._spread_blight()
+	return "" if c.blight[p] == 0.0 and c.blight_kind[p] == "" else "the land should heal under a living race"
+
+
+func test_save_keeps_blight() -> String:
+	var c := Campaign.new_game({"seed": 5, "provinces": 50, "map_type": "continents", "continents": 2,
+			"ai_count": 2, "ai_aggression": 0, "difficulty": 1, "race": "demons", "modifiers": []})
+	var d := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	return "" if d.blight == c.blight and d.blight_kind == c.blight_kind else "save lost blight"

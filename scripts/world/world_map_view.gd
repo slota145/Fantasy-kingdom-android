@@ -21,6 +21,8 @@ var _owners_img: Image
 var _states_img: Image
 var _owners_tex: ImageTexture
 var _states_tex: ImageTexture
+var _blight_img: Image                  # per province: r = blight amount, g = kind (undead wasteland / demons' scorch)
+var _blight_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
@@ -81,6 +83,9 @@ func setup(c: Campaign) -> void:
 	_states_tex = ImageTexture.create_from_image(_states_img)
 	_mat.set_shader_parameter("owners", _owners_tex)
 	_mat.set_shader_parameter("states", _states_tex)
+	_blight_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
+	_blight_tex = ImageTexture.create_from_image(_blight_img)
+	_mat.set_shader_parameter("blight", _blight_tex)
 	_mat.set_shader_parameter("zones", ImageTexture.create_from_image(_zone_image(m)))
 	_sea_img = Image.create_empty(maxi(m.sea_count, 1), 1, false, Image.FORMAT_RGBA8)
 	_sea_img.fill(Color(1, 0, 0, 1))
@@ -260,8 +265,11 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 		# a = 0: the elven woods grow here (race perk; the decor shader shows those trees)
 		_states_img.set_pixel(p, 0, Color(float(vis[p]), 1.0 if targets.has(p) else 0.0, 1.0 if p == selected else 0.0,
 				0.0 if c.has_woods(p) else 1.0))
+	for p in c.map.province_count:
+		_blight_img.set_pixel(p, 0, Color(c.blight[p], 1.0 if c.blight_kind[p] == "scorched" else 0.5, 0, 1))
 	_owners_tex.update(_owners_img)
 	_states_tex.update(_states_img)
+	_blight_tex.update(_blight_img)
 	_rebuild_markers(vis)
 	if vis != _vis:
 		_vis = vis.duplicate()
@@ -601,6 +609,7 @@ func _build_decor() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DECOR_SHADER
 	mat.set_shader_parameter("states", _states_tex)
+	mat.set_shader_parameter("blight", _blight_tex)
 	layer.material = mat
 	add_child(layer)
 	decor_count = items.size()

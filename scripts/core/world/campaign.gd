@@ -26,6 +26,8 @@ var garrison_base: PackedInt32Array = []  # the garrison's starting strength (we
 var garrison_race: PackedStringArray = []  # race of a free province's defenders
 var traits: PackedStringArray = []         # province trait (data/traits.json) or ""
 var devastated: PackedInt32Array = []      # turns a raided province still yields less
+var blight: PackedFloat32Array = []        # 0..1: how far the land has turned (undead wasteland, demons' scorched earth)
+var blight_kind: PackedStringArray = []    # "" / "wasteland" / "scorched" (data/campaign.json -> blight)
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
 ## Fleets at sea: {id, faction, zone, ships: {kind: n}, mp, path: [zones], cargo: {kind: n}} (docs/naval.md).
@@ -62,6 +64,8 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.level.fill(1)
 	c.garrison.resize(n)
 	c.garrison_race.resize(n)
+	c.blight.resize(n)
+	c.blight_kind.resize(n)
 	for p in n:
 		c.buildings.append([])
 		c.upgraded.append([])
@@ -91,6 +95,11 @@ static func new_game(cfg: Dictionary) -> Campaign:
 			for k: String in army:
 				army[k] *= 2
 		c._add_army(i, cap, army)
+	for fac in c.factions:   # the undead and the demons have ruled their capitals' land for ages
+		var k := c.blight_of(int(fac["id"]))
+		if k != "":
+			c.blight[int(fac["capital"])] = 1.0
+			c.blight_kind[int(fac["capital"])] = k
 	for p in n:   # after the capitals (rolled last, so the same seed still gives the same capitals)
 		c.garrison_race[p] = c._roll_neutral_race(p) if c.owner[p] == -1 else c.default_neutral_race(p)
 	c._roll_traits()
@@ -156,6 +165,28 @@ func rare_goods(f: int) -> int:
 		if owner[p] == f and String(trait_data(p).get("group", "")) == "rare":
 			seen[traits[p]] = true
 	return seen.size()
+
+
+## The ground faction f's race turns its land into ("" = none).
+func blight_of(f: int) -> String:
+	if f < 0:
+		return ""
+	return String((GameData.table("campaign")["blight"] as Dictionary).get(String(factions[f]["race"]), ""))
+
+
+## Each turn the undead's land withers and the demons' burns a step further; other land slowly heals.
+func _spread_blight() -> void:
+	var grow := 1.0 / float(GameData.table("campaign")["blight_turns"])
+	var heal := 1.0 / float(GameData.table("campaign")["blight_recover_turns"])
+	for p in map.province_count:
+		var k := blight_of(owner[p])
+		if k != "" and (blight_kind[p] == k or blight[p] <= 0.0):
+			blight_kind[p] = k
+			blight[p] = minf(1.0, blight[p] + grow)
+		elif blight[p] > 0.0:   # someone else's ruin first fades (a new master's blight starts from clean land)
+			blight[p] = maxf(0.0, blight[p] - heal)
+			if blight[p] <= 0.0:
+				blight_kind[p] = ""
 
 
 ## The terrain's main defender race (saves from before neutral races).
@@ -410,6 +441,8 @@ func province_yield(p: int) -> Dictionary:
 	var lvl_mult := 1.0 + 0.5 * (level[p] - 1)
 	if devastated[p] > 0:   # raided not long ago
 		lvl_mult *= float(GameData.table("campaign")["raid"]["devastation_mult"])
+	if blight[p] > 0.0 and out.has("food") and blight_kind[p] != blight_of(o):   # dead land feeds only its makers
+		out["food"] *= lerpf(1.0, float(GameData.table("campaign")["blight_food"]), blight[p])
 	var rich := 1.5 if has_modifier("rich_lands") else 1.0
 	for k: String in out:
 		out[k] *= lvl_mult * rich
@@ -1164,6 +1197,7 @@ func finish_end_turn() -> Array[Dictionary]:
 	for p in map.province_count:
 		if devastated[p] > 0:
 			devastated[p] -= 1
+	_spread_blight()
 	for a in armies.duplicate():
 		if a.has("landing"):
 			_reembark(a)   # a landing nobody fought out goes back aboard
@@ -1857,7 +1891,7 @@ func to_dict() -> Dictionary:
 	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "garrison_base": Array(garrison_base),
 			"garrison_race": Array(garrison_race), "traits": Array(traits),
-			"devastated": Array(devastated), "armies": armies,
+			"devastated": Array(devastated), "blight": Array(blight), "blight_kind": Array(blight_kind), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
@@ -1888,6 +1922,10 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.traits.resize(c.garrison.size())   # saves from before traits: none
 	c.devastated = PackedInt32Array(d.get("devastated", []))
 	c.devastated.resize(c.garrison.size())
+	c.blight = PackedFloat32Array(d.get("blight", []))
+	c.blight.resize(c.garrison.size())
+	c.blight_kind = PackedStringArray(d.get("blight_kind", []))
+	c.blight_kind.resize(c.garrison.size())
 	if c.garrison_race.size() != c.garrison.size():   # saves from before neutral races
 		c.garrison_race.resize(c.garrison.size())
 		for p in c.garrison.size():

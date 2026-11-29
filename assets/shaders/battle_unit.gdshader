@@ -11,6 +11,7 @@ uniform float hop_speed = 11.0;
 uniform vec2 texel = vec2(0.001, 0.0002);    // one atlas pixel in UV (for the team outline)
 uniform vec4 team0_outline : source_color = vec4(0.35, 0.6, 1.0, 0.7);
 uniform vec4 team1_outline : source_color = vec4(1.0, 0.3, 0.3, 0.7);
+uniform vec2 prop_blight = vec2(0.0);   // x > 0: props wither (y < 0.75, undead wasteland) or char (demons' scorched earth)
 
 varying vec4 v_data;
 
@@ -73,6 +74,10 @@ void fragment() {
 		rgb = mix(rgb, vec3(1.0, 0.5, 0.85), 0.4);     // charmed
 	} else {
 		rgb = mix(rgb, vec3(1.0, 0.85, 0.35), 0.3);    // runic shield
+	}
+	if (v_data.g < 0.0 && prop_blight.x > 0.5) {   // trees and bushes on the undead's / demons' land
+		float lum = dot(rgb, vec3(0.3, 0.59, 0.11));
+		rgb = prop_blight.y < 0.75 ? vec3(lum) * vec3(0.5, 0.48, 0.56) : vec3(lum) * vec3(0.48, 0.33, 0.3);
 	}
 	vec4 outc = vec4(rgb, t.a);
 	// a thin team-coloured outline around soldiers (props and the gate have no team: COLOR.g < 0 marks them)

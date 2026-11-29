@@ -12,7 +12,17 @@ func _initialize() -> void:
 	if args.has("--campaign"):   # scenes that need a running campaign (the world map)
 		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents",
 				"continents": 3, "fog": not args.has("--no-fog"),
-				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3})
+				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3,
+				"race": args[args.find("--race") + 1] if args.has("--race") else "light"})
+	if args.has("--blight"):   # world map: the capital's neighbours turned too (undead / demon player)
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		var amount := 0.25
+		for q in camp.map.neighbors[cap]:
+			camp.owner[q] = 0
+			camp.blight[q] = amount
+			camp.blight_kind[q] = camp.blight_kind[cap]
+			amount = minf(amount + 0.25, 1.0)
 	if args.has("--event"):   # world map: a pending random event (key after the flag) shows its popup
 		var camp = root.get_node("GameState").campaign
 		camp.turn = 10

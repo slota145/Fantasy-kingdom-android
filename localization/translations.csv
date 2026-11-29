@@ -852,3 +852,5 @@ DEFENSE_RAIDED,%s was raided. Loot lost: %s.,%s została złupiona. Utracone łu
 EVENT_RAIDED,%s raided %s and took %s.,%s najeżdża %s i zabiera %s.
 RAID_LOOT_GOT,Loot from %s: %s.,Łupy z %s: %s.
 PROV_DEVASTATED,Devastated by a raid: half income for %d more turns.,Spustoszona najazdem: połowa dochodu jeszcze przez %d tur.
+PROV_BLIGHT_WASTELAND,"Undead wasteland (%d%%): other races get less food here.","Pustkowie nieumarłych (%d%%): inne rasy mają tu mniej żywności."
+PROV_BLIGHT_SCORCHED,"Scorched earth (%d%%): other races get less food here.","Spalona ziemia demonów (%d%%): inne rasy mają tu mniej żywności."

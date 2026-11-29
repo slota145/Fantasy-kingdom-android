@@ -961,6 +961,8 @@ func _refresh_panel() -> void:
 	_add_text(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 18)
 	if c.traits[p] != "":
 		_add_text(trait_text(c.traits[p]), 16, Color(1.0, 0.86, 0.55))
+	if c.blight[p] > 0.0:
+		_add_text(tr("PROV_BLIGHT_" + c.blight_kind[p].to_upper()) % int(round(c.blight[p] * 100.0)), 16, Color(0.85, 0.75, 0.9))
 	if c.devastated[p] > 0:
 		_add_text(tr("PROV_DEVASTATED") % c.devastated[p], 16, Color(1.0, 0.6, 0.5))
 	var a := c.army_by_id(sel_army) if sel_army >= 0 else {}
