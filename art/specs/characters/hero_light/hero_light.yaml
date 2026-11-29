@@ -8,15 +8,15 @@ extends: humanoid
 palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
 size: 96
 directions: [se]
-camera: {center: [0, 1.25, 0]}  # headroom for the crown and the sword raised in `cast`
+camera: {center: [0, 1.45, 0]}  # headroom for the crown and the sword raised in `cast`
 shadow: {rx: 14, ry: 5, alpha: 120}
 
 brief:
-  summary: the paladin-king of the Kingdom of Light - shining blue-silver plate with gold trim, a royal-blue tabard (the knight's cloth, so it recolours for the enemy team) with a gold sun on the chest, a long red royal cape with a white ermine collar and a gold hem, a crowned great-helm with the visor up, a long sword held point-down before him in both hands; in `cast` he raises the sword overhead and it bursts with golden light
+  summary: the paladin-king of the Kingdom of Light - shining blue-silver plate with gold trim, a royal-blue tabard (the knight's cloth, so it recolours for the enemy team) with a gold sun on the chest, a long red royal cape with a white ermine collar and a gold hem, a crowned great-helm with the visor up, a long sword with a gold guard held upright in his left fist; in `cast` he raises the sword overhead and it bursts with golden light
   head: an open great-helm (taller than the knight's, cheek guards, no nasal) with a gold trim and a gold crown of five points set on its dome, small white wings at the temples; a blond fringe under the brow; eyes only (minimal face), no nose
   must_keep: [gold crown on the helm, royal-blue tabard with the sun, red cape, long sword]
   simplify: [no visor bars, no chainmail texture, the sun as a gold disc, the ermine as a white roll without spots]
-  decisions: "the cape stays the knight's red (a blue cape on blue-silver plate and a blue tabard turned him into one blue blob, and only the tabard needs to recolour); no shield (the king holds his sword two-handed before him, the regal pose of a commander, and the cape shows); 10% taller than a soldier through longer legs (IK lengths) and a higher torso; the sword bone takes its angle from the torso (not the forearm) so the planted sword and the overhead raise are each one channel"
+  decisions: "the cape stays the knight's red (a blue cape on blue-silver plate and a blue tabard turned him into one blue blob, and only the tabard needs to recolour); no shield (the cape shows and the silhouette stays simple); the sword is in the LEFT hand so that it stands clear of the helm on the front side in se (the game flips the sprite); in `cast` both hands lift it overhead; 10% taller than a soldier through longer legs (IK lengths) and a higher torso; the sword bone takes its angle from the torso (not the forearm) so the raise is one channel; the cape collar is a white ermine roll"
 
 remove: [animations.walk, animations.attack]
 
@@ -129,14 +129,14 @@ parts:
     when: "burst > 0"
     floating: true
     prims:
-      - cone: {a: "[0.065, 0.81 + 0.027, 0]", b: "[0.924*(0.1 + 0.2*burst), 0.81 + 0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[0.027, 0.81 + 0.065, 0]", b: "[0.383*(0.1 + 0.2*burst), 0.81 + 0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[-0.027, 0.81 + 0.065, 0]", b: "[-0.383*(0.1 + 0.2*burst), 0.81 + 0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[-0.065, 0.81 + 0.027, 0]", b: "[-0.924*(0.1 + 0.2*burst), 0.81 + 0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[-0.065, 0.81 + -0.027, 0]", b: "[-0.924*(0.1 + 0.2*burst), 0.81 + -0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[-0.027, 0.81 + -0.065, 0]", b: "[-0.383*(0.1 + 0.2*burst), 0.81 + -0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[0.027, 0.81 + -0.065, 0]", b: "[0.383*(0.1 + 0.2*burst), 0.81 + -0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
-      - cone: {a: "[0.065, 0.81 + -0.027, 0]", b: "[0.924*(0.1 + 0.2*burst), 0.81 + -0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.065, 0.81 + 0.027, 0]", b: "[0.924*(0.1 + 0.3*burst), 0.81 + 0.383*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.027, 0.81 + 0.065, 0]", b: "[0.383*(0.1 + 0.3*burst), 0.81 + 0.924*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.027, 0.81 + 0.065, 0]", b: "[-0.383*(0.1 + 0.3*burst), 0.81 + 0.924*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.065, 0.81 + 0.027, 0]", b: "[-0.924*(0.1 + 0.3*burst), 0.81 + 0.383*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.065, 0.81 + -0.027, 0]", b: "[-0.924*(0.1 + 0.3*burst), 0.81 + -0.383*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.027, 0.81 + -0.065, 0]", b: "[-0.383*(0.1 + 0.3*burst), 0.81 + -0.924*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.027, 0.81 + -0.065, 0]", b: "[0.383*(0.1 + 0.3*burst), 0.81 + -0.924*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.065, 0.81 + -0.027, 0]", b: "[0.924*(0.1 + 0.3*burst), 0.81 + -0.383*(0.1 + 0.3*burst), 0]", r: [0.032, 0.01]}
   burst_core:       # the bright star at the tip
     material: fx_core
     space: sword_edge
@@ -151,7 +151,7 @@ parts:
     when: "burst > 0.4"
     floating: true
     prims:
-      - torus: {c: [0, 0.81, 0], R: "0.1 + 0.12*burst", r: 0.024, rot: [1.5708, 0, 0]}
+      - torus: {c: [0, 0.81, 0], R: "0.12 + 0.14*burst", r: 0.024, rot: [1.5708, 0, 0]}
 
 animations:
   idle:             # calm breathing over the planted sword, the cape stirring
@@ -179,7 +179,7 @@ animations:
                                     head_pitch: -0.24, squash: 1.05, bob: 0.03, cape_sway: 0.45, coat: 0.3, burst: 0.4}}
       - {ms: 110, set: {hand_L: [0.14, 1.16, -0.04], hand_R: [0.0, 1.14, -0.04], sword_pitch: -0.05, sword_splay: -0.05, lean: -0.1,
                         head_pitch: -0.24, squash: 1.04, bob: 0.03, cape_sway: 0.55, coat: 0.2, burst: 0.9}}
-      - {ms: 120, set: {hand_L: [0.14, 1.14, -0.03], hand_R: [0.0, 1.12, -0.03], sword_pitch: -0.04, sword_splay: -0.05, lean: -0.08,
+      - {ms: 120, set: {hand_L: [0.14, 1.16, -0.04], hand_R: [0.0, 1.14, -0.04], sword_pitch: -0.04, sword_splay: -0.05, lean: -0.08,
                         head_pitch: -0.2, squash: 1.02, bob: 0.02, cape_sway: 0.4, coat: 0.1, burst: 1.3}}
       - {ms: 110, set: {hand_L: [0.22, 0.44, 0.22], hand_R: [0.08, 0.40, 0.2], sword_pitch: 0.1, sword_splay: -0.12, lean: 0.0,
                         head_pitch: -0.06, cape_sway: 0.2}}

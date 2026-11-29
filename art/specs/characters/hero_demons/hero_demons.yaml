@@ -1,0 +1,295 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Hero of the demons: the demon lord, one commander per race. Shown on the campaign map (idle frame 0, scaled 0.75),
+# as a UI portrait (the upper part of idle frame 0, scaled 3x) and in the battle HUD (`cast`). Only `se` is
+# rendered; the game flips it.
+name: hero_demons
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96                        # a hero: physically bigger and grander than a soldier, same camera.scale
+directions: [se]
+camera: {center: [0, 1.4, 0]}   # headroom for the horns, the wings and the sword raised for the cast
+shadow: {rx: 14, ry: 5, alpha: 120}
+
+brief:
+  summary: the demon lord, hero of the demons - a tall, broad crimson demon with two huge curved ivory horns sweeping back and up, obsidian plate (breastplate, spiked pauldrons, kilt, greaves) cracked with glowing orange lava seams, small dark wine-red bat wings folded on the back, a spade-tipped tail, and a long sword whose blade burns - a white-hot core wrapped in orange flames
+  head: the head kit, a heavy square jaw, pointed chin and pointed ears, bald; two big ivory horns from the temples, out, back and up with the tips turning forward (they break the circle from every side and crown the portrait); glowing yellow-orange eyes only (minimal face), no nose, no mouth
+  must_keep: [crimson skin, huge curved horns, obsidian armour with lava seams, folded bat wings, flaming sword]
+  simplify: [the lava seams as emissive paint on the armour, the flames as a few tapered emissive tongues along the blade, the wings as one membrane each with a short arm]
+  decisions: "same ramps as the demon units (horned warrior, imp, abyss lord: crimson skin, charcoal-violet armour, brass, ivory horns, fire, yellow-orange eyes) so it reads as their commander; no royal blue anywhere (hue 0.55-0.72 is the team recolour band; the palette's steel, cloth and ink are never used); width from a wider pelvis-bone scale like the horned warrior, a bit taller (longer legs); the sword bone is world-aligned (it hangs from the fist but keeps its own pitch) so it stands upright in the idle - the burning blade is the portrait's icon - and rises straight overhead in the cast; the cast = sword raised, flames flare up, a burst of fire at the tip, the left hand flung open"
+
+remove: [animations.walk, animations.attack, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black or blue
+  demon_skin: ["#3a0f2e", "#741a3a", "#b8283c", "#e4453e", "#f87a5a", "#ffb48e"]
+  charcoal:   ["#1c1024", "#2e1e36", "#44304c", "#5c4664", "#7a6282", "#9c86a2"]
+  brass:      ["#3a1a20", "#6e3a1e", "#a8682a", "#d49a3e", "#f2cc6a", "#fff0b0"]
+  horn:       ["#2e1830", "#5a3a40", "#8e6e5e", "#c4a884", "#ecdcb6", "#fffaea"]
+  fire:       ["#6a1a20", "#c8381c", "#f07a1e", "#ffb52e", "#ffe070", "#fff8c0"]
+  dwing:      ["#1e1020", "#341826", "#4e2030", "#6a2a38", "#883a44", "#a24a50"]
+  demon_eye:  ["#5a1a10", "#ff8a1e", "#ffd040", "#fff4a0"]
+
+materials:
+  skin: {ramp: demon_skin, gamma: 0.8, finish: soft}
+  cloth: {ramp: charcoal, finish: matte}       # anything the template still calls cloth: charcoal, never blue
+  steel: {ramp: charcoal, finish: metal}
+  armour: {ramp: charcoal, finish: metal, crease: true, edge_highlight: true}
+  kilt: {ramp: charcoal, finish: matte}
+  leather: {ramp: charcoal, bands: [1, 4], finish: soft}
+  brass: {ramp: brass, finish: metal}
+  horn: {ramp: horn, finish: soft}
+  wing: {ramp: dwing, finish: matte, two_sided: true, bands: [2, 5]}
+  lava: {ramp: fire, emissive: true, band: 2, outline: false}
+  blade: {ramp: fire, emissive: true, band: 5, glow: {color: "#ffd040", mix: 0.4, radius: 1}}
+  flame: {ramp: fire, emissive: true, band: 3, glow: {color: "#ff8a1e", mix: 0.5, radius: 1}}
+  flame_out: {ramp: fire, emissive: true, band: 2}
+  eye: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+  ink: {ramp: demon_eye, emissive: true, band: 2, outline: false}
+
+channels:
+  sw_pitch: -0.15   # the sword's lean from upright towards the front (world-aligned, see bones.sword)
+  sw_splay: 0.4     # its lean out of the body, to the right side
+  flame: 1          # size of the flames along the blade (1: idle)
+  flick: 0          # the flames' flicker (-1..1)
+  burst: 0          # 0: no spell; > 0: the size of the fire burst at the sword's tip
+  tail: 0           # tail sway (-1..1)
+  wing: 0           # wing stir (+: open a little wider and up)
+  lean: 0.05
+  head_pitch: 0.03
+  hand_L: [0.4, 0.06, 0.06]
+  hand_R: [0.46, 0.16, 0.1]
+  foot_L: [0.16, 0, 0.04]
+  foot_R: [0.16, 0, -0.02]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.9 + bob, 0]", rot: "[lean, twist, roll]"}   # longer legs: a tall lord
+  pelvis:    {parent: torso_rot, scale: "[1.25/sqrt(squash), squash, 1.12/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.28}
+  # the sword hangs from the fist but keeps its own orientation: upright in the idle, straight up in the cast
+  sword:     {parent: root, at: wrist_R, rot: "[sw_pitch, twist*0.5, sw_splay]"}
+  tailbase:  {parent: pelvis, pos: [0, 0.02, -0.15], rot: "[0, 0.5*tail, 0]"}
+  wing_L:    {parent: pelvis, pos: [0.12, 0.5, -0.15], inherit_scale: false, scale: 1.3, rot: "[0.3 - 0.1*wing, -0.3 + 0.15*wing, 0.8 + 0.2*wing]"}
+
+ik:
+  arm_L: {lengths: [0.31, 0.29]}
+  leg_L: {lengths: [0.45, 0.43]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.08, jaw: 0.9, chin: 0.55, nose: 0, ears: 1.8}}
+
+parts:
+  torso:            # the obsidian breastplate over a barrel chest, lava seams glowing in its cracks
+    material: armour
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.01], r: [0.19, 0.14, 0.15]}
+      - ellipsoid: {c: [0, 0.26, 0.02], r: [0.18, 0.17, 0.15]}
+      - ellipsoid: {c: [0, 0.45, 0.03], r: [0.26, 0.17, 0.17]}
+      - ellipsoid: {c: [0, 0.58, -0.04], r: [0.17, 0.08, 0.1]}
+    paint:
+      - material: lava
+        prims:
+          - box: {c: [0.07, 0.36, 0.2], half: [0.02, 0.12, 0.1], rot: [0, 0, 0.5]}
+          - box: {c: [-0.07, 0.36, 0.2], half: [0.02, 0.12, 0.1], rot: [0, 0, -0.5]}
+          - box: {c: [0, 0.2, 0.2], half: [0.02, 0.08, 0.1]}
+      - material: brass
+        stripes: {axis: y, at: [0.6], width: 0.045}
+  coat:             # the kilt: obsidian plates, a glowing lava hem
+    material: kilt
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.32, -0.03], r: [0.19, 0.24]}
+    cut:
+      - cone: {a: [0, -0.08, 0.2], b: [0, -0.42, 0.28], r: [0.05, 0.13]}
+    paint:
+      - material: lava
+        stripes: {axis: y, at: [-0.29], width: 0.045}
+  belt:             # a wide brass-studded war belt
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.06, 0.01], b: [0, 0.17, 0.01], r: 0.215}
+  buckle:           # a brass horned-skull plate on the belt
+    material: brass
+    space: pelvis
+    prims:
+      - extrude: {c: [0, 0.115, 0.215], depth: 0.04, round: 0.01, profile: {polygon: [[-0.08, 0.08], [-0.04, 0.04], [0.04, 0.04], [0.08, 0.08], [0.06, -0.02], [0, -0.07], [-0.06, -0.02]]}}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.52, 0.0], b: [0, 0.68, 0.03], r: [0.1, 0.09]}
+  horn_L:           # a huge curved ivory horn: out from the temple, back, up, the tip turning forward
+    material: horn
+    space: head
+    prims:
+      - tube: {pts: [[0.08, 0.26, -0.06], [0.24, 0.34, -0.14], [0.32, 0.54, -0.2], [0.27, 0.72, -0.1]], r: [0.065, 0.012]}
+  eye_L:
+    material: eye
+    prims:
+      - extrude: {c: [0.068, 0.14, 0.105], rot: [0, 0.45, 0], depth: 0.05, profile: {rect: [0.03, 0.034], round: 0.008}}
+  pauldron_L:       # an obsidian plate on each shoulder, a dome tipped outwards
+    material: armour
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.55], profile: {bezier: [[-0.155, 0], [0, 0.12], [0.155, 0], [0, 0.06]]}}
+  pauldron_spike_L: # and a horn-like spike rising from it
+    material: horn
+    space: shoulder_L
+    prims:
+      - tube: {pts: [[0.08, 0.1, 0], [0.16, 0.18, -0.02], [0.2, 0.25, -0.05]], r: [0.04, 0.008]}
+  pauldron_rim_L:   # its glowing lava rim
+    material: lava
+    space: shoulder_L
+    prims:
+      - torus: {c: [0.03, 0.04, 0], R: 0.145, r: 0.022, rot: [0, 0, -0.55]}
+  arm_L:            # thick muscular crimson arms
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.11}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.1, 0.075]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.08, 0.065]}
+  bracer_L:         # an obsidian bracer with a lava seam at the wrist
+    material: armour
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.088, 0.078]}
+    paint:
+      - material: lava
+        prims:
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.92}, r: 0.06}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.07}
+  leg_L:            # crimson legs under obsidian greaves
+    material: skin
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.12, 0.09]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.09, 0.07]}
+  boot_L:
+    material: armour
+    prims:
+      - cone: {a: [0, 0.24, 0.01], b: [0, -0.02, 0.0], r: [0.09, 0.08]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.08, 0.05, 0.12]}
+  wingarm_L:        # the folded wing's leading edge: a dark arm with a hooked tip
+    material: wing
+    space: wing_L
+    prims:
+      - tube: {pts: [[0, 0, 0], [0.22, 0.28, 0], [0.5, 0.36, 0]], r: [0.055, 0.022]}
+  wingskin_L:       # a small bat-wing membrane, scalloped, folded behind the shoulder
+    material: wing
+    space: wing_L
+    prims:
+      - membrane: {hub: [0.12, 0.04, 0], th: 0.045, scallop: [2, 3, 4], scallop_depth: 0.6,
+                   ring: [[0, 0.02, 0], [0.22, 0.26, 0], [0.5, 0.36, 0], [0.44, -0.04, 0], [0.24, -0.16, 0], [0.02, -0.12, 0]]}
+  tail:             # a thick tail hanging behind, the spade tip flicking out to the right (it shows in se)
+    material: skin
+    space: tailbase
+    prims:
+      - tube: {pts: [[0, 0, 0], [-0.04, -0.45, -0.12], [-0.12, -0.8, -0.24], [-0.3, -0.72, -0.28]], r: [0.06, 0.025]}
+  tail_tip:
+    material: skin
+    space: tailbase
+    prims:
+      - extrude: {c: [-0.32, -0.68, -0.28], rot: [0, -0.5, 0.8], depth: 0.05, round: 0.015,
+                  profile: {polygon: [[0, 0.1], [0.055, -0.03], [0.015, -0.01], [0, -0.04], [-0.015, -0.01], [-0.055, -0.03]]}}
+  # --- the flaming sword: grip and pommel in the fist, a brass horned guard, a white-hot blade in flames ---
+  sword_grip:
+    material: leather
+    space: sword
+    prims:
+      - cylinder: {a: [0, -0.1, 0], b: [0, 0.07, 0], r: 0.03}
+  sword_brass:
+    material: brass
+    space: sword
+    prims:
+      - sphere: {c: [0, -0.12, 0], r: 0.04}
+      - extrude: {c: [0, 0.09, 0], rot: [0, 0.6, 0], depth: 0.05, round: 0.01,
+                  profile: {polygon: [[-0.15, 0.06], [-0.05, 0.0], [0.05, 0.0], [0.15, 0.06], [0.1, -0.03], [-0.1, -0.03]]}}
+  sword_blade:
+    material: blade
+    space: sword
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 0.6, 0], depth: 0.045, round: 0.006,
+                  profile: {polygon: [[-0.05, 0.11], [0.05, 0.11], [0.04, 0.86], [0, 0.98], [-0.04, 0.86]]}}
+  sword_flames:     # orange tongues of fire licking up along the blade
+    material: flame
+    space: sword
+    floating: true
+    prims:
+      - cone: {a: [0.06, 0.24, 0], b: "[0.1 + 0.03*flick, 0.24 + 0.2*flame, -0.02]", r: [0.045, 0.006]}
+      - cone: {a: [-0.06, 0.42, 0], b: "[-0.11 - 0.03*flick, 0.42 + 0.22*flame, 0.02]", r: [0.045, 0.006]}
+      - cone: {a: [0.055, 0.6, 0], b: "[0.1 - 0.02*flick, 0.6 + 0.2*flame, 0]", r: [0.04, 0.006]}
+      - cone: {a: [-0.05, 0.76, 0], b: "[-0.08 + 0.03*flick, 0.76 + 0.18*flame, 0]", r: [0.035, 0.006]}
+      - cone: {a: [0, 0.94, 0], b: "[0.02*flick, 0.98 + 0.2*flame, 0]", r: [0.035, 0.006]}
+  burst_fire:       # the cast: a burst of fire at the sword's tip
+    material: flame
+    space: sword
+    when: "burst > 0"
+    floating: true
+    prims:
+      - sphere: {c: [0, 1.02, 0], r: "0.07 + 0.13*burst"}
+  burst_tongues:
+    material: flame_out
+    space: sword
+    when: "burst > 0.3"
+    floating: true
+    prims:
+      - cone: {a: [0, 1.02, 0], b: "[0.32*burst, 1.1 + 0.2*burst, 0]", r: [0.06, 0.008]}
+      - cone: {a: [0, 1.02, 0], b: "[-0.32*burst, 1.1 + 0.2*burst, 0]", r: [0.06, 0.008]}
+      - cone: {a: [0, 1.02, 0], b: "[0, 1.15 + 0.32*burst, 0]", r: [0.07, 0.008]}
+  palm_fire:        # the cast: fire in the open left hand
+    material: flame
+    space: wrist_L
+    when: "burst > 0.3"
+    floating: true
+    prims:
+      - cone: {a: [0, 0, 0.06], b: "[0, 0.12 + 0.1*burst, 0.08]", r: [0.06, 0.008]}
+
+sockets:
+  cast: {bone: sword, offset: [0, 1.02, 0]}   # the sword's tip: where the game starts the spell effect on `cast`
+
+animations:
+  idle:             # standing proud, the burning sword upright at the side, a slow heavy breath; flames flicker
+    frames: 6
+    ms: 150
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "0.03 - 0.03*sin(p - 0.5)"
+      hand_L: "[0.4, 0.06 + 0.02*sin(p - 0.6), 0.06]"
+      hand_R: "[0.46, 0.16 + 0.02*sin(p - 0.6), 0.1]"
+      sw_pitch: "-0.15 + 0.03*sin(p - 0.9)"
+      flick: "sin(2*p)"
+      flame: "1 + 0.12*sin(3*p)"
+      tail: "0.35*sin(p - 1.0)"
+      wing: "0.3*sin(p - 0.7)"
+      coat: "0.12*sin(p - 1.0)"
+  cast:             # gather (sword drawn back, crouch), thrust it straight up, `cast` = fire bursts from the tip, then lower it
+    loop: false
+    keys:
+      - {ms: 100, set: {hand_R: [0.46, 0.1, 0.04], hand_L: [0.34, 0.1, 0.14], sw_pitch: 0.05, sw_splay: 0.55, squash: 0.97, bob: -0.02, head_pitch: 0.0,
+                        flame: 0.8, tail: -0.3, wing: 0.2}}
+      - {ms: 130, set: {lean: 0.12, hand_R: [0.44, 0.34, -0.04], hand_L: [0.3, 0.2, 0.2], sw_pitch: -0.15, sw_splay: 0.3, squash: 0.94, bob: -0.04,
+                        head_pitch: 0.06, flame: 0.9, tail: -0.5, wing: 0.5, coat: -0.2}}
+      - {ms: 140, set: {lean: -0.04, hand_R: [0.42, 0.7, 0.0], hand_L: [0.46, 0.3, 0.2], sw_pitch: -0.05, sw_splay: 0.02, squash: 1.04, bob: 0.02,
+                        head_pitch: -0.22, flame: 1.4, tail: 0.2, wing: 1.0, coat: 0.15}}
+      - {ms: 80, event: cast, set: {lean: -0.06, hand_R: [0.42, 0.74, 0.0], hand_L: [0.5, 0.36, 0.2], sw_pitch: -0.05, sw_splay: 0.0, squash: 1.05, bob: 0.03,
+                                    head_pitch: -0.26, flame: 1.8, flick: 1, burst: 0.6, tail: 0.4, wing: 1.2, coat: 0.1}}
+      - {ms: 110, set: {lean: -0.06, hand_R: [0.42, 0.73, 0.0], hand_L: [0.5, 0.36, 0.2], sw_pitch: -0.05, sw_splay: 0.0, squash: 1.04, bob: 0.03,
+                        head_pitch: -0.25, flame: 1.7, flick: -1, burst: 1.0, tail: 0.3, wing: 1.0}}
+      - {ms: 110, set: {lean: -0.03, hand_R: [0.42, 0.68, 0.02], hand_L: [0.46, 0.3, 0.18], sw_pitch: -0.02, sw_splay: 0.02, squash: 1.02, bob: 0.02,
+                        head_pitch: -0.2, flame: 1.4, flick: 1, burst: 0.45, tail: 0.1, wing: 0.6}}
+      - {ms: 120, set: {lean: 0.02, hand_R: [0.46, 0.38, 0.06], hand_L: [0.42, 0.14, 0.1], sw_pitch: -0.12, sw_splay: 0.25, squash: 0.99, head_pitch: -0.12,
+                        flame: 1.15, tail: -0.1, wing: 0.2}}
+      - {ms: 110, set: {hand_R: [0.46, 0.16, 0.1], hand_L: [0.4, 0.07, 0.06], sw_pitch: -0.15, sw_splay: 0.4, head_pitch: -0.08, flame: 1.0}}
+
+timing: {cast: {cast: 370ms, total: 900ms}}
+
+review:
+  keep:
+    crimson_skin: {materials: [skin], min_px: 100}
+    huge_horns: {parts: [horn_L, horn_R], min_px: 14}
+    obsidian_armour: {parts: [torso, pauldron_L, pauldron_R, coat], min_px: 120}
+    lava_seams: {materials: [lava], min_px: 10}
+    bat_wings: {parts: [wingskin_L, wingskin_R, wingarm_L, wingarm_R], min_px: 10}
+    flaming_sword: {parts: [sword_blade, sword_flames], min_px: 20}

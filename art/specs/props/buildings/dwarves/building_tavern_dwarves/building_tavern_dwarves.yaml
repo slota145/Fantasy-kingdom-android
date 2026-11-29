@@ -1,0 +1,211 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the tavern - a stone alehouse dug into the rock, with a big barrel door.
+name: building_tavern_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.0, 1.02, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a dwarven alehouse dug into a rock hill - a lumpy grey-brown rock mound with a green turf top and a stone chimney puffing smoke; in its face a dressed-stone front with a lintel of golden runes, forge-lit windows and, as the door, the huge round end of a barrel with bronze hoops and a tap; a bronze bracket holds a hanging sign with a golden tankard; in front a pyramid of ale barrels, a stone bench and the owner's banner on a bronze pole
+  must_keep: [rock hill with turf, dressed-stone front with golden runes, big barrel door, lit windows, sign with a tankard, barrel stack, team banner]
+  simplify: [no stone texture, runes are painted gold ticks, smoke is two puffs]
+  decisions: one direction (s); the barrel door says "ale" at a glance; ramps copied from the dwarven buildings (rock, ashlar, bronze, forge, smoke, plank); turf uses the shared leaf ramp like the barracks; static 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.42}
+  front: {parent: site, pos: [0, 0, 0], rot: [0, 0.15, 0]}
+  yard:  {parent: site, pos: [0.78, 0, 0.55], rot: [0, -0.35, 0]}
+  flag:  {parent: site, pos: [-0.88, 0, 0.42]}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]   # warm grey-brown
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]   # dressed stone
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+  smoke:  ["#3a3450", "#6a6480", "#9c98ae", "#c8c6d4", "#eceaf2"]
+  plank:  ["#3a1e20", "#7a4a34", "#b47c4e", "#dcaa6c", "#f2d296", "#fff0c8"]
+
+materials:
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  wood:   {ramp: wood, finish: soft}
+  plank:  {ramp: plank, finish: soft, bands: [1, 5]}
+  stave:  {ramp: plank, bands: [1, 2], outline: false, line: false}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  rune:   {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  foam:   {ramp: smoke, finish: matte, bands: [3, 4]}
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ffd45a", mix: 0.25, radius: 1}}
+  smoke:  {ramp: smoke, finish: matte, bands: [2, 4], line: false}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the rock hill the alehouse is dug into
+  hill:
+    material: rock
+    space: site
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 0, -0.45], r: [1.1, 0.95, 0.72]}
+      - ellipsoid: {c: [-0.72, 0, -0.2], r: [0.5, 0.6, 0.45]}
+      - ellipsoid: {c: [0.7, 0, -0.25], r: [0.48, 0.52, 0.42]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+    paint:
+      - material: turf
+        edge: true
+        prims:
+          - ellipsoid: {c: [0, 1.1, -0.5], r: [1.3, 0.42, 0.9]}
+          - ellipsoid: {c: [-0.75, 0.72, -0.2], r: [0.5, 0.2, 0.5]}
+          - ellipsoid: {c: [0.72, 0.66, -0.25], r: [0.5, 0.2, 0.5]}
+  chimney:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.42, 1.0, -0.55], half: [0.1, 0.24, 0.1]}
+      - box: {c: [0.42, 1.24, -0.55], half: [0.13, 0.035, 0.13]}
+  smoke:
+    material: smoke
+    space: site
+    floating: true                           # puffs rising from the chimney
+    blend: 0.03
+    prims:
+      - sphere: {c: [0.44, 1.38, -0.55], r: 0.1}
+      - sphere: {c: [0.52, 1.52, -0.58], r: 0.08}
+
+  # --- the dressed-stone front built into the hill
+  facade:
+    material: stone
+    space: front
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.46, 0.1], half: [0.62, 0.46, 0.2]}
+      - box: {c: [0, 0.96, 0.08], half: [0.4, 0.06, 0.18]}             # a stepped top
+      - box: {c: [0, 0.04, 0.2], half: [0.72, 0.04, 0.24]}             # a doorstep plinth
+    paint:
+      - material: rune                       # golden runes on the lintel
+        prims:
+          - box: {c: [-0.26, 0.8, 0.3], half: [0.015, 0.05, 0.04]}
+          - box: {c: [-0.18, 0.8, 0.3], half: [0.04, 0.015, 0.04], rot: [0, 0, 0.6]}
+          - box: {c: [-0.06, 0.8, 0.3], half: [0.015, 0.05, 0.04]}
+          - box: {c: [0.06, 0.8, 0.3], half: [0.04, 0.015, 0.04], rot: [0, 0, -0.6]}
+          - box: {c: [0.18, 0.8, 0.3], half: [0.015, 0.05, 0.04]}
+          - box: {c: [0.26, 0.8, 0.3], half: [0.04, 0.015, 0.04], rot: [0, 0, 0.6]}
+      - material: glow                       # forge-lit windows
+        prims:
+          - extrude: {c: [0, 0, 0.3], depth: 0.06, profile: {polygon: [[-0.55, 0.3], [-0.42, 0.3], [-0.42, 0.52], [-0.485, 0.58], [-0.55, 0.52]]}}
+          - extrude: {c: [0, 0, 0.3], depth: 0.06, profile: {polygon: [[0.42, 0.3], [0.55, 0.3], [0.55, 0.52], [0.485, 0.58], [0.42, 0.52]]}}
+  barrel_door:                               # the huge round end of a barrel, as the door
+    material: plank
+    space: front
+    prims:
+      - cylinder: {a: [0, 0.4, 0.22], b: [0, 0.4, 0.38], r: 0.31, round: 0.02}
+    paint:
+      - material: stave
+        stripes: {axis: x, period: 0.12, width: 0.035, offset: 0.06}
+      - material: bronze
+        rings: {axis: z, at: [0.27], width: 0.05}
+  door_tap:
+    material: bronze
+    space: front
+    prims:
+      - cylinder: {a: [0, 0.3, 0.37], b: [0, 0.3, 0.45], r: 0.035}
+      - cylinder: {a: [0, 0.3, 0.44], b: [0, 0.24, 0.44], r: 0.022}
+
+  # --- the hanging sign on a bronze bracket at the right corner of the front
+  sign_bracket:
+    material: bronze
+    space: front
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.6, 0.86, 0.26], b: [1.02, 0.86, 0.26], r: 0.024}
+      - cylinder: {a: [0.62, 0.68, 0.26], b: [0.84, 0.86, 0.26], r: 0.018}
+      - cylinder: {a: [0.75, 0.86, 0.26], b: [0.75, 0.8, 0.26], r: 0.012}
+      - cylinder: {a: [0.97, 0.86, 0.26], b: [0.97, 0.8, 0.26], r: 0.012}
+  sign_board:
+    material: wood
+    space: front
+    prims:
+      - extrude: {c: [0.86, 0.62, 0.26], depth: 0.05, round: 0.008, profile: {rect: [0.18, 0.17], chamfer: 0.04}}
+    paint:
+      - material: gold                       # a golden tankard with its head of foam
+        prims:
+          - box: {c: [0.84, 0.6, 0.29], half: [0.07, 0.09, 0.06]}
+          - torus: {c: [0.93, 0.6, 0.29], R: 0.05, r: 0.02, rot: [1.5708, 0, 0]}
+      - material: foam
+        prims:
+          - box: {c: [0.84, 0.71, 0.29], half: [0.085, 0.03, 0.06]}
+
+  # --- the yard: a pyramid of barrels, a stone bench, the banner
+  barrels:
+    material: wood
+    space: yard
+    floating: true                           # stand on the ground
+    prims:
+      - cylinder: {a: [-0.12, 0.13, -0.12], b: [-0.12, 0.13, 0.22], r: 0.13, round: 0.02}
+      - cylinder: {a: [0.16, 0.13, -0.12], b: [0.16, 0.13, 0.22], r: 0.13, round: 0.02}
+      - cylinder: {a: [0.02, 0.36, -0.12], b: [0.02, 0.36, 0.22], r: 0.13, round: 0.02}
+    paint:
+      - material: bronze
+        stripes: {axis: z, at: [-0.06, 0.16], width: 0.04}
+  barrel_ends:
+    material: plank
+    space: yard
+    prims:
+      - cylinder: {a: [-0.12, 0.13, 0.2], b: [-0.12, 0.13, 0.24], r: 0.11}
+      - cylinder: {a: [0.16, 0.13, 0.2], b: [0.16, 0.13, 0.24], r: 0.11}
+      - cylinder: {a: [0.02, 0.36, 0.2], b: [0.02, 0.36, 0.24], r: 0.11}
+    paint:
+      - material: bronze
+        prims:
+          - cylinder: {a: [-0.12, 0.13, 0.2], b: [-0.12, 0.13, 0.26], r: 0.03}
+          - cylinder: {a: [0.16, 0.13, 0.2], b: [0.16, 0.13, 0.26], r: 0.03}
+          - cylinder: {a: [0.02, 0.36, 0.2], b: [0.02, 0.36, 0.26], r: 0.03}
+  bench:
+    material: stone
+    space: site
+    floating: true
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.42, 0.17, 0.62], half: [0.26, 0.035, 0.09], rot: [0, 0.15, 0]}
+      - box: {c: [-0.6, 0.08, 0.64], half: [0.05, 0.08, 0.07], rot: [0, 0.15, 0]}
+      - box: {c: [-0.24, 0.08, 0.6], half: [0.05, 0.08, 0.07], rot: [0, 0.15, 0]}
+  bench_mug:
+    material: gold
+    space: site
+    prims:
+      - cylinder: {a: [-0.3, 0.2, 0.6], b: [-0.3, 0.3, 0.6], r: 0.04}
+  flag_pole:
+    material: bronze
+    space: flag
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.0, 0], r: 0.03}
+      - cylinder: {a: [-0.02, 0.92, 0.02], b: [0.3, 0.92, 0.02], r: 0.022}
+  banner:
+    material: flag
+    space: flag
+    prims:
+      - extrude: {c: [0, 0, 0.04], depth: 0.04,
+                  profile: {polygon: [[0.03, 0.9], [0.28, 0.9], [0.28, 0.56], [0.155, 0.64], [0.03, 0.56]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    rock_hill: {parts: [hill], min_px: 300}
+    stone_front: {parts: [facade], min_px: 120}
+    runes: {materials: [rune], min_px: 6}
+    barrel_door: {parts: [barrel_door], min_px: 60}
+    lit_windows: {materials: [glow], min_px: 8}
+    sign: {parts: [sign_board], min_px: 20}
+    barrel_stack: {parts: [barrels, barrel_ends], min_px: 30}
+    team_banner: {parts: [banner], min_px: 15}
