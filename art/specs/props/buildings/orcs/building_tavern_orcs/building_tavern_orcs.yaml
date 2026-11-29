@@ -1,0 +1,224 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the tavern - a domed grog tent with a skull sign and a bubbling cauldron.
+name: building_tavern_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.74, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: an orc grog tent - a big low dome of pale tanned hides with red war-paint bands and log ribs, a crown of bone-tipped stakes round the smoke hole, a wide doorway glowing warm amber from the fire inside with the hide flaps pulled aside; a log sign post on the right with a horned skull on top and a hanging board painted with a red mug; a cauldron of green grog on a fire on the left; kegs and a log bench in front
+  must_keep: [hide grog tent, glowing doorway, skull sign with a mug, cauldron on a fire, kegs and bench, team pennant]
+  simplify: [no stitching or ropes, the mug on the board is painted, the fire is three flame cones]
+  decisions: one direction (s); a round dome tells the tavern apart from the ridge war tent (barracks) and the cone stalls (market); ramps copied from the orc buildings (log, stake, bone, hidepale, rust, iron, flame, magic); the doorway is an emissive amber paint (warm light inside); static 1-frame idle
+
+bones:
+  site:     {parent: root, scale: 1.45}
+  tent:     {parent: site, pos: [-0.05, 0, -0.3]}
+  sign:     {parent: site, pos: [1.02, 0, 0.12]}
+  cauldron: {parent: site, pos: [-0.88, 0, 0.5]}
+  yard:     {parent: site, pos: [0.3, 0, 0.7]}
+
+ramps:
+  log:      ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake:    ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone:     ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust:     ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  iron:     ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  flame:    ["#7a1e20", "#d8461c", "#f8862a", "#ffc23c", "#fff08a", "#fffbe0"]
+  magic:    ["#0e2a1e", "#1a5a2e", "#2fa040", "#6ee060", "#b4f890", "#effff0"]
+
+materials:
+  hide:  {ramp: hidepale, finish: matte, crease: true}
+  hide2: {ramp: leather, finish: matte}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  iron:  {ramp: iron, finish: metal, edge_highlight: true}
+  grog:  {ramp: magic, finish: glossy, bands: [2, 4]}
+  glow:  {ramp: flame, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ffc23c", mix: 0.25, radius: 1}}
+  fire:  {ramp: flame, emissive: true, band: 3, outline: false, glow: {color: "#ffc23c", mix: 0.4, radius: 1}}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the grog tent: a low hide dome
+  tent_dome:
+    material: hide
+    space: tent
+    prims:
+      - ellipsoid: {c: [0, 0, 0], r: [0.98, 0.9, 0.82]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+    paint:
+      - material: paint                      # red war-paint bands round the dome
+        stripes: {axis: y, at: [0.32, 0.64], width: 0.1}
+      - material: hide2                      # a darker patched hide
+        prims:
+          - box: {c: [-0.6, 0.55, 0.3], half: [0.2, 0.15, 0.25], rot: [0, 0.5, 0.6]}
+      - material: log                        # log ribs over the hides
+        stripes: {axis: x, at: [-0.55, 0.55], width: 0.07}
+      - material: glow                       # the doorway, lit from inside
+        prims:
+          - box: {c: [0, 0.22, 0.8], half: [0.26, 0.22, 0.2]}
+          - cylinder: {a: [0, 0.44, 0.6], b: [0, 0.44, 1.0], r: 0.26}
+      - material: log                        # the bar counter inside the doorway
+        prims:
+          - box: {c: [0, 0.12, 0.8], half: [0.3, 0.07, 0.2]}
+  door_flaps:
+    material: hide2
+    space: tent
+    prims:
+      - extrude: {c: [0, 0, 0.8], rot: [0, 0.35, 0], depth: 0.05,
+                  profile: {polygon: [[-0.3, 0.0], [-0.44, 0.0], [-0.3, 0.68], [-0.22, 0.58]]}}
+      - extrude: {c: [0, 0, 0.8], rot: [0, -0.35, 0], depth: 0.05,
+                  profile: {polygon: [[0.3, 0.0], [0.44, 0.0], [0.3, 0.68], [0.22, 0.58]]}}
+  door_tusks:                                # two bone tusks framing the doorway
+    material: bone
+    space: tent
+    prims:
+      - tube: {pts: [[-0.36, 0, 0.86], [-0.48, 0.42, 0.96], [-0.26, 0.82, 0.86]], r: [0.06, 0.015]}
+      - tube: {pts: [[0.36, 0, 0.86], [0.48, 0.42, 0.96], [0.26, 0.82, 0.86]], r: [0.06, 0.015]}
+  smoke_stakes:                              # a crown of stakes round the smoke hole
+    material: stake
+    space: tent
+    min_cover: 1
+    prims:
+      - cone: {a: [0.12, 0.84, 0.1], b: [0.34, 1.22, 0.3], r: [0.04, 0.025]}
+      - cone: {a: [-0.12, 0.84, 0.1], b: [-0.34, 1.22, 0.3], r: [0.04, 0.025]}
+      - cone: {a: [0.12, 0.84, -0.1], b: [0.34, 1.2, -0.3], r: [0.04, 0.025]}
+      - cone: {a: [-0.12, 0.84, -0.1], b: [-0.34, 1.2, -0.3], r: [0.04, 0.025]}
+  stake_tips:
+    material: bone
+    space: tent
+    prims:
+      - cone: {a: [0.34, 1.22, 0.3], b: [0.39, 1.33, 0.35], r: [0.03, 0.008]}
+      - cone: {a: [-0.34, 1.22, 0.3], b: [-0.39, 1.33, 0.35], r: [0.03, 0.008]}
+      - cone: {a: [0.34, 1.2, -0.3], b: [0.39, 1.31, -0.35], r: [0.03, 0.008]}
+      - cone: {a: [-0.34, 1.2, -0.3], b: [-0.39, 1.31, -0.35], r: [0.03, 0.008]}
+  pennant_pole:
+    material: log
+    space: tent
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0.8, 0], b: [0, 1.5, 0], r: 0.03}
+  pennant:
+    material: flag
+    space: tent
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[0.02, 1.49], [0.34, 1.4], [0.02, 1.3]]}}
+
+  # --- the sign post: a log with a crossarm, a horned skull on top, a board with a red mug
+  sign_post:
+    material: log
+    space: sign
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.1, 0], r: 0.045}
+      - cylinder: {a: [0.02, 0.98, 0.02], b: [-0.42, 0.98, 0.02], r: 0.035}
+  sign_ropes:
+    material: hide2
+    space: sign
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.1, 0.98, 0.03], b: [-0.1, 0.86, 0.03], r: 0.012}
+      - cylinder: {a: [-0.36, 0.98, 0.03], b: [-0.36, 0.86, 0.03], r: 0.012}
+  sign_board:
+    material: stake
+    space: sign
+    prims:
+      - extrude: {c: [-0.23, 0.68, 0.03], depth: 0.05, round: 0.008,
+                  profile: {polygon: [[-0.2, 0.18], [0.2, 0.2], [0.18, -0.16], [-0.17, -0.19]]}}
+    paint:
+      - material: paint                      # the red mug
+        prims:
+          - box: {c: [-0.25, 0.66, 0.06], half: [0.07, 0.1, 0.06]}
+          - torus: {c: [-0.16, 0.66, 0.06], R: 0.05, r: 0.02, rot: [1.5708, 0, 0]}
+  sign_skull:
+    material: bone
+    space: sign
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 1.2, 0.02], r: 0.1}
+      - box: {c: [0, 1.1, 0.06], half: [0.06, 0.035, 0.045], round: 0.015}
+      - tube: {pts: [[0.07, 1.26, 0], [0.2, 1.28, 0.04], [0.22, 1.42, 0]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.07, 1.26, 0], [-0.2, 1.28, 0.04], [-0.22, 1.42, 0]], r: [0.035, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.04, 1.21, 0.11], r: 0.026}
+          - sphere: {c: [0.04, 1.21, 0.11], r: 0.026}
+
+  # --- the cauldron of grog on a fire
+  cauldron_pot:
+    material: iron
+    space: cauldron
+    prims:
+      - revolve: {c: [0, 0.1, 0], profile: {bezier: [[0, 0], [0.2, -0.02], [0.27, 0.16], [0.28, 0.3], [0.24, 0.36], [0.22, 0.36], [0, 0.36], [0, 0.18]]}}
+      - torus: {c: [0, 0.42, 0], R: 0.23, r: 0.035}
+    cut:
+      - cylinder: {a: [0, 0.38, 0], b: [0, 0.6, 0], r: 0.21}
+  cauldron_grog:
+    material: grog
+    space: cauldron
+    prims:
+      - cylinder: {a: [0, 0.3, 0], b: [0, 0.41, 0], r: 0.215}
+      - sphere: {c: [0.07, 0.41, 0.05], r: 0.045}
+      - sphere: {c: [-0.07, 0.41, -0.03], r: 0.035}
+  cauldron_fire:
+    material: fire
+    space: cauldron
+    prims:
+      - cone: {a: [0.0, 0.0, 0.22], b: [0.0, 0.26, 0.26], r: [0.08, 0.01]}
+      - cone: {a: [-0.14, 0.0, 0.16], b: [-0.2, 0.2, 0.2], r: [0.06, 0.01]}
+      - cone: {a: [0.14, 0.0, 0.16], b: [0.2, 0.22, 0.2], r: [0.06, 0.01]}
+  cauldron_logs:
+    material: log
+    space: cauldron
+    prims:
+      - cylinder: {a: [-0.3, 0.04, 0.24], b: [0.28, 0.04, 0.1], r: 0.04}
+      - cylinder: {a: [-0.26, 0.04, 0.0], b: [0.3, 0.04, 0.26], r: 0.04}
+
+  # --- kegs and a log bench in front
+  kegs:
+    material: log
+    space: yard
+    prims:
+      - cylinder: {a: [0.42, 0, 0.0], b: [0.42, 0.34, 0.0], r: 0.14, round: 0.03}
+      - cylinder: {a: [0.66, 0, 0.12], b: [0.66, 0.3, 0.12], r: 0.13, round: 0.03}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.07, 0.27, 0.24], width: 0.035}
+  keg_mug:
+    material: iron
+    space: yard
+    prims:
+      - cylinder: {a: [0.4, 0.34, 0.02], b: [0.4, 0.44, 0.02], r: 0.045}
+  bench:
+    material: log
+    space: yard
+    floating: true                           # stands on the ground
+    prims:
+      - cylinder: {a: [-0.78, 0.2, 0.26], b: [-0.4, 0.2, 0.36], r: 0.07}
+      - cylinder: {a: [-0.7, 0, 0.28], b: [-0.7, 0.16, 0.28], r: 0.05}
+      - cylinder: {a: [-0.48, 0, 0.34], b: [-0.48, 0.16, 0.34], r: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    grog_tent: {parts: [tent_dome], min_px: 300}
+    glowing_door: {materials: [glow], min_px: 25}
+    skull_sign: {parts: [sign_board, sign_skull], min_px: 25}
+    cauldron: {parts: [cauldron_pot, cauldron_grog, cauldron_fire], min_px: 25}
+    kegs_bench: {parts: [kegs, bench], min_px: 30}
+    team_pennant: {parts: [pennant], min_px: 8}

@@ -80,8 +80,26 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 	BattleSim.perks_only = OS.get_environment("PERKS_ONLY")        # PERKS_ONLY=frenzy: just this one
 	sim.home_team = home_team
 	sim.load_unit_types("res://data/units.json")
-	sim.mana = PackedFloat32Array([100.0, 100.0])
 	sim.mana_regen = 0.0
+	# heroes: HEROES=1 gives both sides a hero with its race's whole book and 100 mana;
+	# HERO0 / HERO1 = "attack:3,defense:2" gives that side's hero these perks (implies HEROES for it);
+	# NOHERO1=1 leaves side 1 without a hero (measuring a hero's worth)
+	for t in 2:
+		var perk_env := OS.get_environment("HERO%d" % t)
+		if (OS.get_environment("HEROES") != "1" and perk_env == "") or OS.get_environment("NOHERO%d" % t) == "1":
+			continue
+		var comp: Dictionary = comp0 if t == 0 else comp1
+		var race := String(GameData.unit(String(comp.keys()[0])).get("race", "light"))
+		var book: Array = []
+		for s: String in GameData.table("spells")["spells"]:
+			var school := String(BattleSpells.data(s)["school"])
+			if school == "common" or school == race:
+				book.append(s)
+		var hp := {}
+		for pair in perk_env.split(",", false):
+			hp[pair.get_slice(":", 0)] = int(pair.get_slice(":", 1))
+		sim.spells.set_hero(t, book, float(OS.get_environment("HERO_MANA")) if OS.get_environment("HERO_MANA") != "" else 100.0,
+				100.0, hp)
 	var by := func(c: Dictionary) -> Dictionary:
 		var out := {}
 		for k: String in c:

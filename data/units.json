@@ -2383,7 +2383,8 @@
    ],
    "level": 1
   },
-  "upgrade": "rifleman_elite"
+  "upgrade": "rifleman_elite",
+  "machine": true
  },
  "ironshield": {
   "name_key": "UNIT_IRONSHIELD",
@@ -2513,7 +2514,8 @@
    ],
    "level": 2
   },
-  "upgrade": "gyrocopter_elite"
+  "upgrade": "gyrocopter_elite",
+  "machine": true
  },
  "steam_tank": {
   "name_key": "UNIT_STEAM_TANK",
@@ -2549,7 +2551,8 @@
    ],
    "level": 3
   },
-  "upgrade": "steam_tank_elite"
+  "upgrade": "steam_tank_elite",
+  "machine": true
  },
  "miner_elite": {
   "name_key": "UNIT_MINER_ELITE",
@@ -2619,7 +2622,8 @@
    "level": 1
   },
   "upgrade_of": "rifleman",
-  "elite": true
+  "elite": true,
+  "machine": true
  },
  "ironshield_elite": {
   "name_key": "UNIT_IRONSHIELD_ELITE",
@@ -2765,7 +2769,8 @@
    "level": 2
   },
   "upgrade_of": "gyrocopter",
-  "elite": true
+  "elite": true,
+  "machine": true
  },
  "steam_tank_elite": {
   "name_key": "UNIT_STEAM_TANK_ELITE",
@@ -2805,7 +2810,8 @@
    "level": 3
   },
   "upgrade_of": "steam_tank",
-  "elite": true
+  "elite": true,
+  "machine": true
  },
  "light_transport_ship": {
   "name_key": "UNIT_LIGHT_TRANSPORT_SHIP",
@@ -3363,7 +3369,8 @@
  "dwarves_transport_ship": {
   "name_key": "UNIT_DWARVES_TRANSPORT_SHIP",
   "plural_key": "UNIT_DWARVES_TRANSPORT_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_transport_ship/dwarves_transport_ship", "steam": true,
+  "sheet": "res://assets/spritekiln/dwarves_transport_ship/dwarves_transport_ship",
+  "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "transport",
@@ -3399,7 +3406,8 @@
  "dwarves_warship_ship": {
   "name_key": "UNIT_DWARVES_WARSHIP_SHIP",
   "plural_key": "UNIT_DWARVES_WARSHIP_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_warship_ship/dwarves_warship_ship", "steam": true,
+  "sheet": "res://assets/spritekiln/dwarves_warship_ship/dwarves_warship_ship",
+  "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "warship",
@@ -3435,7 +3443,8 @@
  "dwarves_flagship_ship": {
   "name_key": "UNIT_DWARVES_FLAGSHIP_SHIP",
   "plural_key": "UNIT_DWARVES_FLAGSHIP_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_flagship_ship/dwarves_flagship_ship", "steam": true,
+  "sheet": "res://assets/spritekiln/dwarves_flagship_ship/dwarves_flagship_ship",
+  "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "flagship",

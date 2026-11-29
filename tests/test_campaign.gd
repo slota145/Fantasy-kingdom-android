@@ -325,8 +325,9 @@ func test_every_race_has_town_art() -> String:
 				continue
 			if b == "port" and not KilnFrames.exists("res://assets/spritekiln/building_port/building_port"):
 				continue   # port art is still being made
-			if b == "tavern" and not KilnFrames.exists("res://assets/spritekiln/building_tavern/building_tavern"):
-				continue   # tavern art is still being made
+			if b == "tavern" and not KilnFrames.exists("res://assets/spritekiln/building_tavern_%s/building_tavern_%s" % [race, race]) \
+					and race != "light":
+				continue   # TEMP: tavern art is still being made
 			var own := "res://assets/spritekiln/building_%s_%s/building_%s_%s" % [b, race, b, race]
 			var want := own if race != "light" else "res://assets/spritekiln/building_%s/building_%s" % [b, b]
 			if KilnFrames.building_base(b, race) != want:

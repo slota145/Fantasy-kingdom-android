@@ -432,13 +432,18 @@ func rank(h: Dictionary, key: String) -> int:
 func value(h: Dictionary, field: String) -> float:
 	if h.is_empty():
 		return 0.0
-	var v := 0.0
-	for k: String in h["perks"]:
+	return float(perk_values(h["perks"]).get(field, 0.0))
+
+
+## Every effect of a set of perks ({key: rank}) summed: {field: value}. Battles use it (BattleSpells).
+static func perk_values(perks: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in perks:
 		var fx: Dictionary = perk_data(k).get("effects", {})
-		if fx.has(field):
-			var r := clampi(int(h["perks"][k]), 1, (fx[field] as Array).size())
-			v += float(fx[field][r - 1])
-	return v
+		for field: String in fx:
+			var r := clampi(int(perks[k]), 1, (fx[field] as Array).size())
+			out[field] = float(out.get(field, 0.0)) + float(fx[field][r - 1])
+	return out
 
 
 ## Largest value of a perk effect among f's heroes (kingdom-wide effects such as an envoy's).

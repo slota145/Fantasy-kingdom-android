@@ -1,0 +1,198 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# HERO of the Kingdom of Light: the paladin-king. Shown on the campaign map (idle frame 0, scaled 0.75), as a UI
+# portrait (the upper part of idle frame 0, 3x) and in the battle HUD (`cast`). Only `se` is rendered.
+# A bit taller than a soldier (longer legs and torso, bigger frame), same camera.scale as every asset.
+name: hero_light
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]
+camera: {center: [0, 1.25, 0]}  # headroom for the crown and the sword raised in `cast`
+shadow: {rx: 14, ry: 5, alpha: 120}
+
+brief:
+  summary: the paladin-king of the Kingdom of Light - shining blue-silver plate with gold trim, a royal-blue tabard (the knight's cloth, so it recolours for the enemy team) with a gold sun on the chest, a long red royal cape with a white ermine collar and a gold hem, a crowned great-helm with the visor up, a long sword held point-down before him in both hands; in `cast` he raises the sword overhead and it bursts with golden light
+  head: an open great-helm (taller than the knight's, cheek guards, no nasal) with a gold trim and a gold crown of five points set on its dome, small white wings at the temples; a blond fringe under the brow; eyes only (minimal face), no nose
+  must_keep: [gold crown on the helm, royal-blue tabard with the sun, red cape, long sword]
+  simplify: [no visor bars, no chainmail texture, the sun as a gold disc, the ermine as a white roll without spots]
+  decisions: "the cape stays the knight's red (a blue cape on blue-silver plate and a blue tabard turned him into one blue blob, and only the tabard needs to recolour); no shield (the king holds his sword two-handed before him, the regal pose of a commander, and the cape shows); 10% taller than a soldier through longer legs (IK lengths) and a higher torso; the sword bone takes its angle from the torso (not the forearm) so the planted sword and the overhead raise are each one channel"
+
+remove: [animations.walk, animations.attack]
+
+ramps:   # this asset only (the shared palette is not edited)
+  ermine: ["#3a2c60", "#8a86b8", "#c4c6e6", "#e6e8f8", "#f8f8ff", "#ffffff"]
+  holy: ["#4a3a6a", "#a89ac8", "#dcd8f0", "#fff6c8", "#fffbe8", "#ffffff"]
+
+materials:
+  cloth: {ramp: cloth, finish: matte}
+  steel: {ramp: steel, finish: metal, crease: true, edge_highlight: true}
+  leather: {ramp: leather, finish: soft}
+  ink: {ramp: ink, emissive: true, band: 0, outline: false}
+  gold: {ramp: gold, finish: metal}
+  plume: {ramp: plume, finish: matte}
+  cape: {ramp: cape, finish: matte}
+  ermine: {ramp: ermine, finish: matte}
+  holy: {ramp: holy, finish: metal}
+  sun: {ramp: gold, emissive: true, band: 4, glow: {color: "#ffd060", mix: 0.5, radius: 1}}
+
+channels:
+  sword_pitch: 0.15   # the sword's angle in the torso's frame about x: 0 points up, + tips the blade forward
+  sword_splay: -0.2   # sideways lean (+ tips the tip out to his right)
+  burst: 0            # > 0: golden rays and a ring around the sword's tip (the cast)
+  hand_L: [0.34, 0.16, 0.18]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.92 + bob, 0]", rot: "[lean, twist, roll]"}
+  head: {scale: 1.3}
+  # the blade follows the left fist but takes its angle from the torso, not from the forearm
+  sword: {parent: torso_rot, at: wrist_L, pos: [0, 0, 0], rot: "[sword_pitch, 0, sword_splay]"}
+
+ik:
+  leg_L: {lengths: [0.46, 0.44]}
+  arm_L: {lengths: [0.33, 0.31]}
+
+use:
+  - {kit: helmet, at: head, with: {visor: false, nasal: false, crest: 0, trim: true, brow: 0.27, opening: 0.44, low: 0.02}}
+  - {kit: cape, at: pelvis, with: {length: 1.12, width: 0.46, flare: 0.42, drape: 0.14, collar: true, clasp: true}}
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.7, part: 0.2, locks: 0.6, length: 0.2, volume: 1}}
+  - {kit: sword, as: sword, at: wrist_L, with: {length: 0.72, width: 0.08, thick: 0.045, guard: 0.24, tilt: 0}}
+
+parts:
+  # ---------------- the crowned helm ----------------
+  crown:            # a gold band on the dome with five points
+    material: gold
+    space: helmet
+    blend: 0.012
+    prims:
+      - revolve: {c: [0, 0.26, 0], profile: {polygon: [[0.15, 0], [0.2, 0], [0.2, 0.08], [0.15, 0.08]]}}
+      - cone: {a: [0, 0.33, 0.185], b: [0, 0.5, 0.19], r: [0.04, 0.008]}
+      - cone: {a: [0.176, 0.33, 0.057], b: [0.18, 0.48, 0.058], r: [0.038, 0.008]}
+      - cone: {a: [-0.176, 0.33, 0.057], b: [-0.18, 0.48, 0.058], r: [0.038, 0.008]}
+      - cone: {a: [0.109, 0.33, -0.15], b: [0.111, 0.47, -0.152], r: [0.038, 0.008]}
+      - cone: {a: [-0.109, 0.33, -0.15], b: [-0.111, 0.47, -0.152], r: [0.038, 0.008]}
+  crown_gem:        # a red gem in the crown's front
+    material: cape
+    space: helmet
+    prims:
+      - sphere: {c: [0, 0.3, 0.2], r: 0.032}
+  wing_L:           # a small white wing at each temple, sweeping up and back
+    material: ermine
+    space: helmet
+    prims:
+      - extrude: {c: [0.215, 0.2, -0.04], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {bezier: [[-0.06, -0.02], [-0.02, 0.1], [0.1, 0.24], [0.06, 0.12], [0.14, 0.14],
+                                     [0.1, 0.05], [0.14, 0.02], [0.04, -0.02]]}}
+
+  # ---------------- the body ----------------
+  torso:            # blue-silver plate under the royal-blue tabard with a gold sun
+    material: steel
+    paint:
+      - material: cloth
+        prims:
+          - box: {c: [0, 0.26, 0], half: [0.15, 0.3, 0.3]}
+      - material: gold
+        prims:
+          - sphere: {c: [0, 0.25, 0.16], r: 0.075}
+      - material: gold
+        stripes: {axis: y, at: [0.57], width: 0.05}
+  coat:             # the tabard's skirt, gold hem
+    material: cloth
+    prims:
+      - cone: {a: [0, 0.05, -0.01], b: [0, -0.4, -0.04], r: [0.20, 0.26]}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [-0.37], width: 0.05}
+  belt: {material: gold}
+  pauldron_L:       # a steel dome over each shoulder with a gold rim
+    material: steel
+    space: shoulder_L
+    prims:
+      - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.45], profile: {bezier: [[-0.15, 0], [0, 0.13], [0.15, 0], [0, 0.07]]}}
+    paint:
+      - material: gold
+        prims:
+          - revolve: {c: [0.03, 0.04, 0], rot: [0, 0, -0.45], profile: {polygon: [[0.115, -0.05], [0.2, -0.05], [0.2, 0.06], [0.115, 0.06]]}}
+  arm_L: {material: steel}
+  hand_L: {material: steel}
+  leg_L: {material: steel}
+  boot_L: {material: steel}
+  cape_collar: {material: ermine}
+  sword_blade: {material: steel}
+  sword_guard: {material: gold}
+  sword_pommel: {material: gold}
+
+  # ---------------- the cast ----------------
+  burst_rays:       # golden rays shooting out round the blade's tip
+    material: fx_mid
+    space: sword_edge
+    when: "burst > 0"
+    floating: true
+    prims:
+      - cone: {a: "[0.065, 0.81 + 0.027, 0]", b: "[0.924*(0.1 + 0.2*burst), 0.81 + 0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.027, 0.81 + 0.065, 0]", b: "[0.383*(0.1 + 0.2*burst), 0.81 + 0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.027, 0.81 + 0.065, 0]", b: "[-0.383*(0.1 + 0.2*burst), 0.81 + 0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.065, 0.81 + 0.027, 0]", b: "[-0.924*(0.1 + 0.2*burst), 0.81 + 0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.065, 0.81 + -0.027, 0]", b: "[-0.924*(0.1 + 0.2*burst), 0.81 + -0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[-0.027, 0.81 + -0.065, 0]", b: "[-0.383*(0.1 + 0.2*burst), 0.81 + -0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.027, 0.81 + -0.065, 0]", b: "[0.383*(0.1 + 0.2*burst), 0.81 + -0.924*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+      - cone: {a: "[0.065, 0.81 + -0.027, 0]", b: "[0.924*(0.1 + 0.2*burst), 0.81 + -0.383*(0.1 + 0.2*burst), 0]", r: [0.032, 0.01]}
+  burst_core:       # the bright star at the tip
+    material: fx_core
+    space: sword_edge
+    when: "burst > 0"
+    floating: true
+    priority: 2
+    prims:
+      - sphere: {c: [0, 0.81, 0], r: "0.05 + 0.03*min(burst, 1)"}
+  burst_ring:       # a ring of light widening round the tip
+    material: fx_tail
+    space: sword_edge
+    when: "burst > 0.4"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.81, 0], R: "0.1 + 0.12*burst", r: 0.024, rot: [1.5708, 0, 0]}
+
+animations:
+  idle:             # calm breathing over the planted sword, the cape stirring
+    frames: 6
+    ms: 160
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.015*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.34, 0.16 + 0.015*sin(p - 0.6), 0.18]"
+      hand_R: "[0.30, 0.08 + 0.02*sin(p - 0.6), 0.10]"
+      sword_pitch: "0.15 + 0.015*sin(p - 0.9)"
+      coat: "0.12*sin(p - 1.0)"
+      cape_sway: "0.08 + 0.08*sin(p - 1.4)"
+  cast:             # anticipation (sword dipped, crouch) -> raise it overhead in both hands -> golden burst (`cast`) -> lower it
+    loop: false
+    keys:
+      - {ms: 100, set: {hand_L: [0.30, 0.10, 0.24], hand_R: [0.10, 0.10, 0.24], sword_pitch: 0.5, head_pitch: 0.08, bob: -0.03, squash: 0.96,
+                        lean: 0.08, coat: -0.1}}
+      - {ms: 130, set: {hand_L: [0.18, 0.46, 0.22], hand_R: [0.04, 0.43, 0.22], sword_pitch: 0.12, sword_splay: -0.1, lean: -0.02,
+                        head_pitch: -0.08, cape_sway: 0.15, coat: 0.1}}
+      - {ms: 110, set: {hand_L: [0.16, 1.06, 0.0], hand_R: [0.02, 1.04, 0.0], sword_pitch: -0.1, sword_splay: -0.05, lean: -0.08,
+                        head_pitch: -0.2, squash: 1.04, bob: 0.02, cape_sway: 0.3, coat: 0.25}}
+      - {ms: 90, event: cast, set: {hand_L: [0.14, 1.16, -0.04], hand_R: [0.0, 1.14, -0.04], sword_pitch: -0.05, sword_splay: -0.05, lean: -0.1,
+                                    head_pitch: -0.24, squash: 1.05, bob: 0.03, cape_sway: 0.45, coat: 0.3, burst: 0.4}}
+      - {ms: 110, set: {hand_L: [0.14, 1.16, -0.04], hand_R: [0.0, 1.14, -0.04], sword_pitch: -0.05, sword_splay: -0.05, lean: -0.1,
+                        head_pitch: -0.24, squash: 1.04, bob: 0.03, cape_sway: 0.55, coat: 0.2, burst: 0.9}}
+      - {ms: 120, set: {hand_L: [0.14, 1.14, -0.03], hand_R: [0.0, 1.12, -0.03], sword_pitch: -0.04, sword_splay: -0.05, lean: -0.08,
+                        head_pitch: -0.2, squash: 1.02, bob: 0.02, cape_sway: 0.4, coat: 0.1, burst: 1.3}}
+      - {ms: 110, set: {hand_L: [0.22, 0.44, 0.22], hand_R: [0.08, 0.40, 0.2], sword_pitch: 0.1, sword_splay: -0.12, lean: 0.0,
+                        head_pitch: -0.06, cape_sway: 0.2}}
+      - {ms: 100, set: {hand_L: [0.32, 0.18, 0.19], hand_R: [0.28, 0.1, 0.12], sword_pitch: 0.15, cape_sway: 0.1}}
+
+timing: {cast: {cast: 340ms, total: 870ms}}
+
+sockets:
+  cast: {bone: sword_edge, offset: [0, 0.81, 0]}   # the centre of the burst at the sword's tip
+
+review:
+  keep:
+    crown: {parts: [crown], min_px: 8}
+    tabard_sun: {materials: [cloth], min_px: 40}
+    red_cape: {parts: [cape], min_px: 40}
+    long_sword: {parts: [sword_blade, sword_guard], min_px: 20}
