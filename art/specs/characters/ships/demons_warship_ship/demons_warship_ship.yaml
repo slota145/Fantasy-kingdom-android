@@ -2,12 +2,12 @@ spritekiln: 1
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
 # Demons' warship (naval battles and the campaign fleet marker): a sleek obsidian galley with a horned prow,
 # one red sail and a brass fire cannon at the bow. A rigid rig: the `hull` bone rocks on the waterline (y = 0).
-# Only `se` is rendered; the game mirrors it. No water and no ground shadow: the game draws the sea.
+# All 8 directions are rendered (naval battles turn the ship). No water and no ground shadow: the game draws the sea.
 name: demons_warship_ship
 kind: character
 palette: fairytale
 size: 96
-directions: [se]
+directions: [s, se, e, ne, n, nw, w, sw]   # the game picks the one nearest the heading
 camera: {pitch: 38, scale: 0.040, center: [0, 1.0, 0]}
 shadow: null
 snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)

@@ -1,8 +1,8 @@
 {
- "build": 34,
+ "build": 35,
  "min_apk": 3,
  "notes": {
-  "pl": "Żegluga (etap 1): w prowincjach nadmorskich zbudujesz Port, a w zakładce „Okręty” 3 typy okrętów swojej rasy. Floty pływają po akwenach, przewożą armie i lądują na obcych wybrzeżach (atak jak na lądzie). Bitwy morskie na razie rozstrzygają się automatycznie. AI też buduje floty i robi desanty. W nowych grach zostają tylko krótkie cieśniny — dalej płynie się statkami.",
-  "en": "Sailing (stage 1): build a Port in coastal provinces and 3 ship types of your race in the new Ships tab. Fleets sail the sea zones, carry armies and land on foreign coasts (attacks work like on land). Naval battles are auto-resolved for now. The AI builds fleets and lands too. New games keep only short straits — farther you sail."
+  "pl": "Bitwy morskie w czasie rzeczywistym: wybierz postawę floty (Ostrzał, Abordaż, Taran, Osłona), rzucaj czary (nowe: Naprawa, Pomyślny wiatr), zdobywaj okręty abordażem. Wiatr, skały, mielizny, wybrzeże. Przycisk Walcz w oknie bitwy morskiej, obrona floty przed atakiem AI, Bitwa morska w menu. Okręty skręcają (8 kierunków). Balans okrętów.",
+  "en": "Real-time naval battles: pick your fleet's stance (Bombard, Board, Ram, Escort), cast spells (new: Repair, Fair wind), take ships by boarding. Wind, rocks, shallows, coasts. Fight button in the naval pre-battle window, defend your fleet against AI attacks, Sea battle in the menu. Ships turn (8 directions). Ship balance."
  }
 }

@@ -16,6 +16,10 @@ var attack_frames: PackedInt32Array = []   # atlas cell index (row * columns + c
 var attack_ends: PackedFloat32Array = []   # cumulative end time (s) of each attack frame
 var attack_length: float = 0.8
 var event_time: Dictionary = {}            # event name -> seconds from attack start
+# 8-direction exports (ships): direction name -> atlas cells of its idle / attack clip (same timings as se)
+var directions: PackedStringArray = []
+var dir_idle: Dictionary = {}
+var dir_attack: Dictionary = {}
 
 
 ## The sprite a unit uses when its own export is missing (art not made yet).
@@ -46,8 +50,17 @@ func parse(data: Dictionary) -> void:
 	var size: Dictionary = data["meta"]["size"]
 	columns = int(size["w"]) / frame_size
 	rows = int(size["h"]) / frame_size
-	var dir: String = (sk["directions"] as Array)[0]
+	directions = PackedStringArray(sk["directions"] as Array)
+	var dir: String = "se" if directions.has("se") else directions[0]
 	var anims: Dictionary = sk["animations"]
+	for d in directions:
+		for clip: String in ["idle", "attack"]:
+			if anims.has(clip) and (anims[clip]["directions"] as Dictionary).has(d):
+				var c: Dictionary = anims[clip]["directions"][d]
+				var cells: PackedInt32Array = []
+				for i in (c["durations"] as Array).size():
+					cells.append(int(c["row"]) * columns + i)
+				(dir_idle if clip == "idle" else dir_attack)[d] = cells
 	if anims.has("idle"):
 		var idle: Dictionary = anims["idle"]["directions"][dir]
 		idle_frame = int(idle["row"]) * columns

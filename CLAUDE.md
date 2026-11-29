@@ -27,15 +27,17 @@ scenes/        sceny .tscn (+ skrypt danej sceny obok, np. scenes/main/main.gd)
                start: main/boot.tscn → ui/language_select.tscn (1. uruchomienie) → ui/main_menu.tscn
                → ui/new_game.tscn (ustawienia) → world/world_map.tscn (mapa kampanii; „Kontynuuj” wczytuje zapis)
                battle/battle.tscn — bitwa (testowa / z kampanii / benchmark; opis: docs/battle-prototype.md)
+               battle/naval_battle.tscn — bitwa morska (NavalSim; opis: docs/naval.md)
   main/ ui/ world/ units/ battle/
 scripts/       skrypty współdzielone
   autoload/    singletony: Updater (ładuje pobraną aktualizację — NIE zmieniaj bez nowego APK), EventBus (globalne sygnały),
                Settings (ustawienia, język), UpdateService (sprawdzanie/pobieranie aktualizacji), GameState (stan)
   core/        czysta logika gry (RefCounted, bez węzłów) — testowalna; core/battle/ = bitwa: battle_sim
-               (symulacja), battle_ai (dowódca), battle_terrain (teren, mury), battle_render_data;
+               (symulacja), battle_ai (dowódca), battle_terrain (teren, mury), battle_render_data,
+               naval_sim / naval_ai / naval_terrain (bitwa morska);
                core/world/ = kampania: map_generator, campaign (stan, ekonomia, armie, tury, ulepszenia),
                campaign_ai, auto_battle, diplomacy, events (wydarzenia losowe)
-  battle/      widok bitwy (MultiMesh)
+  battle/      widok bitwy (MultiMesh), naval_view (bitwa morska: Sprite2D na okręt, woda w shaderze)
   world/       widok mapy kampanii (WorldMapView: jeden shader + tekstury per prowincja)
   ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map)
   ui/ world/ units/
@@ -44,8 +46,8 @@ localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commi
 assets/        to, co trafia do gry: spritekiln/ (eksport SpriteKiln), ui/, fonts/, audio/
 art/specs/     źródła SpriteKiln (YAML) — .gdignore, Godot ich nie importuje, do buildu nie trafiają
 tests/         testy headless (run_tests.gd + test_*.gd)
-tools/         check.sh, release.sh, screenshot.gd / shot_battle.gd / shot_city.gd (zrzuty), bench_sim.gd,
-               battle_ai_duel.gd (pojedynki AI — balans), elite_mult.py (statystyki elity), scan_team_blue.py
+tools/         check.sh, release.sh, screenshot.gd / shot_battle.gd / shot_city.gd / shot_naval.gd (zrzuty), bench_sim.gd,
+               battle_ai_duel.gd / naval_duel.gd (pojedynki AI — balans), elite_mult.py (statystyki elity), scan_team_blue.py
 docs/          dokumentacja i ściągawki
 addons/        pluginy Godota (np. addons/spritekiln/ — kopiuje się przy pierwszym eksporcie)
 ```
