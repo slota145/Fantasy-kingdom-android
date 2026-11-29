@@ -7,7 +7,7 @@ view: topdown
 size: 64
 directions: [s]                  # a map decoration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 1.0, -0.5]}   # pivot (front foot of the mountain) near the frame bottom
+camera: {pitch: 38, scale: 0.04, center: [0, 1.02, -0.5]}   # pivot (front foot of the mountain) near the frame bottom
 shadow: null                     # peaks overlap in a range: ground ellipses would make mud
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s), a static 1-frame idle; about 44 px tall and 58 px wide in a 64 px frame; each peak is a pyramid (a box cut by four planes through its apex) turned about y, so crease lines draw the ridges; a local `rock` ramp a step darker and more violet than the shared `stone`, so it reads on the grey-violet mountain ground (#9a8f9e) and the snow contrasts; snow is paint (local `snow` ramp, shared with deco_pine_snow) on the summit; pivot is the front foot of the range (bottom centre) so the game can y-sort a row of peaks; no ground shadow
 
 bones:
-  range: {parent: root, pos: [0, 0, -0.5]}                       # the range's middle behind the pivot
+  range: {parent: root, pos: [0, 0, -0.62], scale: 0.9}                     # the range's middle behind the pivot
   peak_main: {parent: range, pos: [-0.12, 0, -0.05], rot: [0, 0.35, 0]}
   peak_r: {parent: range, pos: [0.62, 0, 0.12], rot: [0, -0.45, 0]}
   peak_l: {parent: range, pos: [-0.74, 0, 0.18], rot: [0, 0.7, 0]}
