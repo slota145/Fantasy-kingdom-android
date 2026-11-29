@@ -24,11 +24,11 @@ bones:
   tree:     {parent: village, pos: [-0.72, 0, 0.3]}
 
 ramps:
-  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]
-  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]
   bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
   ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]
-  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
 
 materials:
   stone: {ramp: necro, finish: matte, crease: true, edge_highlight: true}

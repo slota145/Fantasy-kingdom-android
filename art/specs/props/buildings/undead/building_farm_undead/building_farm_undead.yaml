@@ -24,14 +24,14 @@ bones:
   tree:    {parent: farm, pos: [0.82, 0, -0.62]}
 
 ramps:
-  necro:  ["#1c1830", "#383252", "#5a5476", "#7e789a", "#a6a2bc", "#d2d0e0"]   # violet-grey stone
-  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
   bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
   ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
-  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
   shroud: ["#1a1438", "#2e2462", "#463a8e", "#6656b8", "#8c7cd8", "#b8acf0"]   # dull violet cloth
   wither: ["#2e2230", "#5a4a44", "#8a7a5e", "#b4a47a", "#d6ca9c", "#f0e8c4"]   # bleached straw
-  grave:  ["#1a1226", "#2e2236", "#463446", "#5e4a56", "#7a6470"]               # dark violet soil
+  grave:  ["#0c0814", "#181220", "#241c2c", "#322838", "#463a4a"]               # dark violet soil
   cabbage: ["#14262a", "#1e4634", "#3a6e44", "#62985a", "#94c07a", "#c8e4a8"]   # muted sickly green
 
 materials:

@@ -24,10 +24,10 @@ bones:
   stump: {parent: mill, pos: [0.86, 0, 0.36]}
 
 ramps:
-  slate:  ["#121a2a", "#1c3438", "#28504c", "#3a6e62", "#58907c", "#8cbc9e"]   # grave-green slate
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
   bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
   ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
-  dead:   ["#1e1628", "#3a2c3e", "#5a4852", "#7e6a6c", "#a8948a"]               # bleached dead wood
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
   pale:   ["#2e2230", "#5e4e52", "#8e7c74", "#b8a690", "#dccab0", "#f4e8d4"]   # pale cut dead wood (log ends)
   rust:   ["#2a1620", "#5a2a2a", "#8a4630", "#b46a3a", "#d6945a", "#f0c08a"]   # rusty iron
 
