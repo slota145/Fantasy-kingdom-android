@@ -1,0 +1,252 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Dwarves' warship (naval battles and the campaign fleet marker): a sleek steam ironclad - riveted warm-iron hull,
+# a sloped casemate with a bronze bow cannon, a tall funnel puffing smoke, side paddle wheels and gold runes; no sails.
+# A rigid rig: the `hull` bone rocks on the waterline (y = 0). Only `se` is rendered; the game mirrors it.
+# No water and no ground shadow: the game draws the sea.
+name: dwarves_warship_ship
+kind: character
+palette: fairytale
+size: 96
+directions: [se]
+camera: {pitch: 38, scale: 0.040, center: [0, 0.85, 0]}
+shadow: null
+snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)
+
+brief:
+  summary: "a sleek dwarven steam ironclad: a long, low riveted warm-iron hull with a brass rub-rail, glowing gold runes along the side and a darker waterline band, a pointed bronze ram bow, a sloped iron casemate amidships with brass bands and a bronze cannon at its front, one tall iron funnel with a brass crown puffing grey smoke, a big paddle wheel in a brass-rimmed paddle box on each side, and the owner's pennant (team ramp) on a flagpole at the stern"
+  must_keep: [riveted iron and brass hull, gold runes, funnel with smoke, side paddle wheels, bow cannon, team pennant on the stern pole]
+  simplify: [no crew, no rigging, rivets as a paint grid, paddles as a few boards on a ring, smoke as a few round puffs]
+  decisions: "ORIGINAL design (a casemate paddle ironclad); the dwarves' warm-grey iron with violet shadows, no royal blue; no sails (the race brief); idle = 6-frame rocking loop, the paddle wheels turn, smoke rises from the funnel, the pennant flutters; attack = the bow cannon fires (`release`: muzzle flash, recoil, the hull kicks back), a smoke cloud drifts"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:     ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  darkiron: ["#1e1426", "#2e2436", "#433848", "#5a4e5c", "#7a6c78", "#9a8c96"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  bronze:   ["#2e1a24", "#5a3426", "#87562e", "#b07c3c", "#d4a45a", "#f0d090"]
+  smoke:    ["#3a2e44", "#5a5062", "#7e7684", "#a49ca8", "#c8c2cc", "#e8e4ec"]
+  flash:    ["#7a2a10", "#e06a20", "#ffb030", "#ffe070", "#fff8d0"]
+
+materials:
+  iron:     {ramp: iron, finish: metal, crease: true, edge_highlight: true}
+  darkiron: {ramp: darkiron, finish: metal}
+  brass:    {ramp: brass, finish: metal}
+  bronze:   {ramp: bronze, finish: metal}
+  wood:     {ramp: wood, finish: matte}
+  deckplate: {ramp: darkiron, finish: matte, bands: [1, 3]}
+  red:      {ramp: cape, finish: matte}
+  rune:     {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+  smoke:    {ramp: smoke, finish: matte, bands: [2, 5], line: false}
+  flash:    {ramp: flash, emissive: true, band: 2, outline: false, glow: {color: "#ffb030", mix: 0.45, radius: 1}}
+  flash_core: {ramp: flash, emissive: true, band: 4, outline: false}
+
+channels:
+  root: [0, 0, 0]
+  heave: 0        # hull up/down
+  pitch: 0        # bow down (+)
+  roll: 0         # roll about the keel
+  wheel: 0        # paddle wheel turn (radians)
+  puff: 0         # funnel smoke phase 0..1 (loops)
+  flag: 0         # pennant wave
+  recoil: 0       # cannon slides back
+  flash: 0        # > 0.5: muzzle flash
+  smoke: 0        # muzzle smoke phase 0..1 (0 and 1: none)
+
+bones:
+  hull:    {parent: root, pos: "[0, heave, 0]", rot: "[pitch, 0, roll]"}
+  paddle_L: {parent: hull, pos: [0.5, 0.4, -0.1], rot: "[wheel, 0, 0]"}
+  funnel:  {parent: hull, pos: [0, 1.62, -0.25]}
+  pennant: {parent: hull, pos: [0, 1.6, -1.25], rot: "[0, 0.8 + 0.15*flag, 0]"}   # turned to face the camera in se
+  gun:     {parent: hull, pos: [0, 0.82, 0.48], rot: [-0.06, 0, 0]}
+
+parts:
+  # ---------------- hull ----------------
+  hull:                  # long low outline laid flat; V-bottom and raked ram bow by cuts
+    material: iron
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.26, 0], rot: [1.5708, 0, 0], depth: 0.52, round: 0.03,
+                  profile: {polygon: [[0, 1.6], [0.24, 1.15], [0.38, 0.5], [0.4, -0.7], [0.34, -1.2], [0.2, -1.38],
+                                      [-0.2, -1.38], [-0.34, -1.2], [-0.4, -0.7], [-0.38, 0.5], [-0.24, 1.15]]}}
+    cut:
+      - plane: {n: [1, -0.6, 0], c: [0.34, 0.0, 0]}
+      - plane: {n: [-1, -0.6, 0], c: [-0.34, 0.0, 0]}
+      - plane: {n: [0, -1, -1.2], c: [0, 0.0, -1.1]}
+    paint:
+      - material: darkiron                      # the darker waterline band
+        stripes: {axis: y, at: [0.04], width: 0.12}
+      - material: deckplate                     # the iron-plated deck
+        prims:
+          - box: {c: [0, 0.54, 0.05], half: [0.33, 0.03, 1.3]}
+      - material: red                           # the dwarves' deep red strake
+        stripes: {axis: y, at: [0.38], width: 0.1}
+      - material: brass                         # brass rub-rail
+        stripes: {axis: y, at: [0.47], width: 0.05}
+      - material: brass                         # rivets
+        grid: {axes: [z, y], spacing: [0.22, 0.14], r: 0.022, offset: [0.05, 0.2]}
+      - material: rune                          # gold runes along the side (a bar with two ticks each)
+        prims:
+          - box: {c: [0.42, 0.24, 0.95], half: [0.08, 0.09, 0.025]}
+          - box: {c: [0.42, 0.28, 1.0], half: [0.08, 0.025, 0.05], rot: [0.6, 0, 0]}
+          - box: {c: [0.42, 0.24, -0.95], half: [0.08, 0.09, 0.025]}
+          - box: {c: [0.42, 0.28, -0.9], half: [0.08, 0.025, 0.05], rot: [-0.6, 0, 0]}
+          - box: {c: [-0.42, 0.24, 0.95], half: [0.08, 0.09, 0.025]}
+          - box: {c: [-0.42, 0.28, 1.0], half: [0.08, 0.025, 0.05], rot: [0.6, 0, 0]}
+          - box: {c: [-0.42, 0.24, -0.95], half: [0.08, 0.09, 0.025]}
+          - box: {c: [-0.42, 0.28, -0.9], half: [0.08, 0.025, 0.05], rot: [-0.6, 0, 0]}
+  ram:                   # pointed bronze ram at the bow
+    material: bronze
+    space: hull
+    prims:
+      - cone: {a: [0, 0.2, 1.35], b: [0, 0.22, 1.85], r: [0.1, 0.02]}
+  casemate:              # sloped armoured casemate amidships
+    material: iron
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.54, -0.15], depth: 1.2, round: 0.03,
+                  profile: {polygon: [[-0.36, 0.0], [0.36, 0.0], [0.26, 0.3], [-0.26, 0.3]]}}
+    cut:
+      - plane: {n: [0, 0.7, 0.7], c: [0, 0.7, 0.4]}
+    paint:
+      - material: brass
+        stripes: {axis: z, at: [-0.55, -0.15, 0.25], width: 0.05}
+  paddle_box_L:          # bronze housing over each paddle wheel
+    material: bronze
+    space: hull
+    prims:
+      - cylinder: {a: [0.38, 0.42, -0.1], b: [0.64, 0.42, -0.1], r: 0.34, round: 0.03}
+    cut:
+      - plane: {n: [0, -1, 0], c: [0, 0.4, 0]}
+    paint:
+      - material: darkiron
+        rings: {axis: x, at: [0.3], width: 0.05}
+      - material: rune
+        prims:
+          - box: {c: [0.66, 0.6, -0.1], half: [0.04, 0.06, 0.02]}
+          - box: {c: [0.66, 0.6, -0.1], half: [0.04, 0.02, 0.06]}
+  paddle_wheel_L:        # the wheel below the housing: a darkiron ring with wooden boards
+    material: darkiron
+    space: paddle_L
+    prims:
+      - torus: {c: [0.02, 0, 0], R: 0.3, r: 0.03, rot: [0, 0, 1.5708]}
+  paddle_boards_L:
+    material: wood
+    space: paddle_L
+    prims:
+      - box: {c: [0.02, 0, 0], half: [0.1, 0.36, 0.035]}
+      - box: {c: [0.02, 0, 0], half: [0.1, 0.36, 0.035], rot: [1.0472, 0, 0]}
+      - box: {c: [0.02, 0, 0], half: [0.1, 0.36, 0.035], rot: [2.0944, 0, 0]}
+  funnel:                # tall iron funnel with brass bands and crown
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [0, 0.8, -0.25], b: [0, 1.5, -0.25], r: 0.12}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [1.05, 1.3], width: 0.05}
+  funnel_crown:
+    material: brass
+    space: hull
+    prims:
+      - cone: {a: [0, 1.46, -0.25], b: [0, 1.62, -0.25], r: [0.12, 0.18]}
+  funnel_smoke:          # grey smoke puffs rising from the funnel (loop)
+    material: smoke
+    space: funnel
+    floating: true
+    prims:
+      - sphere: {c: "[0.02*puff, 0.06 + 0.55*puff, -0.2*puff]", r: "0.05 + 0.14*sin(pi*puff)"}
+      - sphere: {c: "[0.02*((puff + 0.5) - floor(puff + 0.5)), 0.06 + 0.55*((puff + 0.5) - floor(puff + 0.5)), -0.2*((puff + 0.5) - floor(puff + 0.5))]",
+                 r: "0.05 + 0.14*sin(pi*((puff + 0.5) - floor(puff + 0.5)))"}
+  flagpole:
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [0, 0.5, -1.25], b: [0, 1.72, -1.25], r: 0.03}
+      - sphere: {c: [0, 1.74, -1.25], r: 0.045}
+  pennant:               # the owner's pennant (team key)
+    material: flag
+    space: pennant
+    prims:
+      - extrude: {c: [0, -0.04, -0.3], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[-0.3, 0.14], ["0.3 + 0.04*flag", "0.04*flag"], [-0.3, -0.14]]}}
+  mantlet:               # gun mantlet in the casemate front
+    material: darkiron
+    space: hull
+    prims:
+      - sphere: {c: [0, 0.78, 0.4], r: 0.14}
+  cannon:                # bronze bow cannon with iron bands
+    material: bronze
+    space: gun
+    blend: 0.02
+    prims:
+      - cylinder: {a: "[0, 0, 0.0 - recoil]", b: "[0, 0, 0.5 - recoil]", r: 0.08, round: 0.02}
+      - cone: {a: "[0, 0, 0.44 - recoil]", b: "[0, 0, 0.56 - recoil]", r: [0.08, 0.11]}
+    paint:
+      - material: darkiron
+        stripes: {axis: z, at: ["0.16 - recoil", "0.38 - recoil"], width: 0.045}
+  gun_bore:
+    material: darkiron
+    space: gun
+    prims:
+      - cylinder: {a: "[0, 0, 0.5 - recoil]", b: "[0, 0, 0.575 - recoil]", r: 0.06}
+  muzzle_flash:          # on the release frame
+    material: flash
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: "[0, 0, 0.82 - recoil]", r: [0.22, 0.2, 0.3]}
+      - cone: {a: "[0, 0, 0.78 - recoil]", b: "[0.28, 0.12, 1.0 - recoil]", r: [0.08, 0.02]}
+      - cone: {a: "[0, 0, 0.78 - recoil]", b: "[-0.28, 0.1, 0.98 - recoil]", r: [0.08, 0.02]}
+  muzzle_flash_core:
+    material: flash_core
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: "[0, 0, 0.74 - recoil]", r: 0.12}
+  gun_smoke:
+    material: smoke
+    space: gun
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[0, 0.1*smoke, 0.72 + 0.3*smoke]", r: "0.07 + 0.16*sin(pi*smoke)"}
+      - sphere: {c: "[0.18*smoke, 0.05 + 0.2*smoke, 0.66 + 0.15*smoke]", r: "0.05 + 0.12*sin(pi*smoke)"}
+
+sockets:
+  muzzle: {bone: gun, offset: [0, 0, 0.7]}   # where the game spawns the cannonball on `release`
+
+animations:
+  idle:              # rocking on the waves; the paddles turn, the funnel smokes, the pennant flutters
+    frames: 6
+    ms: 150
+    channels:
+      roll: "0.035*sin(p)"
+      pitch: "0.02*sin(p + 1.4)"
+      heave: "0.03*sin(p + 0.7)"
+      wheel: "-p/3"
+      puff: "t"
+      flag: "sin(2*p)"
+  attack:            # brace -> FIRE (`release`: flash, recoil, the hull kicks back) -> smoke drifts -> settle
+    loop: false
+    keys:
+      - {ms: 120, set: {pitch: -0.02, puff: 0.15, flag: 0.5}}
+      - {ms: 140, set: {pitch: -0.035, heave: 0.02, puff: 0.3, flag: 1}}
+      - {ms: 90, event: release, set: {flash: 1, recoil: 0.12, pitch: 0.04, heave: -0.025, root: [0, 0, -0.04], smoke: 0.12, puff: 0.45, flag: -0.5}}
+      - {ms: 110, set: {recoil: 0.14, pitch: 0.035, heave: -0.02, root: [0, 0, -0.06], smoke: 0.4, puff: 0.6, flag: -1}}
+      - {ms: 130, set: {recoil: 0.07, pitch: -0.015, root: [0, 0, -0.04], smoke: 0.65, puff: 0.75, flag: 0}}
+      - {ms: 130, set: {recoil: 0.02, root: [0, 0, -0.015], smoke: 0.88, puff: 0.9, flag: 0.6}}
+      - {ms: 110, set: {puff: 1.0, flag: 0.2}}
+
+timing: {attack: {release: 260ms, total: 830ms}}
+
+review:
+  keep:
+    hull: {parts: [hull, casemate], min_px: 400}
+    funnel: {parts: [funnel, funnel_crown], min_px: 20}
+    paddle_wheels: {parts: [paddle_box_L, paddle_box_R, paddle_wheel_L, paddle_wheel_R, paddle_boards_L, paddle_boards_R], min_px: 40}
+    team_pennant: {materials: [flag], min_px: 12}
+    runes: {materials: [rune], min_px: 4}
+    bow_cannon: {parts: [cannon, mantlet], min_px: 12}

@@ -1,0 +1,226 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Orc warship: a crude spiked longboat of dark planks, a horned skull figurehead with tusks, a hide sail with a
+# red war-paint claw mark, bone spikes along the rails and a bolt thrower on the bow that shoots a huge spear.
+name: orcs_warship_ship
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # the game mirrors it for left/right
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.3, 1.1, 0]}
+shadow: null                     # it floats: the game draws the sea, no ground shadow
+
+brief:
+  summary: Orc warship - a long, narrow, crude longboat of brown planks bound with rusty iron bands, a row of bone spikes along both rails, round hide shields, a horned skull figurehead with tusks on a raised prow post, a crooked log mast with a pale hide sail painted with a red claw mark, a big bolt thrower (ballista) on the bow that fires a spear, the owner's ragged war banner (team) at the masthead
+  must_keep: [crude plank longboat, bone spikes on the rails, horned skull figurehead, hide sail with red war paint, bolt thrower, owner banner]
+  simplify: [no rigging ropes, no oars, planks are two alternating wood tones]
+  decisions: only the hull above the waterline is modelled (cut flat at y=0) with a dark waterline band; earthy browns, bone, rust and red paint only (no blue, no steel); the bolt thrower shoots forward (the game turns the ship to its target), the spear leaving the bow marks `release`
+
+channels:
+  roll: 0.0          # rocking side to side (radians)
+  pitch_s: 0.0       # rocking bow up/down (radians)
+  heave: 0.0         # bob up/down (units)
+  flutter: 0.0       # sail and banner flutter (-1..1)
+  draw: 0.0          # bolt thrower drawn back (0..1)
+  bolt: 1.0          # 1: the spear lies in the thrower, 0: gone
+  fly: 0.0           # how far the loose spear has flown forward (units); 0 hides it
+
+bones:
+  ship:   {parent: root, pos: "[0, heave, 0]", rot: "[pitch_s, 0, roll]"}
+  skull:  {parent: ship, pos: [0, 1.0, 1.9], scale: 1.4}          # figurehead, drawn around its own origin
+
+ramps:
+  rust:  ["#2a1420", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  bone:  ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  log:   ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  void:  ["#1c1014", "#2a1a1e"]                                                  # eye sockets, openings (no blue)
+  keel:  ["#1e1020", "#34202c", "#4a3036", "#604044"]                            # waterline band
+  darkwood: ["#22102a", "#3e2030", "#5e3434", "#82503e", "#a46e4e", "#c89466"]   # tarred dark planks
+
+materials:
+  hull:  {ramp: darkwood, finish: soft}
+  plank: {ramp: log, finish: soft}
+  keel:  {ramp: keel, finish: matte, line: false}
+  deck:  {ramp: log, finish: soft}
+  mast:  {ramp: wood, finish: soft}
+  rust:  {ramp: rust, finish: metal}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  hide:  {ramp: hidepale, finish: matte, two_sided: true}
+  shield: {ramp: hidepale, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  dark:  {ramp: void, outline: false, line: false}
+
+parts:
+  # --- hull: a long narrow hollow half-ellipsoid of planks, cut flat at the waterline
+  hull:
+    material: hull
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.6, -0.05], r: [0.5, 0.7, 1.75], shell: 0.07}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.64}
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: plank                      # alternating plank strakes
+        stripes: {axis: y, at: [0.2, 0.44], width: 0.1}
+      - material: keel
+        stripes: {axis: y, at: [0.04], width: 0.12}
+      - material: rust                       # rusty iron bands across the hull
+        stripes: {axis: z, at: [-1.0, 0.0, 1.0], width: 0.06}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.6, -0.05], r: [0.44, 0.64, 1.68]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.48}
+  # --- raised prow and stern posts, the horned skull figurehead with tusks
+  posts:
+    material: mast
+    space: ship
+    prims:
+      - cone: {a: [0, 0.4, 1.55], b: [0, 1.0, 1.9], r: [0.09, 0.06]}
+      - cone: {a: [0, 0.4, -1.6], b: [0, 1.05, -1.98], r: [0.09, 0.05]}
+  skull:
+    material: bone
+    space: skull
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0.06, 0.04], r: 0.13}
+      - box: {c: [0, -0.04, 0.12], half: [0.08, 0.05, 0.07], round: 0.02}                       # jaw
+      - tube: {pts: [[0.1, 0.12, 0.0], [0.3, 0.16, 0.02], [0.32, 0.36, -0.04]], r: [0.045, 0.014]}   # horns
+      - tube: {pts: [[-0.1, 0.12, 0.0], [-0.3, 0.16, 0.02], [-0.32, 0.36, -0.04]], r: [0.045, 0.014]}
+      - cone: {a: [0.06, -0.06, 0.16], b: [0.09, 0.08, 0.24], r: [0.025, 0.008]}                 # tusks
+      - cone: {a: [-0.06, -0.06, 0.16], b: [-0.09, 0.08, 0.24], r: [0.025, 0.008]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.05, 0.08, 0.16], r: 0.035}
+          - sphere: {c: [-0.05, 0.08, 0.16], r: 0.035}
+  # --- bone spikes along both rails and round hide shields (the _R twins are automatic)
+  spikes_L:
+    material: bone
+    space: ship
+    prims:
+      - cone: {a: [0.38, 0.6, 1.0], b: [0.7, 0.82, 1.05], r: [0.05, 0.01]}
+      - cone: {a: [0.45, 0.6, 0.35], b: [0.8, 0.82, 0.4], r: [0.05, 0.01]}
+      - cone: {a: [0.45, 0.6, -0.35], b: [0.8, 0.82, -0.3], r: [0.05, 0.01]}
+      - cone: {a: [0.38, 0.6, -1.0], b: [0.7, 0.82, -0.95], r: [0.05, 0.01]}
+  shields_L:
+    material: shield
+    space: ship
+    prims:
+      - cylinder: {a: [0.5, 0.46, 0.68], b: [0.6, 0.46, 0.68], r: 0.15, round: 0.03}
+      - cylinder: {a: [0.53, 0.46, 0.0], b: [0.63, 0.46, 0.0], r: 0.15, round: 0.03}
+      - cylinder: {a: [0.5, 0.46, -0.68], b: [0.6, 0.46, -0.68], r: 0.15, round: 0.03}
+    paint:
+      - material: paint                      # red war paint bar
+        prims:
+          - box: {c: [0.64, 0.46, 0.68], half: [0.06, 0.035, 0.16]}
+          - box: {c: [0.67, 0.46, 0.0], half: [0.06, 0.035, 0.16]}
+          - box: {c: [0.64, 0.46, -0.68], half: [0.06, 0.035, 0.16]}
+  # --- crooked log mast, yard, hide sail with a red claw mark, ragged banner
+  mast:
+    material: mast
+    space: ship
+    prims:
+      - cone: {a: [0, 0.48, 0.05], b: [0.04, 2.5, 0.12], r: [0.06, 0.04]}
+      - cylinder: {a: [-0.7, 2.08, 0.06], b: [0.72, 2.14, 0.06], r: 0.035}      # yard
+  mast_tusk:
+    material: bone
+    space: ship
+    prims:
+      - cone: {a: [0.04, 2.48, 0.12], b: [0.06, 2.7, 0.14], r: [0.04, 0.01]}
+  sail:                                      # billowing hide sail: front half of a thin ellipsoid shell
+    material: hide
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 1.55, -0.06], r: "[0.68, 0.95, 0.18 + 0.04*flutter]", shell: 0.04}
+    cut:
+      - plane: {n: [0, 0, -1], c: [0, 0, -0.05]}
+      - plane: {n: [0, 1, 0], at: 2.08}
+      - plane: {n: [0, -1, 0], at: -1.0}
+    paint:
+      - material: paint                      # three red claw slashes
+        prims:
+          - box: {c: [-0.2, 1.55, 0.2], half: [0.05, 0.36, 0.3], rot: [0, 0, 0.35]}
+          - box: {c: [0.0, 1.55, 0.2], half: [0.05, 0.4, 0.3], rot: [0, 0, 0.35]}
+          - box: {c: [0.2, 1.55, 0.2], half: [0.05, 0.36, 0.3], rot: [0, 0, 0.35]}
+  banner:                                    # the owner's ragged war banner
+    material: flag
+    space: ship
+    prims:
+      - extrude: {c: [0.04, 0, 0.12], rot: [0, "1.5708 + 0.25*flutter", 0], depth: 0.04,
+                  profile: {polygon: [[0.03, 2.46], [0.66, 2.42], [0.56, 2.34], [0.7, 2.26], [0.54, 2.2], [0.62, 2.12], [0.03, 2.14]]}}
+  # --- the bolt thrower on the bow: a stock, a bow of two horn arms, and its spear
+  thrower:
+    material: mast
+    space: ship
+    prims:
+      - box: {c: [0, 0.66, 1.15], half: [0.06, 0.05, 0.3]}
+      - cylinder: {a: [0, 0.48, 1.1], b: [0, 0.64, 1.1], r: 0.05}
+  thrower_bow:
+    material: rust
+    space: ship
+    prims:
+      - tube: {pts: [[0, 0.72, 1.4], [0.26, 0.72, "1.38 - 0.08*draw"], [0.46, 0.72, "1.2 - 0.14*draw"]], r: [0.055, 0.03]}
+      - tube: {pts: [[0, 0.72, 1.4], [-0.26, 0.72, "1.38 - 0.08*draw"], [-0.46, 0.72, "1.2 - 0.14*draw"]], r: [0.055, 0.03]}
+  bolt:
+    material: bone
+    space: ship
+    when: "bolt > 0.5"
+    prims:
+      - cylinder: {a: "[0, 0.76, 0.86 - 0.12*draw]", b: "[0, 0.76, 1.5 - 0.12*draw]", r: 0.03}
+      - cone: {a: "[0, 0.76, 1.48 - 0.12*draw]", b: "[0, 0.76, 1.64 - 0.12*draw]", r: [0.055, 0.01]}
+  flying_bolt:                               # the spear in flight after `release`, rising over the figurehead
+    material: mast
+    space: ship
+    when: "fly > 0.01"
+    floating: true
+    min_cover: 1
+    prims:
+      - cylinder: {a: "[0, 0.86 + 1.1*fly, 1.0 + 0.6*fly]", b: "[0, 1.0 + 1.1*fly, 1.64 + 0.6*fly]", r: 0.045}
+  flying_tip:
+    material: rust
+    space: ship
+    when: "fly > 0.01"
+    floating: true
+    prims:
+      - cone: {a: "[0, 0.99 + 1.1*fly, 1.6 + 0.6*fly]", b: "[0, 1.04 + 1.1*fly, 1.82 + 0.6*fly]", r: [0.07, 0.012]}
+
+sockets:
+  bolt_tip: {bone: ship, offset: [0, 0.76, 1.65]}
+
+animations:
+  idle:                     # rocking on the waves, sail and banner flutter
+    frames: 6
+    ms: 160
+    channels:
+      roll: "0.03*sin(p)"
+      pitch_s: "0.015*sin(p + 1.6)"
+      heave: "0.03*sin(2*p)"
+      flutter: "sin(p - 0.8)"
+  attack:                   # the bolt thrower draws back, the spear leaves (release) and flies out of the frame
+    loop: false
+    keys:
+      - {ms: 110, set: {draw: 0.4, pitch_s: -0.01, flutter: 0.3}}
+      - {ms: 130, set: {draw: 0.8, pitch_s: -0.02, flutter: 0.6}}
+      - {ms: 170, set: {draw: 1.0, pitch_s: -0.025, flutter: 0.6}}
+      - {ms: 60, event: release, set: {draw: -0.2, bolt: 0, fly: 0.4, pitch_s: 0.03, flutter: -0.4}}
+      - {ms: 60, set: {draw: 0.1, bolt: 0, fly: 0.85, pitch_s: 0.02, flutter: -0.8}}
+      - {ms: 120, set: {draw: 0.0, bolt: 0, pitch_s: 0.005, flutter: -0.3}}
+      - {ms: 150, set: {draw: 0.0, bolt: 1, flutter: 0.3}}
+
+timing: {attack: {release: 410ms, total: 800ms}}
+
+review:
+  keep:
+    plank_longboat: {parts: [hull], min_px: 150}
+    rail_spikes: {parts: [spikes_L, spikes_R], min_px: 8}
+    skull_figurehead: {parts: [skull], min_px: 15}
+    war_paint_sail: {parts: [sail], min_px: 60}
+    bolt_thrower: {parts: [thrower, thrower_bow], min_px: 8}
+    owner_banner: {parts: [banner], min_px: 25}

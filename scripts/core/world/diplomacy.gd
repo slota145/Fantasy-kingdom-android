@@ -100,11 +100,23 @@ func remember(from: int, to: int, amount: float) -> void:
 	memory[k] = clampf(float(memory.get(k, 0.0)) + amount, -80.0, 80.0)
 
 
+## Neighbours by land, or across the sea: their coasts on the same or neighbouring sea zones.
 func _share_border(a: int, b: int) -> bool:
+	var seas := {}
 	for p in c.map.province_count:
 		if c.owner[p] == a:
 			for q in c.map.neighbors[p]:
 				if c.owner[q] == b:
+					return true
+			if not c.map.province_seas.is_empty():
+				for z in c.map.province_seas[p]:
+					seas[z] = true
+					for z2 in c.map.sea_neighbors[z]:
+						seas[z2] = true
+	for p in c.map.province_count:
+		if c.owner[p] == b and not c.map.province_seas.is_empty():
+			for z in c.map.province_seas[p]:
+				if seas.has(z):
 					return true
 	return false
 
@@ -115,6 +127,9 @@ func strength(f: int) -> float:
 	for a in c.armies:
 		if a["faction"] == f:
 			p += AutoBattle.power(a["units"])
+	for fl in c.fleets:
+		if fl["faction"] == f:
+			p += c.fleet_strength(fl) + AutoBattle.power(fl["cargo"]) * (1.0 - Campaign.BOARDING_SHARE)
 	for q in c.map.province_count:
 		if c.owner[q] == f:
 			p += 150.0

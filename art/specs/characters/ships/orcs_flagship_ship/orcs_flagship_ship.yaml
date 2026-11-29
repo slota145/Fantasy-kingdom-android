@@ -1,0 +1,268 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Orc flagship: a huge, broad ram-ship of tarred planks with a massive spiked rusty-iron ram, a giant horned skull
+# figurehead with tusks, spiked rails, a big hide sail with red war paint, two war drums and a catapult that
+# hurls a flaming pot.
+name: orcs_flagship_ship
+kind: prop
+view: topdown
+size: 128
+directions: [se]                 # the game mirrors it for left/right
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.25, 1.35, 0]}
+shadow: null                     # it floats: the game draws the sea, no ground shadow
+
+brief:
+  summary: Orc flagship - a huge broad ram-ship of dark tarred planks bound with rusty iron, a massive rusty iron ram with spikes at the waterline of the bow, a giant horned skull figurehead with tusks above it, bone spikes along both rails, a raised stern deck, two big war drums on the main deck, one tall crooked mast with a big pale hide sail painted with a red tusk-and-claw mark and a tusk on top, the owner's big ragged war banner (team) at the masthead, a log catapult on the foredeck that hurls a flaming pot
+  must_keep: [massive iron ram, giant horned skull figurehead, spiked rails, hide sail with red war paint, war drums, catapult, owner banner]
+  simplify: [no ropes, no oars, planks are two alternating wood tones]
+  decisions: only the hull above the waterline is modelled (cut flat at y=0) with a dark waterline band; earthy browns, bone, rust and red paint only (no blue, no steel); the catapult arm swings forward and the flaming pot leaving the bucket marks `release`; the pot flies forward and up and stays inside the frame
+
+channels:
+  roll: 0.0          # rocking side to side (radians)
+  pitch_s: 0.0       # rocking bow up/down (radians)
+  heave: 0.0         # bob up/down (units)
+  flutter: 0.0       # sail and banner flutter (-1..1)
+  arm: 0.3           # catapult arm angle (0: lying back, 1.57: straight up, more: forward)
+  pot: 1.0           # 1: the flaming pot sits in the bucket
+  fly: 0.0           # how far the thrown pot has flown (0 hides it)
+
+bones:
+  ship:    {parent: root, pos: "[0, heave, 0]", rot: "[pitch_s, 0, roll]"}
+  cat_arm: {parent: ship, pos: [0, 0.98, 0.75], rot: "[arm, 0, 0]"}          # the arm points back (-z) at arm 0
+  pot_fly: {parent: ship, pos: "[0, 1.95 + 1.0*fly, 0.85 + 1.2*fly]"}
+
+ramps:
+  rust:  ["#2a1420", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  bone:  ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  log:   ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  darkwood: ["#22102a", "#3e2030", "#5e3434", "#82503e", "#a46e4e", "#c89466"]   # tarred dark planks
+  void:  ["#1c1014", "#2a1a1e"]                                                  # eye sockets, openings (no blue)
+  keel:  ["#1e1020", "#34202c", "#4a3036", "#604044"]                            # waterline band
+  fire:  ["#ffb040"]
+  iron:  ["#261630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]   # dark iron of the ram
+
+materials:
+  hull:  {ramp: darkwood, finish: soft}
+  plank: {ramp: log, finish: soft}
+  keel:  {ramp: keel, finish: matte, line: false}
+  deck:  {ramp: log, finish: soft}
+  mast:  {ramp: wood, finish: soft}
+  rust:  {ramp: rust, finish: metal, edge_highlight: true}
+  iron:  {ramp: iron, finish: metal, edge_highlight: true}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  hide:  {ramp: hidepale, finish: matte, two_sided: true}
+  drum:  {ramp: leather, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  dark:  {ramp: void, outline: false, line: false}
+  fire:  {ramp: fire, emissive: true, band: 0, glow: {color: "#ff6a20", mix: 0.55, radius: 1}}
+
+parts:
+  # --- hull: a broad, deep hollow half-ellipsoid of planks, cut flat at the waterline
+  hull:
+    material: hull
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.74, -0.05], r: [0.86, 0.86, 2.0], shell: 0.08}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.8}
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: plank                      # alternating plank strakes
+        stripes: {axis: y, at: [0.26, 0.56], width: 0.12}
+      - material: keel
+        stripes: {axis: y, at: [0.05], width: 0.14}
+      - material: rust                       # rusty iron bands across the hull
+        stripes: {axis: z, at: [-1.2, -0.2, 0.8], width: 0.07}
+  stern_deck:                                # raised stern deck
+    material: hull
+    space: ship
+    prims:
+      - box: {c: [0, 0.66, -1.45], half: [0.62, 0.4, 0.42], round: 0.14}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: keel
+        stripes: {axis: y, at: [0.05], width: 0.14}
+      - material: plank
+        stripes: {axis: y, at: [0.56], width: 0.12}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.74, -0.05], r: [0.78, 0.78, 1.92]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.62}
+  # --- the massive ram at the waterline and the giant skull figurehead above it
+  ram:
+    material: iron
+    space: ship
+    blend: 0.04
+    prims:
+      - cone: {a: [0, 0.34, 1.6], b: [0, 0.3, 2.72], r: [0.36, 0.08]}
+      - cone: {a: [0.16, 0.36, 2.0], b: [0.42, 0.42, 2.2], r: [0.06, 0.012]}       # side spikes
+      - cone: {a: [-0.16, 0.36, 2.0], b: [-0.42, 0.42, 2.2], r: [0.06, 0.012]}
+      - cone: {a: [0, 0.46, 2.0], b: [0, 0.7, 2.18], r: [0.06, 0.012]}
+    paint:
+      - material: rust
+        stripes: {axis: z, at: [1.95, 2.3], width: 0.06}
+  skull:
+    material: bone
+    space: ship
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 1.02, 1.95], r: 0.24}
+      - box: {c: [0, 0.82, 2.08], half: [0.15, 0.08, 0.12], round: 0.03}                        # jaw
+      - tube: {pts: [[0.18, 1.12, 1.9], [0.52, 1.18, 1.92], [0.56, 1.52, 1.84]], r: [0.08, 0.02]}  # horns
+      - tube: {pts: [[-0.18, 1.12, 1.9], [-0.52, 1.18, 1.92], [-0.56, 1.52, 1.84]], r: [0.08, 0.02]}
+      - cone: {a: [0.1, 0.8, 2.18], b: [0.16, 1.04, 2.32], r: [0.04, 0.01]}                     # tusks
+      - cone: {a: [-0.1, 0.8, 2.18], b: [-0.16, 1.04, 2.32], r: [0.04, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [0.09, 1.06, 2.16], r: 0.06}
+          - sphere: {c: [-0.09, 1.06, 2.16], r: 0.06}
+  # --- bone spikes along both rails (the _R twin is automatic)
+  spikes_L:
+    material: bone
+    space: ship
+    prims:
+      - cone: {a: [0.66, 0.76, 1.2], b: [0.95, 1.0, 1.25], r: [0.055, 0.012]}
+      - cone: {a: [0.78, 0.76, 0.6], b: [1.1, 1.0, 0.65], r: [0.055, 0.012]}
+      - cone: {a: [0.82, 0.76, 0.0], b: [1.14, 1.0, 0.05], r: [0.055, 0.012]}
+      - cone: {a: [0.8, 0.76, -0.6], b: [1.12, 1.0, -0.55], r: [0.055, 0.012]}
+      - cone: {a: [0.6, 1.0, -1.3], b: [0.92, 1.24, -1.25], r: [0.055, 0.012]}
+  # --- two war drums on the main deck, one on each side before the mast
+  drums:
+    material: drum
+    space: ship
+    prims:
+      - cylinder: {a: [0.5, 0.62, -0.02], b: [0.5, 0.94, -0.02], r: 0.19}
+      - cylinder: {a: [-0.5, 0.62, -0.02], b: [-0.5, 0.94, -0.02], r: 0.19}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [0.7, 0.86], width: 0.045}
+  drum_heads:
+    material: bone
+    space: ship
+    prims:
+      - cylinder: {a: [0.5, 0.92, -0.02], b: [0.5, 0.98, -0.02], r: 0.195}
+      - cylinder: {a: [-0.5, 0.92, -0.02], b: [-0.5, 0.98, -0.02], r: 0.195}
+  # --- the crooked mast with a tusk on top, the big hide sail, the ragged banner
+  mast:
+    material: mast
+    space: ship
+    prims:
+      - cone: {a: [0, 0.62, -0.5], b: [0.05, 3.05, -0.44], r: [0.08, 0.05]}
+      - cylinder: {a: [-1.0, 2.58, -0.5], b: [1.02, 2.64, -0.5], r: 0.045}      # yard
+  mast_tusk:
+    material: bone
+    space: ship
+    prims:
+      - cone: {a: [0.05, 3.02, -0.44], b: [0.08, 3.3, -0.42], r: [0.05, 0.012]}
+  sail:                                      # billowing hide sail: front half of a thin ellipsoid shell
+    material: hide
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 1.85, -0.62], r: "[0.98, 1.2, 0.24 + 0.05*flutter]", shell: 0.045}
+    cut:
+      - plane: {n: [0, 0, -1], c: [0, 0, -0.61]}
+      - plane: {n: [0, 1, 0], at: 2.58}
+      - plane: {n: [0, -1, 0], at: -1.15}
+    paint:
+      - material: paint                      # a big red tusk and three claw slashes
+        prims:
+          - extrude: {c: [0, 0, -0.3], depth: 0.7, profile: {polygon: [[-0.62, 1.3], [-0.3, 1.3], [-0.26, 2.0], [0.02, 2.3], [-0.5, 2.2]]}}
+          - box: {c: [0.12, 1.75, -0.3], half: [0.05, 0.4, 0.4], rot: [0, 0, 0.35]}
+          - box: {c: [0.34, 1.75, -0.3], half: [0.05, 0.42, 0.4], rot: [0, 0, 0.35]}
+          - box: {c: [0.56, 1.75, -0.3], half: [0.05, 0.38, 0.4], rot: [0, 0, 0.35]}
+  banner:                                    # the owner's big ragged war banner
+    material: flag
+    space: ship
+    prims:
+      - extrude: {c: [0.05, 0, -0.44], rot: [0, "1.5708 + 0.22*flutter", 0], depth: 0.045,
+                  profile: {polygon: [[0.04, 3.0], [0.92, 2.95], [0.78, 2.84], [0.96, 2.74], [0.76, 2.66], [0.86, 2.56], [0.04, 2.6]]}}
+  # --- the catapult on the foredeck: a log frame, a swinging arm with a bucket, the flaming pot
+  cat_frame:
+    material: mast
+    space: ship
+    prims:
+      - box: {c: [0, 0.68, 0.6], half: [0.32, 0.08, 0.42]}
+      - cylinder: {a: [0.24, 0.66, 0.75], b: [0.24, 1.02, 0.75], r: 0.05}
+      - cylinder: {a: [-0.24, 0.66, 0.75], b: [-0.24, 1.02, 0.75], r: 0.05}
+      - cylinder: {a: [-0.26, 0.98, 0.75], b: [0.26, 0.98, 0.75], r: 0.04}
+  cat_arm:
+    material: plank
+    space: cat_arm
+    prims:
+      - cylinder: {a: [0, 0, 0.12], b: [0, 0, -0.9], r: 0.05}
+  cat_bucket:
+    material: rust
+    space: cat_arm
+    prims:
+      - revolve: {c: [0, 0.02, -0.95], profile: {polygon: [[0, -0.02], [0.14, -0.02], [0.16, 0.09], [0.12, 0.09], [0.1, 0.02], [0, 0.02]]}}
+  pot:
+    material: dark
+    space: cat_arm
+    when: "pot > 0.5"
+    prims:
+      - sphere: {c: [0, 0.12, -0.95], r: 0.1}
+  pot_flame:
+    material: fire
+    space: cat_arm
+    when: "pot > 0.5"
+    prims:
+      - cone: {a: [0, 0.18, -0.95], b: [0, 0.34, -0.97], r: [0.07, 0.02]}
+  flying_pot:
+    material: rust
+    space: pot_fly
+    when: "fly > 0.01"
+    floating: true
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.12}
+  flying_flame:
+    material: fire
+    space: pot_fly
+    when: "fly > 0.01"
+    floating: true
+    prims:
+      - sphere: {c: [0, 0.08, -0.06], r: 0.1}
+      - cone: {a: [0, 0.08, -0.1], b: [0, -0.12, -0.5], r: [0.09, 0.02]}            # fire trail behind it
+
+sockets:
+  pot: {bone: pot_fly}
+
+animations:
+  idle:                     # slow, heavy rocking, sail and banner flutter, the catapult at rest
+    frames: 6
+    ms: 190
+    channels:
+      roll: "0.025*sin(p)"
+      pitch_s: "0.01*sin(p + 1.6)"
+      heave: "0.03*sin(2*p)"
+      flutter: "sin(p - 0.8)"
+  attack:                   # the catapult arm is cranked down, whips up and forward, the flaming pot leaves (release)
+    loop: false
+    keys:
+      - {ms: 130, set: {arm: 0.15, pitch_s: -0.008, flutter: 0.3}}
+      - {ms: 180, set: {arm: 0.05, pitch_s: -0.015, flutter: 0.6}}
+      - {ms: 60, set: {arm: 1.1, pitch_s: 0.0, flutter: 0.2}}
+      - {ms: 60, event: release, set: {arm: 1.95, pot: 0, fly: 0.05, pitch_s: 0.02, flutter: -0.4}}
+      - {ms: 80, set: {arm: 2.1, pot: 0, fly: 0.45, pitch_s: 0.02, flutter: -0.8}}
+      - {ms: 100, set: {arm: 1.9, pot: 0, fly: 0.85, pitch_s: 0.01, flutter: -0.3}}
+      - {ms: 140, set: {arm: 0.9, pot: 0, pitch_s: -0.005, flutter: 0.3}}
+      - {ms: 150, set: {arm: 0.3, pot: 0, flutter: 0.5}}
+
+timing: {attack: {release: 370ms, total: 900ms}}
+
+review:
+  keep:
+    iron_ram: {parts: [ram], min_px: 25}
+    skull_figurehead: {parts: [skull], min_px: 40}
+    spiked_rails: {parts: [spikes_L, spikes_R], min_px: 12}
+    war_paint_sail: {parts: [sail], min_px: 150}
+    war_drums: {parts: [drums, drum_heads], min_px: 20}
+    catapult: {parts: [cat_frame, cat_arm, cat_bucket], min_px: 15}
+    owner_banner: {parts: [banner], min_px: 40}

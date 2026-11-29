@@ -1,0 +1,181 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Kingdom of Light warship: a sleek white-and-gold sloop with a royal-blue sun sail and two gilded bow cannons.
+name: light_warship_ship
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # the game mirrors it for left/right
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.3, 1.0, 0]}
+shadow: null                     # it floats: the game draws the sea, no ground shadow
+
+brief:
+  summary: Light warship - a sleek white hull with a gold rail and a gilded beak prow, a raised stern castle, one tall mast with a royal-blue square sail carrying a gold sun, two bronze-gold bow cannons, the owner's pennant (team) at the masthead
+  must_keep: [white-and-gold hull, royal-blue sun sail, owner pennant at the masthead, bow cannons]
+  simplify: [no rigging ropes, no portholes, planks are a single wood tone]
+  decisions: only the hull above the waterline is modelled (the bottom is cut flat at y=0) and a dark band marks the waterline; the bow cannons fire forward (the game turns the ship to its target), a muzzle flash and a smoke puff mark `release`; the whole ship rocks about the waterline in idle
+
+channels:
+  roll: 0.0          # rocking side to side (radians)
+  pitch_s: 0.0       # rocking bow up/down (radians)
+  heave: 0.0         # bob up/down (units)
+  flutter: 0.0       # sail and pennant flutter (-1..1)
+  recoil: 0.0        # cannon recoil (units back)
+  flash: 0.0         # muzzle flash size (0..1)
+  puff: 0.0          # smoke puff size (0..1)
+  drift: 0.0         # how far the smoke has drifted forward (units)
+
+bones:
+  ship:   {parent: root, pos: "[0, heave, 0]", rot: "[pitch_s, 0, roll]"}
+  cannon: {parent: ship, pos: "[0, 0, -recoil]"}
+
+ramps:
+  ivory:  ["#3a2c52", "#6a6290", "#a4a2c6", "#d4d6ec", "#f0f2fa", "#ffffff"]   # white hull, violet shadows
+  keel:   ["#1e1632", "#33284c", "#4a3c66", "#5e5080"]                          # waterline band
+  smoke:  ["#3a3456", "#625c80", "#8e8aa8", "#bab8cc", "#dddce8"]
+
+materials:
+  hull:  {ramp: ivory, finish: soft, edge_highlight: true}
+  keel:  {ramp: keel, finish: matte, line: false}
+  deck:  {ramp: wood, finish: soft}
+  mast:  {ramp: wood, finish: soft}
+  gold:  {ramp: gold, finish: metal}
+  sun:   {ramp: gold, finish: matte, bands: [3, 5]}
+  sail:  {ramp: cloth, finish: matte, two_sided: true}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  smoke: {ramp: smoke, finish: matte, outline: false, line: false}
+  fx:    {ramp: fx_mid, emissive: true, band: 0, glow: {color: "#ffd070", mix: 0.5, radius: 1}}
+
+parts:
+  # --- hull: a hollow half-ellipsoid opened at the rail, cut flat at the waterline
+  hull:
+    material: hull
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.62, -0.05], r: [0.52, 0.72, 1.75], shell: 0.07}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.66}
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: keel
+        stripes: {axis: y, at: [0.04], width: 0.12}
+      - material: gold
+        stripes: {axis: y, at: [0.6], width: 0.05}
+  castle_top:                                # raised stern castle
+    material: hull
+    space: ship
+    prims:
+      - box: {c: [0, 0.56, -1.22], half: [0.36, 0.3, 0.34], round: 0.1}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: keel
+        stripes: {axis: y, at: [0.04], width: 0.12}
+      - material: gold
+        stripes: {axis: y, at: [0.8], width: 0.05}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.62, -0.05], r: [0.46, 0.66, 1.68]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.5}
+  # --- the gilded beak prow
+  prow:
+    material: gold
+    space: ship
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.45, 1.55], b: [0, 0.82, 2.05], r: [0.08, 0.03]}
+      - sphere: {c: [0, 0.84, 2.07], r: 0.06}
+  # --- mast, yard and sails
+  mast:
+    material: mast
+    space: ship
+    prims:
+      - cylinder: {a: [0, 0.5, 0.15], b: [0, 2.55, 0.15], r: 0.045}
+      - cylinder: {a: [-0.72, 2.1, 0.16], b: [0.72, 2.1, 0.16], r: 0.035}      # yard
+  mast_top:
+    material: gold
+    space: ship
+    prims:
+      - sphere: {c: [0, 2.58, 0.15], r: 0.055}
+      - sphere: {c: [0, 1.02, -1.54], r: 0.07}               # stern lantern
+      - cylinder: {a: [0, 0.84, -1.54], b: [0, 0.96, -1.54], r: 0.025}
+  sail:                                      # a billowing square sail: the front half of a thin ellipsoid shell
+    material: sail
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 1.55, 0.0], r: "[0.68, 0.95, 0.2 + 0.04*flutter]", shell: 0.04}
+    cut:
+      - plane: {n: [0, 0, -1], c: [0, 0, 0.01]}
+      - plane: {n: [0, 1, 0], at: 2.06}
+      - plane: {n: [0, -1, 0], at: -1.02}
+    paint:
+      - material: sun                        # the sun emblem
+        prims:
+          - cylinder: {a: [0, 1.56, 0.1], b: [0, 1.56, 0.6], r: 0.22}
+  pennant:
+    material: flag
+    space: ship
+    prims:
+      - extrude: {c: [0, 0, 0.15], rot: [0, "1.5708 + 0.25*flutter", 0], depth: 0.04,
+                  profile: {polygon: [[0.03, 2.5], [0.75, 2.38], [0.6, 2.3], [0.72, 2.22], [0.03, 2.22]]}}
+  # --- two bronze-gold bow cannons on the foredeck
+  cannons:
+    material: gold
+    space: cannon
+    prims:
+      - cylinder: {a: [0.17, 0.68, 1.05], b: [0.2, 0.72, 1.5], r: 0.06}
+      - cylinder: {a: [-0.17, 0.68, 1.05], b: [-0.2, 0.72, 1.5], r: 0.06}
+  muzzle_flash:
+    material: fx
+    space: ship
+    when: "flash > 0.01"
+    floating: true
+    prims:
+      - sphere: {c: [0.21, 0.8, 1.66], r: "0.2*flash"}
+      - sphere: {c: [-0.21, 0.8, 1.66], r: "0.2*flash"}
+  smoke:
+    material: smoke
+    space: ship
+    when: "puff > 0.01"
+    floating: true
+    blend: 0.05
+    prims:
+      - sphere: {c: "[0.22, 0.8 + 0.2*drift, 1.72 + drift]", r: "0.27*puff"}
+      - sphere: {c: "[-0.22, 0.8 + 0.2*drift, 1.72 + drift]", r: "0.27*puff"}
+      - sphere: {c: "[0, 0.9 + 0.3*drift, 1.82 + 1.2*drift]", r: "0.22*puff"}
+
+sockets:
+  muzzle: {bone: ship, offset: [0, 0.75, 1.7]}
+
+animations:
+  idle:                     # gentle rocking on the waves, sail and pennant flutter
+    frames: 6
+    ms: 160
+    channels:
+      roll: "0.03*sin(p)"
+      pitch_s: "0.015*sin(p + 1.6)"
+      heave: "0.03*sin(2*p)"
+      flutter: "sin(p - 0.8)"
+  attack:                   # bow cannons fire: aim, flash + recoil (release), smoke billows and drifts
+    loop: false
+    keys:
+      - {ms: 120, set: {pitch_s: -0.01, flutter: 0.3}}
+      - {ms: 140, set: {pitch_s: -0.02, flutter: 0.6}}
+      - {ms: 70, event: release, set: {flash: 1, puff: 0.5, recoil: 0.12, pitch_s: 0.03, roll: 0.01, flutter: -0.4}}
+      - {ms: 90, set: {flash: 0.4, puff: 0.9, drift: 0.15, recoil: 0.1, pitch_s: 0.025, flutter: -0.8}}
+      - {ms: 120, set: {puff: 1.0, drift: 0.26, recoil: 0.05, pitch_s: 0.01, flutter: -0.3}}
+      - {ms: 130, set: {puff: 0.75, drift: 0.34, recoil: 0.02, pitch_s: -0.005, flutter: 0.3}}
+      - {ms: 130, set: {puff: 0.35, drift: 0.4, flutter: 0.5}}
+
+timing: {attack: {release: 260ms, total: 800ms}}
+
+review:
+  keep:
+    white_gold_hull: {parts: [hull, castle_top, prow], min_px: 150}
+    sun_sail: {parts: [sail], min_px: 60}
+    owner_pennant: {parts: [pennant], min_px: 25}
+    bow_cannons: {parts: [cannons], min_px: 6}

@@ -1,5 +1,5 @@
 {
- "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units.",
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port).",
  "farm": {
   "name_key": "BUILD_FARM",
   "cost": {
@@ -118,6 +118,23 @@
    "gold": 280,
    "stone": 100,
    "mana": 10
+  }
+ },
+ "port": {
+  "name_key": "BUILD_PORT",
+  "cost": {
+   "gold": 110,
+   "wood": 70
+  },
+  "yield": {
+   "gold": 3
+  },
+  "coastal": true,
+  "ships": true,
+  "upgrade_cost": {
+   "gold": 220,
+   "wood": 140,
+   "stone": 60
   }
  }
 }

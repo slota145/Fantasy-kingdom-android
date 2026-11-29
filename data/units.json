@@ -1,5 +1,5 @@
 {
- "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts). burn / burn_time = like poison, but fire (melee hits burn too). splash on a melee unit = its blows also hit enemies around the target. charm_time = succubi turn an enemy (kinds with at most charm_max_hp health) to their side for this long; charm_value = auto-resolve output. upgrade = the elite version of this unit (key_elite: upgrade_of, elite true; requires.upgraded = the building that must be upgraded; generated: armour +1, abilities up, gold cost x1.6, hp/damage multipliers per race (docs/units.md)). shield / shield_time / shield_radius = runesmiths give allies around their target extra armour for a while (shield_value = auto-resolve output). smoke = black powder (muzzle smoke).",
+ "_comment": "Battle unit types. Distances in battlefield pixels (a human is ~44 px tall), speed px/s, cooldown s. sheet = SpriteKiln export without extension; hit_event = the clip event when the blow lands / the missile leaves / the heal goes off. Abilities: heal (hp restored to the most wounded ally in range instead of attacking), charge (damage multiplier of the first blow after running), fly (flies over ground units, wing-flap idle loop), regen (hp per second). cost = per soldier, upkeep = per soldier per turn. requires = buildings in the province and its minimum level. power = extra auto-resolve weight. structure = a building on the battlefield (the castle gate in a siege): never moves or fights, not a soldier; its hp is set by the city level. raise = necromancers raise this unit from fresh corpses (instead of attacking); raise_value = its auto-resolve output. splash = missiles burst: 60% damage to every other enemy within this radius. Undead eat nothing: no food in cost or upkeep. regen_forest = extra hp/s in a forest. poison = hp/s that ignores armour, for poison_time seconds (missile hits and bursts). burn / burn_time = like poison, but fire (melee hits burn too). splash on a melee unit = its blows also hit enemies around the target. charm_time = succubi turn an enemy (kinds with at most charm_max_hp health) to their side for this long; charm_value = auto-resolve output. upgrade = the elite version of this unit (key_elite: upgrade_of, elite true; requires.upgraded = the building that must be upgraded; generated: armour +1, abilities up, gold cost x1.6, hp/damage multipliers per race (docs/units.md)). shield / shield_time / shield_radius = runesmiths give allies around their target extra armour for a while (shield_value = auto-resolve output). smoke = black powder (muzzle smoke). Ships (naval: true; never in land rosters or land battles): race, role = transport / warship / flagship, capacity = soldiers carried, battle stats for naval battles; requires the port (flagship: an upgraded port); cost / upkeep per ship.",
  "peasant": {
   "name_key": "UNIT_PEASANT",
   "plural_key": "UNIT_PEASANT_PLURAL",
@@ -2806,5 +2806,671 @@
   },
   "upgrade_of": "steam_tank",
   "elite": true
+ },
+ "light_transport_ship": {
+  "name_key": "UNIT_LIGHT_TRANSPORT_SHIP",
+  "plural_key": "UNIT_LIGHT_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/light_transport_ship/light_transport_ship",
+  "race": "light",
+  "naval": true,
+  "role": "transport",
+  "capacity": 40,
+  "hp": 700,
+  "damage": 8,
+  "armor": 2,
+  "range": 200,
+  "radius": 34,
+  "speed": 34,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "arrow",
+  "cost": {
+   "gold": 70,
+   "wood": 50
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "wood": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "light_warship_ship": {
+  "name_key": "UNIT_LIGHT_WARSHIP_SHIP",
+  "plural_key": "UNIT_LIGHT_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/light_warship_ship/light_warship_ship",
+  "race": "light",
+  "naval": true,
+  "role": "warship",
+  "capacity": 10,
+  "hp": 1000,
+  "damage": 30,
+  "armor": 4,
+  "range": 320,
+  "radius": 36,
+  "speed": 44,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "arrow",
+  "cost": {
+   "gold": 140,
+   "wood": 90
+  },
+  "upkeep": {
+   "gold": 1.6,
+   "wood": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "light_flagship_ship": {
+  "name_key": "UNIT_LIGHT_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_LIGHT_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/light_flagship_ship/light_flagship_ship",
+  "race": "light",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 25,
+  "hp": 2200,
+  "damage": 55,
+  "armor": 6,
+  "range": 360,
+  "radius": 52,
+  "speed": 30,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "arrow",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "cost": {
+   "gold": 320,
+   "wood": 180,
+   "stone": 40
+  },
+  "upkeep": {
+   "gold": 3.2,
+   "wood": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
+ },
+ "orcs_transport_ship": {
+  "name_key": "UNIT_ORCS_TRANSPORT_SHIP",
+  "plural_key": "UNIT_ORCS_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/orcs_transport_ship/orcs_transport_ship",
+  "race": "orcs",
+  "naval": true,
+  "role": "transport",
+  "capacity": 50,
+  "hp": 600,
+  "damage": 8,
+  "armor": 1,
+  "range": 200,
+  "radius": 34,
+  "speed": 34,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "axe",
+  "cost": {
+   "gold": 50,
+   "wood": 35
+  },
+  "upkeep": {
+   "gold": 0.56,
+   "wood": 0.14
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "orcs_warship_ship": {
+  "name_key": "UNIT_ORCS_WARSHIP_SHIP",
+  "plural_key": "UNIT_ORCS_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/orcs_warship_ship/orcs_warship_ship",
+  "race": "orcs",
+  "naval": true,
+  "role": "warship",
+  "capacity": 12,
+  "hp": 850,
+  "damage": 30,
+  "armor": 3,
+  "range": 320,
+  "radius": 36,
+  "speed": 44,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "axe",
+  "cost": {
+   "gold": 100,
+   "wood": 65
+  },
+  "upkeep": {
+   "gold": 1.12,
+   "wood": 0.21
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "orcs_flagship_ship": {
+  "name_key": "UNIT_ORCS_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_ORCS_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/orcs_flagship_ship/orcs_flagship_ship",
+  "race": "orcs",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 30,
+  "hp": 1870,
+  "damage": 55,
+  "armor": 5,
+  "range": 360,
+  "radius": 52,
+  "speed": 30,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "axe",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "charge": 1.6,
+  "cost": {
+   "gold": 225,
+   "wood": 125,
+   "stone": 40
+  },
+  "upkeep": {
+   "gold": 2.24,
+   "wood": 0.42
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
+ },
+ "undead_transport_ship": {
+  "name_key": "UNIT_UNDEAD_TRANSPORT_SHIP",
+  "plural_key": "UNIT_UNDEAD_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/undead_transport_ship/undead_transport_ship",
+  "race": "undead",
+  "naval": true,
+  "role": "transport",
+  "capacity": 40,
+  "hp": 700,
+  "damage": 8,
+  "armor": 2,
+  "range": 200,
+  "radius": 34,
+  "speed": 32,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "orb",
+  "regen": 4,
+  "cost": {
+   "gold": 70,
+   "wood": 15,
+   "mana": 4
+  },
+  "upkeep": {
+   "gold": 0.8
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "undead_warship_ship": {
+  "name_key": "UNIT_UNDEAD_WARSHIP_SHIP",
+  "plural_key": "UNIT_UNDEAD_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/undead_warship_ship/undead_warship_ship",
+  "race": "undead",
+  "naval": true,
+  "role": "warship",
+  "capacity": 10,
+  "hp": 1000,
+  "damage": 30,
+  "armor": 4,
+  "range": 320,
+  "radius": 36,
+  "speed": 42,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "orb",
+  "regen": 6,
+  "cost": {
+   "gold": 140,
+   "wood": 25,
+   "mana": 8
+  },
+  "upkeep": {
+   "gold": 1.6
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "undead_flagship_ship": {
+  "name_key": "UNIT_UNDEAD_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_UNDEAD_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/undead_flagship_ship/undead_flagship_ship",
+  "race": "undead",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 25,
+  "hp": 2200,
+  "damage": 55,
+  "armor": 6,
+  "range": 360,
+  "radius": 52,
+  "speed": 28,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "orb",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "regen": 10,
+  "cost": {
+   "gold": 320,
+   "wood": 55,
+   "stone": 40,
+   "mana": 16
+  },
+  "upkeep": {
+   "gold": 3.2
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
+ },
+ "wood_elves_transport_ship": {
+  "name_key": "UNIT_WOOD_ELVES_TRANSPORT_SHIP",
+  "plural_key": "UNIT_WOOD_ELVES_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/wood_elves_transport_ship/wood_elves_transport_ship",
+  "race": "wood_elves",
+  "naval": true,
+  "role": "transport",
+  "capacity": 40,
+  "hp": 630,
+  "damage": 8,
+  "armor": 1,
+  "range": 260,
+  "radius": 34,
+  "speed": 44,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "arrow",
+  "cost": {
+   "gold": 65,
+   "wood": 65
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "wood": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "wood_elves_warship_ship": {
+  "name_key": "UNIT_WOOD_ELVES_WARSHIP_SHIP",
+  "plural_key": "UNIT_WOOD_ELVES_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/wood_elves_warship_ship/wood_elves_warship_ship",
+  "race": "wood_elves",
+  "naval": true,
+  "role": "warship",
+  "capacity": 10,
+  "hp": 900,
+  "damage": 32,
+  "armor": 3,
+  "range": 380,
+  "radius": 36,
+  "speed": 57,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "arrow",
+  "cost": {
+   "gold": 125,
+   "wood": 115
+  },
+  "upkeep": {
+   "gold": 1.6,
+   "wood": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "wood_elves_flagship_ship": {
+  "name_key": "UNIT_WOOD_ELVES_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_WOOD_ELVES_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/wood_elves_flagship_ship/wood_elves_flagship_ship",
+  "race": "wood_elves",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 25,
+  "hp": 1980,
+  "damage": 58,
+  "armor": 5,
+  "range": 420,
+  "radius": 52,
+  "speed": 39,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "arrow",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "cost": {
+   "gold": 290,
+   "wood": 235,
+   "stone": 40
+  },
+  "upkeep": {
+   "gold": 3.2,
+   "wood": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
+ },
+ "demons_transport_ship": {
+  "name_key": "UNIT_DEMONS_TRANSPORT_SHIP",
+  "plural_key": "UNIT_DEMONS_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/demons_transport_ship/demons_transport_ship",
+  "race": "demons",
+  "naval": true,
+  "role": "transport",
+  "capacity": 40,
+  "hp": 660,
+  "damage": 9,
+  "armor": 2,
+  "range": 200,
+  "radius": 34,
+  "speed": 34,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "fireball",
+  "burn": 6,
+  "burn_time": 4,
+  "cost": {
+   "gold": 75,
+   "wood": 40,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.84,
+   "wood": 0.21
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "demons_warship_ship": {
+  "name_key": "UNIT_DEMONS_WARSHIP_SHIP",
+  "plural_key": "UNIT_DEMONS_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/demons_warship_ship/demons_warship_ship",
+  "race": "demons",
+  "naval": true,
+  "role": "warship",
+  "capacity": 10,
+  "hp": 950,
+  "damage": 34,
+  "armor": 4,
+  "range": 320,
+  "radius": 36,
+  "speed": 44,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "fireball",
+  "burn": 6,
+  "burn_time": 4,
+  "cost": {
+   "gold": 145,
+   "wood": 70,
+   "mana": 4
+  },
+  "upkeep": {
+   "gold": 1.68,
+   "wood": 0.32
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "demons_flagship_ship": {
+  "name_key": "UNIT_DEMONS_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_DEMONS_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/demons_flagship_ship/demons_flagship_ship",
+  "race": "demons",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 25,
+  "hp": 2090,
+  "damage": 63,
+  "armor": 6,
+  "range": 360,
+  "radius": 52,
+  "speed": 30,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "fireball",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "burn": 6,
+  "burn_time": 4,
+  "cost": {
+   "gold": 335,
+   "wood": 145,
+   "stone": 40,
+   "mana": 8
+  },
+  "upkeep": {
+   "gold": 3.36,
+   "wood": 0.63
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
+ },
+ "dwarves_transport_ship": {
+  "name_key": "UNIT_DWARVES_TRANSPORT_SHIP",
+  "plural_key": "UNIT_DWARVES_TRANSPORT_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/dwarves_transport_ship/dwarves_transport_ship",
+  "race": "dwarves",
+  "naval": true,
+  "role": "transport",
+  "capacity": 40,
+  "hp": 840,
+  "damage": 9,
+  "armor": 5,
+  "range": 240,
+  "radius": 34,
+  "speed": 27,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 340,
+  "missile": "bullet",
+  "smoke": true,
+  "cost": {
+   "gold": 85,
+   "wood": 40,
+   "stone": 20
+  },
+  "upkeep": {
+   "gold": 0.8,
+   "wood": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "dwarves_warship_ship": {
+  "name_key": "UNIT_DWARVES_WARSHIP_SHIP",
+  "plural_key": "UNIT_DWARVES_WARSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/dwarves_warship_ship/dwarves_warship_ship",
+  "race": "dwarves",
+  "naval": true,
+  "role": "warship",
+  "capacity": 10,
+  "hp": 1200,
+  "damage": 33,
+  "armor": 7,
+  "range": 360,
+  "radius": 36,
+  "speed": 35,
+  "cooldown": 2.0,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "bullet",
+  "smoke": true,
+  "cost": {
+   "gold": 170,
+   "wood": 70,
+   "stone": 40
+  },
+  "upkeep": {
+   "gold": 1.6,
+   "wood": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1
+  }
+ },
+ "dwarves_flagship_ship": {
+  "name_key": "UNIT_DWARVES_FLAGSHIP_SHIP",
+  "plural_key": "UNIT_DWARVES_FLAGSHIP_SHIP_PLURAL",
+  "sheet": "res://assets/spritekiln/dwarves_flagship_ship/dwarves_flagship_ship",
+  "race": "dwarves",
+  "naval": true,
+  "role": "flagship",
+  "capacity": 25,
+  "hp": 2640,
+  "damage": 61,
+  "armor": 9,
+  "range": 400,
+  "radius": 52,
+  "speed": 24,
+  "cooldown": 2.4,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 420,
+  "missile": "bullet",
+  "splash": 40.0,
+  "splash_damage": 0.4,
+  "smoke": true,
+  "cost": {
+   "gold": 385,
+   "wood": 145,
+   "stone": 120
+  },
+  "upkeep": {
+   "gold": 3.2,
+   "wood": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "port"
+   ],
+   "level": 1,
+   "upgraded": [
+    "port"
+   ]
+  }
  }
 }

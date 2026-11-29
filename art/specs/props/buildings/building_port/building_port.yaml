@@ -1,0 +1,199 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a harbour - stone quay and pier on a bit of shore, a timber slipway with a white-gold hull being built, a timber crane, the owner's banner.
+name: building_port
+kind: prop
+view: topdown
+size: 96                         # shown big on a card; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.602, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: a fairytale shipyard harbour - a grassy bit of shore at the back edged by a light stone quay, a stone pier running out into a small patch of blue water on the right, a timber slipway on the left sloping into the water with a white-and-gold hull being built on it (planked at the bow, bare wooden ribs at the stern), a timber crane on the quay with its boom over the hull lifting a plank, a small team banner on a pole at the end of the pier
+  must_keep: [blue water patch, light stone quay and pier, white-gold hull on the slipway with bare ribs, timber crane with a hanging plank, team banner]
+  simplify: [no water ripples beyond one glossy slab, no workers, no tools, rope is one line]
+  decisions: one direction (s) only; the hull lies diagonally so its side profile reads; the bare ribs say "being built"; a static prop with a 1-frame idle; no ground shadow ellipse; the banner is the team ramp (repainted to the owner's colour), the only magenta; hull ivory ramp copied from the Light ships
+
+bones:
+  port:    {parent: root, scale: 1.0}
+  shore:   {parent: port, pos: [0, 0, -0.9]}
+  pier:    {parent: port, pos: [1.15, 0, 0.1]}
+  slip:    {parent: port, pos: [-0.5, 0, 0.05], rot: [0, 0.75, 0]}
+  hull:    {parent: slip, pos: [0, 0.34, 0], rot: [0.07, 0, 0]}
+  crane:   {parent: port, pos: [0.3, 0.3, -0.62]}
+
+ramps:
+  water:  ["#1a2a5a", "#2a4f9a", "#3a7ad0", "#5aa8ec", "#96d4fa", "#e0f6ff"]
+  ivory:  ["#3a2c52", "#6a6290", "#a4a2c6", "#d4d6ec", "#f0f2fa", "#ffffff"]   # white hull, violet shadows (Light ships)
+  sand:   ["#3a2036", "#7a5064", "#c09a7a", "#e6c896", "#f6e2b4", "#fff4d8"]
+
+materials:
+  water:  {ramp: water, finish: glossy, bands: [2, 3]}
+  stone:  {ramp: stone, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  grass:  {ramp: leaf, finish: matte, bands: [2, 4]}
+  sand:   {ramp: sand, finish: matte, bands: [2, 4]}
+  wood:   {ramp: wood, finish: soft}
+  hull:   {ramp: ivory, finish: soft, edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  rope:   {ramp: leather, finish: matte}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- water and shore
+  water:                                                                # a rounded patch of water, front and right
+    material: water
+    space: port
+    prims:
+      - extrude: {c: [0, 0.02, 0], rot: [1.5708, 0, 0], depth: 0.04,
+                  profile: {bezier: [[-1.7, 0.2], [-1.75, 1.15], [-1.0, 1.25], [0, 1.3], [1.0, 1.25], [1.75, 1.2],
+                                     [1.75, 0.0], [1.78, -0.6], [1.2, -0.65], [0, -0.3]]}}
+  shore_land:                                                           # grassy shore at the back and the left, a curved bank
+    material: grass
+    space: port
+    prims:
+      - extrude: {c: [0, 0.1, 0], rot: [1.5708, 0, 0], depth: 0.2,
+                  profile: {bezier: [[-1.8, -1.0], [-1.0, -1.45], [0.4, -1.4], [1.5, -1.35], [1.8, -0.95],
+                                     [1.75, -0.6], [1.1, -0.55], [0.2, -0.45], [-0.4, -0.15], [-1.0, 0.35],
+                                     [-1.55, 0.45], [-1.85, 0.3]]}}
+  shore_sand:                                                           # sandy bank where the slipway runs in
+    material: sand
+    space: port
+    prims:
+      - extrude: {c: [0, 0.07, 0], rot: [1.5708, 0, 0], depth: 0.14,
+                  profile: {bezier: [[-1.55, 0.6], [-0.9, 0.55], [-0.3, -0.05], [0.0, -0.35], [-0.6, -0.4],
+                                     [-1.2, 0.05], [-1.75, 0.35], [-1.7, 0.55]]}}
+  quay:                                                                 # dressed stone quay along the bank and a stone pier
+    material: stone
+    space: port
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0.95, 0.15, -0.62], half: [0.85, 0.15, 0.16], rot: [0, 0.05, 0]}
+      - box: {c: [1.15, 0.15, 0.1], half: [0.26, 0.15, 0.6]}              # pier
+    paint:
+      - material: sand
+        prims:
+          - box: {c: [1.15, 0.3, 0.1], half: [0.19, 0.02, 0.53]}
+  bollards:
+    material: wood
+    space: pier
+    prims:
+      - cylinder: {a: [-0.2, 0.29, 0.55], b: [-0.2, 0.4, 0.55], r: 0.045}
+      - cylinder: {a: [-0.2, 0.29, 0.1], b: [-0.2, 0.4, 0.1], r: 0.045}
+
+  # --- slipway: two timber rails on posts sloping into the water
+  slipway:
+    material: wood
+    space: slip
+    prims:
+      - box: {c: [-0.22, 0.2, 0], half: [0.04, 0.04, 1.0], rot: [0.09, 0, 0]}
+      - box: {c: [0.22, 0.2, 0], half: [0.04, 0.04, 1.0], rot: [0.09, 0, 0]}
+      - box: {c: [0, 0.27, -0.7], half: [0.3, 0.03, 0.04]}                # sleepers
+      - box: {c: [0, 0.22, -0.1], half: [0.3, 0.03, 0.04]}
+      - box: {c: [0, 0.17, 0.5], half: [0.3, 0.03, 0.04]}
+      - box: {c: [-0.22, 0.12, -0.7], half: [0.04, 0.14, 0.04]}           # posts
+      - box: {c: [0.22, 0.12, -0.7], half: [0.04, 0.14, 0.04]}
+      - box: {c: [-0.22, 0.08, 0.5], half: [0.04, 0.1, 0.04]}
+      - box: {c: [0.22, 0.08, 0.5], half: [0.04, 0.1, 0.04]}
+
+  # --- the hull being built: planked white-gold bow, bare ribs at the stern
+  hull_shell:
+    material: hull
+    space: hull
+    prims:
+      - ellipsoid: {c: [0, 0.5, 0.05], r: [0.42, 0.52, 0.95], shell: 0.06}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.5}
+      - plane: {n: [0, 0, -1], at: 0.2}                                  # stern unplanked
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.45], width: 0.05}
+  hull_keel:
+    material: wood
+    space: hull
+    prims:
+      - box: {c: [0, 0.0, -0.05], half: [0.04, 0.04, 0.95]}
+      - box: {c: [0, 0.48, -0.88], half: [0.035, 0.42, 0.035], rot: [-0.25, 0, 0]}  # sternpost
+  hull_ribs:
+    material: wood
+    space: hull
+    prims:
+      - tube: {pts: [[-0.4, 0.5, -0.25], [-0.44, -0.02, -0.25], [0.44, -0.02, -0.25], [0.4, 0.5, -0.25]], r: 0.03}
+      - tube: {pts: [[-0.36, 0.5, -0.5], [-0.4, 0.0, -0.5], [0.4, 0.0, -0.5], [0.36, 0.5, -0.5]], r: 0.03}
+      - tube: {pts: [[-0.27, 0.5, -0.72], [-0.3, 0.04, -0.72], [0.3, 0.04, -0.72], [0.27, 0.5, -0.72]], r: 0.03}
+      - box: {c: [-0.36, 0.48, -0.45], half: [0.025, 0.025, 0.35], rot: [0, 0.12, 0]}   # gunwale stringers
+      - box: {c: [0.36, 0.48, -0.45], half: [0.025, 0.025, 0.35], rot: [0, -0.12, 0]}
+  hull_trim:
+    material: gold
+    space: hull
+    prims:
+      - sphere: {c: [0, 0.56, 0.98], r: 0.06}                            # gold bow knob
+
+  # --- timber crane on the quay, boom over the hull, a plank on the rope
+  crane_wood:
+    material: wood
+    space: crane
+    prims:
+      - box: {c: [0, 0.7, 0], half: [0.05, 0.7, 0.05]}                    # mast
+      - box: {c: [0, 0.03, 0], half: [0.14, 0.03, 0.14]}                  # foot
+      - cylinder: {a: [0.0, 1.3, 0.0], b: [-0.75, 1.5, 0.35], r: 0.04}    # boom
+      - cylinder: {a: [0.0, 0.6, 0.0], b: [-0.38, 1.38, 0.18], r: 0.025}  # brace
+      - cylinder: {a: [0.1, 0.45, 0.06], b: [-0.1, 0.45, 0.06], r: 0.05}  # winch drum
+  crane_rope:
+    material: rope
+    space: crane
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.73, 1.48, 0.35], b: [-0.73, 1.02, 0.35], r: 0.018}
+  crane_plank:
+    material: sand
+    space: crane
+    prims:
+      - box: {c: [-0.73, 0.98, 0.35], half: [0.32, 0.035, 0.07], rot: [0, 0.5, 0.08]}
+
+  plank_stack:                                                          # sawn planks waiting on the quay
+    material: sand
+    space: port
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [1.25, 0.24, -0.95], half: [0.4, 0.04, 0.1], rot: [0, 0.05, 0]}
+      - box: {c: [1.25, 0.32, -0.95], half: [0.38, 0.04, 0.1], rot: [0, -0.04, 0]}
+      - box: {c: [1.27, 0.4, -0.95], half: [0.34, 0.04, 0.1], rot: [0, 0.08, 0]}
+  barrel:
+    material: wood
+    space: port
+    prims:
+      - cylinder: {a: [0.62, 0.3, -0.7], b: [0.62, 0.56, -0.7], r: 0.1, round: 0.03}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.36, 0.5], width: 0.04}
+
+  # --- the owner's banner at the end of the pier
+  banner_pole:
+    material: wood
+    space: pier
+    prims:
+      - cylinder: {a: [0.12, 0.3, 0.55], b: [0.12, 1.25, 0.55], r: 0.025}
+  banner_top:
+    material: gold
+    space: pier
+    prims:
+      - sphere: {c: [0.12, 1.28, 0.55], r: 0.045}
+  banner:
+    material: flag
+    space: pier
+    prims:
+      - extrude: {c: [0.12, 0, 0.55], rot: [0, 0.35, 0], depth: 0.045,
+                  profile: {polygon: [[0.02, 1.22], [0.5, 1.15], [0.38, 1.03], [0.5, 0.92], [0.02, 0.92]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    water: {parts: [water], min_px: 300}
+    quay: {parts: [quay], min_px: 120}
+    hull: {parts: [hull_shell, hull_ribs], min_px: 120}
+    crane: {parts: [crane_wood, crane_rope, crane_plank], min_px: 40}
+    team_banner: {parts: [banner], min_px: 25}

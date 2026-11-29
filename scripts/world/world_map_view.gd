@@ -2,8 +2,9 @@ class_name WorldMapView
 extends Node2D
 
 signal smoothed   # the GPU border smoothing has run and the decorations are placed
-## Draws a Campaign: the map (one shader quad), sea routes, castles/villages, armies and names.
+## Draws a Campaign: the map (one shader quad), sea routes, castles/villages, armies, fleets and names.
 ## refresh() after any change: it rewrites only the small per-province textures and the markers.
+## Sea zones: set_sea() before refresh() sets their fog, highlights and the selected fleet.
 
 const CELL_PX := 16.0   # one map cell; borders are smoothed by a vote of samples (see world_map.gdshader)
 const SHADER := preload("res://assets/shaders/world_map.gdshader")
@@ -40,6 +41,14 @@ var _plan_turns := PackedInt32Array()
 var _plan_hostile := false
 var _hidden_army: int = -1
 var _selected_army: int = -1
+# sea zones and fleets
+var _sea_img: Image
+var _sea_tex: ImageTexture
+var _sea_vis := PackedByteArray()
+var _selected_fleet: int = -1
+var _hidden_fleet: int = -1
+var _ship_frames: Dictionary = {}   # ship kind -> [AtlasTexture, pivot]
+var _fleet_hits: Array = []         # [fleet id, marker position] of the fleets drawn (for taps)
 
 
 func setup(c: Campaign) -> void:
@@ -71,6 +80,11 @@ func setup(c: Campaign) -> void:
 	_states_tex = ImageTexture.create_from_image(_states_img)
 	_mat.set_shader_parameter("owners", _owners_tex)
 	_mat.set_shader_parameter("states", _states_tex)
+	_mat.set_shader_parameter("zones", ImageTexture.create_from_image(_zone_image(m)))
+	_sea_img = Image.create_empty(maxi(m.sea_count, 1), 1, false, Image.FORMAT_RGBA8)
+	_sea_img.fill(Color(1, 0, 0, 1))
+	_sea_tex = ImageTexture.create_from_image(_sea_img)
+	_mat.set_shader_parameter("sea_states", _sea_tex)
 	sprite.material = _mat
 	add_child(sprite)
 
@@ -180,6 +194,54 @@ func province_pos(p: int) -> Vector2:
 	return (campaign.map.center[p] + Vector2(0.5, 0.5)) * CELL_PX
 
 
+## The marker position of sea zone z.
+func zone_pos(z: int) -> Vector2:
+	return (campaign.map.sea_center[z] + Vector2(0.5, 0.5)) * CELL_PX
+
+
+## The sea zone under a world position (-1 on land): the zone of the cell, or of a neighbouring cell where the
+## smoothed coast has turned a land cell into sea.
+func zone_at(world_pos: Vector2) -> int:
+	if campaign.map.sea_count == 0 or province_at(world_pos) >= 0:
+		return -1
+	var x := floori(world_pos.x / CELL_PX)
+	var y := floori(world_pos.y / CELL_PX)
+	var z := campaign.map.zone_at(x, y)
+	if z >= 0:
+		return z
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1),
+			Vector2i(1, -1), Vector2i(-1, 1)]:
+		z = campaign.map.zone_at(x + d.x, y + d.y)
+		if z >= 0:
+			return z
+	return -1
+
+
+## The fleet whose marker is under a world position (a finger-sized area around the ship), or -1.
+func fleet_at(world_pos: Vector2) -> int:
+	var best := -1
+	var best_d := 34.0
+	for h: Array in _fleet_hits:
+		var d := world_pos.distance_to(h[1] + Vector2(0, -14))
+		if d < best_d:
+			best_d = d
+			best = h[0]
+	return best
+
+
+## Sea zone state for the next refresh(): vis = fog per zone (1 = visible), targets = zones highlighted,
+## selected = zone or -1, selected_fleet: drawn with a ring, hidden_fleet: not drawn (it is being animated).
+func set_sea(vis: PackedByteArray, targets: PackedInt32Array, selected: int, selected_fleet: int = -1,
+		hidden_fleet: int = -1) -> void:
+	_sea_vis = vis
+	_selected_fleet = selected_fleet
+	_hidden_fleet = hidden_fleet
+	for z in campaign.map.sea_count:
+		_sea_img.set_pixel(z, 0, Color(float(vis[z]) if z < vis.size() else 1.0, 1.0 if targets.has(z) else 0.0,
+				1.0 if z == selected else 0.0, 1.0))
+	_sea_tex.update(_sea_img)
+
+
 ## selected: province or -1; targets: provinces highlighted (reachable this turn); vis: fog (1 = visible);
 ## selected_army: drawn with a ring; hidden_army: not drawn (it is being animated).
 func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, selected_army: int = -1,
@@ -245,6 +307,121 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var i: int = per_province.get(p, 0)   # several armies in one province fan out
 		per_province[p] = i + 1
 		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36 + 26 * i, 24 + 10 * i)))
+	_fleet_hits.clear()
+	var per_zone := {}
+	for fl in c.fleets:
+		per_zone[fl["zone"]] = int(per_zone.get(fl["zone"], 0)) + 1
+	var placed := {}
+	for fl in c.fleets:
+		var z: int = fl["zone"]
+		var seen: bool = fl["faction"] == 0 or _sea_vis.is_empty() or (z < _sea_vis.size() and _sea_vis[z] == 1)
+		if not seen or fl["id"] == _hidden_fleet:
+			continue
+		var i: int = placed.get(z, 0)   # several fleets in one zone fan out around its centre
+		placed[z] = i + 1
+		var pos := zone_pos(z) + fleet_offset(i, per_zone[z])
+		_markers.add_child(_fleet_marker(fl, pos))
+		_fleet_hits.append([fl["id"], pos])
+
+
+## Where the i-th of n fleets in a zone stands, from the zone's centre.
+static func fleet_offset(i: int, n: int) -> Vector2:
+	return Vector2((i - (n - 1) * 0.5) * 64.0, (i % 2) * 16.0)
+
+
+## The kind of the fleet's strongest ship (its marker).
+static func flagship_of(fl: Dictionary) -> String:
+	var best := ""
+	for k: String in fl["ships"]:
+		if int(fl["ships"][k]) > 0 and (best == "" or GameData.unit_power(k) > GameData.unit_power(best)):
+			best = k
+	return best
+
+
+func _fleet_marker(fl: Dictionary, pos: Vector2) -> Node2D:
+	var root := Node2D.new()
+	root.position = pos
+	root.z_index = 1
+	var col := Color(campaign.factions[fl["faction"]]["color"])
+	if fl["id"] == _selected_fleet:
+		var ring := Polygon2D.new()
+		ring.polygon = _ellipse(30, 12)
+		ring.color = Color(1.0, 0.95, 0.55, 0.9)
+		root.add_child(ring)
+	var wake := Polygon2D.new()   # faction-coloured wake under the hull
+	wake.polygon = _ellipse(20, 7)
+	wake.color = Color(col.r, col.g, col.b, 0.75)
+	root.add_child(wake)
+	var kind := flagship_of(fl)
+	if not _ship_frames.has(kind):
+		var sheet := KilnFrames.unit_base(kind)
+		_ship_frames[kind] = _frame(sheet)
+	var frame: Array = _ship_frames[kind]
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = frame[0]
+	s.scale = Vector2(0.6, 0.6)
+	s.flip_h = fl["faction"] != 0
+	# a mirrored sprite keeps its pivot: offset from the frame's right edge
+	var w: float = (frame[0] as AtlasTexture).region.size.x
+	s.offset = -Vector2(w - frame[1].x if s.flip_h else frame[1].x, frame[1].y)
+	s.material = _team_material(col)
+	root.add_child(s)
+	var l := Label.new()
+	l.text = str(AutoBattle.count(fl["ships"]))
+	l.label_settings = _label_settings
+	l.position = Vector2(14, -44)
+	l.add_theme_color_override("font_color", col.lightened(0.5))
+	root.add_child(l)
+	var aboard := AutoBattle.count(fl["cargo"])
+	if aboard > 0:   # soldiers aboard: a small soldier and their number
+		var badge := Polygon2D.new()
+		badge.polygon = PackedVector2Array([Vector2(-44, -6), Vector2(-8, -6), Vector2(-8, 12), Vector2(-44, 12)])
+		badge.color = Color(0.1, 0.08, 0.16, 0.75)
+		root.add_child(badge)
+		var mf: Array = _marker_frames.get(campaign.factions[fl["faction"]]["race"], _marker_frames["light"])
+		var man := Sprite2D.new()
+		man.centered = false
+		man.texture = mf[0]
+		man.offset = -mf[1]
+		man.scale = Vector2(0.32, 0.32)
+		man.position = Vector2(-37, 10)
+		root.add_child(man)
+		var cl := Label.new()
+		cl.text = str(aboard)
+		cl.label_settings = _small_label_settings()
+		cl.position = Vector2(-30, -8)
+		root.add_child(cl)
+	if int(fl["mp"]) > 0 and fl["faction"] == 0:
+		var dot := Polygon2D.new()   # "can still move" marker
+		dot.polygon = PackedVector2Array([Vector2(-4, -52), Vector2(4, -52), Vector2(0, -46)])
+		dot.color = Color(1.0, 0.92, 0.4)
+		root.add_child(dot)
+	return root
+
+
+var _small_labels: LabelSettings
+
+
+func _small_label_settings() -> LabelSettings:
+	if _small_labels == null:
+		_small_labels = LabelSettings.new()
+		_small_labels.font_size = 12
+		_small_labels.outline_size = 4
+		_small_labels.outline_color = Color(0.1, 0.08, 0.16)
+		_small_labels.font_color = Color(1.0, 0.95, 0.7)
+	return _small_labels
+
+
+## Sails a temporary fleet marker through `points` (one zone per 0.25 s); await the returned signal.
+func animate_fleet(fl: Dictionary, points: PackedVector2Array) -> Signal:
+	var marker := _fleet_marker(fl, points[0])
+	_markers.add_child(marker)
+	var tw := create_tween()
+	for i in range(1, points.size()):
+		tw.tween_property(marker, "position", points[i], 0.25)
+	tw.tween_callback(marker.queue_free)
+	return tw.finished
 
 
 func _team_material(col: Color) -> ShaderMaterial:
@@ -537,6 +714,21 @@ static func _frame(base_path: String) -> Array:
 	at.region = Rect2(0, 0, fs, fs)
 	var pv: Dictionary = d["spritekiln"]["pivot"]
 	return [at, Vector2(float(pv["x"]), float(pv["y"]))]
+
+
+## Sea zone id + 1 per cell (R + G*256), 0 on land.
+static func _zone_image(m: WorldMap) -> Image:
+	var img := Image.create_empty(m.width, m.height, false, Image.FORMAT_RGB8)
+	if m.sea_zone.size() != m.width * m.height:
+		return img
+	var data := PackedByteArray()
+	data.resize(m.width * m.height * 3)
+	for i in m.sea_zone.size():
+		var v := m.sea_zone[i] + 1
+		data[i * 3] = v & 255
+		data[i * 3 + 1] = (v >> 8) & 255
+	img.set_data(m.width, m.height, false, Image.FORMAT_RGB8, data)
+	return img
 
 
 static func _id_image(m: WorldMap) -> Image:

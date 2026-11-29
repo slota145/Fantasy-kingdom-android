@@ -12,6 +12,9 @@ echo "== smoke run (main scene, 60 frames) =="
 out="$("$GODOT" --headless --path . --quit-after 60 2>&1)"
 echo "$out" | tail -n 5
 if echo "$out" | grep -qE "SCRIPT ERROR|Parse Error|ERROR:"; then echo "runtime errors"; exit 1; fi
+echo "== naval UI (headless) =="
+"$GODOT" --headless --path . -s res://tests/e2e_naval_ui.gd 2>&1 | grep "E2E naval" | tail -n 3 \
+	| tee /dev/stderr | grep -q "E2E naval: OK" || { echo "naval UI broken"; exit 1; }
 if command -v xvfb-run >/dev/null; then
 	echo "== touch in a battle (xvfb) =="
 	xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 -s "$PWD/tests/e2e_battle_touch.gd" 2>&1 | grep "E2E" \

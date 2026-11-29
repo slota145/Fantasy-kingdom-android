@@ -1,0 +1,231 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the port - an iron dock on a stone quay, a riveted iron hull on a slipway, a bronze steam crane, the owner's banner.
+name: building_port_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.755, 0]}
+shadow: null                     # the shore is the ground
+
+brief:
+  summary: a dwarven dockyard - a turfed rocky shore at the back and left, a small patch of blue water at the front and right, a dock of riveted iron plates on a dressed-stone quay and pier with iron bollards, a slipway of iron girders on the left sloping into the water with a riveted warm-iron hull being built on it (plated bow with a brass rub-rail and a bronze ram, bare iron frames at the stern), a steam crane on the quay - a bronze boiler with a forge-lit firebox and a chimney puffing steam, an iron jib swinging a riveted plate over the hull on a chain - and the owner's banner (team) on an iron pole on the pier
+  must_keep: [blue water patch, iron dock on a stone quay, riveted iron hull on the slipway, steam crane with boiler, chimney and steam, team banner]
+  simplify: [no water ripples, rivets are painted dots, the chain is one line, steam is three puffs]
+  decisions: one direction (s); the hull lies diagonally like the Light port so the plating and the frames read; iron, brass and bronze ramps copied from the dwarf ships, ashlar, forge and smoke from the dwarf buildings; a static prop with a 1-frame idle; the banner is the only team-ramp (magenta) piece
+
+bones:
+  site:   {parent: root, scale: 1.0}
+  pier:   {parent: site, pos: [1.15, 0, 0.1]}
+  slip:   {parent: site, pos: [-0.5, 0, 0.05], rot: [0, 0.75, 0]}
+  hull:   {parent: slip, pos: [0, 0.34, 0], rot: [0.07, 0, 0]}
+  crane:  {parent: site, pos: [0.35, 0.32, -0.66]}
+
+ramps:   # this asset only; darkest tones violet, never black
+  water:    ["#1a2a5a", "#2a4f9a", "#3a7ad0", "#5aa8ec", "#96d4fa", "#e0f6ff"]
+  iron:     ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  darkiron: ["#1e1426", "#2e2436", "#433848", "#5a4e5c", "#7a6c78", "#9a8c96"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  bronze:   ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  ashlar:   ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  forge:    ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+  smoke:    ["#3a3450", "#6a6480", "#9c98ae", "#c8c6d4", "#eceaf2"]
+
+materials:
+  water:    {ramp: water, finish: glossy, bands: [2, 3]}
+  turf:     {ramp: leaf, finish: matte, bands: [2, 4]}
+  stone:    {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  iron:     {ramp: iron, finish: metal, crease: true, edge_highlight: true}
+  darkiron: {ramp: darkiron, finish: metal}
+  rivet:    {ramp: darkiron, bands: [1, 2], outline: false, line: false}
+  brass:    {ramp: brass, finish: metal}
+  bronze:   {ramp: bronze, finish: metal}
+  glow:     {ramp: forge, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ff9a2a", mix: 0.3, radius: 1}}
+  smoke:    {ramp: smoke, finish: matte, bands: [2, 4], line: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- water and a turfed rocky shore
+  water:
+    material: water
+    space: site
+    prims:
+      - extrude: {c: [0, 0.02, 0], rot: [1.5708, 0, 0], depth: 0.04,
+                  profile: {bezier: [[-1.7, 0.2], [-1.75, 1.15], [-1.0, 1.25], [0, 1.3], [1.0, 1.25], [1.75, 1.2],
+                                     [1.75, 0.0], [1.78, -0.6], [1.2, -0.65], [0, -0.3]]}}
+  shore:
+    material: stone
+    space: site
+    prims:
+      - extrude: {c: [0, 0.1, 0], rot: [1.5708, 0, 0], depth: 0.2,
+                  profile: {bezier: [[-1.8, -1.0], [-1.0, -1.45], [0.4, -1.4], [1.5, -1.35], [1.8, -0.95],
+                                     [1.75, -0.6], [1.1, -0.55], [0.2, -0.45], [-0.4, -0.15], [-1.0, 0.35],
+                                     [-1.55, 0.45], [-1.85, 0.3]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 0.2, -0.95], half: [2.0, 0.05, 0.45]}
+          - box: {c: [-1.35, 0.2, -0.2], half: [0.5, 0.05, 0.4], rot: [0, 0.5, 0]}
+  quay:                                                                 # dressed-stone quay and pier, iron plates on top
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0.95, 0.14, -0.62], half: [0.85, 0.14, 0.16], rot: [0, 0.05, 0]}
+      - box: {c: [1.15, 0.14, 0.1], half: [0.27, 0.14, 0.6]}
+  dock_plates:
+    material: iron
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.95, 0.3, -0.62], half: [0.86, 0.03, 0.17], rot: [0, 0.05, 0]}
+      - box: {c: [1.15, 0.3, 0.1], half: [0.28, 0.03, 0.61]}
+    paint:
+      - material: rivet
+        grid: {axes: [x, z], spacing: [0.2, 0.2], r: 0.025}
+  bollards:
+    material: darkiron
+    space: pier
+    prims:
+      - cylinder: {a: [-0.18, 0.33, 0.55], b: [-0.18, 0.44, 0.55], r: 0.05}
+      - cylinder: {a: [-0.18, 0.33, 0.1], b: [-0.18, 0.44, 0.1], r: 0.05}
+      - cylinder: {a: [-0.18, 0.44, 0.55], b: [-0.18, 0.47, 0.55], r: 0.07}
+      - cylinder: {a: [-0.18, 0.44, 0.1], b: [-0.18, 0.47, 0.1], r: 0.07}
+
+  # --- iron girder slipway
+  slipway:
+    material: darkiron
+    space: slip
+    prims:
+      - box: {c: [-0.22, 0.2, 0], half: [0.04, 0.04, 1.0], rot: [0.09, 0, 0]}
+      - box: {c: [0.22, 0.2, 0], half: [0.04, 0.04, 1.0], rot: [0.09, 0, 0]}
+      - box: {c: [0, 0.27, -0.7], half: [0.3, 0.03, 0.04]}
+      - box: {c: [0, 0.22, -0.1], half: [0.3, 0.03, 0.04]}
+      - box: {c: [0, 0.17, 0.5], half: [0.3, 0.03, 0.04]}
+      - box: {c: [-0.22, 0.12, -0.7], half: [0.04, 0.14, 0.04]}
+      - box: {c: [0.22, 0.12, -0.7], half: [0.04, 0.14, 0.04]}
+
+  # --- the riveted iron hull: plated bow with brass rail and bronze ram, bare frames at the stern
+  hull_shell:
+    material: iron
+    space: hull
+    prims:
+      - ellipsoid: {c: [0, 0.5, 0.05], r: [0.4, 0.5, 0.95], shell: 0.06}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.5}
+      - plane: {n: [0, 0, -1], at: 0.2}
+    paint:
+      - material: darkiron
+        stripes: {axis: y, at: [0.08], width: 0.14}
+      - material: rivet
+        grid: {axes: [y, z], spacing: [0.14, 0.18], r: 0.025, offset: [0.03, 0]}
+      - material: brass
+        stripes: {axis: y, at: [0.46], width: 0.06}
+  hull_keel:
+    material: darkiron
+    space: hull
+    prims:
+      - box: {c: [0, 0.0, -0.05], half: [0.04, 0.04, 0.95]}
+      - box: {c: [0, 0.45, -0.9], half: [0.035, 0.42, 0.035], rot: [-0.2, 0, 0]}
+  hull_ram:
+    material: bronze
+    space: hull
+    prims:
+      - cone: {a: [0, 0.16, 0.9], b: [0, 0.12, 1.2], r: [0.08, 0.02]}
+  hull_frames:                                                          # bare iron frames at the stern
+    material: darkiron
+    space: hull
+    prims:
+      - tube: {pts: [[-0.38, 0.5, -0.25], [-0.42, -0.02, -0.25], [0.42, -0.02, -0.25], [0.38, 0.5, -0.25]], r: 0.03}
+      - tube: {pts: [[-0.34, 0.5, -0.5], [-0.38, 0.0, -0.5], [0.38, 0.0, -0.5], [0.34, 0.5, -0.5]], r: 0.03}
+      - tube: {pts: [[-0.26, 0.5, -0.72], [-0.29, 0.04, -0.72], [0.29, 0.04, -0.72], [0.26, 0.5, -0.72]], r: 0.03}
+      - box: {c: [-0.34, 0.48, -0.45], half: [0.025, 0.025, 0.35], rot: [0, 0.12, 0]}
+      - box: {c: [0.34, 0.48, -0.45], half: [0.025, 0.025, 0.35], rot: [0, -0.12, 0]}
+
+  # --- the steam crane: boiler on a firebox, chimney and steam, an iron jib with a chain and a plate
+  crane_firebox:
+    material: stone
+    space: crane
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.05, 0.1, 0], half: [0.25, 0.1, 0.23]}
+    paint:
+      - material: glow
+        prims:
+          - box: {c: [0.05, 0.09, 0.25], half: [0.09, 0.05, 0.05]}
+  crane_boiler:
+    material: bronze
+    space: crane
+    prims:
+      - cylinder: {a: [0.05, 0.2, 0], b: [0.05, 0.66, 0], r: 0.2, round: 0.05}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [0.3, 0.52], width: 0.04}
+  crane_chimney:
+    material: bronze
+    space: crane
+    prims:
+      - cylinder: {a: [0.14, 0.6, -0.06], b: [0.14, 1.0, -0.06], r: 0.045}
+      - cylinder: {a: [0.14, 1.0, -0.06], b: [0.14, 1.06, -0.06], r: 0.065}
+  crane_steam:
+    material: smoke
+    space: crane
+    floating: true
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.16, 1.16, -0.06], r: 0.08}
+      - sphere: {c: [0.24, 1.3, -0.1], r: 0.1}
+      - sphere: {c: [0.36, 1.46, -0.14], r: 0.11}
+  crane_jib:
+    material: iron
+    space: crane
+    prims:
+      - box: {c: [-0.1, 0.9, 0], half: [0.05, 0.28, 0.05]}                    # post from the boiler top
+      - cylinder: {a: [-0.1, 0.6, 0.0], b: [-0.78, 1.35, 0.4], r: 0.04}       # jib
+      - cylinder: {a: [-0.1, 1.16, 0.0], b: [-0.78, 1.35, 0.4], r: 0.025}     # tie
+  crane_chain:
+    material: darkiron
+    space: crane
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.78, 1.33, 0.4], b: [-0.78, 0.9, 0.4], r: 0.02}
+  crane_plate:
+    material: darkiron
+    space: crane
+    prims:
+      - box: {c: [-0.78, 0.86, 0.4], half: [0.3, 0.04, 0.1], rot: [0, 0.5, 0.06]}
+    paint:
+      - material: rivet
+        grid: {axes: [x, z], spacing: [0.12, 0.12], r: 0.025}
+
+  # --- the owner's banner on an iron pole on the pier
+  banner_pole:
+    material: darkiron
+    space: pier
+    prims:
+      - cylinder: {a: [0.14, 0.32, 0.5], b: [0.14, 1.3, 0.5], r: 0.03}
+      - cylinder: {a: [-0.1, 1.22, 0.52], b: [0.38, 1.22, 0.52], r: 0.025}
+  banner_top:
+    material: brass
+    space: pier
+    prims:
+      - sphere: {c: [0.14, 1.33, 0.5], r: 0.05}
+  banner:
+    material: flag
+    space: pier
+    prims:
+      - extrude: {c: [0.14, 0, 0.55], depth: 0.045,
+                  profile: {polygon: [[-0.22, 1.2], [0.22, 1.2], [0.22, 0.86], [0.0, 0.94], [-0.22, 0.86]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    water: {parts: [water], min_px: 300}
+    iron_dock: {parts: [dock_plates, quay], min_px: 100}
+    riveted_hull: {parts: [hull_shell, hull_frames], min_px: 100}
+    steam_crane: {parts: [crane_boiler, crane_chimney, crane_steam, crane_jib], min_px: 50}
+    team_banner: {parts: [banner], min_px: 25}

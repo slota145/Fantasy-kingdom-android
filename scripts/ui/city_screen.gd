@@ -4,14 +4,16 @@ extends Control
 ##   overview — the city picture (for now the castle/village sprite), level and upgrade, income, buildings, army;
 ##   build    — building cards with their pictures, effect, cost and state;
 ##   recruit  — the race's units: list on the left, an animated preview with stats on the right and the amount
-##              (×1 / ×5 / ×10 or a slider) with the total cost.
+##              (×1 / ×5 / ×10 or a slider) with the total cost;
+##   ships    — only on a coast: the race's three ships (docs/naval.md) built in the port, ×1 / ×5.
 ## Emits `changed` after any purchase (the map refreshes) and `closed`.
 
 signal changed
 signal closed
 
-const TABS := ["overview", "build", "recruit"]
-const TAB_KEYS := {"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT"}
+const TABS := ["overview", "build", "recruit", "ships"]
+const TAB_KEYS := {"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT",
+		"ships": "CITY_TAB_SHIPS"}
 
 var campaign: Campaign
 var province: int = -1
@@ -30,13 +32,17 @@ var _amount_label: Label
 var _total_label: Label
 var _recruit_button: Button
 var _stats_box: VBoxContainer
+var _ship: String = ""
 
 
 func open(c: Campaign, p: int, start_tab: String) -> void:
 	campaign = c
 	province = p
 	tab = start_tab
+	if tab == "ships" and not c.is_coastal(p):
+		tab = "overview"
 	_unit = ""
+	_ship = ""
 	visible = true
 	_rebuild()
 
@@ -67,7 +73,7 @@ func _ready() -> void:
 	for t: String in TABS:
 		var b := _button(tr(TAB_KEYS[t]), _switch.bind(t))
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(170, 56)
+		b.custom_minimum_size = Vector2(160, 56)
 		_tab_buttons[t] = b
 		top.add_child(b)
 	var close := _button("✕", func() -> void:
@@ -95,6 +101,7 @@ func _rebuild() -> void:
 	_title.text = campaign.map.names[province]
 	for t: String in _tab_buttons:
 		(_tab_buttons[t] as Button).set_pressed_no_signal(t == tab)
+		(_tab_buttons[t] as Button).visible = t != "ships" or campaign.is_coastal(province)
 	var res: Dictionary = campaign.player()["res"]
 	var parts: PackedStringArray = []
 	for k in Campaign.RESOURCES:
@@ -108,6 +115,8 @@ func _rebuild() -> void:
 			_content.add_child(_build_tab())
 		"recruit":
 			_content.add_child(_recruit_tab())
+		"ships":
+			_content.add_child(_ships_tab())
 		_:
 			_content.add_child(_overview_tab())
 
@@ -201,7 +210,10 @@ func _build_tab() -> Control:
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
 		var pic := TextureRect.new()
-		pic.texture = KilnFrames.first_frame(KilnFrames.building_base(b, _race()))[0]
+		var art := KilnFrames.building_base(b, _race())
+		if art == KilnFrames.VILLAGE and bd.get("ships", false) and not c.ship_roster(0).is_empty():
+			art = KilnFrames.unit_base(c.ship_roster(0)[0])   # no port art yet: the race's transport ship
+		pic.texture = KilnFrames.first_frame(art)[0]
 		pic.material = team
 		pic.custom_minimum_size = Vector2(160, 160)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -219,7 +231,8 @@ func _build_tab() -> Control:
 		if built.has(b):
 			col.add_child(_label(tr("CITY_BUILT"), 18, Color(0.6, 1.0, 0.6)))
 			if c.is_upgraded(p, b):
-				col.add_child(_label(tr("CITY_UPGRADED"), 18, Color(1.0, 0.85, 0.45)))
+				col.add_child(_label(tr("CITY_UPGRADED_PORT" if bd.get("ships", false) else "CITY_UPGRADED"), 18,
+						Color(1.0, 0.85, 0.45)))
 			elif c.can_upgrade_building(p, b):
 				var ucost: Dictionary = bd["upgrade_cost"]
 				var ub := _button(tr("CITY_UPGRADE_BUILDING") % _cost_text(ucost), func() -> void:
@@ -234,7 +247,9 @@ func _build_tab() -> Control:
 				if c.build(0, p, b):
 					_after_purchase())
 			btn.disabled = not options.has(b) or not c.can_afford(0, cost)
-			if not options.has(b):
+			if bd.get("coastal", false) and not c.is_coastal(p):
+				btn.text = tr("CITY_NEEDS_COAST")   # a port needs the sea
+			elif not options.has(b):
 				btn.text = tr("CITY_NO_SLOT")
 			col.add_child(btn)
 		grid.add_child(card)
@@ -261,6 +276,11 @@ func _building_effect(b: String) -> String:
 			unlocks.append(tr(GameData.unit(kind)["plural_key"]))
 	if not unlocks.is_empty():
 		parts.append(tr("CITY_EFFECT_UNLOCKS") % ", ".join(unlocks))
+	if bd.get("ships", false):
+		var ships: PackedStringArray = []
+		for kind in campaign.ship_roster(0):
+			ships.append(tr(GameData.unit(kind)["plural_key"]))
+		parts.append(tr("CITY_EFFECT_SHIPS") % ", ".join(ships))
 	return "\n".join(parts)
 
 
@@ -383,6 +403,119 @@ func _recruit_tab() -> Control:
 			if have <= 10:
 				break
 	_set_amount(clampi(_amount, 1, maxi(max_n, 1)))
+	return row
+
+
+# ------------------------------------------------------------------ ships (coastal provinces)
+
+func _ships_tab() -> Control:
+	var c := campaign
+	var p := province
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	list.custom_minimum_size = Vector2(400, 0)
+	row.add_child(list)
+	var roster := c.ship_roster(0)
+	if roster.is_empty():
+		return row
+	if _ship == "" or not roster.has(_ship):
+		_ship = roster[0]
+	for kind in roster:
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_pressed = kind == _ship
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.icon = KilnFrames.first_frame(KilnFrames.unit_base(kind))[0]
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 64)
+		b.add_theme_font_size_override("font_size", 19)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.clip_text = true
+		b.text = tr(GameData.unit(kind)["plural_key"])
+		b.custom_minimum_size = Vector2(400, 76)
+		if not c.ship_missing(p, kind).is_empty():
+			b.modulate = Color(0.6, 0.6, 0.66)
+		b.pressed.connect(func() -> void:
+			_ship = kind
+			_rebuild())
+		list.add_child(b)
+	var harbour := c.fleet_at(0, c.port_zone(p))
+	var hl := _label(tr("CITY_HARBOUR") % _units_text(harbour.get("ships", {})), 17, Color(0.7, 0.85, 1.0))
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hl.custom_minimum_size = Vector2(400, 0)
+	list.add_child(hl)
+	var info := _label(tr("CITY_SHIPS_INFO"), 15, Color(0.78, 0.78, 0.86))
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size = Vector2(400, 0)
+	list.add_child(info)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	row.add_child(right)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	right.add_child(top)
+	var water := PanelContainer.new()   # the ship on a patch of sea
+	water.add_theme_stylebox_override("panel", _style(Color(0.24, 0.5, 0.78)))
+	water.custom_minimum_size = Vector2(340, 250)
+	top.add_child(water)
+	var pic := TextureRect.new()
+	pic.texture = KilnFrames.first_frame(KilnFrames.unit_base(_ship))[0]
+	pic.material = KilnFrames.team_material(Color(c.player()["color"]))
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	water.add_child(pic)
+	var stats := VBoxContainer.new()
+	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(stats)
+	var u := GameData.unit(_ship)
+	stats.add_child(_label(tr(u["plural_key"]), 26))
+	var desc := _label(tr(String(u["name_key"]) + "_DESC"), 16, Color(0.82, 0.82, 0.9))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.custom_minimum_size = Vector2(300, 0)
+	stats.add_child(desc)
+	for l in [tr("STAT_HP") % int(u["hp"]), tr("STAT_DAMAGE") % int(u["damage"]), tr("STAT_CAPACITY") % int(u.get("capacity", 0)),
+			tr("STAT_SPEED") % int(u["speed"]), tr("STAT_COST") % _cost_text(u.get("cost", {})),
+			tr("STAT_UPKEEP") % _cost_text(u.get("upkeep", {}), true)]:
+		var sl := _label(l, 17)
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.custom_minimum_size = Vector2(300, 0)
+		stats.add_child(sl)
+	var missing := c.ship_missing(p, _ship)
+	if not missing.is_empty():
+		var needs: PackedStringArray = []
+		for m in missing:
+			if m.begins_with("level:"):
+				needs.append(tr("REQ_LEVEL") % int(m.split(":")[1]))
+			elif m.begins_with("upgraded:"):
+				needs.append(tr("REQ_UPGRADED") % tr(GameData.building(m.trim_prefix("upgraded:"))["name_key"]))
+			elif m == "coast":
+				needs.append(tr("REQ_COAST"))
+			elif m == "blockade":
+				needs.append(tr("REQ_BLOCKADE"))
+			else:
+				needs.append(tr(GameData.building(m)["name_key"]))
+		var nl := _label(tr("CITY_SHIP_NEEDS") % ", ".join(needs), 20, Color(1, 0.7, 0.6))
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size = Vector2(600, 0)
+		right.add_child(nl)
+		return row
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	right.add_child(buttons)
+	for n in [1, 5]:
+		var cost := c.recruit_cost(_ship, n)
+		var b := _button(tr("CITY_BUILD_SHIPS") % [n, _cost_text(cost)], func() -> void:
+			if c.build_ships(0, p, _ship, n):
+				_after_purchase())
+		b.disabled = not c.can_afford(0, cost)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(330, 72)
+		buttons.add_child(b)
 	return row
 
 

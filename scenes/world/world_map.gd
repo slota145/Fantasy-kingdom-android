@@ -4,6 +4,9 @@ extends Node2D
 ## reaches this turn light up. Tap any province: the route is drawn (numbers = turn of arrival); tap it again
 ## or press the button to march. Long routes continue by themselves next turns through your own land; at a
 ## foreign province the army stops and you choose: fight the battle yourself, auto-resolve, or hold back.
+## At sea (docs/naval.md): tap a sea zone or a fleet: your fleet there is selected, the zones it reaches and
+## the coasts it can land on light up; tap a zone to plan the voyage, again to sail; tap a lit coast twice to
+## land. The panel embarks armies from the coasts beside the fleet, lands them, splits and merges fleets.
 
 const PANEL_W := 420.0
 
@@ -14,6 +17,11 @@ var selected: int = -1
 var sel_army: int = -1
 var plan_target: int = -1
 var plan_path := PackedInt32Array()
+var sel_zone: int = -1      # sea zone shown in the panel (-1 = a province is)
+var sel_fleet: int = -1
+var fleet_target: int = -1  # planned voyage
+var fleet_path := PackedInt32Array()
+var land_target: int = -1   # coast tapped once to land the selected fleet's soldiers
 
 var _busy: bool = false
 var _top: HBoxContainer
@@ -29,6 +37,7 @@ var _diplo: DiplomacyScreen
 var _split_panel: PanelContainer
 var _split_box: VBoxContainer
 var _split_sliders: Dictionary = {}
+var _popup_list: VBoxContainer
 var _event_panel: PanelContainer
 var _event_picture: TextureRect
 var _event_title: Label
@@ -75,6 +84,19 @@ func _on_tap(world_pos: Vector2) -> void:
 	if _popup.visible or _busy or _city.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
 		return
 	var p := view.province_at(world_pos)
+	var hit := view.fleet_at(world_pos)
+	var z := view.zone_at(world_pos)
+	if hit >= 0:   # a fleet marker (it may hang over the coast)
+		z = campaign.fleet_by_id(hit)["zone"]
+		p = -1
+	if sel_fleet >= 0 and _fleet_tap(p, z, hit):
+		return
+	if z >= 0:
+		_select_zone(z, hit)
+		return
+	sel_fleet = -1
+	sel_zone = -1
+	land_target = -1
 	if sel_army >= 0:
 		var a := campaign.army_by_id(sel_army)
 		if a.is_empty():
@@ -117,6 +139,90 @@ func _on_tap(world_pos: Vector2) -> void:
 	_refresh()
 
 
+## A tap while a fleet is selected: plan / confirm a voyage, pick another fleet in its zone, or a coast to land
+## on. Returns false when the tap is not for the fleet (the fleet is then put down).
+func _fleet_tap(p: int, z: int, hit: int) -> bool:
+	var fl := campaign.fleet_by_id(sel_fleet)
+	if fl.is_empty():
+		sel_fleet = -1
+		return false
+	if z >= 0:
+		land_target = -1
+		if z == fleet_target:
+			_sail()   # second tap on the same zone confirms
+			return true
+		if z == fl["zone"]:
+			var here := _player_fleets(z)
+			var hit_fleet := campaign.fleet_by_id(hit)
+			if not hit_fleet.is_empty() and hit_fleet["faction"] == 0 and hit != sel_fleet:
+				sel_fleet = hit
+			else:   # the next of your fleets here, after the last one put them down
+				var idx := here.find(fl)
+				sel_fleet = here[idx + 1]["id"] if idx >= 0 and idx < here.size() - 1 else -1
+			sel_zone = z
+			_clear_fleet_plan()
+			_refresh()
+			return true
+		sel_zone = z
+		var path := campaign.find_fleet_path(0, fl["zone"], z)
+		fleet_target = z if not path.is_empty() else -1
+		fleet_path = path
+		_refresh()
+		return true
+	if p >= 0 and campaign.landing_sites(fl).has(p):
+		_clear_fleet_plan()
+		if p == land_target:
+			_land(sel_fleet, p)
+		else:
+			land_target = p
+			selected = p
+			_refresh()
+		return true
+	return false
+
+
+func _select_zone(z: int, hit: int = -1) -> void:
+	sel_army = -1
+	selected = -1
+	_clear_plan()
+	_clear_fleet_plan()
+	land_target = -1
+	sel_zone = z
+	sel_fleet = -1
+	var here := _player_fleets(z)
+	var hit_fleet := campaign.fleet_by_id(hit)
+	if not hit_fleet.is_empty() and hit_fleet["faction"] == 0:
+		sel_fleet = hit
+	else:
+		for fl in here:   # the first one that can still sail, else the first
+			if int(fl["mp"]) > 0:
+				sel_fleet = fl["id"]
+				break
+		if sel_fleet < 0 and not here.is_empty():
+			sel_fleet = here[0]["id"]
+	_refresh()
+
+
+func _player_fleets(z: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fl in campaign.fleets_in(z):
+		if fl["faction"] == 0:
+			out.append(fl)
+	return out
+
+
+func _clear_fleet_plan() -> void:
+	fleet_target = -1
+	fleet_path = PackedInt32Array()
+
+
+func _deselect_fleet() -> void:
+	sel_fleet = -1
+	sel_zone = -1
+	land_target = -1
+	_clear_fleet_plan()
+
+
 func _player_armies(p: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for a in campaign.armies_in(p):
@@ -135,19 +241,30 @@ func _clear_plan() -> void:
 	plan_path = PackedInt32Array()
 
 
-## Cycles through your armies that can still move and centres the camera on the next one.
+## Cycles through your armies and fleets that can still move and centres the camera on the next one.
 func _next_army() -> void:
-	var ready: Array[Dictionary] = []
+	var ready: Array[Dictionary] = []   # {army} or {fleet}
 	for a in campaign.armies:
-		if a["faction"] == 0 and int(a["mp"]) > 0:
-			ready.append(a)
+		if a["faction"] == 0 and int(a["mp"]) > 0 and not a.has("landing"):
+			ready.append({"army": a})
+	for fl in campaign.fleets:
+		if fl["faction"] == 0 and int(fl["mp"]) > 0:
+			ready.append({"fleet": fl})
 	if ready.is_empty():
 		return
 	var idx := 0
 	for i in ready.size():
-		if ready[i]["id"] == sel_army:
+		if (ready[i].has("army") and ready[i]["army"]["id"] == sel_army and sel_fleet < 0) \
+				or (ready[i].has("fleet") and ready[i]["fleet"]["id"] == sel_fleet):
 			idx = (i + 1) % ready.size()
-	var a: Dictionary = ready[idx]
+	var pick: Dictionary = ready[idx]
+	if pick.has("fleet"):
+		var fl: Dictionary = pick["fleet"]
+		_select_zone(fl["zone"], fl["id"])
+		camera.position = view.zone_pos(fl["zone"])
+		return
+	var a: Dictionary = pick["army"]
+	_deselect_fleet()
 	sel_army = a["id"]
 	selected = a["province"]
 	_clear_plan()
@@ -194,6 +311,8 @@ func _pre_battle(army_id: int, target: int) -> void:
 			tr("PREBATTLE_THEIRS") % [_faction_name(campaign.owner[target]), _units_text(def)]]
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("PREBATTLE_WALLS"))
+	if a.has("landing"):
+		lines.append(tr("PREBATTLE_LANDING"))
 	lines.append(tr(odds))
 	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
 	_show_popup("\n".join(lines), [
@@ -201,7 +320,15 @@ func _pre_battle(army_id: int, target: int) -> void:
 		[tr("PREBATTLE_AUTO"), func() -> void: _auto_battle(army_id, target)],
 		[tr("PREBATTLE_HOLD"), func() -> void:
 			var held := campaign.army_by_id(army_id)
-			if not held.is_empty():
+			if held.has("landing"):
+				var fid: int = held["landing"]
+				campaign.cancel_landing(army_id)   # back aboard
+				sel_army = -1
+				var fl := campaign.fleet_by_id(fid)
+				if not fl.is_empty():
+					_select_zone(fl["zone"], fid)
+				GameState.save_campaign()
+			elif not held.is_empty():
 				held["path"] = []
 			_popup.visible = false
 			_refresh()],
@@ -259,6 +386,366 @@ func _after_battle(r: Dictionary) -> void:
 	_show_battle(r)
 
 
+# ------------------------------------------------------------------ fleets: voyages, naval battles
+
+func _sail() -> void:
+	if sel_fleet < 0 or fleet_path.is_empty():
+		return
+	var fl := campaign.fleet_by_id(sel_fleet)
+	var target := fleet_target
+	var hostile := not campaign.hostile_fleets(0, target).is_empty()
+	# sail up to an enemy fleet, then ask before the battle
+	var go := fleet_path.slice(0, fleet_path.size() - 1) if hostile else fleet_path
+	_clear_fleet_plan()
+	var r := {}
+	if not go.is_empty():
+		var snapshot := fl.duplicate(true)
+		var start: int = fl["zone"]
+		r = campaign.order_fleet(sel_fleet, go)
+		sel_fleet = r.get("fleet", sel_fleet)
+		var moved: Array = r.get("moved", [])
+		if not moved.is_empty():
+			_busy = true
+			var pts := PackedVector2Array([view.zone_pos(start)])
+			for z: int in moved:
+				pts.append(view.zone_pos(z))
+			view.set_sea(_sea_visibility(), PackedInt32Array(), -1, -1, sel_fleet)
+			view.refresh(-1, PackedInt32Array(), _visibility(), -1)
+			await view.animate_fleet(snapshot, pts)
+			_busy = false
+	fl = campaign.fleet_by_id(sel_fleet)
+	if fl.is_empty():
+		_deselect_fleet()   # sunk on the way
+	else:
+		sel_zone = fl["zone"]
+	GameState.save_campaign()
+	_refresh()
+	if not (r.get("battle", {}) as Dictionary).is_empty():
+		_show_naval(r["battle"])
+		return
+	if hostile and not fl.is_empty():
+		if campaign.map.sea_neighbors[fl["zone"]].has(target):
+			if int(fl["mp"]) >= 1:
+				_naval_prebattle(fl["id"], target)
+			else:
+				fl["path"] = [target]   # attacks next turn (auto-resolved, in the turn report)
+		elif not (fl["path"] as Array).is_empty():
+			(fl["path"] as Array).append(target)
+
+
+## Before a naval battle: both fleets' strength; for now it can only be auto-resolved (or called off).
+func _naval_prebattle(fleet_id: int, zone: int) -> void:
+	var fl := campaign.fleet_by_id(fleet_id)
+	var enemies := campaign.hostile_fleets(0, zone)
+	if fl.is_empty() or enemies.is_empty():
+		return
+	var theirs := 0.0
+	var their_ships := {}
+	for e in enemies:
+		theirs += campaign.fleet_strength(e)
+		for k: String in e["ships"]:
+			their_ships[k] = int(their_ships.get(k, 0)) + int(e["ships"][k])
+	var mine := campaign.fleet_strength(fl)
+	var ratio := mine / maxf(theirs, 0.001)
+	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
+	var lines: PackedStringArray = [tr("NAVAL_TITLE"), tr("NAVAL_YOURS") % [_units_text(fl["ships"]), int(round(mine))]]
+	if not (fl["cargo"] as Dictionary).is_empty():
+		lines.append(tr("NAVAL_ABOARD") % _units_text(fl["cargo"]))
+	lines.append(tr("NAVAL_THEIRS") % [_faction_name(enemies[0]["faction"]), _units_text(their_ships), int(round(theirs))])
+	lines.append(tr(odds))
+	lines.append(tr("NAVAL_AUTO_ONLY"))
+	_show_popup("\n".join(lines), [
+		[tr("PREBATTLE_AUTO"), func() -> void: _naval_auto(fleet_id, zone)],
+		[tr("PREBATTLE_HOLD"), _close_popup],
+	])
+
+
+func _naval_auto(fleet_id: int, zone: int) -> void:
+	_popup.visible = false
+	var r := campaign.naval_battle(fleet_id, zone)
+	if r.is_empty():
+		_refresh()
+		return
+	if r["won"]:
+		_select_zone(zone, fleet_id)
+	else:
+		_deselect_fleet()
+	GameState.save_campaign()
+	_refresh()
+	_show_naval(r)
+
+
+## The result of a naval battle from the player's side.
+func _show_naval(r: Dictionary) -> void:
+	var ours: bool = r["attacker"] == 0
+	var we_won: bool = r["won"] == ours
+	var text := tr("NAVAL_WON") if we_won else tr("NAVAL_LOST")
+	text += "\n" + tr("NAVAL_LOSSES") % [r["attacker_lost"] if ours else r["defender_lost"],
+			r["defender_lost"] if ours else r["attacker_lost"]]
+	if campaign.winner == 0:
+		GameState.delete_save()
+		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])
+	else:
+		_show_popup(text, [["OK", _close_popup]])
+
+
+## A turn-report line for a naval battle the player took part in ("" otherwise).
+func _naval_report(e: Dictionary) -> String:
+	var ours: bool = e["attacker"] == 0
+	if not ours and e["defender"] != 0:
+		return ""
+	var other: String = _faction_name(e["defender"] if ours else e["attacker"])
+	var our_lost: int = e["attacker_lost"] if ours else e["defender_lost"]
+	var their_lost: int = e["defender_lost"] if ours else e["attacker_lost"]
+	var we_won: bool = e["won"] == ours
+	if we_won:
+		return tr("EVENT_NAVAL_WON" if ours else "EVENT_NAVAL_REPELLED") % [other, our_lost, their_lost]
+	return tr("EVENT_NAVAL_LOST" if ours else "EVENT_NAVAL_SUNK") % [other, our_lost]
+
+
+# ------------------------------------------------------------------ fleets: embarking and landing
+
+## Your fleets off the army's coast with room aboard.
+func _fleets_for_army(a: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fl in campaign.fleets:
+		if fl["faction"] == 0 and campaign.map.on_coast(a["province"], fl["zone"]) and campaign.fleet_space(fl) > 0:
+			out.append(fl)
+	return out
+
+
+## Your armies on the fleet's coasts that can still move (they may board).
+func _armies_for_fleet(fl: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for a in campaign.armies:
+		if a["faction"] == 0 and not a.has("landing") and int(a["mp"]) > 0 \
+				and campaign.map.on_coast(a["province"], fl["zone"]):
+			out.append(a)
+	return out
+
+
+## The part of `units` that fits into `space` places (each kind in proportion).
+static func _fitting_part(units: Dictionary, space: int) -> Dictionary:
+	var total := AutoBattle.count(units)
+	if total <= space:
+		return units.duplicate()
+	var out := {}
+	var n := 0
+	for k: String in units:
+		var m := int(floor(float(units[k]) * space / total))
+		if m > 0:
+			out[k] = m
+			n += m
+	for k: String in units:   # fill what rounding left over
+		while n < space and int(out.get(k, 0)) < int(units[k]):
+			out[k] = int(out.get(k, 0)) + 1
+			n += 1
+	return out
+
+
+func _embark_army(army_id: int) -> void:
+	var a := campaign.army_by_id(army_id)
+	var boats := _fleets_for_army(a)
+	if boats.size() == 1:
+		_do_embark(army_id, boats[0]["id"])
+		return
+	var items: Array = []
+	for fl in boats:
+		var fid: int = fl["id"]
+		items.append([tr("FLEET_CHOICE") % [_units_text(fl["ships"]), campaign.fleet_space(fl)],
+				func() -> void: _do_embark(army_id, fid)])
+	_show_list(tr("FLEET_PICK_FLEET"), items)
+
+
+func _embark_from_fleet(fleet_id: int) -> void:
+	var fl := campaign.fleet_by_id(fleet_id)
+	var armies := _armies_for_fleet(fl)
+	if armies.size() == 1:
+		_do_embark(armies[0]["id"], fleet_id)
+		return
+	var items: Array = []
+	for a in armies:
+		var aid: int = a["id"]
+		items.append(["%s: %s" % [campaign.map.names[a["province"]], _units_text(a["units"])],
+				func() -> void: _do_embark(aid, fleet_id)])
+	_show_list(tr("FLEET_PICK_ARMY"), items)
+
+
+## Boards the army (as much of it as there is room for) and selects the fleet.
+func _do_embark(army_id: int, fleet_id: int) -> void:
+	_popup.visible = false
+	var a := campaign.army_by_id(army_id)
+	var fl := campaign.fleet_by_id(fleet_id)
+	if a.is_empty() or fl.is_empty():
+		return
+	var ok := campaign.embark(army_id, fleet_id) if campaign.can_embark(a, fl) \
+			else campaign.embark(army_id, fleet_id, _fitting_part(a["units"], campaign.fleet_space(fl)))
+	if not ok:
+		return
+	GameState.save_campaign()
+	_select_zone(fl["zone"], fleet_id)
+
+
+## The fleet's Land button: straight ashore when there is one coast, else a list of them.
+func _land_menu(fleet_id: int) -> void:
+	var fl := campaign.fleet_by_id(fleet_id)
+	var sites := campaign.landing_sites(fl)
+	if sites.size() == 1:
+		_land_prompt(fleet_id, sites[0])
+		return
+	var items: Array = []
+	for p in sites:
+		var key := "FLEET_SITE_OWN" if campaign.is_friendly(0, p) else "FLEET_SITE_ATTACK"
+		items.append([tr(key) % campaign.map.names[p], func() -> void:
+			_popup.visible = false
+			_land_prompt(fleet_id, p)])
+	_show_list(tr("FLEET_PICK_COAST"), items)
+
+
+## Shows the landing panel for coast p (its Land button lands).
+func _land_prompt(fleet_id: int, p: int) -> void:
+	sel_fleet = fleet_id
+	_clear_fleet_plan()
+	land_target = p
+	selected = p
+	_refresh()
+
+
+func _land(fleet_id: int, p: int) -> void:
+	land_target = -1
+	var r := campaign.disembark(fleet_id, p)
+	if r.is_empty():
+		_refresh()
+		return
+	_deselect_fleet()
+	selected = p
+	GameState.save_campaign()
+	if r["type"] == "landed":
+		sel_army = r["army"]
+		_refresh()
+		return
+	sel_army = -1
+	_refresh()
+	_pre_battle(r["army"], p)
+
+
+# ------------------------------------------------------------------ fleet panels
+
+func _coast_names(z: int) -> String:
+	var names: PackedStringArray = []
+	for p in campaign.map.sea_coasts[z]:
+		if names.size() == 3:
+			names.append("…")
+			break
+		names.append(campaign.map.names[p])
+	return ", ".join(names) if not names.is_empty() else "—"
+
+
+func _zone_panel(z: int) -> void:
+	var c := campaign
+	var fl := c.fleet_by_id(sel_fleet) if sel_fleet >= 0 else {}
+	_add_text(tr("SEA_ZONE_TITLE"), 28, Color.WHITE)
+	_add_text(tr("SEA_ZONE_COASTS") % _coast_names(z), 17, Color(0.75, 0.85, 1.0))
+	if not fl.is_empty() and z != fl["zone"]:
+		_fleet_route_panel(fl, z)
+		return
+	if _sea_visibility()[z] == 0:
+		_add_text(tr("PROV_UNKNOWN"), 18, Color(0.75, 0.75, 0.8))
+		return
+	var mine := _player_fleets(z)
+	for i in mine.size():
+		var f: Dictionary = mine[i]
+		var id: int = f["id"]
+		var is_sel: bool = id == sel_fleet
+		var label := tr("FLEET_YOURS") % _units_text(f["ships"]) if mine.size() == 1 \
+				else tr("FLEET_N") % [i + 1, _units_text(f["ships"])]
+		_add_text(label, 19, Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
+		_add_text(tr("FLEET_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f), _units_text(f["cargo"])], 16,
+				Color(0.85, 0.9, 0.8))
+		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), Campaign.FLEET_MOVE_POINTS], 16, Color(0.8, 0.85, 0.95))
+		if is_sel and int(f["mp"]) > 0:
+			_add_text(tr("FLEET_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
+		elif not is_sel:
+			_add_button(tr("FLEET_SELECT"), func() -> void:
+				sel_fleet = id
+				_refresh())
+		if is_sel:
+			if not _armies_for_fleet(f).is_empty():
+				var eb := _add_button(tr("FLEET_EMBARK"), func() -> void: _embark_from_fleet(id))
+				if c.fleet_space(f) <= 0:
+					eb.disabled = true
+					eb.text = tr("FLEET_FULL")
+			if not (f["cargo"] as Dictionary).is_empty():
+				if c.landing_sites(f).is_empty():
+					_add_text(tr("FLEET_NO_COAST"), 16, Color(0.78, 0.78, 0.86))
+				else:
+					_add_button(tr("FLEET_LAND"), func() -> void: _land_menu(id))
+			if AutoBattle.count(f["ships"]) > 1:
+				_add_button(tr("FLEET_SPLIT"), func() -> void: _open_split(id, true))
+		if not (f["path"] as Array).is_empty():
+			_add_text(tr("FLEET_ORDER") % (f["path"] as Array).size(), 16, Color(0.8, 0.85, 0.95))
+			_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
+				c.fleet_by_id(id)["path"] = []
+				_refresh())
+	if mine.size() > 1:
+		_add_button(tr("FLEET_MERGE_ALL"), func() -> void:
+			var into: int = sel_fleet if mine.any(func(x: Dictionary) -> bool: return x["id"] == sel_fleet) else mine[0]["id"]
+			for other in mine:
+				if other["id"] != into:
+					c.merge_fleets(into, other["id"])
+			sel_fleet = into
+			GameState.save_campaign()
+			_refresh())
+	var others := 0
+	for f in c.fleets_in(z):
+		if f["faction"] != 0:
+			others += 1
+			var hostile: bool = c.diplomacy.at_war(0, f["faction"])
+			_add_text(tr("FLEET_OTHER") % [_faction_name(f["faction"]), _units_text(f["ships"]), int(round(c.fleet_strength(f)))],
+					18, Color(1, 0.65, 0.6) if hostile else Color(0.85, 0.9, 1))
+	if mine.is_empty() and others == 0:
+		_add_text(tr("SEA_EMPTY"), 17, Color(0.78, 0.78, 0.86))
+
+
+## Panel while a fleet is selected and another zone is tapped: the voyage and the sail button.
+func _fleet_route_panel(fl: Dictionary, z: int) -> void:
+	if fleet_target != z or fleet_path.is_empty():
+		_add_text(tr("FLEET_ROUTE_NONE"), 18, Color(1, 0.7, 0.6))
+	else:
+		var turns := campaign.fleet_path_turns(fl, fleet_path)
+		var last_turn: int = turns[turns.size() - 1]
+		var enemies := campaign.hostile_fleets(0, z)
+		if _sea_visibility()[z] == 1:
+			for e in enemies:
+				_add_text(tr("FLEET_OTHER") % [_faction_name(e["faction"]), _units_text(e["ships"]),
+						int(round(campaign.fleet_strength(e)))], 18, Color(1, 0.65, 0.6))
+		_add_text(tr("ROUTE_NOW") if last_turn == 0 else tr("ROUTE_TURNS") % (last_turn + 1), 18, Color(0.75, 1.0, 0.7))
+		_add_button(tr("ROUTE_ATTACK") if not enemies.is_empty() else tr("FLEET_SAIL"), _sail)
+		_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
+	_add_button(tr("PROV_CANCEL"), func() -> void:
+		_clear_fleet_plan()
+		sel_zone = campaign.fleet_by_id(sel_fleet).get("zone", -1)
+		_refresh())
+
+
+## Panel after a lit coast was tapped with a fleet selected: who is there and the land button.
+func _landing_panel(fl: Dictionary, p: int) -> void:
+	var c := campaign
+	var o := c.owner[p]
+	_add_text(c.map.names[p], 28, Color.WHITE)
+	_add_text(_faction_name(o), 20, Color(c.factions[o]["color"]).lightened(0.3) if o >= 0 else Color(0.8, 0.8, 0.85))
+	var friendly := c.is_friendly(0, p)
+	if not friendly:
+		_add_text(tr("PROV_DEFENDERS") % _units_text(c.defenders(p, 0)), 18)
+	_add_text(tr("FLEET_ABOARD") % _units_text(fl["cargo"]), 18, Color(0.85, 0.9, 0.8))
+	_add_button(tr("FLEET_LAND_MARCH") if friendly else tr("FLEET_LAND_ATTACK"), func() -> void: _land(fl["id"], p))
+	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
+	_add_button(tr("PROV_CANCEL"), func() -> void:
+		land_target = -1
+		selected = -1
+		_refresh())
+
+
 # ------------------------------------------------------------------ refresh
 
 func _visibility() -> PackedByteArray:
@@ -270,9 +757,21 @@ func _visibility() -> PackedByteArray:
 	return all
 
 
+func _sea_visibility() -> PackedByteArray:
+	if campaign.config.get("fog", true):
+		return campaign.sea_visible_to(0)
+	var all := PackedByteArray()
+	all.resize(campaign.map.sea_count)
+	all.fill(1)
+	return all
+
+
 func _refresh() -> void:
 	var reach: PackedInt32Array = []
+	var zone_reach: PackedInt32Array = []
 	var a := campaign.army_by_id(sel_army) if sel_army >= 0 else {}
+	var fl := campaign.fleet_by_id(sel_fleet) if sel_fleet >= 0 else {}
+	view.clear_plan()
 	if not a.is_empty():
 		for p: int in campaign.reachable(a):
 			reach.append(p)
@@ -281,11 +780,26 @@ func _refresh() -> void:
 			for p in plan_path:
 				pts.append(view.province_pos(p))
 			view.set_plan(pts, campaign.path_turns(a, plan_path), not campaign.is_friendly(0, plan_target))
-		else:
-			view.clear_plan()
 	else:
 		sel_army = -1
-		view.clear_plan()
+	if fl.is_empty():
+		sel_fleet = -1
+		land_target = -1
+		_clear_fleet_plan()
+	else:
+		for z: int in campaign.fleet_reachable(fl):
+			zone_reach.append(z)
+		for p in campaign.landing_sites(fl):
+			reach.append(p)
+		if fleet_target >= 0:
+			var pts := PackedVector2Array([view.zone_pos(fl["zone"])])
+			for z in fleet_path:
+				pts.append(view.zone_pos(z))
+			view.set_plan(pts, campaign.fleet_path_turns(fl, fleet_path), not campaign.hostile_fleets(0, fleet_target).is_empty())
+		elif land_target >= 0:
+			view.set_plan(PackedVector2Array([view.zone_pos(fl["zone"]), view.province_pos(land_target)]),
+					PackedInt32Array([0]), not campaign.is_friendly(0, land_target))
+	view.set_sea(_sea_visibility(), zone_reach, sel_zone, sel_fleet)
 	view.refresh(selected, reach, _visibility(), sel_army)
 	_refresh_top()
 	_refresh_panel()
@@ -313,7 +827,14 @@ func _faction_name(f: int) -> String:
 func _refresh_panel() -> void:
 	for n in _panel_box.get_children():
 		n.queue_free()
-	_panel.visible = selected >= 0
+	_panel.visible = selected >= 0 or sel_zone >= 0
+	var fl := campaign.fleet_by_id(sel_fleet) if sel_fleet >= 0 else {}
+	if land_target >= 0 and not fl.is_empty():
+		_landing_panel(fl, land_target)
+		return
+	if sel_zone >= 0:
+		_zone_panel(sel_zone)
+		return
 	if selected < 0:
 		return
 	var c := campaign
@@ -344,8 +865,13 @@ func _refresh_panel() -> void:
 			_add_button(tr("PROV_SELECT_ARMY"), func() -> void:
 				sel_army = id
 				_refresh())
-		if AutoBattle.count(army["units"]) > 1:
+		if AutoBattle.count(army["units"]) > 1 and not army.has("landing"):
 			_add_button(tr("PROV_SPLIT"), func() -> void: _open_split(id))
+		if army.has("landing"):   # came ashore from a fleet: fight for the land, or back to the ships
+			_add_text(tr("PROV_LANDING_ARMY"), 16, Color(1, 0.8, 0.55))
+			_add_button(tr("ROUTE_ATTACK"), func() -> void: _pre_battle(id, c.army_by_id(id)["province"]))
+		elif int(army["mp"]) > 0 and not _fleets_for_army(army).is_empty():
+			_add_button(tr("ARMY_EMBARK"), func() -> void: _embark_army(id))
 		if not (army["path"] as Array).is_empty():
 			var dest: int = army["path"][army["path"].size() - 1]
 			_add_text(tr("PROV_ORDER") % c.map.names[dest], 16, Color(0.8, 0.85, 0.95))
@@ -409,9 +935,10 @@ func _owned_panel(p: int) -> void:
 	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
 	for line in _event_mods_text(p):
 		_add_text(line, 17, Color(1.0, 0.85, 0.5))
-	for t: String in ["overview", "build", "recruit"]:
-		var b := _add_button(tr({"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT"}[t]),
-				func() -> void: _city.open(campaign, p, t))
+	for t: String in CityScreen.TABS:
+		if t == "ships" and not c.is_coastal(p):
+			continue
+		var b := _add_button(tr(CityScreen.TAB_KEYS[t]), func() -> void: _city.open(campaign, p, t))
 		b.custom_minimum_size = Vector2(PANEL_W - 40, 60)
 		b.add_theme_font_size_override("font_size", 22)
 
@@ -440,14 +967,14 @@ func _cost_text(cost: Dictionary) -> String:
 
 # ------------------------------------------------------------------ splitting armies
 
-## The split dialog: for each unit type a slider "how many leave"; Halve, Split, Cancel.
-func _open_split(army_id: int) -> void:
-	var a := campaign.army_by_id(army_id)
+## The split dialog: for each unit (or ship) type a slider "how many leave"; Halve, Split, Cancel.
+func _open_split(army_id: int, fleet: bool = false) -> void:
+	var a := {"units": campaign.fleet_by_id(army_id)["ships"]} if fleet else campaign.army_by_id(army_id)
 	for n in _split_box.get_children():
 		n.queue_free()
 	_split_sliders.clear()
 	var title := Label.new()
-	title.text = tr("SPLIT_TITLE")
+	title.text = tr("FLEET_SPLIT_TITLE" if fleet else "SPLIT_TITLE")
 	title.add_theme_font_size_override("font_size", 26)
 	_split_box.add_child(title)
 	for k: String in a["units"]:
@@ -484,21 +1011,24 @@ func _open_split(army_id: int) -> void:
 	buttons.add_child(_make_button(tr("SPLIT_HALF"), func() -> void:
 		for k: String in _split_sliders:
 			(_split_sliders[k] as HSlider).value = floor((_split_sliders[k] as HSlider).max_value / 2.0)))
-	buttons.add_child(_make_button(tr("SPLIT_DO"), func() -> void: _do_split(army_id)))
+	buttons.add_child(_make_button(tr("SPLIT_DO"), func() -> void: _do_split(army_id, fleet)))
 	buttons.add_child(_make_button(tr("PROV_CANCEL"), func() -> void: _split_panel.visible = false))
 	_split_box.add_child(buttons)
 	_split_panel.visible = true
 
 
-func _do_split(army_id: int) -> void:
+func _do_split(army_id: int, fleet: bool = false) -> void:
 	var units := {}
 	for k: String in _split_sliders:
 		units[k] = int((_split_sliders[k] as HSlider).value)
-	var new_id := campaign.split_army(army_id, units)
+	var new_id := campaign.split_fleet(army_id, units) if fleet else campaign.split_army(army_id, units)
 	if new_id < 0:
-		return   # nothing chosen, or everyone would leave: keep the dialog open
+		return   # nothing chosen, everyone would leave, or the soldiers aboard would not fit: keep the dialog open
 	_split_panel.visible = false
-	sel_army = new_id
+	if fleet:
+		sel_fleet = new_id
+	else:
+		sel_army = new_id
 	GameState.save_campaign()
 	_refresh()
 
@@ -512,10 +1042,19 @@ func _end_turn() -> void:
 		_run_events(Callable())   # this turn's events need an answer first
 		return
 	_deselect_army()
+	_deselect_fleet()
 	GameState.turn_report = PackedStringArray()
 	for e in campaign.begin_end_turn():
 		if e["type"] == "war_declared":
 			GameState.turn_report.append(tr("EVENT_WAR_DECLARED") % _faction_name(e["by"]))
+		elif e["type"] == "naval_battle":
+			var line := _naval_report(e)
+			if line != "":
+				GameState.turn_report.append(line)
+		elif e["type"] == "battle" and e.get("landing", false) and e["attacker"] != 0 and _visibility()[e["province"]] == 1:
+			# another faction's landing that you can see
+			GameState.turn_report.append(tr("EVENT_AI_LANDING_WON" if e["won"] else "EVENT_AI_LANDING_LOST")
+					% [_faction_name(e["attacker"]), campaign.map.names[e["province"]]])
 	GameState.save_campaign()
 	_continue_turn()
 
@@ -569,6 +1108,8 @@ func _defense_prompt(d: Dictionary) -> void:
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
 	var lines: PackedStringArray = [tr("DEFENSE_TITLE") % [_faction_name(a["faction"]), campaign.map.names[target]],
 			tr("DEFENSE_ATTACKERS") % _units_text(a["units"]), tr("DEFENSE_OURS") % _units_text(ours)]
+	if a.has("landing"):
+		lines.insert(1, tr("DEFENSE_LANDING"))
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("DEFENSE_WALLS"))
 	lines.append(tr(odds))
@@ -606,6 +1147,8 @@ func _report_defense(r: Dictionary) -> void:
 		return
 	var where: String = campaign.map.names[r["province"]]
 	var key := "EVENT_LOST_PROVINCE" if r["won"] else "EVENT_REPELLED"
+	if r.get("landing", false):
+		key = "EVENT_LANDING_TOOK" if r["won"] else "EVENT_LANDING_REPELLED"
 	GameState.turn_report.append(tr(key) % [_faction_name(r["attacker"]), where])
 
 
@@ -640,6 +1183,10 @@ func _finish_turn() -> void:
 			"army_waiting":
 				lines.append(tr("EVENT_ARMY_WAITING") % campaign.map.names[e["province"]])
 				waiting.append(e)
+			"naval_battle":   # your fleets sailing on into an enemy fleet
+				var line := _naval_report(e)
+				if line != "":
+					lines.append(line)
 			"victory", "defeat":
 				game_over = e["type"]
 	if game_over != "":
@@ -808,11 +1355,25 @@ func _show_battle(r: Dictionary) -> void:
 ## buttons: [[text, callable], ...]
 func _show_popup(text: String, buttons: Array) -> void:
 	_popup_label.text = text
+	for n in _popup_list.get_children():
+		n.queue_free()
+	_popup_list.visible = false
 	for n in _popup_buttons.get_children():
 		n.queue_free()
 	for b: Array in buttons:
 		_popup_buttons.add_child(_make_button(b[0], b[1]))
 	_popup.visible = true
+
+
+## A chooser: one wide button per item ([text, callable]) under `text`, and Cancel.
+func _show_list(text: String, items: Array) -> void:
+	_show_popup(text, [[tr("PROV_CANCEL"), _close_popup]])
+	for it: Array in items:
+		var b := _make_button(it[0], it[1])
+		b.custom_minimum_size = Vector2(560, 60)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_popup_list.add_child(b)
+	_popup_list.visible = true
 
 
 func _close_popup() -> void:
@@ -908,6 +1469,9 @@ func _build_hud() -> void:
 	_popup_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_popup_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	vb.add_child(_popup_label)
+	_popup_list = VBoxContainer.new()
+	_popup_list.add_theme_constant_override("separation", 10)
+	vb.add_child(_popup_list)
 	_popup_buttons = HBoxContainer.new()
 	_popup_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_popup_buttons.add_theme_constant_override("separation", 14)

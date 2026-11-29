@@ -42,4 +42,17 @@ func _run() -> void:
 	await _shot(out + "_elite.png")
 	s._city.open(c, cap, "build")
 	await _shot(out + "_build2.png")
+	if c.is_coastal(cap):   # ships: before the port (needs), then with a port and a flagship needing the upgrade
+		s._city.open(c, cap, "ships")
+		await _shot(out + "_ships0.png")
+		(c.buildings[cap] as Array).append("port")
+		c.build_ships(0, cap, c.ship_roster(0)[1], 2)
+		s._city.open(c, cap, "ships")
+		await _shot(out + "_ships.png")
+		s._city._ship = c.ship_roster(0)[2]
+		s._city._rebuild()
+		await _shot(out + "_ships2.png")
+		s._city.open(c, cap, "build")
+		s._city.get_child(1).get_child(0).get_child(2).get_child(0).scroll_vertical = 2000
+		await _shot(out + "_build3.png")
 	quit()
