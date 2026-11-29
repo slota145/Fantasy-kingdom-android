@@ -7,7 +7,7 @@ static func exists(base_path: String) -> bool:
 	return FileAccess.file_exists(base_path + ".json")
 
 
-## First frame of an export as [AtlasTexture, pivot (ground point, px from the frame's top-left)].
+## First (se idle) frame of an export as [AtlasTexture, pivot (ground point, px from the frame's top-left)].
 static func first_frame(base_path: String) -> Array:
 	var tex := load(base_path + ".png") as Texture2D
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base_path + ".json"))
@@ -15,6 +15,10 @@ static func first_frame(base_path: String) -> Array:
 	var at := AtlasTexture.new()
 	at.atlas = tex
 	at.region = Rect2(0, 0, fs, fs)
+	var frames: Dictionary = d.get("frames", {})
+	if frames.has("idle_se_0"):   # 8-direction exports (ships): the se view, as in the battle variants
+		var r: Dictionary = frames["idle_se_0"]["frame"]
+		at.region = Rect2(float(r["x"]), float(r["y"]), fs, fs)
 	var pv: Dictionary = d["spritekiln"]["pivot"]
 	return [at, Vector2(float(pv["x"]), float(pv["y"]))]
 

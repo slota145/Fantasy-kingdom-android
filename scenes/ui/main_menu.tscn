@@ -60,12 +60,25 @@ auto_translate_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Language"
 
-[node name="BattleButton" type="Button" parent="Center/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 64)
+[node name="BattleRow" type="HBoxContainer" parent="Center/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_constants/separation = 12
+
+[node name="BattleButton" type="Button" parent="Center/VBox/BattleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(184, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
 text = "MENU_TEST_BATTLE"
+
+[node name="NavalButton" type="Button" parent="Center/VBox/BattleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(184, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "MENU_NAVAL_BATTLE"
 
 [node name="BenchmarkButton" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true

@@ -742,3 +742,22 @@ CITY_BUILD_SHIPS,Build %d (%s),Zbuduj %d (%s)
 STAT_CAPACITY,Carries: %d soldiers,Ładowność: %d żołnierzy
 REQ_COAST,a coast,wybrzeże
 REQ_BLOCKADE,an end to the enemy blockade of the harbour,koniec wrogiej blokady portu
+MENU_NAVAL_BATTLE,Sea battle,Bitwa morska
+NAVAL_STANCE_RANGE,Bombard,Ostrzał
+NAVAL_STANCE_BOARD,Board,Abordaż
+NAVAL_STANCE_RAM,Ram,Taran
+NAVAL_STANCE_ESCORT,Escort,Osłona
+NAVAL_STANCE_RANGE_HINT,"Keep at the edge of your guns' range and shoot.","Trzymaj się na zasięgu dział i ostrzeliwuj wroga."
+NAVAL_STANCE_BOARD_HINT,"Ships with enough soldiers grapple the enemy and take it; the rest shoot.","Okręty z wystarczającą załogą sczepiają się z wrogiem i go zdobywają; reszta strzela."
+NAVAL_STANCE_RAM_HINT,"Full sail at the enemy: ram them bow first.","Pełnymi żaglami na wroga: taranuj dziobem."
+NAVAL_STANCE_ESCORT_HINT,"Transports flee over our edge with the soldiers; warships cover them.","Transportowce uciekają za naszą krawędź z wojskiem; okręty wojenne je osłaniają."
+NAVAL_PICK_STANCE,"Pick your fleet's stance, then attack. You can change it during the battle.","Wybierz postawę floty i ruszaj. Możesz ją zmienić w trakcie bitwy."
+NAVAL_OURS,Our ships: %d,Nasze okręty: %d
+NAVAL_ENEMY,Enemy ships: %d,Okręty wroga: %d
+NAVAL_WIND,Wind,Wiatr
+SPELL_REPAIR,Repair,Naprawa
+SPELL_WIND,Fair wind,Pomyślny wiatr
+NAVAL_RESULT,"Ships lost: ours %d, enemy %d. Taken: %d.","Stracone okręty: nasze %d, wroga %d. Zdobyte: %d."
+NAVAL_TERRAIN_OPEN,Open sea,Otwarte morze
+NAVAL_TERRAIN_COAST,By the coast,Przy wybrzeżu
+NAVAL_TERRAIN_LAKE,Lake,Jezioro

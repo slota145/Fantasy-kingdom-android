@@ -11,6 +11,9 @@ func _ready() -> void:
 	_language_button.pressed.connect(_on_language_pressed)
 	%BattleButton.pressed.connect(_open_battle.bind(&"play"))
 	%BenchmarkButton.pressed.connect(_open_battle.bind(&"benchmark"))
+	%NavalButton.pressed.connect(func() -> void:
+		GameState.battle_mode = &"play"
+		get_tree().change_scene_to_file(Scenes.NAVAL_BATTLE))
 	%UpdatesButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.UPDATES))
 	UpdateService.state_changed.connect(_on_update_state)
 	if UpdateService.state == UpdateService.State.IDLE:

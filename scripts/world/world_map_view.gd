@@ -706,14 +706,7 @@ func _draw_routes() -> void:
 
 ## First frame of a SpriteKiln export as [AtlasTexture, pivot].
 static func _frame(base_path: String) -> Array:
-	var tex := load(base_path + ".png") as Texture2D
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base_path + ".json"))
-	var fs := int(d["spritekiln"]["frame_size"])
-	var at := AtlasTexture.new()
-	at.atlas = tex
-	at.region = Rect2(0, 0, fs, fs)
-	var pv: Dictionary = d["spritekiln"]["pivot"]
-	return [at, Vector2(float(pv["x"]), float(pv["y"]))]
+	return KilnFrames.first_frame(base_path)
 
 
 ## Sea zone id + 1 per cell (R + G*256), 0 on land.

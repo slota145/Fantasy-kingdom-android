@@ -131,7 +131,7 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 
 ## Field size for a battle of `ships` ships in all.
 static func field_size(ships: int, terrain_kind: String = "open") -> Vector2:
-	var w := clampf(1800.0 + 70.0 * ships, 2000.0, 3400.0)
+	var w := clampf(1400.0 + 60.0 * ships, 1700.0, 3000.0)
 	return Vector2(w, w * (0.44 if terrain_kind == "lake" else 0.56))
 
 
