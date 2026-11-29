@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 34 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 35 (2026-11-29).
 
-## Stan gry (build 34, main = PR #32)
+## Stan gry (build 35, main = PR #33)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -36,10 +36,15 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   Koszt mierz `tools/bench_map.gd -- 160 0.9 [decor|rivers|map|markers]` (software GL — porównuj warianty).
 - **Żegluga — etap 1 (build 34)**: akweny, port, 18 okrętów (3 na rasę), floty, zaokrętowanie/desant, auto-bitwy
   morskie, AI morskie, cieśniny tylko krótkie (generator v4). Opis, stan i braki: `docs/naval.md`.
+- **Żegluga — etap 3 (build 35)**: bitwy morskie w czasie rzeczywistym (`NavalSim`/`NavalAI`/`NavalTerrain`,
+  scena `scenes/battle/naval_battle.tscn`, widok `scripts/battle/naval_view.gd`): postawy floty (Ostrzał / Abordaż /
+  Taran / Osłona), abordaż ze zdobywaniem okrętów, taran, wiatr + czar „Pomyślny wiatr”, naprawa, skały, mielizny,
+  wybrzeże/jezioro wg akwenu; okręty w 8 kierunkach. Kampania: „Walcz” w oknie bitwy morskiej, obrona floty przed AI,
+  flota czeka przed wrogiem, auto-rozstrzyganie = ta sama symulacja. Balans okrętów zmierzony (45–54%). Opis: `docs/naval.md`.
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 68 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 101 w `tests/` + e2e (żegluga, bitwa morska z mapy, dotyk w bitwie — `tools/check.sh`).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -90,13 +95,15 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    podobny kształtem do zamku Światła).
 2. ~~Większe, ozdobione prowincje~~ — zrobione (build 27). Do sprawdzenia na telefonie: FPS mapy i czas wczytania
    (rozmieszczenie ozdób ~0,3 s na PC dla 60 prowincji). Później: wpływ rzek na grę (bitwa z rzeką, koszt ruchu).
-3. **Żegluga** — etap 1 zrobiony (build 34). Następny: **etap 3 — bitwy morskie w czasie rzeczywistym** (ostrzał +
-   abordaż, BattleSim na wodzie; okręty mają statystyki i sockety `muzzle`), potem balans okrętów i lepsze AI morskie.
+3. **Żegluga** — etapy 1–3 zrobione (build 34–35). Do sprawdzenia na telefonie: bitwa morska (FPS wody, czytelność
+   okrętów, przyciski postaw), czas tury AI (auto-bitwa 8×8 okrętów ~0,3 s na PC). Możliwe dalsze kroki: balans
+   transportów z wojskiem (abordaż) i trudnego AI, lepsze AI morskie w kampanii (eskorty, blokady), przemalowanie
+   niebieskich żagli Światła u wroga, okręty wspierające desant w bitwie lądowej.
 4. **Unikalne perki ras** — ankieta z propozycjami; potem przeliczyć balans.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), bohaterowie (na razie nie), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Kontynuujemy żeglugę:
-> etap 3 z docs/naval.md — bitwy morskie w czasie rzeczywistym. Zaproponuj, jak to zrobić, i zadaj mi pytania w ankiecie.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Bitwy morskie (build 35) są gotowe —
+> najpierw zapytaj mnie, co wyszło na telefonie, potem zaproponuj w ankiecie następny krok (perki ras albo poprawki żeglugi).
