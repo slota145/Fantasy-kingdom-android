@@ -3,6 +3,7 @@ shader_type canvas_item;
 //   base   — terrain colour per cell (static), ids — province id + 1 per cell (R + G*256, 0 = water),
 //   owners — per province: rgb owner colour, a = 1 when owned,
 //   states — per province: r = visible (fog), g = move target, b = selected.
+//   zones  — sea zone id + 1 per cell (R + G*256, 0 = land), sea_states — per zone: r = visible, g = target, b = selected.
 // Smooth borders: `smooth_ids` holds the province of every 4x4 px texel, made once by province_smooth.gdshader;
 // WorldMapView reads the same image back for taps and decorations.
 
@@ -14,6 +15,8 @@ uniform sampler2D land : filter_linear;      // terrain colour per cell, spread 
 uniform sampler2D river_pairs : filter_nearest;   // N x N: r = 1 where a river separates provinces (x, y)
 uniform sampler2D smooth_ids : filter_nearest;   // SUB texels per cell: province id + 1 in r + g * 256 (0 = sea)
 uniform sampler2D patterns : filter_nearest; // per province: r = ground pattern id / 255
+uniform sampler2D zones : filter_nearest;
+uniform sampler2D sea_states : filter_nearest;
 uniform vec2 map_size;
 
 int pid(ivec2 c) {
@@ -21,6 +24,14 @@ int pid(ivec2 c) {
 		return -1;
 	}
 	vec4 v = texelFetch(ids, c, 0);
+	return int(round(v.r * 255.0)) + int(round(v.g * 255.0)) * 256 - 1;
+}
+
+int zid(ivec2 c) {   // sea zone of a cell (-1 = land or off the map)
+	if (c.x < 0 || c.y < 0 || c.x >= int(map_size.x) || c.y >= int(map_size.y)) {
+		return -1;
+	}
+	vec4 v = texelFetch(zones, c, 0);
 	return int(round(v.r * 255.0)) + int(round(v.g * 255.0)) * 256 - 1;
 }
 
@@ -117,6 +128,34 @@ void fragment() {
 		float w = sin(TIME * 0.8 + float(c.x) * 0.22 + float(c.y) * 0.15) * sin(TIME * 0.5 + float(c.y) * 0.25);
 		col.rgb += vec3(0.025, 0.03, 0.04) * step(0.6, w);
 		col.a = 1.0;
+		// sea zones: a faint dashed line where two zones meet, highlights, fog
+		ivec2 cc = ivec2(floor(pc));
+		int z = zid(cc);
+		if (z < 0) {   // a land corner smoothed into the sea: take a neighbouring cell's zone
+			z = max(max(zid(cc + ivec2(1, 0)), zid(cc - ivec2(1, 0))), max(zid(cc + ivec2(0, 1)), zid(cc - ivec2(0, 1))));
+		}
+		if (z >= 0) {
+			const float ZE = 0.09;   // 1.5 px
+			int o = -1;
+			int q = zid(ivec2(floor(pc + vec2(ZE, 0.0)))); if (q >= 0 && q != z) { o = q; }
+			q = zid(ivec2(floor(pc - vec2(ZE, 0.0)))); if (q >= 0 && q != z) { o = q; }
+			q = zid(ivec2(floor(pc + vec2(0.0, ZE)))); if (q >= 0 && q != z) { o = q; }
+			q = zid(ivec2(floor(pc - vec2(0.0, ZE)))); if (q >= 0 && q != z) { o = q; }
+			vec2 wp = floor(pc * 16.0);
+			if (o >= 0 && fract((wp.x + wp.y) / 10.0) < 0.6) {
+				col.rgb = mix(col.rgb, vec3(0.92, 0.97, 1.0), 0.3);
+			}
+			vec4 zs = texelFetch(sea_states, ivec2(z, 0), 0);
+			if (zs.g > 0.5) {
+				col.rgb = mix(col.rgb, vec3(1.0, 0.93, 0.45), 0.26 + 0.1 * sin(TIME * 5.0));
+			}
+			if (zs.b > 0.5) {
+				col.rgb = mix(col.rgb, vec3(1.0), 0.22);
+			}
+			if (zs.r < 0.5) {
+				col.rgb = mix(col.rgb, vec3(0.16, 0.14, 0.24), 0.5);
+			}
+		}
 		COLOR = col;
 	} else {
 	int g = int(round(texelFetch(patterns, ivec2(id, 0), 0).r * 255.0));

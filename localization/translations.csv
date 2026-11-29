@@ -683,3 +683,62 @@ UNIT_DWARVES_FLAGSHIP_SHIP,Rune monitor,Monitor runiczny
 UNIT_DWARVES_FLAGSHIP_SHIP_PLURAL,Rune monitors,Monitory runiczne
 UNIT_DWARVES_FLAGSHIP_SHIP_DESC,A rune-forged floating fortress with one great gun.,Wykuta w runach pływająca twierdza z jednym wielkim działem.
 BUILD_PORT,Port,Port
+SEA_ZONE_TITLE,Sea zone,Akwen
+SEA_ZONE_COASTS,Coasts: %s,Wybrzeża: %s
+SEA_EMPTY,Open water: no ships here.,Otwarte morze: nie ma tu okrętów.
+FLEET_YOURS,Your fleet: %s,Twoja flota: %s
+FLEET_N,Fleet %d: %s,Flota %d: %s
+FLEET_CARGO,"Aboard (%d / %d): %s","Na pokładzie (%d / %d): %s"
+FLEET_ABOARD,Soldiers aboard: %s,Żołnierze na pokładzie: %s
+FLEET_PICK_TARGET,Selected — tap a sea zone to plan the voyage or a lit coast to land.,"Wybrana — stuknij akwen, by zaplanować rejs, albo podświetlone wybrzeże, by wylądować."
+FLEET_SELECT,Select fleet,Wybierz flotę
+FLEET_EMBARK,Embark an army,Zaokrętuj armię
+FLEET_FULL,The fleet is full,Flota jest pełna
+FLEET_LAND,Land the soldiers,Wysadź żołnierzy na ląd
+FLEET_NO_COAST,No coast here where the soldiers could land.,"Nie ma tu wybrzeża, na którym mogliby wylądować."
+FLEET_SPLIT,Split the fleet,Podziel flotę
+FLEET_SPLIT_TITLE,Split the fleet: how many ships leave?,Podział floty: ile okrętów odpływa?
+FLEET_MERGE_ALL,Merge the fleets here,Połącz floty w tym akwenie
+FLEET_ORDER,Sailing on: %d zones to go.,"W rejsie: jeszcze %d akwen(y/ów)."
+FLEET_OTHER,Fleet of %s: %s (strength %d),Flota (%s): %s (siła %d)
+FLEET_ROUTE_NONE,No sea route to this zone.,Brak drogi morskiej do tego akwenu.
+FLEET_SAIL,Sail,Płyń
+FLEET_LAND_MARCH,Land here,Wyląduj tutaj
+FLEET_LAND_ATTACK,Land and attack,Wyląduj i atakuj
+FLEET_CHOICE,%s (room for %d),%s (miejsc: %d)
+FLEET_PICK_FLEET,Which fleet should the army board?,Na którą flotę ma wejść armia?
+FLEET_PICK_ARMY,Which army should board the fleet?,Która armia ma wejść na pokład?
+FLEET_PICK_COAST,Where should the soldiers land?,Gdzie mają wylądować żołnierze?
+FLEET_SITE_OWN,%s (your land),%s (twoja ziemia)
+FLEET_SITE_ATTACK,%s (attack),%s (atak)
+ARMY_EMBARK,Embark on a fleet,Zaokrętuj na flotę
+PROV_LANDING_ARMY,"Landed from the sea: fight for this land, or the soldiers go back aboard at the end of the turn.","Desant z morza: walcz o tę ziemię, inaczej żołnierze wrócą na okręty pod koniec tury."
+PREBATTLE_LANDING,"A landing from the sea: if you lose, the survivors row back to the ships.","Desant z morza: po porażce ocaleli wrócą łodziami na okręty."
+NAVAL_TITLE,Sea battle!,Bitwa morska!
+NAVAL_YOURS,Your fleet: %s (strength %d),Twoja flota: %s (siła %d)
+NAVAL_ABOARD,Soldiers aboard help in boarding: %s,Żołnierze na pokładzie pomogą w abordażu: %s
+NAVAL_THEIRS,Enemy fleet (%s): %s (strength %d),Flota wroga (%s): %s (siła %d)
+NAVAL_AUTO_ONLY,"For now sea battles are resolved automatically. The loser sinks with everyone aboard.","Na razie bitwy morskie rozstrzygają się automatycznie. Przegrany tonie razem z załogą i wojskiem."
+NAVAL_WON,Victory at sea!,Zwycięstwo na morzu!
+NAVAL_LOST,Your fleet was sunk.,Twoja flota zatonęła.
+NAVAL_LOSSES,"Ships lost: yours %d, enemy %d","Stracone okręty: twoje %d, wroga %d"
+EVENT_NAVAL_WON,"Your fleet won a sea battle (%s). Ships lost: yours %d, enemy %d.","Twoja flota wygrała bitwę morską (%s). Stracone okręty: twoje %d, wroga %d."
+EVENT_NAVAL_LOST,Your fleet was sunk in a sea battle (%s). Ships lost: %d.,Twoja flota zatonęła w bitwie morskiej (%s). Stracone okręty: %d.
+EVENT_NAVAL_REPELLED,"Your fleet beat off an attack (%s). Ships lost: yours %d, enemy %d.","Twoja flota odparła atak (%s). Stracone okręty: twoje %d, wroga %d."
+EVENT_NAVAL_SUNK,Enemy ships (%s) sank your fleet! Ships lost: %d.,Okręty wroga (%s) zatopiły twoją flotę! Stracone okręty: %d.
+EVENT_LANDING_TOOK,A landing from the sea (%s) took %s from you!,Desant z morza (%s) zdobył %s!
+EVENT_LANDING_REPELLED,You threw a landing (%s) at %s back into the sea.,Zepchnąłeś do morza desant (%s) na %s.
+EVENT_AI_LANDING_WON,A landing from the sea (%s) took %s.,Desant z morza (%s) zdobył %s.
+EVENT_AI_LANDING_LOST,A landing from the sea (%s) at %s was thrown back.,Desant z morza (%s) na %s został odparty.
+DEFENSE_LANDING,They are landing from the sea!,Lądują z morza!
+CITY_TAB_SHIPS,Ships,Okręty
+CITY_NEEDS_COAST,Needs a coast,Wymaga wybrzeża
+CITY_EFFECT_SHIPS,Builds ships: %s,Pozwala budować okręty: %s
+CITY_UPGRADED_PORT,Upgraded: heavy ships,Ulepszony: ciężkie okręty
+CITY_HARBOUR,Your ships in the harbour: %s,Twoje okręty w porcie: %s
+CITY_SHIPS_INFO,New ships join your fleet in the harbour and can sail next turn.,Nowe okręty dołączają do floty w porcie i mogą wypłynąć w następnej turze.
+CITY_SHIP_NEEDS,Cannot be built here yet. Needed: %s,Nie można go tu jeszcze zbudować. Potrzeba: %s
+CITY_BUILD_SHIPS,Build %d (%s),Zbuduj %d (%s)
+STAT_CAPACITY,Carries: %d soldiers,Ładowność: %d żołnierzy
+REQ_COAST,a coast,wybrzeże
+REQ_BLOCKADE,an end to the enemy blockade of the harbour,koniec wrogiej blokady portu
