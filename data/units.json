@@ -3363,7 +3363,7 @@
  "dwarves_transport_ship": {
   "name_key": "UNIT_DWARVES_TRANSPORT_SHIP",
   "plural_key": "UNIT_DWARVES_TRANSPORT_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_transport_ship/dwarves_transport_ship",
+  "sheet": "res://assets/spritekiln/dwarves_transport_ship/dwarves_transport_ship", "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "transport",
@@ -3399,7 +3399,7 @@
  "dwarves_warship_ship": {
   "name_key": "UNIT_DWARVES_WARSHIP_SHIP",
   "plural_key": "UNIT_DWARVES_WARSHIP_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_warship_ship/dwarves_warship_ship",
+  "sheet": "res://assets/spritekiln/dwarves_warship_ship/dwarves_warship_ship", "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "warship",
@@ -3435,7 +3435,7 @@
  "dwarves_flagship_ship": {
   "name_key": "UNIT_DWARVES_FLAGSHIP_SHIP",
   "plural_key": "UNIT_DWARVES_FLAGSHIP_SHIP_PLURAL",
-  "sheet": "res://assets/spritekiln/dwarves_flagship_ship/dwarves_flagship_ship",
+  "sheet": "res://assets/spritekiln/dwarves_flagship_ship/dwarves_flagship_ship", "steam": true,
   "race": "dwarves",
   "naval": true,
   "role": "flagship",

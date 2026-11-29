@@ -1,0 +1,30 @@
+{
+	"_doc": "Naval battle tuning (scripts/core/battle/naval_sim.gd). Per-ship values in units.json override the role defaults: turn (deg/s), crew (boarding strength of its own sailors), steam (true = wind does not matter). Strength is in unit power (GameData.unit_power; a knight ~37). Opis: docs/naval.md.",
+	"roles": {
+		"transport": {"turn": 38, "crew": 120},
+		"warship": {"turn": 58, "crew": 300},
+		"flagship": {"turn": 30, "crew": 700}
+	},
+	"accel": 0.35,
+	"turn_at_rest": 0.35,
+	"board_rate": 0.1,
+	"board_floor": 10,
+	"board_gap": 16,
+	"board_max_speed": 0.6,
+	"prize_crew": 0.3,
+	"ram_hp_share": 0.1,
+	"ram_min_speed": 0.55,
+	"ram_recoil": 0.3,
+	"ram_cooldown": 3.0,
+	"wind_strength": 0.3,
+	"wind_min_factor": 0.55,
+	"shallows_speed": 0.55,
+	"scatter": 0.06,
+	"time_limit": 300,
+	"spells": {
+		"fireball": {"cost": 30, "radius": 90, "damage": 140},
+		"heal": {"cost": 25, "radius": 120, "amount": 160},
+		"lightning": {"cost": 35, "radius": 160, "damage": 110, "chain": 4, "jump": 260},
+		"wind": {"cost": 30, "time": 20, "strength": 0.45}
+	}
+}
