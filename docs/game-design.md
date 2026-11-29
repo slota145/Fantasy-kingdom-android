@@ -91,7 +91,22 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
    MultiMesh sortowany po y, rzeki wzdłuż granic (najpierw ozdoba, później może koszt ruchu). Zmierzyć wydajność.
 4. **Żegluga:** ustalone 2026-11-29 — flota na akwenach, port, 3 typy okrętów na rasę, bitwy morskie w czasie
    rzeczywistym (ostrzał + abordaż), zostają tylko krótkie cieśniny. Szczegóły i etapy: `docs/naval.md`.
-5. **Unikalne perki ras.**
+5. **Unikalne perki ras** — ustalone 2026-11-29 (ankieta): każda rasa ma **2 stałe perki: 1 na mapie + 1 w bitwie**,
+   wyraziste; po wdrożeniu przeliczyć balans ras pojedynkami AI; opis perków przy wyborze rasy (nowa gra) i w karcie państwa.
+   - **Królestwo Światła** — mapa: *Dyplomaci* (+opinia u wszystkich, tańszy handel, łatwiej o pokój i sojusz);
+     bitwa: *Święta ziemia* (+2 pancerza wszystkim w obronie własnej prowincji).
+   - **Orkowie** — mapa: *Łupy* (wygrana bitwa daje złoto, zdobycie prowincji = część skarbca wroga);
+     bitwa: *Szał* (jednostka poniżej 50% hp zadaje +25% obrażeń).
+   - **Nieumarli** — mapa: *Żniwa dusz* (pomysł właściciela): po bitwie można za manę wskrzesić część poległych
+     **wrogich** jednostek; pula zależy od tego, ile jednostek wroga każdego poziomu poległo; z każdego poziomu, nie tylko
+     szkielety, lepsze jednostki znacznie droższe. Bitwa: *Nieczuli* (odporni na truciznę i urok sukkuba).
+   - **Elfy leśne** — mapa: *Puszcza rośnie* (pomysł właściciela): prowincje elfów dostają do swojego terenu także las,
+     a w bitwie obronnej jest więcej lasu; po utracie prowincji dodatkowy las znika. Bitwa: *Bystre oko* (łucznicy
+     +15% zasięgu, strzelają nad własnymi oddziałami bez kary).
+   - **Demony** — mapa: *Ofiary krwi* (poświęcenie żołnierzy za manę albo złoto); bitwa: *Piekielny żar* (odporność
+     na ogień, poległy demon wybucha słabym ogniem).
+   - **Krasnoludy** — mapa: *Kopalnie* (góry i wzgórza +50% kamienia i złota, kopalnia tańsza); bitwa: *Upór*
+     (nie cofają się, +20% hp w obronie).
 
 ## Stan implementacji (2026-11-28)
 
