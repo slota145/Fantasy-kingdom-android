@@ -22,7 +22,7 @@ ramps:   # this asset only (the shared palette is not edited)
   elwater: ["#2a1a40", "#3e2c58", "#5a4874", "#7a6890"]                          # waterline band (violet-grey)
   elsail:  ["#2a1a40", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]   # leaf-green sails
   eltree:  ["#2a1a40", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green canopy
-  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
+  elbark:  ["#30224a", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
   amber:   ["#5a2a10", "#c06a18", "#f2a830", "#ffd860", "#fff4b0"]
 
 materials:
