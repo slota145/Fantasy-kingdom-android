@@ -1,0 +1,287 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# HERO of the undead (Necropolis): the lich lord. Shown on the campaign map (idle frame 0, scaled 0.75), as a UI
+# portrait (the upper part of idle frame 0, 3x) and in the battle HUD (`cast`). Only `se` is rendered.
+# Taller than a soldier (a higher torso, the robe down to the ground, no legs), same camera.scale as every asset.
+name: hero_undead
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]
+camera: {center: [0, 1.6, 0]}   # headroom for the crown and the staff raised in `cast`
+shadow: {rx: 14, ry: 5, alpha: 120}
+
+brief:
+  summary: the lich lord of the Necropolis - a bare ivory skull with green eye-lights under a tall spiked gold crown with a green gem, a high flared collar behind the head, layered robes (a violet-grey outer robe open over a dark plum under-robe) with grave-green trim and a ragged hem to the ground, bony claws, and a tall dark staff topped by a glowing green crystal held in a claw over a small skull; in `cast` he raises the staff high and the crystal flares green (rays and a ring)
+  head: "a bare ivory skull (no hair): a rounded cranium, a face plane with cheekbones and a separate jaw (its inner line is the jaw line), dark violet eye sockets painted on with a green glowing dot in each (minimal face); a tall gold crown of seven spikes (the front one tallest) with a green gem breaks the round outline, and the high collar frames the skull from behind"
+  must_keep: [skull with green eyes, tall spiked crown, violet-grey layered robes with green trim, staff with the green crystal]
+  simplify: [no legs or feet (the robe reaches the ground in ragged strips), ribs not shown, hands as bone claws, the crystal as one faceted shard]
+  decisions: "UNDEAD race, no royal blue anywhere (only the Kingdom of Light's hero recolours): bone, socket, glow, darkwood ramps from lich_battle, a violet-grey robe (hue ~0.77, low saturation) and a grave-green trim; the lich_battle unit floats, the hero STANDS (the robe on the ground) to read as the lord rather than one of his casters; the gold crown is kept from lich_battle but tall and spiked; the staff is in the LEFT hand so it shows in front in se (the game flips the sprite) and takes its angle from the torso"
+
+remove: [animations.walk, animations.attack, use.sword, use.hair, use.head, parts.leg_L, parts.boot_L]
+
+ramps:   # this asset only (the shared palette is not edited); darkest tones violet, never black, never blue
+  bone:     ["#3a2240", "#6a4a58", "#a08870", "#c8b490", "#e2d4ae", "#f0e6c8"]
+  greyrobe: ["#1c1028", "#30203e", "#4a365a", "#685276", "#8a7496", "#ae9cb8"]
+  robe:     ["#180c22", "#2e1838", "#462650", "#603666", "#7c4c80", "#9a6a98"]
+  grave:    ["#14281e", "#1e4a32", "#2e7048", "#4a9a5c", "#78c07a", "#b0e2a0"]
+  socket:   ["#1a0e24", "#2a1838"]
+  glow:     ["#0e3a2a", "#1f7a4a", "#3ac46a", "#7dff9a", "#c8ffd4", "#f0fff4"]
+  darkwood: ["#1e1024", "#3a2232", "#563444", "#744a52", "#946660", "#b08670"]
+
+materials:
+  skin: {ramp: bone, finish: soft}
+  cloth: {ramp: greyrobe, finish: matte}
+  steel: {ramp: gold, finish: metal}       # the staff kit's collar
+  leather: {ramp: grave, finish: matte}    # the belt: a green sash
+  ink: {ramp: socket, emissive: true, band: 0, outline: false}
+  bone: {ramp: bone, finish: soft}
+  greyrobe: {ramp: greyrobe, finish: matte}
+  robe: {ramp: robe, finish: matte}
+  grave: {ramp: grave, finish: matte}
+  gold: {ramp: gold, finish: metal}
+  socket: {ramp: socket, emissive: true, band: 1, outline: false, line: false}
+  eye: {ramp: glow, emissive: true, band: 3, outline: false}
+  magic: {ramp: glow, emissive: true, band: 3, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  flare: {ramp: glow, emissive: true, band: 4, glow: {color: "#7dff9a", mix: 0.6, radius: 1}}
+  wood: {ramp: darkwood, finish: matte, bands: [2, 5]}
+
+channels:
+  staff_pitch: -0.08 # lean of the staff in the torso's frame: 0 upright, + tips the crystal forward
+  staff_splay: -0.18 # sideways lean (- tips the crystal out to his left)
+  hem: 0             # extra flutter of the ragged hem strips (-1..1)
+  flare: 0           # > 0: the green flare round the crystal (0..1.5)
+  hand_L: [0.32, 0.2, 0.2]
+  hand_R: [0.3, 0.1, 0.16]
+
+bones:
+  head: {scale: 1.4}
+  torso_rot: {parent: root, pos: "[0, 0.98 + bob, 0]", rot: "[lean, twist, roll]"}
+  # the staff follows the left fist but takes its angle from the torso
+  staff: {parent: torso_rot, at: wrist_L, pos: [0, 0, 0], rot: "[staff_pitch, 0, staff_splay]"}
+  hembase: {parent: coatbase, rot: "[-hem*0.1, 0, 0]"}
+
+ik:
+  arm_L: {lengths: [0.31, 0.29]}
+
+use:
+  - {kit: staff, as: staff, at: wrist_L, with: {length: 1.0, butt: 0.95, thick: 0.065, orb: 0, tilt: 0, splay: 0, cheat: 0}}
+
+parts:
+  # ---------------- the skull and crown ----------------
+  skull:
+    material: bone
+    space: head
+    blend: 0.035
+    prims:
+      - ellipsoid: {c: [0, 0.175, -0.02], r: [0.14, 0.13, 0.145]}
+      - ellipsoid: {c: [0, 0.115, 0.045], r: [0.1, 0.1, 0.092]}
+      - ellipsoid: {c: [0.065, 0.095, 0.045], r: [0.055, 0.045, 0.065]}
+      - ellipsoid: {c: [-0.065, 0.095, 0.045], r: [0.055, 0.045, 0.065]}
+    paint:
+      - material: socket
+        prims:
+          - ellipsoid: {c: [0.05, 0.148, 0.13], r: [0.045, 0.042, 0.07]}
+          - ellipsoid: {c: [-0.05, 0.148, 0.13], r: [0.045, 0.042, 0.07]}
+  jaw:
+    material: bone
+    space: head
+    blend: 0.02
+    prims:
+      - cone: {a: [0, 0.075, 0.0], b: [0, 0.025, 0.085], r: [0.08, 0.04], elongate: [0.015, 0.01, 0]}
+  eye_L:
+    material: eye
+    space: head
+    prims:
+      - sphere: {c: [0.05, 0.15, 0.122], r: 0.022}
+  crown:            # a gold band round the cranium with seven tall spikes, the front one tallest
+    material: gold
+    space: head
+    blend: 0.015
+    prims:
+      - revolve: {c: [0, 0.27, -0.04], rot: [-0.3, 0, 0],
+                  profile: {polygon: [[0.095, 0], [0.13, 0], [0.135, 0.045], [0.1, 0.045]]}}
+      - cone: {a: [0, 0.33, 0.06], b: [0, 0.54, -0.02], r: [0.032, 0.006]}
+      - cone: {a: [0.08, 0.32, 0.04], b: [0.11, 0.48, -0.03], r: [0.028, 0.006]}
+      - cone: {a: [-0.08, 0.32, 0.04], b: [-0.11, 0.48, -0.03], r: [0.028, 0.006]}
+      - cone: {a: [0.12, 0.29, -0.05], b: [0.17, 0.44, -0.1], r: [0.028, 0.006]}
+      - cone: {a: [-0.12, 0.29, -0.05], b: [-0.17, 0.44, -0.1], r: [0.028, 0.006]}
+      - cone: {a: [0.07, 0.26, -0.15], b: [0.1, 0.4, -0.22], r: [0.028, 0.006]}
+      - cone: {a: [-0.07, 0.26, -0.15], b: [-0.1, 0.4, -0.22], r: [0.028, 0.006]}
+  crown_gem:
+    material: magic
+    space: head
+    prims:
+      - sphere: {c: [0, 0.305, 0.085], r: 0.026}
+  neck:
+    material: bone
+
+  # ---------------- the robes ----------------
+  torso:            # the violet-grey outer robe, open in a V over the dark plum under-robe, green trim on the opening
+    material: greyrobe
+    paint:
+      - material: robe
+        prims:
+          - extrude: {c: [0, 0.4, 0.2], depth: 0.3, profile: {polygon: [[-0.1, 0.2], [0.1, 0.2], [0.03, -0.5], [-0.03, -0.5]]}}
+      - material: grave
+        prims:
+          - box: {c: [0.065, 0.42, 0.2], half: [0.026, 0.18, 0.2], rot: [0, 0, 0.14]}
+          - box: {c: [-0.065, 0.42, 0.2], half: [0.026, 0.18, 0.2], rot: [0, 0, -0.14]}
+  belt: {material: grave}
+  mantle:           # a high flared collar behind the skull, green-edged
+    material: greyrobe
+    space: pelvis
+    prims:
+      - revolve: {c: [0, 0.56, -0.01], angle: [1.75, 4.53],
+                  profile: {polygon: [[0.17, 0], [0.21, 0], [0.33, 0.36], [0.29, 0.36]]}}
+    paint:
+      - material: grave
+        stripes: {axis: y, at: [0.9], width: 0.05}
+  shoulders:        # a short layered cape over the shoulders, ragged, green hem
+    material: greyrobe
+    space: pelvis
+    blend: 0.03
+    prims:
+      - cone: {a: [0, 0.6, -0.01], b: [0, 0.28, -0.03], r: [0.2, 0.33], shell: 0.04}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.6}
+      - extrude: {c: [0, 0.4, 0.3], depth: 0.4, profile: {polygon: [[-0.06, 0.25], [0.06, 0.25], [0.16, -0.2], [-0.16, -0.2]]}}
+    paint:
+      - material: grave
+        stripes: {axis: y, at: [0.31], width: 0.045}
+  coat:             # the long under-robe down to the ground, plum, with the outer grey robe's panels at the sides
+    material: robe
+    prims:
+      - cone: {a: [0, 0.06, -0.01], b: [0, -0.86, -0.06], r: [0.2, 0.31]}
+    cut: []
+    paint:
+      - material: greyrobe          # the outer robe's skirt: everything but a front panel
+        prims:
+          - extrude: {c: [0, -0.4, -0.2], depth: 0.6, profile: {polygon: [[-0.4, 0.5], [0.4, 0.5], [0.4, -0.6], [-0.4, -0.6]]}}
+          - box: {c: [0.24, -0.4, 0.2], half: [0.15, 0.5, 0.3]}
+          - box: {c: [-0.24, -0.4, 0.2], half: [0.15, 0.5, 0.3]}
+      - material: grave
+        prims:
+          - box: {c: [0.1, -0.4, 0.3], half: [0.022, 0.5, 0.15]}
+          - box: {c: [-0.1, -0.4, 0.3], half: [0.022, 0.5, 0.15]}
+      - material: grave
+        stripes: {axis: y, at: [-0.8], width: 0.045}
+  hem_rags:         # ragged strips trailing on the ground
+    material: greyrobe
+    space: hembase
+    blend: 0.02
+    prims:
+      - cone: {a: [0.24, -0.78, 0.12], b: [0.22, -0.92, 0.2], r: [0.07, 0.025]}
+      - cone: {a: [-0.24, -0.78, 0.12], b: [-0.23, -0.92, 0.18], r: [0.07, 0.025]}
+      - cone: {a: [0.28, -0.78, -0.08], b: [0.3, -0.92, -0.12], r: [0.07, 0.025]}
+      - cone: {a: [-0.28, -0.78, -0.08], b: [-0.31, -0.92, -0.14], r: [0.07, 0.025]}
+      - cone: {a: [0.1, -0.78, -0.28], b: [0.12, -0.92, -0.4], r: [0.08, 0.025]}
+      - cone: {a: [-0.12, -0.78, -0.28], b: [-0.14, -0.92, -0.42], r: [0.08, 0.025]}
+  arm_L:            # wide grey sleeves with a green cuff
+    material: greyrobe
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.09}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.08, 0.075]}
+      - cone: {a: "@elbow_L", b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.075, 0.11]}
+    paint:
+      - material: grave
+        prims:
+          - sphere: {c: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: 0.06}
+  hand_L:           # bony claws
+    material: bone
+    prims:
+      - sphere: {c: [0, 0, 0.045], r: 0.05}
+      - cone: {a: [0.02, 0, 0.07], b: [0.03, 0.02, 0.13], r: [0.02, 0.008]}
+      - cone: {a: [-0.02, 0, 0.07], b: [-0.03, 0.02, 0.13], r: [0.02, 0.008]}
+
+  # ---------------- the staff ----------------
+  staff_claw:       # a green crystal shard cradled at the top of the staff
+    material: magic
+    space: staff_top
+    priority: 2
+    prims:
+      - extrude: {c: [0, 0.16, 0], depth: 0.07, round: 0.01,
+                  profile: {polygon: [[0, 0.2], [0.07, 0.06], [0.05, -0.12], [0, -0.16], [-0.05, -0.12], [-0.07, 0.06]]}}
+  staff_prongs:     # dark wooden prongs holding the shard
+    material: wood
+    space: staff_top
+    blend: 0.02
+    prims:
+      - tube: {pts: [[0.01, -0.03, 0], [0.11, 0.06, 0], [0.06, 0.18, 0]], r: [0.03, 0.016]}
+      - tube: {pts: [[-0.01, -0.03, 0], [-0.11, 0.06, 0], [-0.06, 0.18, 0]], r: [0.03, 0.016]}
+  staff_skull:      # a small skull bound under the crystal
+    material: bone
+    space: staff_top
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, -0.13, 0.03], r: 0.065}
+      - ellipsoid: {c: [0, -0.18, 0.07], r: [0.045, 0.035, 0.04]}
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: [0.03, -0.12, 0.09], r: 0.02}
+          - sphere: {c: [-0.03, -0.12, 0.09], r: 0.02}
+
+  # ---------------- the cast ----------------
+  flare_rays:       # green rays bursting from the crystal
+    material: flare
+    space: staff_top
+    when: "flare > 0"
+    floating: true
+    prims:
+      - cone: {a: [0.09, 0.2, 0], b: "[0.09 + 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.032, 0.01]}
+      - cone: {a: [-0.09, 0.2, 0], b: "[-0.09 - 0.17*flare, 0.2 + 0.12*flare, 0]", r: [0.032, 0.01]}
+      - cone: {a: [0, 0.36, 0], b: "[0, 0.36 + 0.2*flare, 0]", r: [0.032, 0.01]}
+      - cone: {a: [0.1, 0.08, 0], b: "[0.1 + 0.2*flare, 0.06, 0]", r: [0.032, 0.01]}
+      - cone: {a: [-0.1, 0.08, 0], b: "[-0.1 - 0.2*flare, 0.06, 0]", r: [0.032, 0.01]}
+  flare_ring:       # a ring of green light widening round the crystal
+    material: magic
+    space: staff_top
+    when: "flare > 0.4"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.16, 0], R: "0.12 + 0.11*flare", r: 0.024, rot: [1.5708, 0, 0]}
+
+sockets:
+  cast: {bone: staff_top, offset: [0, 0.16, 0]}   # the crystal: where the game starts the spell on `cast`
+
+animations:
+  idle:             # a slow, eerie breath: the body rises and sinks a pixel, the hem rags and the staff lag
+    frames: 6
+    ms: 170
+    channels:
+      bob: "0.025*sin(p)"
+      squash: "1 + 0.012*sin(p - 0.8)"
+      coat: "0.12*sin(p - 1.2)"
+      hem: "0.6*sin(p - 2.0)"
+      head_pitch: "-0.04*sin(p - 0.6)"
+      hand_L: "[0.32, 0.2 + 0.02*sin(p - 0.9), 0.2]"
+      hand_R: "[0.3, 0.1 + 0.02*sin(p - 0.9), 0.16]"
+      staff_pitch: "-0.08 + 0.025*sin(p - 1.0)"
+  cast:             # gather (staff dipped, claw up) -> raise the staff high -> green flare (`cast`) -> lower it
+    loop: false
+    keys:
+      - {ms: 100, set: {hand_L: [0.3, 0.12, 0.24], hand_R: [0.3, 0.3, 0.24], staff_pitch: 0.15, lean: 0.08, squash: 0.97, bob: -0.02,
+                        head_pitch: 0.06, hem: 0.3}}
+      - {ms: 140, set: {hand_L: [0.3, 0.5, 0.16], hand_R: [0.34, 0.44, 0.2], staff_pitch: -0.05, staff_splay: -0.22, lean: -0.04,
+                        head_pitch: -0.1, coat: -0.2, hem: 0.5}}
+      - {ms: 120, set: {hand_L: [0.24, 0.86, 0.04], hand_R: [0.44, 0.62, 0.1], staff_pitch: -0.12, staff_splay: -0.18, lean: -0.1,
+                        squash: 1.04, bob: 0.03, head_pitch: -0.22, coat: -0.3, hem: 0.7}}
+      - {ms: 90, event: cast, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.46, 0.7, 0.06], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
+                                    squash: 1.05, bob: 0.04, head_pitch: -0.26, coat: 0.3, hem: -0.4, flare: 0.5}}
+      - {ms: 110, set: {hand_L: [0.22, 0.88, 0.02], hand_R: [0.46, 0.7, 0.06], staff_pitch: -0.12, staff_splay: -0.16, lean: -0.12,
+                        squash: 1.04, bob: 0.04, head_pitch: -0.26, coat: 0.4, hem: -0.6, flare: 1.0}}
+      - {ms: 120, set: {hand_L: [0.23, 0.86, 0.03], hand_R: [0.46, 0.66, 0.07], staff_pitch: -0.1, staff_splay: -0.16, lean: -0.1,
+                        squash: 1.02, bob: 0.03, head_pitch: -0.22, coat: 0.2, hem: -0.3, flare: 1.4}}
+      - {ms: 110, set: {hand_L: [0.3, 0.46, 0.16], hand_R: [0.34, 0.3, 0.18], staff_pitch: -0.05, staff_splay: -0.2, lean: -0.02,
+                        head_pitch: -0.08, hem: 0.1}}
+      - {ms: 100, set: {hand_L: [0.32, 0.22, 0.2], hand_R: [0.3, 0.12, 0.16], staff_pitch: -0.08, hem: 0.2}}
+
+timing: {cast: {cast: 360ms, total: 890ms}}
+
+review:
+  keep:
+    skull_green_eyes: {parts: [skull, jaw, eye_L, eye_R], min_px: 30}
+    spiked_crown: {parts: [crown, crown_gem], min_px: 12}
+    layered_robes: {materials: [greyrobe, robe, grave], min_px: 200}
+    crystal_staff: {parts: [staff_claw, staff_prongs, staff_shaft], min_px: 16}
