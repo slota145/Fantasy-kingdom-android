@@ -1,0 +1,54 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a mossy fallen log lying on the ground, for forests and swamps.
+name: deco_fallen_log
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.5, -0.06]}   # pivot (ground under the log) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a mossy fallen log for the painted campaign map - a thick brown trunk lying on the ground at a slant, its cut end turned towards the viewer showing pale heartwood, green moss patches on top and one broken branch stub
+  must_keep: [lying brown log, pale cut end, green moss on top]
+  simplify: [no bark texture, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 8 px tall and 18 px long; the log turns about 35 degrees so its right end shows the cut face (plaster cream; a ring would be under a pixel); moss uses a local `moss` ramp built around the forest ground #3f8f4a but lighter, so the log ties into the forest floor; pivot at the middle of the log; no ground shadow
+
+bones:
+  log: {parent: root, pos: [0, 0, -0.06], scale: 1.0}
+
+ramps:
+  moss: ["#1c2a40", "#2e5a44", "#4c8a44", "#72b04c", "#a0d06a", "#d0eca0"]
+
+materials:
+  bark: {ramp: wood, finish: matte, bands: [1, 3]}
+  heart: {ramp: plaster, finish: matte, bands: [3, 5], outline: false}
+  moss: {ramp: moss, finish: matte, bands: [2, 4], outline: false, line: false}
+
+parts:
+  log:
+    material: bark
+    space: log
+    prims:
+      - cylinder: {a: [-0.3, 0.12, -0.2], b: [0.26, 0.12, 0.18], r: 0.12, round: 0.015}
+      - cone: {a: [-0.1, 0.2, -0.06], b: [-0.16, 0.34, -0.02], r: [0.04, 0.032]}   # broken branch stub
+    paint:
+      - material: moss
+        prims:                       # two moss patches over the top
+          - ellipsoid: {c: [-0.18, 0.24, -0.12], r: [0.12, 0.08, 0.1]}
+          - ellipsoid: {c: [0.08, 0.24, 0.06], r: [0.08, 0.06, 0.08]}
+      - material: bark                # keep the moss on the top: the sides and the cut end stay clean
+        prims: [{box: {c: [0, 0.05, 0], half: [0.5, 0.1, 0.5]}}, {cylinder: {a: [0.2, 0.12, 0.14], b: [0.36, 0.12, 0.25], r: 0.15}}]
+      - material: heart              # the cut end facing the viewer
+        prims: [{cylinder: {a: [0.235, 0.12, 0.164], b: [0.32, 0.12, 0.22], r: 0.095}}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    log: {materials: [bark], min_px: 40}
+    cut_end: {materials: [heart], min_px: 4}
+    moss: {materials: [moss], min_px: 6}

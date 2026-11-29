@@ -1,0 +1,63 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a soft wind-shaped snowdrift with a few ice shards, for snow provinces.
+name: deco_snowdrift
+kind: prop
+view: topdown
+size: 48
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.04, 0.64, -0.28]}   # pivot (front foot of the drift) near the frame bottom
+shadow: null                     # drifts overlap: ground ellipses would make mud
+
+brief:
+  summary: a soft wind-carved snowdrift - a long low swell of snow rising from a tapering tail on the left to a curled crest on the right, a scooped lee face under the crest in pale-lilac shade, and three small pale-cyan ice shards jutting from its right foot
+  must_keep: [long low drift with a curled crest, lilac-shaded lee face, a few pale-cyan ice shards, close to the snow ground]
+  simplify: [no ripples, no footprints, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 12 px tall and 40 px wide; the deco_dune construction (an ellipsoid with a big ellipsoid scooped out of its front) made asymmetric - the swell rises to the right, the scoop leaves a crest; built from the snow ground (#e6eef7) - the shared map `snow` ramp, lit tones at and above the ground, the lee face in its lilac tones; the outline is a mid lilac (`line_color`) instead of the ramp's darkest so the drift sits softly in the snow instead of standing like a sticker; the ice shards are a local `ice` ramp (pale cyan, blue-violet darks), the only crisp accent; pivot is the front foot (bottom centre); no ground shadow
+
+bones:
+  drift: {parent: root, pos: [0, 0, -0.28], rot: [0, -0.12, 0]}
+
+ramps:
+  snow: ["#3e3a72", "#7e7cb4", "#b4b6e0", "#dce2f6", "#f6f9ff", "#ffffff"]
+  ice: ["#2c3a78", "#4a78b4", "#7cb4dc", "#b0e0f2", "#e2f8ff", "#ffffff"]
+
+materials:
+  snow: {ramp: snow, finish: matte, bands: [3, 5], gamma: 1.3, line_color: "#8e8cc0"}
+  snow_lee: {ramp: snow, finish: matte, bands: [2, 3], line_color: "#8e8cc0"}    # the scooped lee face
+  ice: {ramp: ice, finish: glossy, bands: [2, 4], crease: true, edge_highlight: true}
+
+parts:
+  drift:
+    material: snow
+    space: drift
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0.2, 0, -0.06], r: [0.5, 0.5, 0.42]}     # the high end under the crest
+      - ellipsoid: {c: [-0.36, 0, 0.0], r: [0.46, 0.22, 0.3]}        # the wind tail, tapering left
+    cut:
+      - plane: {n: [0, -1, 0], at: 0}
+      - ellipsoid: {c: [0.28, 0.2, 0.44], r: [0.46, 0.38, 0.38]}     # the scooped lee face leaves the crest
+    cut_blend: 0.03
+    paint:
+      - material: snow_lee
+        prims:
+          - ellipsoid: {c: [0.28, 0.2, 0.44], r: [0.5, 0.41, 0.42]}
+  shards:                        # ice shards jutting from the right foot
+    material: ice
+    space: drift
+    min_cover: 1
+    prims:
+      - cone: {a: [0.6, 0, 0.16], b: [0.7, 0.4, 0.2], r: [0.075, 0.01]}
+      - cone: {a: [0.52, 0, 0.26], b: [0.44, 0.26, 0.32], r: [0.06, 0.01]}
+      - cone: {a: [0.72, 0, 0.22], b: [0.88, 0.18, 0.26], r: [0.05, 0.008]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    drift: {materials: [snow, snow_lee], min_px: 200}
+    lee_face: {materials: [snow_lee], min_px: 20}
+    ice: {parts: [shards], min_px: 8}

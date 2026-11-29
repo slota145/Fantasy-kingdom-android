@@ -1,0 +1,60 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a cluster of warm layered sandstone rocks, for desert provinces.
+name: deco_rock_sand
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.42, -0.16]}   # pivot (ground under the cluster) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: three warm sandstone rocks for the painted desert - a flat-topped block of two layers, a lower slab leaning on its right, a pebble in front; terracotta-orange stone with a darker stratum line, sunlit apricot tops, plum-brown shade
+  must_keep: [warm orange sandstone, flat tops, a layered stratum line, three rocks]
+  simplify: [no cracks, faceted chamfered blocks, 2-3 tones]
+  decisions: one direction (s), a static 1-frame idle; about 10 px tall and 18 px wide like deco_rock; built from the desert ground (#e8cf7e) - a local `sandstone` ramp redder and darker than the sand so the rocks read on it, the lit tops near the ground tone, plum-brown darks (never black); flat-topped blocks (sandstone weathers in layers) stacked as two layers (an inner line between them) with a painted stratum band in the deeper tone; pivot at the middle of the cluster's base; no ground shadow
+
+bones:
+  rocks: {parent: root, pos: [0, 0, -0.16], scale: [0.5, 0.5, 0.46]}
+
+ramps:
+  sandstone: ["#4a2440", "#8a4440", "#c06a48", "#e0935a", "#f4bf80", "#fde2b0"]
+
+materials:
+  sandstone: {ramp: sandstone, finish: matte, bands: [1, 4], gamma: 1.5, crease: true, edge_highlight: true}
+  stratum: {ramp: sandstone, finish: matte, bands: [1, 2]}
+
+parts:
+  block:                         # the main block, left and behind: a wide lower layer...
+    material: sandstone
+    space: rocks
+    prims:
+      - box: {c: [-0.2, 0.22, -0.12], half: [0.4, 0.22, 0.3], rot: [0, 0.4, 0], round: 0.035}
+    paint:
+      - material: stratum
+        stripes: {axis: y, at: [0.2], width: 0.12}
+  cap:                           # ...and a narrower upper layer set back on it (an inner line between the strata)
+    material: sandstone
+    space: rocks
+    prims:
+      - box: {c: [-0.26, 0.6, -0.16], half: [0.3, 0.17, 0.22], rot: [0, 0.55, 0], round: 0.035}
+  slab:                          # a lower slab on the right, tilted
+    material: sandstone
+    space: rocks
+    prims:
+      - box: {c: [0.42, 0.18, 0.02], half: [0.26, 0.18, 0.2], rot: [0, -0.5, 0.18], round: 0.035}
+  pebble:                        # a small stone in front
+    material: sandstone
+    space: rocks
+    prims:
+      - box: {c: [-0.02, 0.09, 0.34], half: [0.16, 0.09, 0.12], rot: [0, 0.7, 0], round: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    sandstone: {materials: [sandstone], min_px: 60}
+    stratum: {materials: [stratum], min_px: 3}

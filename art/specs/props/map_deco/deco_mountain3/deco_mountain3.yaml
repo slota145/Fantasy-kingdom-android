@@ -7,7 +7,7 @@ view: topdown
 size: 64
 directions: [s]                  # a map decoration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 0.62, -0.62]}   # pivot (front foot of the ridge) near the frame bottom
+camera: {pitch: 38, scale: 0.04, center: [0, 0.78, -0.62]}   # pivot (front foot of the ridge) near the frame bottom
 shadow: null                     # peaks overlap in a range: ground ellipses would make mud
 
 brief:
@@ -48,12 +48,12 @@ parts:
     material: rock
     space: peak_r
     prims:
-      - box: {c: [0, 0.48, 0], half: [0.66, 0.48, 0.5]}
+      - box: {c: [0, 0.42, 0], half: [0.66, 0.42, 0.5]}
     cut:
-      - plane: {n: [-0.96, 0.6, 0], c: [-0.06, 0.96, 0]}
-      - plane: {n: [0.96, 0.72, 0], c: [-0.06, 0.96, 0]}
-      - plane: {n: [0, 0.5, 0.96], c: [-0.06, 0.96, 0]}
-      - plane: {n: [0, 0.5, -0.96], c: [-0.06, 0.96, 0]}
+      - plane: {n: [-0.84, 0.6, 0], c: [-0.06, 0.84, 0]}
+      - plane: {n: [0.84, 0.72, 0], c: [-0.06, 0.84, 0]}
+      - plane: {n: [0, 0.5, 0.84], c: [-0.06, 0.84, 0]}
+      - plane: {n: [0, 0.5, -0.84], c: [-0.06, 0.84, 0]}
   saddle:                        # a low ridge joining them
     material: rock
     space: range

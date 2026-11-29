@@ -1,0 +1,63 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a tuft of tall grass, scattered over plains, hills and forest edges.
+name: deco_grass_tall
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.5, 0]}   # pivot (ground under the tuft) near the frame bottom
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a tuft of tall fairytale grass for the painted campaign map - a fan of slender grass blades from one foot, a few bent over at the tips, two of them carrying pale straw seed heads
+  must_keep: [fan of thin blades from one foot, green close to the ground colour, pale seed heads]
+  simplify: [blades are tapered tubes, no outline on them, 2-3 tones]
+  decisions: one direction (s), a static 1-frame idle; about 10 px tall; deco_reeds' fan shape, shorter and without cattails; a local `tallgrass` ramp built around the plains ground #8cc65a (a little warmer, middle tones close to the ground) and no outline anywhere, so the tuft sits in the grass instead of reading as a sticker - the foot uses the two darkest tones as its contact edge; blades get min_cover so they stay unbroken 1 px strokes; pivot at the foot; no ground shadow
+
+bones:
+  tuft: {parent: root, scale: 0.62}
+
+ramps:
+  tallgrass: ["#2a3a46", "#3c6842", "#5e963e", "#88ba4e", "#b4d66c", "#e0eea4"]
+  straw: ["#5a4a3a", "#a08a56", "#d6c07a", "#f2e2a4", "#fff6d4"]
+
+materials:
+  blade: {ramp: tallgrass, finish: matte, bands: [2, 4], outline: false}
+  foot: {ramp: tallgrass, finish: matte, bands: [1, 2], outline: false}
+  seed: {ramp: straw, finish: matte, bands: [2, 3], outline: false, line: false}
+
+parts:
+  blades:                        # mostly upright tapered blades, tips apart, a couple bent over
+    material: blade
+    space: tuft
+    min_cover: 1
+    prims:
+      - tube: {pts: [[-0.12, 0, 0.02], [-0.22, 0.22, 0.02], [-0.38, 0.3, 0.02]], r: [0.04, 0.012]}   # bent over, left
+      - tube: {pts: [[-0.08, 0, 0], [-0.14, 0.3, 0], [-0.2, 0.62, 0]], r: [0.04, 0.012]}
+      - tube: {pts: [[-0.02, 0, -0.02], [-0.02, 0.4, -0.02], [-0.06, 0.8, -0.02]], r: [0.04, 0.012]}  # the tallest
+      - tube: {pts: [[0.06, 0, -0.03], [0.1, 0.34, -0.03], [0.1, 0.7, -0.03]], r: [0.04, 0.012]}
+      - tube: {pts: [[0.1, 0, 0], [0.18, 0.3, 0], [0.28, 0.52, 0]], r: [0.04, 0.012]}
+      - tube: {pts: [[0.13, 0, 0.03], [0.28, 0.18, 0.03], [0.42, 0.2, 0.03]], r: [0.036, 0.012]}  # bent over, right
+      - tube: {pts: [[0.0, 0, 0.06], [0.04, 0.2, 0.06], [0.0, 0.42, 0.06]], r: [0.036, 0.012]}
+  foot:                          # the dense foot of the clump: its dark tones are the contact edge
+    material: foot
+    space: tuft
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.01], r: [0.2, 0.08, 0.1]}
+  seeds:                         # pale seed heads on two blades
+    material: seed
+    space: tuft
+    min_cover: 1
+    prims:
+      - ellipsoid: {c: [-0.2, 0.6, 0], r: [0.04, 0.09, 0.04], rot: [0, 0, 0.2]}
+      - ellipsoid: {c: [0.1, 0.68, -0.03], r: [0.04, 0.09, 0.04]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    blades: {parts: [blades], min_px: 20}
+    seed_heads: {parts: [seeds], min_px: 2}

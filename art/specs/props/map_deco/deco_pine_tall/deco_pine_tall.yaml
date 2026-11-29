@@ -1,0 +1,72 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a narrow, tall conifer (a spruce), mixed with deco_pine in forests and on hills.
+name: deco_pine_tall
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.62, 0]}   # pivot (ground under the trunk) near the frame bottom
+shadow: null                     # hundreds overlap in a forest: ground ellipses would make mud
+
+brief:
+  summary: a narrow, tall fairytale spruce for the painted campaign map - a stub of brown trunk under four stacked, drooping cone tiers of blue-green needles (the `pine` ramp) narrowing to a long pointed top
+  must_keep: [narrow spire silhouette, four cone tiers, blue-green needles, brown trunk stub]
+  simplify: [no needles, no cones, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 29 px tall and about half as wide as deco_pine, so a forest of both shows two silhouettes; deco_pine's tier shape with a fourth tier and narrower radii; pivot at the base of the trunk; no ground shadow
+
+bones:
+  tree: {parent: root, scale: 0.285}
+
+materials:
+  wood: {ramp: wood, finish: soft, bands: [1, 3]}
+  needles: {ramp: pine, finish: matte, bands: [1, 3]}
+  needles_top: {ramp: pine, finish: matte, bands: [3, 4], outline: false}   # sunlit upper face of each tier
+
+parts:
+  trunk:
+    material: wood
+    space: tree
+    prims:
+      - cone: {a: [0, 0, 0], b: [0, 1.4, 0], r: [0.18, 0.12]}
+  tier_1:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 0.95, 0], profile: {polygon: [[-0.66, 0.0], [-0.6, -0.12], [0, 0.16], [0.6, -0.12], [0.66, 0.0], [0.28, 0.5], [0, 1.15], [-0.28, 0.5]], round: 0.04}}
+    paint:
+      - material: needles_top
+        prims: [{sphere: {c: [-0.22, 1.5, 0.2], r: 0.42}}]
+  tier_2:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 1.65, 0], profile: {polygon: [[-0.58, 0.0], [-0.52, -0.12], [0, 0.16], [0.52, -0.12], [0.58, 0.0], [0.25, 0.48], [0, 1.1], [-0.25, 0.48]], round: 0.04}}
+    paint:
+      - material: needles_top
+        prims: [{sphere: {c: [-0.2, 2.17, 0.18], r: 0.37}}]
+  tier_3:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 2.33, 0], profile: {polygon: [[-0.48, 0.0], [-0.43, -0.12], [0, 0.16], [0.43, -0.12], [0.48, 0.0], [0.2, 0.46], [0, 1.05], [-0.2, 0.46]], round: 0.04}}
+    paint:
+      - material: needles_top
+        prims: [{sphere: {c: [-0.16, 2.83, 0.15], r: 0.31}}]
+  tier_top:
+    material: needles
+    space: tree
+    prims:
+      - revolve: {c: [0, 2.98, 0], profile: {polygon: [[-0.38, 0.0], [-0.34, -0.12], [0, 0.16], [0.34, -0.12], [0.38, 0.0], [0.15, 0.5], [0, 1.4], [-0.15, 0.5]], round: 0.04}}
+    paint:
+      - material: needles_top
+        prims: [{sphere: {c: [-0.12, 3.5, 0.11], r: 0.26}}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    needles: {materials: [needles, needles_top], min_px: 90}
+    brown_trunk: {parts: [trunk], min_px: 2}
