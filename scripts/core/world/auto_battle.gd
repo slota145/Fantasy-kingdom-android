@@ -4,11 +4,21 @@ extends RefCounted
 ## Watching a battle uses BattleSim; this is for the AI and quick resolution.
 
 
-static func power(units: Dictionary) -> float:
+## `home`: the army defends its own province (race perks such as holy ground count).
+static func power(units: Dictionary, home: bool = false) -> float:
 	var p := 0.0
 	for k: String in units:
-		p += float(units[k]) * GameData.unit_power(k)
+		p += float(units[k]) * GameData.unit_power(k) * perk_factor(k, home)
 	return p
+
+
+## The auto-resolve worth of a unit's race battle perk (data/perks.json: auto_power, auto_power_home).
+static func perk_factor(kind: String, home: bool) -> float:
+	var u := GameData.unit(kind)
+	if BattleSim.perks_off or u.get("naval", false):   # ships: land battle perks do not sail
+		return 1.0
+	var perk := GameData.perk(GameData.race_perk(String(u.get("race", "")), "battle"))
+	return float(perk.get("auto_power", 1.0)) * (float(perk.get("auto_power_home", 1.0)) if home else 1.0)
 
 
 static func count(units: Dictionary) -> int:
@@ -20,9 +30,11 @@ static func count(units: Dictionary) -> int:
 
 ## Returns {attacker_won, attacker_left, defender_left}. The loser is routed: an attacker keeps 10 % (retreat),
 ## a defender nothing. `defense` is a bonus for the defender (walls: 0.3 = +30 %).
-static func resolve(attacker: Dictionary, defender: Dictionary, defense: float, rng: RandomNumberGenerator) -> Dictionary:
+## `home`: the defender holds its own province (race perks).
+static func resolve(attacker: Dictionary, defender: Dictionary, defense: float, rng: RandomNumberGenerator,
+		home: bool = false) -> Dictionary:
 	var pa := power(attacker) * rng.randf_range(0.85, 1.15)
-	var pd := power(defender) * (1.0 + defense) * rng.randf_range(0.85, 1.15)
+	var pd := power(defender, home) * (1.0 + defense) * rng.randf_range(0.85, 1.15)
 	if count(defender) == 0:
 		return {"attacker_won": true, "attacker_left": attacker.duplicate(), "defender_left": {}}
 	if count(attacker) == 0:

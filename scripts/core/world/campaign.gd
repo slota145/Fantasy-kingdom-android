@@ -621,7 +621,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 	var f: int = a["faction"]
 	var def_units := defenders(target, f)
 	var def_faction := owner[target]
-	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng)
+	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng, def_faction >= 0)
 	a["mp"] = 0
 	a["path"] = []
 	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,

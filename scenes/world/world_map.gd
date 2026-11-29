@@ -303,7 +303,7 @@ func _pre_battle(army_id: int, target: int) -> void:
 	var a := campaign.army_by_id(army_id)
 	var def := campaign.defenders(target, 0)
 	var mine := AutoBattle.power(a["units"])
-	var theirs := AutoBattle.power(def) * (1.0 + campaign.defense_bonus(target))
+	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target))
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
 	var lines: PackedStringArray = [tr("PREBATTLE_TITLE") % campaign.map.names[target],
@@ -1213,7 +1213,7 @@ func _defense_prompt(d: Dictionary) -> void:
 	camera.position = view.province_pos(target)
 	_refresh()
 	var ours := campaign.defenders(target, a["faction"])
-	var mine := AutoBattle.power(ours) * (1.0 + campaign.defense_bonus(target))
+	var mine := AutoBattle.power(ours, true) * (1.0 + campaign.defense_bonus(target))
 	var theirs := AutoBattle.power(a["units"])
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")

@@ -143,7 +143,8 @@ func _exit_tree() -> void:
 
 ## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color),
 ## terrain (the province's terrain key: the battlefield is generated from it; test battles pick one at random),
-## walls (the city's level: a siege with a castle wall and a gate; 0 = none), wall_team (the defenders' team).
+## walls (the city's level: a siege with a castle wall and a gate; 0 = none), wall_team (the defenders' team),
+## home_team (the team defending its own province: race perks; -1 = none).
 func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -152,6 +153,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	var w := clampf(sqrt(float(total)) * 90.0 + 1500.0, 2300.0, 6000.0)
 	var h := w * 0.48
 	sim = BattleSim.new(randi(), w, h)
+	sim.home_team = int(setup.get("home_team", -1))   # before the units: perks of a home defence
 	sim.load_unit_types(UNITS_JSON)
 	var per_side := total / 2
 	# the benchmark: always Light vs Orcs (comparable numbers); test battles: two different races at random
@@ -289,6 +291,8 @@ func _start_campaign_battle() -> void:
 		"terrain": c.map.terrain[pb["province"]],
 		"ai_level": int(c.config.get("difficulty", 1)),
 		"ai_defends": not defends,
+		# race perks of a home defence (holy ground, stubborn): the defender owns the province
+		"home_team": (0 if defends else 1) if c.owner[pb["province"]] >= 0 and c.owner[pb["province"]] == def_f else -1,
 	})
 
 
