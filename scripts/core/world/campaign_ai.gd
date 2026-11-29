@@ -214,7 +214,9 @@ static func _useful_zone(c: Campaign, f: int, zone: int) -> bool:
 ## f's harbour: a province with a port on a useful sea (the capital first).
 static func _port_province(c: Campaign, f: int) -> int:
 	var capital: int = c.factions[f]["capital"]
-	var order: Array[int] = [capital] if c.owner[capital] == f else []
+	var order: Array[int] = []
+	if c.owner[capital] == f:
+		order.append(capital)
 	for p in c.map.province_count:
 		if c.owner[p] == f and p != capital:
 			order.append(p)
