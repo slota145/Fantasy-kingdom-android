@@ -61,7 +61,7 @@ static func _economy(c: Campaign, f: int) -> void:
 		for p in [capital] + owned:
 			var options: Array[String] = []
 			for kind in c.roster(f):
-				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH)):
+				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH, p)):
 					options.append(kind)
 			if options.is_empty():
 				continue

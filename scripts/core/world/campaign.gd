@@ -24,6 +24,7 @@ var upgraded: Array = []                # per province: Array of upgraded buildi
 var garrison: PackedInt32Array = []     # neutral defenders: their power in knights
 var garrison_base: PackedInt32Array = []  # the garrison's starting strength (weekly growth is a share of it)
 var garrison_race: PackedStringArray = []  # race of a free province's defenders
+var traits: PackedStringArray = []         # province trait (data/traits.json) or ""
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
 ## Fleets at sea: {id, faction, zone, ships: {kind: n}, mp, path: [zones], cargo: {kind: n}} (docs/naval.md).
@@ -67,7 +68,6 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		if c.has_modifier("barbarian_lands"):
 			g *= 2.0
 		c.garrison[p] = int(round(g * c.rng.randf_range(0.8, 1.3)))
-		c.garrison_race[p] = c._roll_neutral_race(p)
 	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, AI_COLORS.size())
 	var capitals := c._pick_capitals(ai_count + 1)
 	var quick := c.has_modifier("quick_start")
@@ -90,6 +90,9 @@ static func new_game(cfg: Dictionary) -> Campaign:
 			for k: String in army:
 				army[k] *= 2
 		c._add_army(i, cap, army)
+	for p in n:   # after the capitals (rolled last, so the same seed still gives the same capitals)
+		c.garrison_race[p] = c._roll_neutral_race(p) if c.owner[p] == -1 else c.default_neutral_race(p)
+	c._roll_traits()
 	c.garrison_base = c.garrison.duplicate()
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
@@ -109,6 +112,48 @@ func _roll_neutral_race(p: int) -> String:
 		if not others.is_empty():
 			return others[rng.randi() % others.size()]
 	return String(own[0] if own.size() == 1 or rng.randf() < 0.65 else own[rng.randi() % own.size()])
+
+
+## Province traits (data/traits.json): about a third of the provinces, never a capital; ruins have a bigger garrison.
+func _roll_traits() -> void:
+	traits.resize(map.province_count)
+	var table := GameData.table("traits")
+	var chance := float(table["chance"])
+	for p in map.province_count:
+		if owner[p] >= 0 or rng.randf() >= chance:
+			continue
+		var total := 0.0
+		var pool: Array[String] = []
+		for k: String in table:
+			var t: Variant = table[k]
+			if t is Dictionary and ((t["terrain"] as Array).is_empty() or (t["terrain"] as Array).has(map.terrain[p])):
+				pool.append(k)
+				total += float(t["weight"])
+		var roll := rng.randf() * total
+		for k in pool:
+			roll -= float(table[k]["weight"])
+			if roll <= 0.0:
+				traits[p] = k
+				break
+		if traits[p] == "" and not pool.is_empty():
+			traits[p] = pool[pool.size() - 1]
+		garrison[p] = int(round(garrison[p] * float(trait_data(p).get("garrison", 1.0))))
+
+
+## The trait of province p ({} if none).
+func trait_data(p: int) -> Dictionary:
+	if p < 0 or p >= traits.size() or traits[p] == "":
+		return {}
+	return GameData.table("traits").get(traits[p], {})
+
+
+## Distinct rare goods faction f holds (each raises its trade income).
+func rare_goods(f: int) -> int:
+	var seen := {}
+	for p in map.province_count:
+		if owner[p] == f and String(trait_data(p).get("group", "")) == "rare":
+			seen[traits[p]] = true
+	return seen.size()
 
 
 ## The terrain's main defender race (saves from before neutral races).
@@ -347,6 +392,11 @@ func province_yield(p: int) -> Dictionary:
 	if has_woods(p):   # elven woods (race perk): the forest's yield on top of the land's own
 		for k: String in GameData.terrain("forest").get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(GameData.terrain("forest")["yield"][k])
+	var tr_d := trait_data(p)
+	for k: String in tr_d.get("yield", {}):
+		out[k] = out.get(k, 0.0) + float(tr_d["yield"][k])
+	if tr_d.has("market_gold") and (buildings[p] as Array).has("market"):
+		out["gold"] = out.get("gold", 0.0) + float(tr_d["market_gold"])
 	if o >= 0 and has_perk(o, "mines") and (GameData.perk("mines").get("terrain", []) as Array).has(t):
 		for k: String in ["stone", "gold"]:   # dwarven mines (race perk)
 			out[k] = out.get(k, 0.0) * float(GameData.perk("mines").get("mult", 1.0))
@@ -483,11 +533,17 @@ func upgrade(f: int, p: int) -> bool:
 	return true
 
 
-func recruit_cost(kind: String, count: int) -> Dictionary:
+## Price of `count` soldiers of `kind`, raised in province p (-1 = anywhere: no local discount).
+func recruit_cost(kind: String, count: int, p: int = -1) -> Dictionary:
 	var out := {}
 	var c: Dictionary = GameData.unit(kind).get("cost", {})
+	var mult := 1.0
+	var td := trait_data(p)
+	if td.has("recruit_discount") and (GameData.unit(kind).get("requires", {}).get("buildings", []) as Array).has(
+			String(td.get("discount_building", ""))):
+		mult -= float(td["recruit_discount"])   # a stud farm: cheaper riders
 	for k: String in c:
-		out[k] = float(c[k]) * count
+		out[k] = float(c[k]) * count * mult
 	return out
 
 
@@ -523,15 +579,16 @@ func is_upgraded(p: int, b: String) -> bool:
 
 
 ## What upgrading n soldiers of `kind` to its elite version costs: the difference in price.
-func unit_upgrade_cost(kind: String, n: int) -> Dictionary:
+func unit_upgrade_cost(kind: String, n: int, p: int = -1) -> Dictionary:
 	var elite := String(GameData.unit(kind).get("upgrade", ""))
 	var out := {}
 	if elite == "":
 		return out
 	var a: Dictionary = GameData.unit(kind).get("cost", {})
 	var b: Dictionary = GameData.unit(elite).get("cost", {})
+	var mult := 1.0 - float(trait_data(p).get("upgrade_discount", 0.0))   # a master forge
 	for k: String in b:
-		var diff := (float(b[k]) - float(a.get(k, 0))) * n
+		var diff := (float(b[k]) - float(a.get(k, 0))) * n * mult
 		if diff > 0.0:
 			out[k] = diff
 	return out
@@ -546,7 +603,7 @@ func upgrade_units(army_id: int, kind: String, n: int) -> bool:
 	var f: int = a["faction"]
 	var p: int = a["province"]
 	n = mini(n, int(a["units"].get(kind, 0)))
-	var cost := unit_upgrade_cost(kind, n)
+	var cost := unit_upgrade_cost(kind, n, p)
 	if n <= 0 or owner[p] != f or not recruit_missing(p, elite).is_empty() or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
@@ -581,7 +638,7 @@ func can_recruit(p: int, kind: String = "") -> bool:
 
 
 func recruit(f: int, p: int, kind: String, count: int = RECRUIT_BATCH) -> bool:
-	var cost := recruit_cost(kind, count)
+	var cost := recruit_cost(kind, count, p)
 	if owner[p] != f or not can_recruit(p, kind) or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
@@ -701,7 +758,8 @@ static func unit_tier(kind: String) -> int:
 
 
 func defense_bonus(p: int) -> float:
-	return float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
+	var d := float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
+	return d + float(trait_data(p).get("defense", 0.0))   # a natural fortress
 
 
 ## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
@@ -903,6 +961,12 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			armies.erase(a)   # a pyrrhic victory: nobody left to hold the province
 		else:
 			owner[target] = f
+			if trait_data(target).has("treasure"):   # ancient ruins: their treasure goes to the conqueror, once
+				var loot: Dictionary = trait_data(target)["treasure"]
+				for k: String in loot:
+					factions[f]["res"][k] = float(factions[f]["res"].get(k, 0)) + float(loot[k])
+				result["treasure"] = loot.duplicate()
+				traits[target] = ""
 			var holder := _enter(a, target)
 			result["harvest"] = _offer_harvest(f, killed_def, holder["id"])
 	else:
@@ -1739,7 +1803,7 @@ func land_attack(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "garrison_base": Array(garrison_base),
-			"garrison_race": Array(garrison_race), "armies": armies,
+			"garrison_race": Array(garrison_race), "traits": Array(traits), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
@@ -1766,6 +1830,8 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.garrison = PackedInt32Array(d["garrison"])
 	c.garrison_base = PackedInt32Array(d.get("garrison_base", d["garrison"]))
 	c.garrison_race = PackedStringArray(d.get("garrison_race", []))
+	c.traits = PackedStringArray(d.get("traits", []))
+	c.traits.resize(c.garrison.size())   # saves from before traits: none
 	if c.garrison_race.size() != c.garrison.size():   # saves from before neutral races
 		c.garrison_race.resize(c.garrison.size())
 		for p in c.garrison.size():

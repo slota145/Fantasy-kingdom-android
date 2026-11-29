@@ -815,3 +815,31 @@ NG_GROWTH_OFF,None,Brak
 NG_GROWTH_SLOW,Slow,Wolny
 NG_GROWTH_NORMAL,Normal,Normalny
 NG_GROWTH_FAST,Fast,Szybki
+TRAIT_GEMS,Gems,Klejnoty
+TRAIT_GEMS_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_SPICES,Spices,Przyprawy
+TRAIT_SPICES_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_SILK,Silk,Jedwab
+TRAIT_SILK_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_INCENSE,Incense,Kadzidło
+TRAIT_INCENSE_DESC,"rare goods: +2 gold, +5 more with a market; every different rare good raises trade income by 25%.","rzadki surowiec: +2 złota, +5 więcej z targiem; każdy inny rzadki surowiec podnosi dochód z handlu o 25%."
+TRAIT_FERTILE,Fertile soil,Żyzne ziemie
+TRAIT_FERTILE_DESC,+5 food per turn.,+5 żywności na turę.
+TRAIT_GOLD_VEIN,Gold vein,Żyła złota
+TRAIT_GOLD_VEIN_DESC,+5 gold per turn.,+5 złota na turę.
+TRAIT_MANA_SPRING,Mana spring,Źródło magii
+TRAIT_MANA_SPRING_DESC,+3 mana per turn.,+3 many na turę.
+TRAIT_OLD_FOREST,Ancient forest,Prastary las
+TRAIT_OLD_FOREST_DESC,+5 wood per turn.,+5 drewna na turę.
+TRAIT_STUD_FARM,Stud farm,Stadnina
+TRAIT_STUD_FARM_DESC,units from the stables raised here cost 25% less.,jednostki ze stajni rekrutowane tutaj są o 25% tańsze.
+TRAIT_NATURAL_FORTRESS,Natural fortress,Naturalna twierdza
+TRAIT_NATURAL_FORTRESS_DESC,defenders get +25% health (adds to walls).,obrońcy mają +25% zdrowia (sumuje się z murami).
+TRAIT_MASTER_FORGE,Master forge,Kuźnia mistrzów
+TRAIT_MASTER_FORGE_DESC,upgrading soldiers to elite here costs 30% less.,ulepszanie żołnierzy do elity jest tutaj o 30% tańsze.
+TRAIT_RUINS,Ancient ruins,Starożytne ruiny
+TRAIT_RUINS_DESC,"a stronger garrison guards a treasure: 220 gold and 25 mana for whoever takes it.","silniejszy garnizon strzeże skarbu: 220 złota i 25 many dla zdobywcy."
+TRAIT_HOLY_SITE,Holy site,Święte miejsce
+TRAIT_HOLY_SITE_DESC,"+2 mana; every kingdom likes its keeper more (+5 opinion).","+2 many; wszystkie królestwa bardziej lubią jego właściciela (+5 opinii)."
+TRAIT_TREASURE_GOT,Treasure of the ruins: %s.,Skarb z ruin: %s.
+OPINION_HOLY_SITES,Keeper of holy sites,Strażnik świętych miejsc

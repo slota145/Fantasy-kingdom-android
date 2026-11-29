@@ -63,7 +63,8 @@ func trade_income(f: int) -> float:
 	for g in c.factions.size():
 		if trading(f, g):
 			n += 1
-	return n * TRADE_GOLD * (float(GameData.perk("diplomats").get("trade_mult", 1.0)) if c.has_perk(f, "diplomats") else 1.0)
+	var goods := 1.0 + float(GameData.table("traits")["trade_bonus"]) * c.rare_goods(f)   # rare goods sell well
+	return n * TRADE_GOLD * goods * (float(GameData.perk("diplomats").get("trade_mult", 1.0)) if c.has_perk(f, "diplomats") else 1.0)
 
 
 # ------------------------------------------------------------------ opinion
@@ -88,6 +89,12 @@ func opinion(from: int, to: int) -> Dictionary:
 		reasons.append(["OPINION_TRADE", 10])
 	if c.has_perk(to, "diplomats"):   # race perk of the Kingdom of Light: everyone likes its envoys
 		reasons.append(["OPINION_DIPLOMATS", int(GameData.perk("diplomats").get("opinion", 0))])
+	var holy := 0
+	for p in c.map.province_count:
+		if c.owner[p] == to:
+			holy += int(c.trait_data(p).get("opinion", 0))
+	if holy > 0:   # holy sites: pilgrims of every land speak well of their keeper
+		reasons.append(["OPINION_HOLY_SITES", holy])
 	var mem := float(memory.get("%d_%d" % [from, to], 0.0))
 	if absf(mem) >= 1.0:
 		reasons.append(["OPINION_MEMORY_GOOD" if mem > 0 else "OPINION_MEMORY_BAD", int(round(mem))])

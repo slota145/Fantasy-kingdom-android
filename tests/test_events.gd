@@ -31,6 +31,9 @@ func test_every_event_is_well_formed() -> String:
 			break
 	c.turn = 20
 	for key: String in GameData.table("events"):
+		for a in c.armies:   # earlier events may have put soldiers in the small province: back to the capital
+			if a["faction"] == 0:
+				a["province"] = c.player()["capital"]
 		var ev := c.random_events.make_event(0, key)
 		if ev.is_empty():
 			return "event %s does not fit a normal game" % key

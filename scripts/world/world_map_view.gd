@@ -294,6 +294,15 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		if vis[p] == 0:
 			s.modulate = Color(0.5, 0.48, 0.6)
 		_markers.add_child(s)
+		if c.traits.size() > p and c.traits[p] != "":
+			var icon := Sprite2D.new()   # the province trait (data/traits.json)
+			icon.texture = trait_icon(c.traits[p])
+			icon.scale = Vector2(2, 2)
+			icon.position = pos + Vector2(-40, -6)
+			icon.z_index = 1
+			if vis[p] == 0:
+				icon.modulate = Color(0.5, 0.48, 0.6)
+			_labels.add_child(icon)
 		var l := Label.new()
 		l.text = c.map.names[p]
 		l.label_settings = _label_settings
@@ -325,6 +334,15 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var pos := zone_pos(z) + fleet_offset(i, per_zone[z])
 		_markers.add_child(_fleet_marker(fl, pos))
 		_fleet_hits.append([fl["id"], pos])
+
+
+static var _trait_icons: Dictionary = {}
+
+
+static func trait_icon(key: String) -> Texture2D:
+	if not _trait_icons.has(key):
+		_trait_icons[key] = load("res://assets/ui/traits/%s.png" % key)
+	return _trait_icons[key]
 
 
 ## Where the i-th of n fleets in a zone stands, from the zone's centre.

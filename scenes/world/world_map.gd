@@ -952,6 +952,8 @@ func _refresh_panel() -> void:
 	_add_text(c.map.names[p], 28, Color.WHITE)
 	_add_text(_faction_name(o), 20, Color(c.factions[o]["color"]).lightened(0.3) if o >= 0 else Color(0.8, 0.8, 0.85))
 	_add_text(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 18)
+	if c.traits[p] != "":
+		_add_text(trait_text(c.traits[p]), 16, Color(1.0, 0.86, 0.55))
 	var a := c.army_by_id(sel_army) if sel_army >= 0 else {}
 	if not a.is_empty() and p != a["province"]:
 		_route_panel(a, p)
@@ -1032,6 +1034,12 @@ func _route_panel(a: Dictionary, p: int) -> void:
 	_add_button(tr("PROV_CANCEL"), func() -> void:
 		_clear_plan()
 		_refresh())
+
+
+## "Name: what it does" of a province trait.
+static func trait_text(key: String) -> String:
+	return "%s — %s" % [TranslationServer.translate("TRAIT_" + key.to_upper()),
+			TranslationServer.translate("TRAIT_" + key.to_upper() + "_DESC")]
 
 
 func _owned_panel(p: int) -> void:
@@ -1480,9 +1488,21 @@ func _show_battle(r: Dictionary) -> void:
 func _plunder_text(r: Dictionary, player_attacked: bool) -> String:
 	var gold := int(r.get("plunder", 0))
 	var ours: bool = (r["won"] and player_attacked) or (not r["won"] and not player_attacked)
+	var out := ""
+	if r.has("treasure") and int(r.get("attacker", -1)) == 0:   # ancient ruins taken
+		out += "\n" + tr("TRAIT_TREASURE_GOT") % _res_text(r["treasure"])
 	if gold <= 0 or not ours or not campaign.has_perk(0, "plunder"):
-		return ""
-	return "\n" + tr("PERK_PLUNDER_GOT") % gold
+		return out
+	return out + "\n" + tr("PERK_PLUNDER_GOT") % gold
+
+
+## "120 Gold, 20 Mana".
+func _res_text(res: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for k: String in res:
+		if int(round(float(res[k]))) != 0:
+			parts.append("%d %s" % [int(round(float(res[k]))), tr("RES_" + k.to_upper())])
+	return ", ".join(parts)
 
 
 ## Soul harvest (undead race perk) waiting for the player after a battle: the chooser, then `then`.

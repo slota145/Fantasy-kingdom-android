@@ -155,6 +155,11 @@ func _overview_tab() -> Control:
 	info.add_child(_label(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 22))
 	if is_capital:
 		info.add_child(_label(tr("CITY_CAPITAL") + " " + tr("CITY_CAPITAL_ALL_BUILDINGS"), 19, Color(1, 0.88, 0.5)))
+	if c.traits[p] != "":
+		var tl := _label("%s — %s" % [tr("TRAIT_" + c.traits[p].to_upper()), tr("TRAIT_" + c.traits[p].to_upper() + "_DESC")],
+				18, Color(1.0, 0.86, 0.55))
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(tl)
 	var y := c.province_yield(p)
 	var yl: PackedStringArray = []
 	for k in Campaign.RESOURCES:
@@ -421,7 +426,7 @@ func _recruit_tab() -> Control:
 		ups.add_theme_constant_override("separation", 10)
 		right.add_child(ups)
 		for n in [mini(have, 10), have]:
-			var cost := c.unit_upgrade_cost(base, n)
+			var cost := c.unit_upgrade_cost(base, n, province)
 			var ub := _button(tr("CITY_UPGRADE_UNITS") % [n, tr(GameData.unit(base)["plural_key"]), tr(GameData.unit(_unit)["plural_key"]),
 					_cost_text(cost)], func() -> void:
 				if c.upgrade_units(army["id"], base, n):
@@ -621,7 +626,7 @@ func _fill_stats() -> void:
 
 func _max_affordable(kind: String) -> int:
 	var res: Dictionary = campaign.player()["res"]
-	var cost: Dictionary = GameData.unit(kind).get("cost", {})
+	var cost: Dictionary = campaign.recruit_cost(kind, 1, province)
 	var n := 200
 	for k: String in cost:
 		if float(cost[k]) > 0.0:
@@ -637,10 +642,10 @@ func _set_amount(n: int) -> void:
 	if _amount_label:
 		_amount_label.text = "%d" % _amount
 	if _total_label:
-		_total_label.text = tr("CITY_TOTAL") % _cost_text(campaign.recruit_cost(_unit, _amount))
+		_total_label.text = tr("CITY_TOTAL") % _cost_text(campaign.recruit_cost(_unit, _amount, province))
 	if _recruit_button:
 		_recruit_button.text = tr("CITY_RECRUIT_N") % [_amount, tr(GameData.unit(_unit)["plural_key"])]
-		_recruit_button.disabled = max_n < 1 or not campaign.can_afford(0, campaign.recruit_cost(_unit, _amount))
+		_recruit_button.disabled = max_n < 1 or not campaign.can_afford(0, campaign.recruit_cost(_unit, _amount, province))
 
 
 # ------------------------------------------------------------------ helpers

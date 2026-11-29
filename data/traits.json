@@ -1,0 +1,18 @@
+{
+	"_comment": "Province traits (one per province at most, never on capitals). group: rare = rare goods (each distinct one the owner holds raises trade income by trade_bonus; market_gold more gold with a market there), wealth, military, ancient. weight = how often it is rolled, terrain = only on these terrains (empty = any). Effects: yield = resources per turn (times the province level multiplier), recruit_discount = cheaper units needing `discount_building` raised here, defense = like walls (adds to them), upgrade_discount = cheaper elite upgrades here, garrison = free garrison multiplier, treasure = one-off loot for whoever takes it (then the trait is gone), opinion = every kingdom likes the owner more (per holy site), mana = extra. Icons: assets/ui/traits/<key>.png (tools/make_trait_icons.py).",
+	"chance": 0.35,
+	"trade_bonus": 0.25,
+	"gems": {"group": "rare", "weight": 3, "terrain": ["mountains", "hills"], "yield": {"gold": 2}, "market_gold": 5},
+	"spices": {"group": "rare", "weight": 3, "terrain": ["desert", "plains", "swamp"], "yield": {"gold": 2}, "market_gold": 5},
+	"silk": {"group": "rare", "weight": 3, "terrain": ["forest", "plains"], "yield": {"gold": 2}, "market_gold": 5},
+	"incense": {"group": "rare", "weight": 3, "terrain": ["desert", "hills", "snow"], "yield": {"gold": 2}, "market_gold": 5},
+	"fertile": {"group": "wealth", "weight": 4, "terrain": ["plains", "forest", "swamp", "hills"], "yield": {"food": 5}},
+	"gold_vein": {"group": "wealth", "weight": 3, "terrain": ["mountains", "hills", "desert", "snow"], "yield": {"gold": 5}},
+	"mana_spring": {"group": "wealth", "weight": 3, "terrain": [], "yield": {"mana": 3}},
+	"old_forest": {"group": "wealth", "weight": 3, "terrain": ["forest", "swamp", "snow"], "yield": {"wood": 5}},
+	"stud_farm": {"group": "military", "weight": 3, "terrain": ["plains", "hills", "desert"], "recruit_discount": 0.25, "discount_building": "stables"},
+	"natural_fortress": {"group": "military", "weight": 3, "terrain": ["mountains", "hills", "snow"], "defense": 0.25},
+	"master_forge": {"group": "military", "weight": 2, "terrain": ["mountains", "hills", "plains"], "upgrade_discount": 0.3},
+	"ruins": {"group": "ancient", "weight": 3, "terrain": [], "garrison": 1.8, "treasure": {"gold": 220, "mana": 25}},
+	"holy_site": {"group": "ancient", "weight": 2, "terrain": [], "yield": {"mana": 2}, "opinion": 5}
+}
