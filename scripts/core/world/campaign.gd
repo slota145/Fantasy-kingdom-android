@@ -38,6 +38,8 @@ var diplomacy: Diplomacy
 ## Offers from AI factions waiting for the player's answer: [{from, kind: peace|alliance|trade}]
 var pending_proposals: Array[Dictionary] = []   # between begin_end_turn() and finish_end_turn() (survives save/load)
 var random_events: CampaignEvents               # random events and their timed effects
+## Soul harvest (undead race perk) after a won battle: {faction, army, pool: {kind: n}} until used or the next battle.
+var pending_harvest: Dictionary = {}
 
 
 # ------------------------------------------------------------------ setup
@@ -149,6 +151,120 @@ func _steps_from(start: int) -> PackedInt32Array:
 	return dist
 
 
+# ------------------------------------------------------------------ race perks (data/perks.json)
+
+func has_perk(f: int, key: String) -> bool:
+	return f >= 0 and f < factions.size() and GameData.has_perk(String(factions[f]["race"]), key)
+
+
+## The elven woods (race perk "forest_grows"): a province of the wood elves that is not a forest has one too —
+## more wood and food, more forest in a battle there; it is gone when they lose the province.
+func has_woods(p: int) -> bool:
+	return owner[p] >= 0 and map.terrain[p] != "forest" and has_perk(owner[p], "forest_grows")
+
+
+## Plunder (orcs): gold for the enemies killed (a share of their gold cost) and, taking a province, a share of
+## the loser's treasury. Returns the gold taken.
+func _plunder(f: int, killed: Dictionary, loser: int, took_province: bool) -> int:
+	if not has_perk(f, "plunder"):
+		return 0
+	var perk := GameData.perk("plunder")
+	var gold := 0.0
+	for k: String in killed:
+		gold += float(GameData.unit(k).get("cost", {}).get("gold", 0)) * int(killed[k]) * float(perk["kill_gold_share"])
+	if took_province and loser >= 0:
+		var take := float(factions[loser]["res"]["gold"]) * float(perk["treasury_share"])
+		factions[loser]["res"]["gold"] = float(factions[loser]["res"]["gold"]) - take
+		gold += take
+	factions[f]["res"]["gold"] = float(factions[f]["res"]["gold"]) + gold
+	return int(round(gold))
+
+
+static func _killed(before: Dictionary, after: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in before:
+		var n := int(before[k]) - int(after.get(k, 0))
+		if n > 0:
+			out[k] = n
+	return out
+
+
+## Soul harvest (undead): the mana price of raising one fallen enemy of this kind — the dearer the unit, the
+## much dearer its soul (gold cost ^ tier_exp).
+func harvest_cost(kind: String) -> int:
+	var perk := GameData.perk("soul_harvest")
+	var gold := maxf(float(GameData.unit(kind).get("cost", {}).get("gold", 1)), 1.0)
+	return maxi(1, roundi(pow(gold, float(perk["tier_exp"])) * float(perk["mana_per_gold"])))
+
+
+## After a battle won by an undead faction: a share of every fallen enemy kind can be raised for mana.
+## The AI buys at once (the strongest souls first, up to half its mana); the player gets pending_harvest.
+func _offer_harvest(f: int, killed: Dictionary, army_id: int) -> bool:
+	if not has_perk(f, "soul_harvest") or army_id < 0:
+		return false
+	var pool := {}
+	for k: String in killed:
+		var n := int(floor(int(killed[k]) * float(GameData.perk("soul_harvest")["share"])))
+		if n > 0 and not GameData.unit(k).get("structure", false):
+			pool[k] = n
+	if pool.is_empty():
+		return false
+	pending_harvest = {"faction": f, "army": army_id, "pool": pool}
+	if factions[f]["player"]:
+		return true
+	var budget := float(factions[f]["res"]["mana"]) * 0.5
+	var kinds := pool.keys()
+	kinds.sort_custom(func(a: String, b: String) -> bool: return GameData.unit_power(a) > GameData.unit_power(b))
+	for k: String in kinds:
+		var n := mini(int(pool[k]), int(budget / harvest_cost(k)))
+		if n > 0:
+			budget -= n * harvest_cost(k)
+			harvest(k, n)
+	pending_harvest = {}
+	return false
+
+
+## Raises n souls of `kind` from pending_harvest into its army. False if not possible.
+func harvest(kind: String, n: int) -> bool:
+	if pending_harvest.is_empty() or n <= 0 or int(pending_harvest["pool"].get(kind, 0)) < n:
+		return false
+	var f: int = pending_harvest["faction"]
+	var a := army_by_id(pending_harvest["army"])
+	var cost := {"mana": harvest_cost(kind) * n}
+	if a.is_empty() or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	a["units"][kind] = int(a["units"].get(kind, 0)) + n
+	pending_harvest["pool"][kind] = int(pending_harvest["pool"][kind]) - n
+	if int(pending_harvest["pool"][kind]) <= 0:
+		pending_harvest["pool"].erase(kind)
+	return true
+
+
+## Blood sacrifice (demons): what giving up n soldiers of `kind` yields ({gold: x} or {mana: x}).
+func sacrifice_value(kind: String, n: int, into: String) -> Dictionary:
+	var gold := float(GameData.unit(kind).get("cost", {}).get("gold", 0)) * n
+	return {into: roundi(gold * float(GameData.perk("blood_sacrifice").get(into, 0.0)))}
+
+
+## Sacrifices n soldiers of `kind` from a demon army for gold or mana ("gold" / "mana").
+func sacrifice(army_id: int, kind: String, n: int, into: String) -> bool:
+	var a := army_by_id(army_id)
+	if a.is_empty() or not has_perk(a["faction"], "blood_sacrifice") or n <= 0 or int(a["units"].get(kind, 0)) < n \
+			or not ["gold", "mana"].has(into):
+		return false
+	var gain := sacrifice_value(kind, n, into)
+	a["units"][kind] = int(a["units"][kind]) - n
+	if int(a["units"][kind]) == 0:
+		a["units"].erase(kind)
+	var res: Dictionary = factions[a["faction"]]["res"]
+	res[into] = float(res.get(into, 0)) + float(gain[into])
+	if AutoBattle.count(a["units"]) == 0:
+		armies.erase(a)
+		_update_alive()
+	return true
+
+
 func has_modifier(key: String) -> bool:
 	return (config.get("modifiers", []) as Array).has(key)
 
@@ -171,6 +287,12 @@ func province_yield(p: int) -> Dictionary:
 		for k: String in bd.get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(bd["yield"][k]) * mult
 	var o := owner[p]
+	if has_woods(p):   # elven woods (race perk): the forest's yield on top of the land's own
+		for k: String in GameData.terrain("forest").get("yield", {}):
+			out[k] = out.get(k, 0.0) + float(GameData.terrain("forest")["yield"][k])
+	if o >= 0 and has_perk(o, "mines") and (GameData.perk("mines").get("terrain", []) as Array).has(t):
+		for k: String in ["stone", "gold"]:   # dwarven mines (race perk)
+			out[k] = out.get(k, 0.0) * float(GameData.perk("mines").get("mult", 1.0))
 	if o >= 0 and factions[o]["capital"] == p:
 		for k: String in CAPITAL_YIELD:
 			out[k] = out.get(k, 0.0) + float(CAPITAL_YIELD[k])
@@ -268,8 +390,17 @@ func is_coastal(p: int) -> bool:
 	return not map.province_seas.is_empty() and not map.province_seas[p].is_empty()
 
 
+## What building b costs faction f (dwarven mines make the quarry cheaper).
+func building_cost(f: int, b: String) -> Dictionary:
+	var cost: Dictionary = (GameData.building(b).get("cost", {}) as Dictionary).duplicate()
+	if b == "quarry" and f >= 0 and has_perk(f, "mines"):
+		for k: String in cost:
+			cost[k] = roundi(float(cost[k]) * float(GameData.perk("mines").get("quarry_cost", 1.0)))
+	return cost
+
+
 func build(f: int, p: int, b: String) -> bool:
-	var cost: Dictionary = GameData.building(b).get("cost", {})
+	var cost := building_cost(f, b)
 	if owner[p] != f or not build_options(p).has(b) or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
@@ -629,6 +760,13 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
 	if landing >= 0:
 		result["landing"] = true   # came from the sea
+	var killed_def := _killed(def_units, r["defender_left"])
+	var killed_att := _killed(a["units"], r["attacker_left"])
+	pending_harvest = {}
+	if r["attacker_won"]:
+		result["plunder"] = _plunder(f, killed_def, def_faction, true)
+	elif def_faction >= 0:
+		result["plunder"] = _plunder(def_faction, killed_att, f, false)
 	if r["attacker_won"]:
 		var escaped: Dictionary = r.get("defender_left", {}) if r.get("defender_escape", false) else {}
 		for other in armies_in(target):
@@ -649,7 +787,8 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			armies.erase(a)   # a pyrrhic victory: nobody left to hold the province
 		else:
 			owner[target] = f
-			_enter(a, target)
+			var holder := _enter(a, target)
+			result["harvest"] = _offer_harvest(f, killed_def, holder["id"])
 	else:
 		a["units"] = r["attacker_left"]
 		if AutoBattle.count(a["units"]) == 0:
@@ -664,6 +803,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			(others[0] as Dictionary)["units"] = r["defender_left"]   # the survivors gather in one army
 			for i in range(1, others.size()):
 				armies.erase(others[i])
+			result["harvest"] = _offer_harvest(int(others[0]["faction"]), killed_att, int(others[0]["id"]))
 	_update_alive()
 	return result
 
@@ -1482,7 +1622,8 @@ func to_dict() -> Dictionary:
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
-			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict()}
+			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
+			"pending_harvest": pending_harvest}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -1546,6 +1687,12 @@ static func from_dict(d: Dictionary) -> Campaign:
 		c.pending_proposals.append({"from": int(pp["from"]), "kind": String(pp["kind"])})
 	c.random_events = CampaignEvents.new(c)
 	c.random_events.from_dict(d.get("events", {}))
+	var ph: Dictionary = d.get("pending_harvest", {})
+	if not ph.is_empty():
+		var pool := {}
+		for k: String in ph["pool"]:
+			pool[k] = int(ph["pool"][k])
+		c.pending_harvest = {"faction": int(ph["faction"]), "army": int(ph["army"]), "pool": pool}
 	for pd: Dictionary in d.get("pending_defenses", []):
 		if pd.has("fleet"):
 			c.pending_defenses.append({"fleet": int(pd["fleet"]), "zone": int(pd["zone"])})

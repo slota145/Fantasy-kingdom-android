@@ -241,7 +241,7 @@ func _build_tab() -> Control:
 				ub.disabled = not c.can_afford(0, ucost)
 				col.add_child(ub)
 		else:
-			var cost: Dictionary = bd.get("cost", {})
+			var cost := c.building_cost(0, b)
 			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
 			var btn := _button(tr("CITY_BUILD"), func() -> void:
 				if c.build(0, p, b):

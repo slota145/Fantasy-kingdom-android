@@ -27,15 +27,26 @@ const FOOTPRINT := {"mountain": Vector2(32, 48), "mountain_snow": Vector2(32, 48
 		"mountain2_snow": Vector2(32, 48), "mountain3": Vector2(32, 40), "hill": Vector2(24, 22), "hill2": Vector2(24, 26),
 		"dune": Vector2(24, 20), "mesa": Vector2(24, 24), "snowdrift": Vector2(24, 18), "lily_pond": Vector2(24, 14)}
 const FOOTPRINT_TREE := Vector2(12, 30)
+## Elven woods (race perk "forest_grows"): extra trees planted in every non-forest province, shown by the shader
+## only while the wood elves own it (item "woods": true). Spacing in px and the trees per terrain.
+const WOODS_SPACING := 24.0
+const WOODS_KINDS := {
+	"default": {"oak": 30, "oak2": 22, "pine": 14, "birch": 10, "bush": 8, "mushrooms": 3, "": 30},
+	"snow": {"pine_snow": 50, "": 50},
+	"mountains": {"pine": 30, "pine_tall": 30, "": 40},
+	"desert": {"palm": 25, "oak": 15, "bush": 15, "": 45},
+	"swamp": {"willow": 30, "oak": 20, "dead_tree": 10, "": 40},
+}
 const CLEAR_RX := 70.0     # around a province centre: castle / village, its name and armies stay clear
 const CLEAR_TOP := 80.0
 const CLEAR_BOTTOM := 44.0
 const BORDER_MARGIN := 10.0
 
 
-## [{kind, pos (ground point, world px), province}] sorted by y (draw order).
+## [{kind, pos (ground point, world px), province, woods (only with the elven woods)}] sorted by y (draw order).
 ## smooth: the smooth province map (WorldMapView); null = plain cells.
-static func plan(m: WorldMap, cell_px: float, smooth: Image = null) -> Array[Dictionary]:
+## with_woods: plant the elven woods too (a game with the wood elves).
+static func plan(m: WorldMap, cell_px: float, smooth: Image = null, with_woods: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var river := {}   # river corners (cell-corner coordinates) -> true
 	for r in m.rivers:
@@ -54,8 +65,13 @@ static func plan(m: WorldMap, cell_px: float, smooth: Image = null) -> Array[Dic
 			if p0 < 0:
 				continue
 			var every := maxi(1, roundi(float(SPACING.get(m.terrain[p0], 30.0)) / step))
+			var woods := false
 			if gx % every != 0 or gy % every != 0:
-				continue
+				var we := roundi(WOODS_SPACING / step)
+				if not with_woods or m.terrain[p0] == "forest" or gx % we != 0 or gy % we != 0:
+					continue
+				woods = true   # a spot of the elven woods only
+				every = we
 			# jitter over the whole coarse cell, so sparse terrains show no rows or columns
 			pos = Vector2((gx + every * (0.5 + (fmod(h * 7.0, 1.0) - 0.5) * 0.95)) * step,
 					(gy + every * (0.5 + (fmod(h * 13.0, 1.0) - 0.5) * 0.95)) * step)
@@ -74,13 +90,13 @@ static func plan(m: WorldMap, cell_px: float, smooth: Image = null) -> Array[Dic
 					break
 			if not inside:
 				continue
-			var kind := _pick(KINDS.get(t, {}), fmod(h * 31.0, 1.0))
+			var kind := _pick(WOODS_KINDS.get(t, WOODS_KINDS["default"]) if woods else KINDS.get(t, {}), fmod(h * 31.0, 1.0))
 			if kind.begins_with("mountain") and not kind.ends_with("_snow") and kind != "mountain3" and m.elevation[int(pos.y / cell_px) * m.width + int(pos.x / cell_px)] > 0.86:
 				kind += "_snow"
 			if kind != "" and _on_river(river, pos, FOOTPRINT.get(kind, FOOTPRINT_TREE), cell_px):
 				kind = ""
 			if kind != "":
-				out.append({"kind": kind, "pos": pos, "province": p})
+				out.append({"kind": kind, "pos": pos, "province": p, "woods": woods})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	return out
 

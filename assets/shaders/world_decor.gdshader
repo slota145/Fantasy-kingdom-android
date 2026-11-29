@@ -1,11 +1,12 @@
 shader_type canvas_item;
 // Terrain decorations of the world map, one MultiMesh over an atlas built at load (WorldMapView).
 // Per instance: COLOR = atlas region (x, y, w, h in UV);
-// CUSTOM = (province id, sway + 2 * shadow, phase 0..1, pivot v (0..1 in the frame) + 2 * mirrored).
+// CUSTOM = (province id, sway + 2 * shadow + 4 * elven woods, phase 0..1, pivot v (0..1 in the frame) + 2 * mirrored).
+// Elven woods trees show only in provinces whose states.a is 0 (owned by the wood elves: race perk).
 // Trees sway a little at the top; a soft contact shadow sits under solid objects; a small brightness jitter and
 // mirroring make neighbours differ; decorations of provinces under fog darken like the map does.
 
-uniform sampler2D states : filter_nearest;   // per province: r = visible (same texture as the map shader)
+uniform sampler2D states : filter_nearest;   // per province: r = visible, a = 0: elven woods (as the map shader)
 
 varying float fog;
 varying vec2 local;   // 0..1 inside the frame
@@ -21,11 +22,16 @@ void vertex() {
 	vec2 uv = vec2(mix(UV.x, 1.0 - UV.x, flip), UV.y);
 	UV = region.xy + uv * region.zw;
 	float sway = mod(INSTANCE_CUSTOM.y, 2.0);
-	shadow = step(2.0, INSTANCE_CUSTOM.y);
+	shadow = step(2.0, mod(INSTANCE_CUSTOM.y, 4.0));
+	float woods = step(4.0, INSTANCE_CUSTOM.y);
 	float top = clamp(pivot_v - VERTEX.y, 0.0, 1.0);   // the quad is 0..1 (y down): grows towards the top
 	VERTEX.x += sin(TIME * 1.4 + INSTANCE_CUSTOM.z * 6.283) * sway * top * top * 0.04;
 	tint = 0.94 + 0.12 * INSTANCE_CUSTOM.z;
-	fog = texelFetch(states, ivec2(int(round(INSTANCE_CUSTOM.x)), 0), 0).r;
+	vec4 st = texelFetch(states, ivec2(int(round(INSTANCE_CUSTOM.x)), 0), 0);
+	fog = st.r;
+	if (woods > 0.5 && st.a > 0.5) {
+		VERTEX = vec2(0.0);   // elven woods of a province the elves do not hold: collapsed away
+	}
 	COLOR = vec4(1.0);
 }
 
