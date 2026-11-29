@@ -318,9 +318,13 @@ func test_naval_battle_sinks_the_loser_with_its_cargo() -> String:
 	var r := c.move_fleet(mine["id"], other)
 	if r.get("type", "") != "naval_battle" or not r["won"]:
 		return "6 warships should beat 2 ships: %s" % r
-	if c.fleets.has(theirs) or not c.fleets.has(mine) or mine["zone"] != other:
-		return "the loser sinks, the winner holds the zone"
-	if int(r["defender_lost"]) != 2 or AutoBattle.count(mine["ships"]) > 6 or int(r["attacker_lost"]) < 0:
+	# the loser sinks, or what got away (escaped transports) falls back to another zone; the winner holds the zone
+	if not c.fleets.has(mine) or mine["zone"] != other:
+		return "the winner holds the zone: %s / mine %s" % [r, mine]
+	if c.fleets.has(theirs) and (theirs["zone"] == other or AutoBattle.count(theirs["ships"]) == 0):
+		return "the loser's survivors should fall back: %s" % theirs
+	var left := AutoBattle.count(theirs["ships"]) if c.fleets.has(theirs) else 0
+	if int(r["defender_lost"]) != 2 - left or AutoBattle.count(mine["ships"]) > 6 or int(r["attacker_lost"]) < 0:
 		return "wrong losses: %s" % r
 	if int(mine["mp"]) != 0:
 		return "a battle ends the fleet's turn"
@@ -443,3 +447,86 @@ func test_ai_launches_naval_invasion_on_islands() -> String:
 		if c.winner != -1:
 			break
 	return "no AI naval invasion in 50 turns (an army aboard: %s, fleets: %d)" % [sailed, c.fleets.size()]
+
+
+func test_watched_naval_battle_keeps_taken_ships() -> String:
+	var c := _game()
+	var h := _harbour(c)
+	var z: int = h["zone"]
+	var other: int = c.map.sea_neighbors[z][0]
+	var s0 := c.ship_roster(0)
+	var s1 := c.ship_roster(1)
+	var mine := c._add_fleet(0, z, {s0[0]: 2}, {"knight": 30})
+	c._add_fleet(1, other, {s1[1]: 2})
+	c.diplomacy.declare_war(0, 1)
+	# as the naval battle scene reports it: we won, boarded one of theirs, lost a third of our soldiers
+	var r := c.naval_battle(mine["id"], other, {"attacker_won": true, "attacker_left": {s0[0]: 2, s1[1]: 1},
+			"defender_left": {}, "attacker_cargo": 0.66, "defender_cargo": 0.0})
+	if not r["won"] or int(r["attacker_taken"]) != 1 or int(r["defender_lost"]) != 2:
+		return "result: %s" % r
+	if int(mine["ships"].get(s1[1], 0)) != 1 or mine["zone"] != other:
+		return "the taken ship should sail with the winner: %s" % mine
+	if int(mine["cargo"]["knight"]) != 20:
+		return "a third of the soldiers fell: %s" % mine["cargo"]
+	return "" if c.hostile_fleets(0, other).is_empty() else "the beaten fleet should be gone"
+
+
+func test_ai_attack_on_player_fleet_waits_for_the_player() -> String:
+	var c := _game()
+	var h := _harbour(c)
+	var z: int = h["zone"]
+	var other: int = c.map.sea_neighbors[z][0]
+	var mine := c._add_fleet(0, z, {c.ship_roster(0)[1]: 1})
+	var theirs := c._add_fleet(1, other, {c.ship_roster(1)[1]: 4})
+	c.diplomacy.declare_war(0, 1)
+	c.ending_turn = true
+	theirs["path"] = [z]
+	var r := c.advance_fleet(theirs["id"])
+	if not (r["battle"] as Dictionary).is_empty() or c.pending_defenses.size() != 1:
+		return "the attack should be queued for the player: %s / %s" % [r, c.pending_defenses]
+	var d: Dictionary = c.pending_defenses[0]
+	if not c.defense_valid(d):
+		return "the queued naval attack should be valid"
+	var loaded := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	if loaded.pending_defenses.size() != 1 or not loaded.pending_defenses[0].has("fleet"):
+		return "the queued naval attack should survive a save: %s" % loaded.pending_defenses
+	var nb := c.naval_battle(d["fleet"], d["zone"])
+	if nb.is_empty() or nb["won"] != true:
+		return "4 warships should beat 1: %s" % nb
+	return "" if not c.fleets.has(mine) or mine["zone"] != z else "the player's fleet should be gone from the zone"
+
+
+func test_player_fleet_stops_before_an_enemy_fleet() -> String:
+	var c := _game()
+	var h := _harbour(c)
+	var z: int = h["zone"]
+	var other: int = c.map.sea_neighbors[z][0]
+	var mine := c._add_fleet(0, z, {c.ship_roster(0)[1]: 2})
+	c._add_fleet(1, other, {c.ship_roster(1)[1]: 1})
+	c.diplomacy.declare_war(0, 1)
+	mine["path"] = [other]
+	mine["mp"] = 0
+	var waiting := false
+	for e in c.finish_end_turn():
+		if e["type"] == "fleet_waiting" and int(e["zone"]) == other:
+			waiting = true
+		if e["type"] == "naval_battle":
+			return "the battle should wait for the player"
+	return "" if waiting and mine["zone"] == z else "the fleet should wait before the enemy (zone %d)" % mine["zone"]
+
+
+func test_auto_naval_battle_uses_the_simulation() -> String:
+	var c := _game()
+	var h := _harbour(c)
+	var z: int = h["zone"]
+	var other: int = c.map.sea_neighbors[z][0]
+	var t0 := Time.get_ticks_msec()
+	var mine := c._add_fleet(0, z, {c.ship_roster(0)[1]: 6, c.ship_roster(0)[2]: 2})
+	c._add_fleet(1, other, {c.ship_roster(1)[1]: 6, c.ship_roster(1)[2]: 2})
+	c.diplomacy.declare_war(0, 1)
+	var r := c.naval_battle(mine["id"], other)
+	var ms := Time.get_ticks_msec() - t0
+	if r.is_empty():
+		return "no battle"
+	print("    auto naval battle 8 vs 8: %d ms" % ms)
+	return "" if ms < 4000 else "auto-resolve too slow: %d ms" % ms

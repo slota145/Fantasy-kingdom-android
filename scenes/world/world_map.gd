@@ -360,6 +360,11 @@ func _return_from_battle() -> void:
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"play"
 	if out.is_empty():
+		if pb.get("player_defends", false) and campaign.ending_turn:
+			_continue_turn.call_deferred()
+		return
+	if pb.get("type", "") == "naval":
+		_return_from_naval(pb, out)
 		return
 	campaign.player()["res"]["mana"] = float(out["mana0"])
 	var enemy_f: int = pb["attacker_faction"] if pb.get("player_defends", false) else pb["defender_faction"]
@@ -453,10 +458,97 @@ func _naval_prebattle(fleet_id: int, zone: int) -> void:
 		lines.append(tr("NAVAL_ABOARD") % _units_text(fl["cargo"]))
 	lines.append(tr("NAVAL_THEIRS") % [_faction_name(enemies[0]["faction"]), _units_text(their_ships), int(round(theirs))])
 	lines.append(tr(odds))
-	lines.append(tr("NAVAL_AUTO_ONLY"))
+	lines.append(tr("NAVAL_PREBATTLE_NOTE"))
+	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
 	_show_popup("\n".join(lines), [
+		[tr("PREBATTLE_FIGHT"), func() -> void: _naval_fight(fleet_id, zone, false)],
 		[tr("PREBATTLE_AUTO"), func() -> void: _naval_auto(fleet_id, zone)],
 		[tr("PREBATTLE_HOLD"), _close_popup],
+	])
+
+
+## Watch the naval battle: `fleet_id` attacks the zone (defends = an AI fleet attacking the player's).
+func _naval_fight(fleet_id: int, zone: int, defends: bool) -> void:
+	var fl := campaign.fleet_by_id(fleet_id)
+	var enemies := campaign.hostile_fleets(fl["faction"], zone) if not fl.is_empty() else ([] as Array[Dictionary])
+	if enemies.is_empty():
+		_close_popup()
+		return
+	var ships := {}
+	var cargo := {}
+	for e in enemies:
+		for k: String in e["ships"]:
+			ships[k] = int(ships.get(k, 0)) + int(e["ships"][k])
+		for k: String in e["cargo"]:
+			cargo[k] = int(cargo.get(k, 0)) + int(e["cargo"][k])
+	GameState.pending_battle = {"type": "naval", "fleet": fleet_id, "zone": zone, "player_defends": defends,
+			"attacker_faction": fl["faction"], "defender_faction": enemies[0]["faction"],
+			"attacker_ships": (fl["ships"] as Dictionary).duplicate(), "defender_ships": ships,
+			"attacker_cargo": AutoBattle.power(fl["cargo"]), "defender_cargo": AutoBattle.power(cargo),
+			"terrain": campaign.naval_terrain(zone), "seed": campaign.rng.randi()}
+	GameState.battle_outcome = {}
+	GameState.battle_mode = &"campaign"
+	GameState.save_campaign()
+	get_tree().change_scene_to_file(Scenes.NAVAL_BATTLE)
+
+
+## Back from a watched naval battle: the outcome (in the player's terms) becomes the campaign's.
+func _return_from_naval(pb: Dictionary, out: Dictionary) -> void:
+	var defends: bool = pb.get("player_defends", false)
+	campaign.player()["res"]["mana"] = float(out["mana0"])
+	var enemy_f: int = pb["attacker_faction"] if defends else pb["defender_faction"]
+	campaign.factions[enemy_f]["res"]["mana"] = float(out["mana1"])
+	var r := campaign.naval_battle(pb["fleet"], pb["zone"], {
+		"attacker_won": out["attacker_won"],
+		"attacker_left": out["theirs_left"] if defends else out["ours_left"],
+		"defender_left": out["ours_left"] if defends else out["theirs_left"],
+		"attacker_cargo": out["theirs_cargo"] if defends else out["ours_cargo"],
+		"defender_cargo": out["ours_cargo"] if defends else out["theirs_cargo"],
+	})
+	GameState.save_campaign()
+	if defends:
+		var line := _naval_report(r) if not r.is_empty() else ""
+		if line != "":
+			GameState.turn_report.append(line)
+		_show_naval_then.call_deferred(r, _continue_turn)
+		return
+	if not r.is_empty() and r["won"]:
+		_select_zone.call_deferred(int(pb["zone"]), int(pb["fleet"]))
+	_show_naval_then.call_deferred(r, Callable())
+
+
+## An AI fleet attacks the player's fleet: fight it or auto-resolve it, then the turn goes on.
+func _naval_defense_prompt(d: Dictionary) -> void:
+	var fl := campaign.fleet_by_id(d["fleet"])
+	var zone: int = d["zone"]
+	camera.position = view.zone_pos(zone)
+	_refresh()
+	var ours := {}
+	var mine := 0.0
+	for e in campaign.hostile_fleets(fl["faction"], zone):
+		mine += campaign.fleet_strength(e)
+		for k: String in e["ships"]:
+			ours[k] = int(ours.get(k, 0)) + int(e["ships"][k])
+	var theirs := campaign.fleet_strength(fl)
+	var ratio := mine / maxf(theirs, 0.001)
+	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
+	var lines: PackedStringArray = [tr("NAVAL_ATTACKED") % _faction_name(fl["faction"]),
+			tr("DEFENSE_ATTACKERS") % _units_text(fl["ships"]), tr("NAVAL_YOURS") % [_units_text(ours), int(round(mine))],
+			tr(odds), tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"])]
+	_show_popup("\n".join(lines), [
+		[tr("DEFENSE_FIGHT"), func() -> void:
+			campaign.pending_defenses.pop_front()
+			_naval_fight(d["fleet"], zone, true)],
+		[tr("PREBATTLE_AUTO"), func() -> void:
+			_popup.visible = false
+			campaign.pending_defenses.pop_front()
+			var r := campaign.naval_battle(d["fleet"], zone)
+			var line := _naval_report(r) if not r.is_empty() else ""
+			if line != "":
+				GameState.turn_report.append(line)
+			GameState.save_campaign()
+			_refresh()
+			_show_naval_then(r, _continue_turn)],
 	])
 
 
@@ -477,16 +569,32 @@ func _naval_auto(fleet_id: int, zone: int) -> void:
 
 ## The result of a naval battle from the player's side.
 func _show_naval(r: Dictionary) -> void:
+	_show_naval_then(r, Callable())
+
+
+## ...and `then` after OK (the turn goes on after a defence).
+func _show_naval_then(r: Dictionary, then: Callable) -> void:
+	_refresh()
+	if r.is_empty():
+		if then.is_valid():
+			then.call()
+		return
 	var ours: bool = r["attacker"] == 0
 	var we_won: bool = r["won"] == ours
 	var text := tr("NAVAL_WON") if we_won else tr("NAVAL_LOST")
 	text += "\n" + tr("NAVAL_LOSSES") % [r["attacker_lost"] if ours else r["defender_lost"],
 			r["defender_lost"] if ours else r["attacker_lost"]]
+	var taken: int = int(r.get("attacker_taken" if ours else "defender_taken", 0))
+	if taken > 0:
+		text += "\n" + tr("NAVAL_TAKEN") % taken
 	if campaign.winner == 0:
 		GameState.delete_save()
 		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])
 	else:
-		_show_popup(text, [["OK", _close_popup]])
+		_show_popup(text, [["OK", func() -> void:
+			_close_popup()
+			if then.is_valid():
+				then.call()]])
 
 
 ## A turn-report line for a naval battle the player took part in ("" otherwise).
@@ -1096,6 +1204,9 @@ func _proposal_prompt(p: Dictionary) -> void:
 
 
 func _defense_prompt(d: Dictionary) -> void:
+	if d.has("fleet"):
+		_naval_defense_prompt(d)
+		return
 	var a := campaign.army_by_id(d["army"])
 	var target: int = d["province"]
 	selected = target
@@ -1187,6 +1298,9 @@ func _finish_turn() -> void:
 				var line := _naval_report(e)
 				if line != "":
 					lines.append(line)
+			"fleet_waiting":   # your fleet sailed up to an enemy fleet and awaits orders
+				lines.append(tr("EVENT_FLEET_WAITING"))
+				waiting.append(e)
 			"victory", "defeat":
 				game_over = e["type"]
 	if game_over != "":
@@ -1203,6 +1317,10 @@ func _show_summary(lines: PackedStringArray, waiting: Array[Dictionary]) -> void
 			var w: Dictionary = waiting[0]
 			buttons.push_front([tr("EVENT_DECIDE"), func() -> void:
 				_popup.visible = false
+				if w.has("fleet"):
+					camera.position = view.zone_pos(w["zone"])
+					_naval_prebattle(w["fleet"], w["zone"])
+					return
 				selected = campaign.army_by_id(w["army"]).get("province", selected)
 				camera.position = view.province_pos(selected)
 				_pre_battle(w["army"], w["province"])])

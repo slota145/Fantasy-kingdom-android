@@ -709,6 +709,12 @@ func end_turn() -> Array[Dictionary]:
 	var events := begin_end_turn()
 	while not pending_defenses.is_empty():
 		var d: Dictionary = pending_defenses.pop_front()
+		if d.has("fleet"):
+			if defense_valid(d):
+				var nb := naval_battle(d["fleet"], d["zone"])
+				if not nb.is_empty():
+					events.append(nb)
+			continue
 		var r := attack(d["army"], d["province"])
 		if not r.is_empty():
 			events.append(r)
@@ -737,6 +743,14 @@ func involves_player(p: int) -> bool:
 	return owner[p] == 0 or armies_in(p).any(func(a: Dictionary) -> bool: return a["faction"] == 0)
 
 
+## An AI fleet attacks the player's fleets in `zone`: the player answers (fight / auto) before the turn ends.
+func queue_naval_defense(fleet_id: int, zone: int) -> void:
+	pending_defenses.append({"fleet": fleet_id, "zone": zone})
+	var fl := fleet_by_id(fleet_id)
+	fl["mp"] = 0
+	fl["path"] = []
+
+
 func queue_defense(army_id: int, p: int) -> void:
 	pending_defenses.append({"army": army_id, "province": p})
 	var a := army_by_id(army_id)
@@ -747,6 +761,11 @@ func queue_defense(army_id: int, p: int) -> void:
 
 ## Is a queued attack still possible (the attacker alive and next to the province, or landing on it)?
 func defense_valid(d: Dictionary) -> bool:
+	if d.has("fleet"):   # a naval attack: the attacker afloat next to the zone, the player's fleet still there
+		var fl := fleet_by_id(d["fleet"])
+		var z: int = d["zone"]
+		return not fl.is_empty() and (fl["zone"] == z or map.sea_neighbors[fl["zone"]].has(z)) \
+				and hostile_fleets(fl["faction"], z).any(func(e: Dictionary) -> bool: return e["faction"] == 0)
 	var a := army_by_id(d["army"])
 	if a.is_empty() or is_friendly(a["faction"], d["province"]):
 		return false
@@ -786,11 +805,13 @@ func finish_end_turn() -> Array[Dictionary]:
 			var r := advance(a["id"])
 			if r["battle"] >= 0:
 				events.append({"type": "army_waiting", "army": r["army"], "province": r["battle"]})
-	for fl in fleets.duplicate():   # the player's fleets sail on
+	for fl in fleets.duplicate():   # the player's fleets sail on (and stop before an enemy fleet to ask)
 		if fl["faction"] == 0 and fleets.has(fl) and not (fl["path"] as Array).is_empty():
-			var r := advance_fleet(fl["id"])
+			var r := advance_fleet(fl["id"], true)
 			if not (r["battle"] as Dictionary).is_empty():
 				events.append(r["battle"])
+			if int(r["waiting"]) >= 0:
+				events.append({"type": "fleet_waiting", "fleet": r["fleet"], "zone": r["waiting"]})
 	_update_alive()
 	if winner == -1:
 		random_events.roll()   # the player's wait in events.pending for an answer
@@ -1100,28 +1121,38 @@ func order_fleet(fleet_id: int, path: PackedInt32Array) -> Dictionary:
 	return advance_fleet(fleet_id)
 
 
-## Sails along the fleet's route. Entering a zone with an enemy fleet is a naval battle (auto-resolved for now);
-## it ends the voyage. Returns {moved: [zones], battle: naval battle result or {}, fleet: id (gone if sunk)}.
-func advance_fleet(fleet_id: int) -> Dictionary:
+## Sails along the fleet's route. Entering a zone with an enemy fleet is a naval battle (auto-resolved); it ends
+## the voyage. `ask`: stop before the battle instead (the player's fleets sailing on at a new turn: they decide).
+## An AI fleet attacking a player's fleet during the AI turns is queued in pending_defenses (the player fights it or
+## auto-resolves it). Returns {moved: [zones], battle: naval battle result or {}, fleet: id (gone if sunk),
+## waiting: the zone of the enemy fleet it stopped before (ask), or -1}.
+func advance_fleet(fleet_id: int, ask: bool = false) -> Dictionary:
 	var fl := fleet_by_id(fleet_id)
 	var moved: Array[int] = []
 	var battle := {}
+	var waiting := -1
 	while not fl.is_empty() and not (fl["path"] as Array).is_empty():
 		var nxt: int = fl["path"][0]
 		if not can_move_fleet(fl, nxt):
 			if not map.sea_neighbors[fl["zone"]].has(nxt):
 				fl["path"] = []   # a broken route
 			break
-		if not hostile_fleets(fl["faction"], nxt).is_empty():
-			battle = naval_battle(fl["id"], nxt)
-			if fleets.has(fl):
-				moved.append(nxt)
+		var hostile := hostile_fleets(fl["faction"], nxt)
+		if not hostile.is_empty():
+			if ask:
+				waiting = nxt
+			elif ending_turn and fl["faction"] != 0 and hostile.any(func(e: Dictionary) -> bool: return e["faction"] == 0):
+				queue_naval_defense(fl["id"], nxt)
+			else:
+				battle = naval_battle(fl["id"], nxt)
+				if fleets.has(fl):
+					moved.append(nxt)
 			break
 		fl["mp"] = int(fl["mp"]) - 1
 		(fl["path"] as Array).pop_front()
 		moved.append(nxt)
 		fl = _enter_zone(fl, nxt)
-	return {"moved": moved, "battle": battle, "fleet": fl.get("id", fleet_id)}
+	return {"moved": moved, "battle": battle, "fleet": fl.get("id", fleet_id), "waiting": waiting}
 
 
 ## One step (AI, tests): sail into a neighbouring zone (a naval battle if an enemy fleet is there).
@@ -1189,10 +1220,15 @@ func split_fleet(fleet_id: int, ships: Dictionary) -> int:
 	return nf["id"]
 
 
-## The fleet attacks the enemy fleets in a neighbouring zone (auto-resolved; `outcome` is for watched naval
-## battles later: {attacker_won, attacker_left, defender_left} in ships). The loser sinks with everyone aboard; the
-## winner loses ships (and some soldiers aboard) and holds the zone. It uses up the fleet's turn.
-## Returns {type: "naval_battle", won, zone, attacker, defender, attacker_lost, defender_lost, fleet} (lost = ships).
+## The fleet attacks the enemy fleets in a neighbouring zone (or its own). The battle is the naval simulation:
+## watched (`outcome` from the naval battle scene) or run here without drawing (auto-resolve, see simulate_naval).
+## The winner holds the zone with the ships it has left (those it took by boarding too) and its surviving
+## soldiers aboard; the loser's ships that got away (escaped transports, a draw) fall back to a free zone next to
+## it, the rest went down with everyone aboard. It uses up the fleet's turn.
+## outcome = {attacker_won, attacker_left, defender_left ({kind: n} ships afloat after the battle, taken ones
+## included), attacker_cargo, defender_cargo (share 0..1 of the soldiers aboard still alive)}.
+## Returns {type: "naval_battle", won, zone, attacker, defender, attacker_lost, defender_lost (own ships lost),
+## attacker_taken, defender_taken, fleet}.
 func naval_battle(fleet_id: int, zone: int, outcome: Dictionary = {}) -> Dictionary:
 	var fl := fleet_by_id(fleet_id)
 	if fl.is_empty() or (fl["zone"] != zone and not map.sea_neighbors[fl["zone"]].has(zone)):
@@ -1201,61 +1237,107 @@ func naval_battle(fleet_id: int, zone: int, outcome: Dictionary = {}) -> Diction
 	var enemies := hostile_fleets(f, zone)
 	if enemies.is_empty():
 		return {}
-	var theirs := 0.0
-	var their_ships := 0
+	var foe: int = enemies[0]["faction"]
+	var their_ships := {}
+	var their_cargo := {}
 	for e in enemies:
-		theirs += fleet_strength(e)
-		their_ships += AutoBattle.count(e["ships"])
+		_add_units(their_ships, e["ships"])
+		_add_units(their_cargo, e["cargo"])
+	if outcome.is_empty():
+		outcome = simulate_naval(fl["ships"], their_ships, fl["cargo"], their_cargo, zone)
+	var won := bool(outcome["attacker_won"])
 	var my_ships := AutoBattle.count(fl["ships"])
-	var won: bool
-	var left: float
-	if not outcome.is_empty():
-		won = bool(outcome["attacker_won"])
-		var mine_left := AutoBattle.count(outcome.get("attacker_left" if won else "defender_left", {}))
-		left = clampf(float(mine_left) / maxf(my_ships if won else their_ships, 1), 0.0, 1.0)
-	else:
-		var pa := fleet_strength(fl) * rng.randf_range(0.85, 1.15)
-		var pd := theirs * rng.randf_range(0.85, 1.15)
-		won = pa >= pd
-		var strong := maxf(pa, pd)
-		var weak := minf(pa, pd)
-		left = maxf(sqrt(maxf(1.0 - (weak / maxf(strong, 0.001)) * (weak / maxf(strong, 0.001)), 0.0)), 0.15)
-	var result := {"type": "naval_battle", "won": won, "zone": zone, "attacker": f, "defender": enemies[0]["faction"],
-			"fleet": fl["id"]}
+	var their_count := AutoBattle.count(their_ships)
+	var a_left: Dictionary = outcome.get("attacker_left", {})
+	var d_left: Dictionary = outcome.get("defender_left", {})
+	var a_taken := _taken(a_left, fl["ships"])
+	var d_taken := _taken(d_left, their_ships)
+	var result := {"type": "naval_battle", "won": won, "zone": zone, "attacker": f, "defender": foe,
+			"fleet": fl["id"], "attacker_taken": a_taken, "defender_taken": d_taken,
+			"attacker_lost": maxi(my_ships - (AutoBattle.count(a_left) - a_taken), 0),
+			"defender_lost": maxi(their_count - (AutoBattle.count(d_left) - d_taken), 0)}
 	fl["mp"] = 0
 	fl["path"] = []
+	fl["ships"] = a_left.duplicate()
+	fl["cargo"] = AutoBattle._scale(fl["cargo"], clampf(float(outcome.get("attacker_cargo", 1.0)), 0.0, 1.0))
+	_trim_cargo(fl)
+	# the defenders' fleets come out of it as one
+	var keep: Dictionary = enemies[0]
+	for e in enemies.slice(1):
+		fleets.erase(e)
+	keep["ships"] = d_left.duplicate()
+	keep["cargo"] = AutoBattle._scale(their_cargo, clampf(float(outcome.get("defender_cargo", 1.0)), 0.0, 1.0))
+	_trim_cargo(keep)
 	if won:
-		for e in enemies:
-			fleets.erase(e)
-		_battle_losses(fl, left)
-		fl["zone"] = zone
-		result["attacker_lost"] = my_ships - AutoBattle.count(fl["ships"])
-		result["defender_lost"] = their_ships
-	else:
-		fleets.erase(fl)
-		var after := 0
-		for e in enemies:
-			_battle_losses(e, left)
-			after += AutoBattle.count(e["ships"])
-		result["attacker_lost"] = my_ships
-		result["defender_lost"] = their_ships - after
+		if not (fl["ships"] as Dictionary).is_empty():
+			fl["zone"] = zone
+		_fall_back(keep, zone)
+	elif fl["zone"] == zone:
+		_fall_back(fl, zone)
+	for x: Dictionary in [fl, keep]:
+		if fleets.has(x) and AutoBattle.count(x["ships"]) == 0:
+			fleets.erase(x)
 	_update_alive()
 	return result
 
 
-## The winner of a naval battle keeps `left` of its ships (at least one) and a little more of its soldiers aboard
-## (as many as the ships left can carry).
-func _battle_losses(fl: Dictionary, left: float) -> void:
-	var ships := AutoBattle._scale(fl["ships"], left)
-	if ships.is_empty():
-		var best := ""
-		for k: String in fl["ships"]:
-			if best == "" or int(fl["ships"][k]) > int(fl["ships"][best]):
-				best = k
-		ships = {best: 1}
-	fl["ships"] = ships
-	fl["cargo"] = AutoBattle._scale(fl["cargo"], 0.5 + 0.5 * left)
-	_trim_cargo(fl)
+## Runs a naval battle without drawing it: both fleets led by the naval AI. Returns an outcome for naval_battle.
+func simulate_naval(attacker: Dictionary, defender: Dictionary, attacker_cargo: Dictionary, defender_cargo: Dictionary,
+		zone: int) -> Dictionary:
+	var kind := naval_terrain(zone)
+	var size := NavalSim.field_size(AutoBattle.count(attacker) + AutoBattle.count(defender), kind)
+	var sim := NavalSim.new(rng.randi(), size.x, size.y, kind)
+	sim.load_ship_types()
+	for t in 2:
+		var ships := {}
+		var given: Dictionary = attacker if t == 0 else defender
+		for k: String in given:
+			if sim.kind_index(k) >= 0 and int(given[k]) > 0:
+				ships[sim.kind_index(k)] = int(given[k])
+		sim.setup_fleet(t, ships, AutoBattle.power(attacker_cargo if t == 0 else defender_cargo))
+	sim.run_to_end([NavalAI.new(0, 1), NavalAI.new(1, 1)])
+	return {"attacker_won": sim.winner == 0, "attacker_left": sim.ships_left(0), "defender_left": sim.ships_left(1),
+			"attacker_cargo": sim.cargo_left(0), "defender_cargo": sim.cargo_left(1)}
+
+
+## The sea of a naval battle in a zone: a lake (a zone with no other zone next to it), a coast, or open sea.
+func naval_terrain(zone: int) -> String:
+	if map.sea_neighbors[zone].is_empty():
+		return "lake"
+	return "coast" if not map.sea_coasts[zone].is_empty() else "open"
+
+
+## Ships in `after` that were not in `before` (taken by boarding).
+static func _taken(after: Dictionary, before: Dictionary) -> int:
+	var n := 0
+	for k: String in after:
+		n += maxi(int(after[k]) - int(before.get(k, 0)), 0)
+	return n
+
+
+static func _add_units(into: Dictionary, units: Dictionary) -> void:
+	for k: String in units:
+		into[k] = int(into.get(k, 0)) + int(units[k])
+
+
+## A beaten fleet with ships left sails off to a neighbouring zone with no enemy fleet; with nowhere to go it sinks.
+func _fall_back(fl: Dictionary, from_zone: int) -> void:
+	if AutoBattle.count(fl["ships"]) == 0:
+		fleets.erase(fl)
+		return
+	for z in map.sea_neighbors[from_zone]:
+		if hostile_fleets(fl["faction"], z).is_empty():
+			fl["zone"] = z
+			fl["mp"] = 0
+			fl["path"] = []
+			var other := fleet_at(fl["faction"], z)
+			if not other.is_empty() and not is_same(other, fl):
+				_add_units(other["ships"], fl["ships"])
+				_add_units(other["cargo"], fl["cargo"])
+				_trim_cargo(other)
+				fleets.erase(fl)
+			return
+	fleets.erase(fl)
 
 
 ## Soldiers beyond the fleet's capacity are lost (drowned with the sunk ships).
@@ -1465,5 +1547,8 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.random_events = CampaignEvents.new(c)
 	c.random_events.from_dict(d.get("events", {}))
 	for pd: Dictionary in d.get("pending_defenses", []):
-		c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
+		if pd.has("fleet"):
+			c.pending_defenses.append({"fleet": int(pd["fleet"]), "zone": int(pd["zone"])})
+		else:
+			c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
 	return c

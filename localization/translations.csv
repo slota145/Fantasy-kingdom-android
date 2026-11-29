@@ -718,7 +718,7 @@ NAVAL_TITLE,Sea battle!,Bitwa morska!
 NAVAL_YOURS,Your fleet: %s (strength %d),Twoja flota: %s (siła %d)
 NAVAL_ABOARD,Soldiers aboard help in boarding: %s,Żołnierze na pokładzie pomogą w abordażu: %s
 NAVAL_THEIRS,Enemy fleet (%s): %s (strength %d),Flota wroga (%s): %s (siła %d)
-NAVAL_AUTO_ONLY,"For now sea battles are resolved automatically. The loser sinks with everyone aboard.","Na razie bitwy morskie rozstrzygają się automatycznie. Przegrany tonie razem z załogą i wojskiem."
+NAVAL_PREBATTLE_NOTE,"Ships can be taken by boarding; the loser's ships that cannot flee go down with everyone aboard.","Okręty można zdobyć abordażem; okręty pokonanego, które nie uciekną, idą na dno z całą załogą."
 NAVAL_WON,Victory at sea!,Zwycięstwo na morzu!
 NAVAL_LOST,Your fleet was sunk.,Twoja flota zatonęła.
 NAVAL_LOSSES,"Ships lost: yours %d, enemy %d","Stracone okręty: twoje %d, wroga %d"
@@ -761,3 +761,6 @@ NAVAL_RESULT,"Ships lost: ours %d, enemy %d. Taken: %d.","Stracone okręty: nasz
 NAVAL_TERRAIN_OPEN,Open sea,Otwarte morze
 NAVAL_TERRAIN_COAST,By the coast,Przy wybrzeżu
 NAVAL_TERRAIN_LAKE,Lake,Jezioro
+NAVAL_ATTACKED,%s attacks your fleet!,%s atakuje twoją flotę!
+NAVAL_TAKEN,Ships taken by boarding: %d,Okręty zdobyte abordażem: %d
+EVENT_FLEET_WAITING,Your fleet reached an enemy fleet and awaits orders.,Twoja flota dopłynęła do floty wroga i czeka na rozkaz.
