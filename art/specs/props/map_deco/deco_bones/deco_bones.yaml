@@ -14,7 +14,7 @@ brief:
   summary: the bleached remains of a big horned beast half sunk in a little drift of sand - a row of four curved ribs arching out of the sand, a horned skull lying in front of them on the left with two dark eye sockets
   must_keep: [arching ribs, horned skull with dark eye sockets, ivory bone lighter than the desert ground, sand drift at the base]
   simplify: [no vertebrae detail, no teeth, 2-3 tones per material]
-  decisions: one direction (s), a static 1-frame idle; about 10 px tall and 20 px wide; the ribs are curved tube pairs rising from the sand on both sides of a sagging spine, spaced about 4 px so each reads as its own stroke (the classic desert-carcass row of prongs); a local `bone` ramp (ivory with lilac shading, never black) above the desert ground #e8cf7e so the bones pop through value and the cool shade; the drift is deco_dune's `sand` ramp, low and without an outline so it melts into the ground and the bones sit in it, not on top of it; eye sockets are paint in a plum tone; pivot at the middle of the drift; no ground shadow
+  decisions: one direction (s), a static 1-frame idle; about 12 px tall and 26 px wide; the ribs are curved tube pairs rising from the sand on both sides of a sagging spine, spaced about 4 px so each reads as its own stroke (the classic desert-carcass row of prongs); a local `bone` ramp (ivory with lilac shading, never black) above the desert ground #e8cf7e so the bones pop through value and the cool shade; the drift is deco_dune's `sand` ramp, low and without an outline so it melts into the ground and the bones sit in it, not on top of it; eye sockets are paint in a plum tone; pivot at the middle of the drift; no ground shadow
 
 bones:
   remains: {parent: root, pos: [0.06, 0, -0.08], rot: [0, 0.3, 0]}

@@ -7,17 +7,17 @@ view: topdown
 size: 48
 directions: [s]                  # a map decoration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 0.0, 0]}   # pivot (the pond's middle) at the frame centre: a flat piece
+camera: {pitch: 38, scale: 0.04, center: [0, 0.0, -0.36]}   # pivot (front edge of the pond, bottom centre) below the frame centre
 shadow: null                     # flat on the ground
 
 brief:
   summary: a small murky swamp pond lying flat in the ground - an irregular oval of dark green-teal water edged by a soft, barely raised muddy-olive bank, a pale sky glint on the water, four round lily pads with a notch each, and one small cream-pink water lily
   must_keep: [flat oval of murky water darker than the swamp ground, soft olive bank, lily pads with notches, one water lily]
   simplify: [no ripples, no reeds, 2-3 tones per material]
-  decisions: one direction (s), a static 1-frame idle; about 13 px tall and 38 px wide (flat, it is mostly what the 38 degree camera sees of an oval); a ground-level piece, so no sticker look - the bank is a very low lip in a local `bank` ramp around the swamp ground #6e8f5c (tones just under and over it) without an outline, the water a local `pond` ramp a few steps darker and bluer than the ground, without an outline; the pond is a basin (a low ellipsoid bank with a flat-bottomed cut) filled by a thin water disc; the pads use a local `pad` ramp lighter and yellower than the ground so they read; the lily is a pale cream-pink (never the team magenta); pivot is the pond's middle; no ground shadow
+  decisions: one direction (s), a static 1-frame idle; about 11 px tall and 40 px wide (flat, it is mostly what the 38 degree camera sees of an oval); a ground-level piece, so no sticker look - the bank is a very low lip in a local `bank` ramp around the swamp ground #6e8f5c (tones just under and over it) without an outline, the water a local `pond` ramp a few steps darker and bluer than the ground, without an outline; the pond is a basin (a low ellipsoid bank with a flat-bottomed cut) filled by a thin water disc; the pads use a local `pad` ramp lighter and yellower than the ground so they read; the lily is a pale cream-pink (never the team magenta); pivot is the front edge of the pond (bottom centre) like the other decorations, so it y-sorts behind what stands in front of it; no ground shadow
 
 bones:
-  pond: {parent: root, scale: [1, 1, 0.56]}
+  pond: {parent: root, pos: [0, 0, -0.36], scale: [1, 1, 0.56]}
 
 ramps:
   bank: ["#3a4a3a", "#4e6444", "#62784c", "#7c9a5e", "#a0bc78", "#cce0a0"]

@@ -48,7 +48,7 @@
   "frame_size": 48,
   "pivot": {
    "x": 24.0,
-   "y": 24.0
+   "y": 29.54
   },
   "directions": [
    "s"
@@ -67,7 +67,7 @@
    "center": [
     0.0,
     0.0,
-    0.0
+    -0.36
    ]
   },
   "normal_map": "deco_lily_pond_normal.png",
