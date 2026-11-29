@@ -363,7 +363,7 @@ func _best_spot(spell: StringName) -> Array:
 		var score := 0.0
 		for j in sim._units_in_radius(at, r):
 			if heal and sim.team[j] == team:
-				score += sim.k_hp[sim.kind[j]] * sim.hp_mult[team] - sim.hp[j]
+				score += sim.max_hp[j] - sim.hp[j]
 			elif not heal and sim.team[j] != team:
 				score += 1.0
 		if score > best[1]:

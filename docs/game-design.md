@@ -91,7 +91,31 @@ Kolejność zaproponowana przez agenta (do potwierdzenia przez właściciela):
    MultiMesh sortowany po y, rzeki wzdłuż granic (najpierw ozdoba, później może koszt ruchu). Zmierzyć wydajność.
 4. **Żegluga:** ustalone 2026-11-29 — flota na akwenach, port, 3 typy okrętów na rasę, bitwy morskie w czasie
    rzeczywistym (ostrzał + abordaż), zostają tylko krótkie cieśniny. Szczegóły i etapy: `docs/naval.md`.
-5. **Unikalne perki ras.**
+5. **Unikalne perki ras** — ustalone 2026-11-29 (ankieta): każda rasa ma **2 stałe perki: 1 na mapie + 1 w bitwie**,
+   wyraziste; po wdrożeniu przeliczyć balans ras pojedynkami AI; opis perków przy wyborze rasy (nowa gra) i w karcie państwa.
+   - **Królestwo Światła** — mapa: *Dyplomaci* (+opinia u wszystkich, tańszy handel, łatwiej o pokój i sojusz);
+     bitwa: *Święta ziemia* (+2 pancerza wszystkim w obronie własnej prowincji).
+   - **Orkowie** — mapa: *Łupy* (wygrana bitwa daje złoto, zdobycie prowincji = część skarbca wroga);
+     bitwa: *Szał* (jednostka poniżej 50% hp zadaje +25% obrażeń).
+   - **Nieumarli** — mapa: *Żniwa dusz* (pomysł właściciela): po bitwie można za manę wskrzesić część poległych
+     **wrogich** jednostek; pula zależy od tego, ile jednostek wroga każdego poziomu poległo; z każdego poziomu, nie tylko
+     szkielety, lepsze jednostki znacznie droższe. Bitwa: *Nieczuli* (odporni na truciznę i urok sukkuba).
+   - **Elfy leśne** — mapa: *Puszcza rośnie* (pomysł właściciela): prowincje elfów dostają do swojego terenu także las,
+     a w bitwie obronnej jest więcej lasu; po utracie prowincji dodatkowy las znika. Bitwa: *Bystre oko* (łucznicy
+     +15% zasięgu, strzelają nad własnymi oddziałami bez kary).
+   - **Demony** — mapa: *Ofiary krwi* (poświęcenie żołnierzy za manę albo złoto); bitwa: *Piekielny żar* (odporność
+     na ogień, poległy demon wybucha słabym ogniem).
+   - **Krasnoludy** — mapa: *Kopalnie* (góry i wzgórza +50% kamienia i złota, kopalnia tańsza); bitwa: *Upór*
+     (nie cofają się, +20% hp w obronie).
+   - **Wdrożone (build 37)** — `data/perks.json`, liczby strojone pojedynkami AI (`docs/units.md`). Zmiany względem
+     ankiety (do potwierdzenia przez właściciela): Święta ziemia +0,5 pancerza (+2 dawało 78% wygranych w obronie);
+     Szał +12% poniżej ¼ hp; Piekielny żar bez osłabienia kuli ognia (tylko brak podpalenia + wybuch); Bystre oko
+     +15% zasięgu **i +10% obrażeń** (strzelanie nad swoimi nie ma kary w grze, a sam zasięg nic nie dawał); Upór
+     „nie cofają się” = wróg ich nie spycha, +5% hp w domu. Ofiary krwi: 60% ceny w złocie albo 25% w manie, po 10
+     żołnierzy; AI ich nie używa. Żniwa dusz: ¼ poległych wrogów każdego rodzaju, mana = cena w złocie^1,6 × 0,25
+     (chłop 1, rycerz 7, anioł 175); AI wydaje do połowy many. Łupy: 25% ceny zabitych w złocie + 20% skarbca przy
+     zdobyciu prowincji. Puszcza: plon lasu w prowincjach elfów (bez lasu), las w bitwie obronnej ≥ 22% pola, drzewa
+     na mapie (`MapDecor` „woods”, shader chowa je poza prowincjami elfów).
 
 ## Stan implementacji (2026-11-28)
 

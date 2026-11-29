@@ -143,7 +143,8 @@ func _exit_tree() -> void:
 
 ## setup (optional, campaign): comp0/comp1 = {unit name: count}, hp_mult1, mana0, mana1, regen, ground (Color),
 ## terrain (the province's terrain key: the battlefield is generated from it; test battles pick one at random),
-## walls (the city's level: a siege with a castle wall and a gate; 0 = none), wall_team (the defenders' team).
+## walls (the city's level: a siege with a castle wall and a gate; 0 = none), wall_team (the defenders' team),
+## home_team (the team defending its own province: race perks; -1 = none).
 func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -152,6 +153,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	var w := clampf(sqrt(float(total)) * 90.0 + 1500.0, 2300.0, 6000.0)
 	var h := w * 0.48
 	sim = BattleSim.new(randi(), w, h)
+	sim.home_team = int(setup.get("home_team", -1))   # before the units: perks of a home defence
 	sim.load_unit_types(UNITS_JSON)
 	var per_side := total / 2
 	# the benchmark: always Light vs Orcs (comparable numbers); test battles: two different races at random
@@ -184,7 +186,11 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		if walls > 0:
 			siege_team = int(setup.get("wall_team", 1))
 			wall_x = zones[1].position.x - 60.0 if siege_team == 1 else zones[0].end.x + 60.0
-		sim.terrain = BattleTerrain.generate(randi(), w, h, GameData.terrain(terrain_key).get("battle", {}), zones,
+		var field: Dictionary = (GameData.terrain(terrain_key).get("battle", {}) as Dictionary).duplicate()
+		if setup.has("forest"):   # the elven woods (race perk): more forest on the field
+			field["forest"] = maxf(float(field.get("forest", 0.0)), float(setup["forest"]))
+			field["groves"] = maxi(int(field.get("groves", 0)), 3)
+		sim.terrain = BattleTerrain.generate(randi(), w, h, field, zones,
 				wall_x, 1.0 if siege_team == 1 else -1.0)
 		if walls > 0:
 			sim.add_gate(sim.kind_index("gate"), siege_team, Vector2(wall_x, h * 0.5), GATE_HP * (0.6 + 0.4 * walls))
@@ -289,7 +295,9 @@ func _start_campaign_battle() -> void:
 		"terrain": c.map.terrain[pb["province"]],
 		"ai_level": int(c.config.get("difficulty", 1)),
 		"ai_defends": not defends,
-	})
+		# race perks of a home defence (holy ground, stubborn): the defender owns the province
+		"home_team": (0 if defends else 1) if c.owner[pb["province"]] >= 0 and c.owner[pb["province"]] == def_f else -1,
+	}.merged({"forest": float(GameData.perk("forest_grows").get("battle_forest", 0.0))} if c.has_woods(pb["province"]) else {}))
 
 
 ## Ends a campaign battle (won, lost or retreated) and returns to the map with the outcome.

@@ -61,6 +61,7 @@ var k_shield: PackedFloat32Array = []       # runesmiths: extra armour for allie
 var k_shield_time: PackedFloat32Array = []  # ...for this long...
 var k_shield_radius: PackedFloat32Array = [] # ...within this radius
 var k_smoke: PackedByteArray = []           # black powder: a puff of smoke at the muzzle
+var k_perk: PackedByteArray = []            # the battle perk of the kind's race (PERK_*; data/perks.json)
 var sheets: Array[BattleSheet] = []
 
 # --- units ---
@@ -70,6 +71,7 @@ var py: PackedFloat32Array = []
 var prev_x: PackedFloat32Array = []
 var prev_y: PackedFloat32Array = []
 var hp: PackedFloat32Array = []
+var max_hp: PackedFloat32Array = []       # full health of each unit (kind × team multiplier × perks)
 var poison_t: PackedFloat32Array = []     # seconds of poison left
 var poison_dps: PackedFloat32Array = []
 var on_fire: PackedByteArray = []         # the damage over time is fire (for the look)
@@ -141,6 +143,31 @@ var raised: int = 0                      # how many dead were raised this battle
 const CORPSE_TIME := 12.0
 var pr_team: PackedByteArray = []        # the thrower's team (bursting missiles)
 
+# race perks in battle (docs/game-design.md; numbers in data/perks.json)
+const PERK_NONE := 0
+const PERK_HOLY_GROUND := 1   # Light: +armour defending its own province
+const PERK_FRENZY := 2        # Orcs: wounded units hit harder
+const PERK_UNFEELING := 3     # Undead: no poison, no charm
+const PERK_KEEN_EYE := 4      # Wood elves: archers shoot further and harder
+const PERK_HELLFIRE := 5      # Demons: fire-proof, burst into flames when they fall
+const PERK_STUBBORN := 6      # Dwarves: never pushed back, more health defending its own province
+const PERK_CODES := {"holy_ground": PERK_HOLY_GROUND, "frenzy": PERK_FRENZY, "unfeeling": PERK_UNFEELING,
+		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN}
+## Off: race perks do nothing (AI duels measuring a perk's worth). Set before load_unit_types.
+static var perks_off: bool = false
+## Not empty: only this battle perk works (measuring one perk at a time).
+static var perks_only: String = ""
+## The team defending its own province (holy ground, stubborn); -1 = none (an open field, a neutral province).
+var home_team: int = -1
+var _p_holy_armor := 0.0
+var _p_frenzy_below := 0.0
+var _p_frenzy_mult := 1.0
+var _p_fire_taken := 1.0
+var _p_blast_radius := 0.0
+var _p_blast_burn := 0.0
+var _p_blast_time := 0.0
+var _p_stubborn_hp := 1.0
+
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
 const SPELLS := {
@@ -157,6 +184,14 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 	grid_w = int(ceil(width / CELL))
 	grid_h = int(ceil(height / CELL))
 	cell_head.resize(grid_w * grid_h)
+	_p_holy_armor = float(GameData.perk("holy_ground").get("armor", 0))
+	_p_frenzy_below = float(GameData.perk("frenzy").get("below", 0))
+	_p_frenzy_mult = float(GameData.perk("frenzy").get("damage", 1))
+	_p_fire_taken = float(GameData.perk("hellfire").get("fire_taken", 1))
+	_p_blast_radius = float(GameData.perk("hellfire").get("blast_radius", 0))
+	_p_blast_burn = float(GameData.perk("hellfire").get("burn", 0))
+	_p_blast_time = float(GameData.perk("hellfire").get("burn_time", 0))
+	_p_stubborn_hp = float(GameData.perk("stubborn").get("hp_home", 1))
 
 
 ## Registers unit types from a JSON file like data/units.json. Sheets give the attack timings.
@@ -207,6 +242,12 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_time.append(float(d.get("shield_time", 0)))
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
+	var perk_key := GameData.race_perk(String(d.get("race", "")), "battle")
+	var perk: int = 0 if perks_off or (perks_only != "" and perks_only != perk_key) else int(PERK_CODES.get(perk_key, PERK_NONE))
+	k_perk.append(perk)
+	if perk == PERK_KEEN_EYE and d.get("projectile", false):   # elven archers: further and harder
+		k_range[k_range.size() - 1] *= float(GameData.perk("keen_eye").get("range", 1))
+		k_dmg[k_dmg.size() - 1] *= float(GameData.perk("keen_eye").get("damage", 1))
 	for n in kind_names.size():   # raise targets may be registered after the raiser
 		if k_raise_name[n] != "":
 			k_raise[n] = kind_names.find(k_raise_name[n])
@@ -225,7 +266,11 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	py.append(y)
 	prev_x.append(x)
 	prev_y.append(y)
-	hp.append(k_hp[unit_kind] * hp_mult[unit_team])
+	var full := k_hp[unit_kind] * hp_mult[unit_team]
+	if k_perk[unit_kind] == PERK_STUBBORN and unit_team == home_team:
+		full *= _p_stubborn_hp
+	hp.append(full)
+	max_hp.append(full)
 	cooldown.append(rng.randf() * k_cd[unit_kind])
 	anim_t.append(0.0)
 	death_t.append(0.0)
@@ -264,6 +309,7 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 func add_gate(gate_kind: int, of_team: int, at: Vector2, gate_hp: float) -> int:
 	gate = add_unit(gate_kind, of_team, at.x, at.y)
 	hp[gate] = gate_hp
+	max_hp[gate] = gate_hp
 	facing_left[gate] = 0
 	return gate
 
@@ -460,12 +506,12 @@ func cast(spell: StringName, at: Vector2, caster_team: int = 0) -> bool:
 		&"fireball":
 			for i in _units_in_radius(at, s["radius"]):
 				if team[i] != caster_team:
-					_damage(i, s["damage"])
+					_damage(i, s["damage"] * (_p_fire_taken if k_perk[kind[i]] == PERK_HELLFIRE else 1.0))
 			fx_events.append({"spell": spell, "pos": at, "radius": s["radius"]})
 		&"heal":
 			for i in _units_in_radius(at, s["radius"]):
 				if team[i] == caster_team:
-					hp[i] = minf(hp[i] + s["amount"], k_hp[kind[i]] * hp_mult[team[i]])
+					hp[i] = minf(hp[i] + s["amount"], max_hp[i])
 			fx_events.append({"spell": spell, "pos": at, "radius": s["radius"]})
 		&"lightning":
 			var points: Array[Vector2] = [at]
@@ -568,7 +614,7 @@ func _update_units() -> void:
 				+ clampi(int(x[i] * inv_tc), 0, tgw - 1)] == BattleTerrain.FOREST:
 			regen += k_regen_forest[k]   # the wood heals its own
 		if regen > 0.0:
-			hp[i] = minf(hp[i] + regen * TICK, k_hp[k] * hp_mult[team[i]])
+			hp[i] = minf(hp[i] + regen * TICK, max_hp[i])
 		if poison_t[i] > 0.0:
 			poison_t[i] -= TICK
 			_damage(i, poison_dps[i] * TICK, true)
@@ -610,7 +656,7 @@ func _update_units() -> void:
 				elif j >= 0 and alive[j] == 1:
 					if k_heal[k] > 0.0:
 						if team[j] == team[i]:
-							hp[j] = minf(hp[j] + k_heal[k], k_hp[kind[j]] * hp_mult[team[j]])
+							hp[j] = minf(hp[j] + k_heal[k], max_hp[j])
 							fx_events.append({"spell": &"beam", "from": Vector2(x[i], y[i] - 30.0),
 									"to": Vector2(x[j], y[j] - 18.0), "kind": k_beam[k]})
 					elif k_proj[k] == 1:
@@ -618,7 +664,7 @@ func _update_units() -> void:
 					else:
 						var reach := k_range[k] + k_radius[k] + k_radius[kind[j]] + 8.0
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
-							var blow := k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j)
+							var blow := k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j) * _frenzy(i)
 							_damage(j, blow)
 							_poison(j, k)
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
@@ -836,7 +882,7 @@ func _blocked(i: int, dir: Vector2) -> bool:
 func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	var k := kind[i]
 	var j := target[i]
-	if j < 0 or alive[j] == 0 or team[j] != team[i] or hp[j] >= k_hp[kind[j]] * hp_mult[team[j]] * 0.95 \
+	if j < 0 or alive[j] == 0 or team[j] != team[i] or hp[j] >= max_hp[j] * 0.95 \
 			or (i % RETARGET_EVERY) == phase:
 		j = _most_wounded_ally(i, k_range[k] * 2.5)
 		target[i] = j
@@ -921,7 +967,8 @@ func _charmable_near(i: int, max_dist: float) -> int:
 		var j := _nearest_enemy_of(team[i], Vector2(px[i], py[i]), max_dist, exclude)
 		if j < 0:
 			return -1
-		if charm_t[j] <= 0.0 and k_structure[kind[j]] == 0 and k_hp[kind[j]] <= k_charm_max_hp[kind[i]]:
+		if charm_t[j] <= 0.0 and k_structure[kind[j]] == 0 and k_hp[kind[j]] <= k_charm_max_hp[kind[i]] \
+				and k_perk[kind[j]] != PERK_UNFEELING:
 			return j
 		exclude[j] = true
 	return -1
@@ -929,7 +976,8 @@ func _charmable_near(i: int, max_dist: float) -> int:
 
 ## Enemy j fights for succubus i's side for a while.
 func _charm(i: int, j: int) -> void:
-	if charm_t[j] > 0.0 or k_structure[kind[j]] == 1 or k_hp[kind[j]] > k_charm_max_hp[kind[i]]:
+	if charm_t[j] > 0.0 or k_structure[kind[j]] == 1 or k_hp[kind[j]] > k_charm_max_hp[kind[i]] \
+			or k_perk[kind[j]] == PERK_UNFEELING:
 		return
 	alive_count[team[j]] -= 1
 	team[j] = team[i]
@@ -1038,7 +1086,7 @@ func _most_wounded_ally(i: int, max_dist: float) -> int:
 			var j := cell_head[gy * grid_w + gx]
 			while j >= 0:
 				if j != i and team[j] == t and k_structure[kind[j]] == 0:
-					var share := hp[j] / (k_hp[kind[j]] * hp_mult[t])
+					var share := hp[j] / max_hp[j]
 					if share < best_share:
 						var dx := px[j] - from.x
 						var dy := py[j] - from.y
@@ -1064,6 +1112,7 @@ func _separate() -> void:
 		if alive[i] == 0 or k_structure[kind[i]] == 1:
 			continue
 		var ri := k_radius[kind[i]]
+		var stubborn := k_perk[kind[i]] == PERK_STUBBORN   # holds its ground: enemies do not push it back
 		var cx := clampi(int(x[i] / CELL), 0, grid_w - 1)
 		var cy := clampi(int(y[i] / CELL), 0, grid_h - 1)
 		var checks := 0
@@ -1079,7 +1128,7 @@ func _separate() -> void:
 					continue
 				var j := head[gy * grid_w + gx]
 				while j >= 0 and checks < MAX_PUSH_CHECKS:
-					if j != i and k_fly[kind[j]] == k_fly[kind[i]]:
+					if j != i and k_fly[kind[j]] == k_fly[kind[i]] and not (stubborn and team[j] != team[i]):
 						checks += 1
 						var dx := x[i] - x[j]
 						var dy := y[i] - y[j]
@@ -1169,10 +1218,27 @@ func _units_in_radius(at: Vector2, radius: float) -> PackedInt32Array:
 
 ## A hit by a poisonous kind: the poison runs for its time again (not stacking).
 func _poison(i: int, by_kind: int) -> void:
-	if k_poison[by_kind] > 0.0 and alive[i] == 1 and k_structure[kind[i]] == 0:
-		poison_dps[i] = maxf(poison_dps[i] if poison_t[i] > 0.0 else 0.0, k_poison[by_kind])
-		poison_t[i] = k_poison_time[by_kind]
-		on_fire[i] = k_fire[by_kind]
+	if k_poison[by_kind] > 0.0:
+		_afflict(i, k_poison[by_kind], k_poison_time[by_kind], k_fire[by_kind] == 1)
+
+
+## Poison or fire on unit i, unless its race shrugs it off (undead: poison; demons: fire).
+func _afflict(i: int, dps: float, secs: float, fire: bool) -> void:
+	if alive[i] == 0 or k_structure[kind[i]] == 1:
+		return
+	var perk := k_perk[kind[i]]
+	if (fire and perk == PERK_HELLFIRE) or (not fire and perk == PERK_UNFEELING):
+		return
+	poison_dps[i] = maxf(poison_dps[i] if poison_t[i] > 0.0 else 0.0, dps)
+	poison_t[i] = secs
+	on_fire[i] = 1 if fire else 0
+
+
+## Frenzy: a wounded orc hits harder.
+func _frenzy(i: int) -> float:
+	if k_perk[kind[i]] == PERK_FRENZY and hp[i] < max_hp[i] * _p_frenzy_below:
+		return _p_frenzy_mult
+	return 1.0
 
 
 ## `pierce`: armour does not help (poison).
@@ -1180,6 +1246,8 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 	if alive[i] == 0:
 		return
 	var armour := k_armor[kind[i]] + (shield_armor[i] if shield_t[i] > 0.0 else 0.0)
+	if k_perk[kind[i]] == PERK_HOLY_GROUND and orig_team[i] == home_team:
+		armour += _p_holy_armor
 	hp[i] -= amount if pierce else maxf(amount - armour, amount * 0.2)
 	if not pierce:
 		flash_t[i] = 0.12
@@ -1194,6 +1262,18 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 				fx_events.append({"spell": &"gate_down", "pos": Vector2(px[i], py[i])})
 		else:
 			alive_count[team[i]] -= 1
+			if k_perk[kind[i]] == PERK_HELLFIRE and _p_blast_radius > 0.0:
+				_hellfire_blast(i)
+
+
+## A fallen demon bursts into flames: enemies around it catch fire (no direct damage, so no chain).
+func _hellfire_blast(i: int) -> void:
+	var at := Vector2(px[i], py[i])
+	for u in _units_in_radius(at, _p_blast_radius):
+		if team[u] != team[i]:
+			_afflict(u, _p_blast_burn, _p_blast_time, true)
+	fx_events.append({"spell": &"impact", "pos": at, "hit": true, "axe": false, "burst": _p_blast_radius,
+			"poison": true, "fire": true})
 
 
 func _spawn_arrow(from: int, to: int) -> void:
@@ -1209,7 +1289,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_ey.append(ey)
 	pr_t.append(0.0)
 	pr_dur.append(maxf(dist / k_proj_speed[kind[from]], 0.15))
-	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to))
+	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to) * _frenzy(from))
 	pr_target.append(to)
 	pr_kind.append(kind[from])
 	pr_team.append(team[from])

@@ -113,7 +113,7 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 		var enemy := c.owner[q] != -1
 		if enemy and c.rng.randf() > aggression:
 			continue
-		var theirs := AutoBattle.power(c.defenders(q, f)) * (1.0 + c.defense_bonus(q))
+		var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q))
 		if mine < theirs * needed_edge:
 			continue
 		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + c.level[q] * 0.1 + c.rng.randf() * 0.2
@@ -374,7 +374,7 @@ static func _landing_target(c: Campaign, f: int, zone: int, power: float, fleet_
 		for q in c.map.sea_coasts[z]:
 			if c.owner[q] == f or not c.can_attack(f, q):
 				continue
-			var theirs := AutoBattle.power(c.defenders(q, f)) * (1.0 + c.defense_bonus(q))
+			var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q))
 			if power < theirs * needed_edge:
 				continue
 			var key := float(dist[z]) * 1000.0 + theirs * 0.01 - (5.0 if c.owner[q] >= 0 else 0.0) + q * 0.0001

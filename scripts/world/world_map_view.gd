@@ -76,6 +76,7 @@ func setup(c: Campaign) -> void:
 	_set_smooth(_blocky_smooth(m))   # until the GPU pass below has run (and for good without a GPU)
 	_owners_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
 	_states_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
+	_states_img.fill(Color(0, 0, 0, 1))   # a = 1: no elven woods until refresh()
 	_owners_tex = ImageTexture.create_from_image(_owners_img)
 	_states_tex = ImageTexture.create_from_image(_states_img)
 	_mat.set_shader_parameter("owners", _owners_tex)
@@ -256,7 +257,9 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 			_owners_img.set_pixel(p, 0, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_owners_img.set_pixel(p, 0, Color(0, 0, 0, 0))
-		_states_img.set_pixel(p, 0, Color(float(vis[p]), 1.0 if targets.has(p) else 0.0, 1.0 if p == selected else 0.0, 1.0))
+		# a = 0: the elven woods grow here (race perk; the decor shader shows those trees)
+		_states_img.set_pixel(p, 0, Color(float(vis[p]), 1.0 if targets.has(p) else 0.0, 1.0 if p == selected else 0.0,
+				0.0 if c.has_woods(p) else 1.0))
 	_owners_tex.update(_owners_img)
 	_states_tex.update(_states_img)
 	_rebuild_markers(vis)
@@ -522,7 +525,7 @@ func _build_decor() -> void:
 	var x := 0
 	var images: Array[Image] = []
 	for t: String in MapDecor.KINDS:
-		for k: String in MapDecor.KINDS[t]:
+		for k: String in MapDecor.KINDS[t].keys() + MapDecor.WOODS_KINDS.get(t, MapDecor.WOODS_KINDS["default"]).keys():
 			if k == "" or kinds.has(k) or not KilnFrames.exists(DECOR_DIR % [k, k]):
 				continue
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string((DECOR_DIR % [k, k]) + ".json"))
@@ -541,7 +544,8 @@ func _build_decor() -> void:
 	for k: String in kinds:
 		atlas.blit_rect(images[i], Rect2i(0, 0, kinds[k][2], kinds[k][2]), kinds[k][0].position)
 		i += 1
-	var items := MapDecor.plan(campaign.map, CELL_PX, _smooth_img).filter(func(it: Dictionary) -> bool: return kinds.has(it["kind"]))
+	var elves := campaign.factions.any(func(fa: Dictionary) -> bool: return GameData.has_perk(fa["race"], "forest_grows"))
+	var items := MapDecor.plan(campaign.map, CELL_PX, _smooth_img, elves).filter(func(it: Dictionary) -> bool: return kinds.has(it["kind"]))
 	var quad := ArrayMesh.new()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -567,7 +571,8 @@ func _build_decor() -> void:
 		var r: Rect2i = info[0]
 		mm.set_instance_color(n, Color(r.position.x / aw, 0.0, fs / aw, fs / 64.0))
 		var k: String = it["kind"]
-		var flags := (1.0 if MapDecor.SWAY.has(k) else 0.0) + (0.0 if MapDecor.FLAT.has(k) else 2.0)
+		var flags := (1.0 if MapDecor.SWAY.has(k) else 0.0) + (0.0 if MapDecor.FLAT.has(k) else 2.0) \
+				+ (4.0 if it.get("woods", false) else 0.0)
 		var h := MapDecor._hash(n, 7)
 		var mirror := 2.0 if MapDecor.SWAY.has(k) and h > 0.5 else 0.0   # plants only: big landforms keep their light
 		mm.set_instance_custom_data(n, Color(float(it["province"]), flags, h, info[1].y / fs + mirror))

@@ -44,3 +44,19 @@ static func unit_power(key: String) -> float:
 	if float(u.get("charge", 1.0)) > 1.0:
 		p *= 1.15
 	return p * float(u.get("power", 1.0))
+
+
+static func perk(key: String) -> Dictionary:
+	return table("perks").get(key, {})
+
+
+## The race's perk of a type ("map" / "battle"), "" if none (data/perks.json, races.json -> perks).
+static func race_perk(race: String, type: String) -> String:
+	for k: String in table("races").get(race, {}).get("perks", []):
+		if String(perk(k).get("type", "")) == type:
+			return k
+	return ""
+
+
+static func has_perk(race: String, key: String) -> bool:
+	return (table("races").get(race, {}).get("perks", []) as Array).has(key)

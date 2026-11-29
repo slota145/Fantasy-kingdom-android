@@ -168,6 +168,41 @@ dostali mocniejsze, rzadsze ciosy (pierwsza wersja: 0/30 ze wszystkimi).
 **To balans tymczasowy** (decyzja właściciela): ulepszenia jednostek i unikalne cechy (perki) ras wszystko
 przetasują — wtedy liczymy od nowa tym samym narzędziem.
 
+### Build 37 — z perkami ras (2026-11-29)
+
+Narzędzie: `tools/race_matrix.sh [bitwy]` (wszystkie 15 par, `battle_ai_duel.gd`, poziom AI 1–1, otwarte pole).
+Przełączniki: `PERKS_OFF=1` (bez perków), `PERKS_ONLY=<perk>` (tylko jeden perk bitewny),
+`HOME_RACE=<rasa>` (ta rasa broni własnej prowincji — Święta ziemia, Upór). ~2 min na 30 bitew/parę (4 rdzenie).
+
+Wartość perków bitewnych (średnia rasy, 30 bitew/parę, bez perków: Ś 50, O 50, N 56, E 37, D 65, K 40):
+
+| perk | pierwsza wersja | po strojeniu | wynik rasy | `auto_power` |
+|---|---|---|---:|---:|
+| Szał (orkowie) | +25% obrażeń poniżej 50% hp → 82% | +12% poniżej 25% hp | ~58% (+8) | 1.05 |
+| Piekielny żar (demony) | ½ obrażeń od kuli ognia + wybuch → 100% | bez podpalenia + wybuch 36 px, 2/s × 3 s | 69% (+4) | 1.03 |
+| Nieczuli (nieumarli) | bez trucizny i uroku | bez zmian | 61% (+5) | 1.03 |
+| Bystre oko (elfy) | +15% zasięgu → bez efektu | +15% zasięgu, +10% obrażeń strzał | 42% (+5) | 1.03 |
+| Święta ziemia (Światło, w domu) | +2 pancerza → 78% | +0,5 pancerza | 61% (+11) | dom 1.07 |
+| Upór (krasnoludy) | +20% hp w domu → 66% | nie do zepchnięcia (zawsze, +8) + 5% hp w domu | ~55% w domu | 1.05, dom ×1.05 |
+
+Lekcje: kula ognia AI rozstrzyga pojedynki (3 kule na skupione słabe jednostki) — każda odporność na nią jest
+ogromna, więc „odporność na ogień” = tylko brak podpalenia. Zasięg sam nic nie daje — AI i tak dochodzi do zwarcia.
+
+Po perkach rasy przeliczone mnożnikiem hp wszystkich jednostek rasy (baza i elita): Światło ×1.03, elfy ×1.05,
+krasnoludy ×1.04, nieumarli ×0.99, demony ×0.98 (orkowie bez zmian). Wynik (40 bitew/parę, wygrane rasy w wierszu):
+
+| | Światło | Orkowie | Nieumarli | Elfy | Demony | Krasnoludy | średnio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Światło | — | 50% | 70% | 70% | 15% | 45% | 50% |
+| Orkowie | 50% | — | 65% | 60% | 40% | 45% | 52% |
+| Nieumarli | 30% | 35% | — | 20% | 100% | 35% | 44% |
+| Elfy | 30% | 40% | 80% | — | 85% | 40% | 55% |
+| Demony | 85% | 60% | 0% | 15% | — | 85% | 49% |
+| Krasnoludy | 55% | 55% | 65% | 60% | 15% | — | 50% |
+
+Pary są mocno „papier–kamień–nożyce” (np. nieumarli zawsze biją demony), ale średnie ras mieszczą się w 44–55%.
+Wynik skacze przy małych zmianach (−3% hp orków: 58% → 10%) — zmieniaj o 1–2% i mierz całą macierz.
+
 ## Balans okrętów (bitwy morskie, 2026-11-29)
 
 Pomiar: `tools/naval_balance.gd -- 16 1200 1` — każda rasa z każdą, flota za ~1200 złota (1 okręt flagowy +

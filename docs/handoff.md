@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 34 (2026-11-28).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 37 (2026-11-29).
 
-## Stan gry (build 34, main = PR #32)
+## Stan gry (build 37)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -36,10 +36,21 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   Koszt mierz `tools/bench_map.gd -- 160 0.9 [decor|rivers|map|markers]` (software GL — porównuj warianty).
 - **Żegluga — etap 1 (build 34)**: akweny, port, 18 okrętów (3 na rasę), floty, zaokrętowanie/desant, auto-bitwy
   morskie, AI morskie, cieśniny tylko krótkie (generator v4). Opis, stan i braki: `docs/naval.md`.
+- **Bitwy morskie (build 35)**: w czasie rzeczywistym (`NavalSim`, `docs/naval.md`). Build 36: woda bez prostokątów
+  na telefonie (hash bez `sin` w `naval_water.gdshader` i `battle_ground.gdshader` — `sin` dużych liczb na mobilnym GPU
+  jest niedokładny).
+- **Perki ras (build 37)**: każda rasa 1 perk mapy + 1 bitewny (`data/perks.json`, `races.json` → `perks`, decyzje i
+  zmiany względem ankiety: `docs/game-design.md` pkt 5). Bitewne w `BattleSim` (`k_perk`, `home_team` = obrońca własnej
+  prowincji, `max_hp` na jednostkę), w auto-rozstrzyganiu `AutoBattle.perk_factor` (`auto_power`, `auto_power_home`).
+  Mapy w `Campaign` (`has_perk`, `has_woods`, `building_cost`, `_plunder`, `harvest*` + `pending_harvest`, `sacrifice*`),
+  Dyplomaci w `Diplomacy.opinion/trade_income`. UI: perki w nowej grze i w Dyplomacji (karta własnego królestwa),
+  okno Żniw dusz po bitwie, „Ofiara krwi” w panelu armii, łupy w raporcie. Las elfów na mapie = drzewa „woods” w
+  `MapDecor` chowane shaderem (`states.a`). Testy `tests/test_perks.gd`. Balans: `tools/race_matrix.sh`
+  (`PERKS_OFF`, `PERKS_ONLY`, `HOME_RACE`), wyniki w `docs/units.md` (rasy 44–55%).
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 68 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 115 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -68,7 +79,7 @@ Opis PR kończy się linią z robotem i linkiem do sesji (z przypomnienia system
 potem elita (1 agent na rasę), po każdym raporcie commit. Potem: dane (`units.json`, `races.json`, tłumaczenia,
 armia testowa w `scenes/battle/battle.gd`, armia w `tools/battle_ai_duel.gd`), testy, balans, zrzuty.
 
-**Balans:** `tools/battle_ai_duel.gd -- 1 1 30 rasaA:rasaB` (armie ~1200 złota; `rasa+` = elita za te same
+**Balans:** cała macierz ras `tools/race_matrix.sh 30` (~2 min); pojedyncza para `tools/battle_ai_duel.gd -- 1 1 30 rasaA:rasaB` (armie ~1200 złota; `rasa+` = elita za te same
 pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo kwadratów) — szukaj progu i bierz
 środek. Mnożniki elity: `tools/elite_mult.py` (hp/obrażenia z bazy × mnożnik rasy, pancerz +1).
 
@@ -90,13 +101,16 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    podobny kształtem do zamku Światła).
 2. ~~Większe, ozdobione prowincje~~ — zrobione (build 27). Do sprawdzenia na telefonie: FPS mapy i czas wczytania
    (rozmieszczenie ozdób ~0,3 s na PC dla 60 prowincji). Później: wpływ rzek na grę (bitwa z rzeką, koszt ruchu).
-3. **Żegluga** — etap 1 zrobiony (build 34). Następny: **etap 3 — bitwy morskie w czasie rzeczywistym** (ostrzał +
-   abordaż, BattleSim na wodzie; okręty mają statystyki i sockety `muzzle`), potem balans okrętów i lepsze AI morskie.
-4. **Unikalne perki ras** — ankieta z propozycjami; potem przeliczyć balans.
+3. **Żegluga** — etapy 1 i 3 zrobione (build 34–36). Znane braki (`docs/naval.md`): kanciaste granice akwenów, ikony
+   okrętów w mieście bez koloru flagi, proste AI morskie (eskorty, blokady), niezmierzony balans abordażu z wojskiem.
+   Na zrzucie z telefonu przyciski czarów zasłaniały okręty wroga przy prawej krawędzi.
+4. ~~Unikalne perki ras~~ — zrobione (build 37). Do sprawdzenia na telefonie: okno Żniw dusz, Ofiara krwi, karta
+   królestwa w Dyplomacji, las elfów na mapie. Do potwierdzenia przez właściciela: zmiany liczb względem ankiety
+   (`docs/game-design.md` pkt 5 „Wdrożone”). AI nie używa Ofiar krwi.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), bohaterowie (na razie nie), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Kontynuujemy żeglugę:
-> etap 3 z docs/naval.md — bitwy morskie w czasie rzeczywistym. Zaproponuj, jak to zrobić, i zadaj mi pytania w ankiecie.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Perki ras (build 37) są gotowe —
+> najpierw zapytaj mnie, co wyszło na telefonie, potem zaproponuj w ankiecie następny krok.

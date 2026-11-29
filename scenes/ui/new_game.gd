@@ -9,6 +9,7 @@ const LEVELS_DIFFICULTY := ["SETUP_DIFFICULTY_0", "SETUP_DIFFICULTY_1", "SETUP_D
 const LEVELS_EVENTS := ["SETUP_EVENTS_0", "SETUP_EVENTS_1", "SETUP_EVENTS_2", "SETUP_EVENTS_3"]
 
 var _race: OptionButton
+var _perks: VBoxContainer   # the chosen race's perks (data/perks.json)
 var _size: OptionButton
 var _type: OptionButton
 var _continents: OptionButton
@@ -112,6 +113,11 @@ func _ready() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	columns.add_child(right)
+	right.add_child(_label("SETUP_PERKS", 24))
+	_perks = VBoxContainer.new()
+	right.add_child(_perks)
+	_race.item_selected.connect(func(_i: int) -> void: _show_perks())
+	_show_perks()
 	right.add_child(_label("SETUP_PREVIEW", 24))
 	_preview = TextureRect.new()   # the map these settings make, regenerated live
 	_preview.custom_minimum_size = Vector2(480, 270)
@@ -183,6 +189,22 @@ func _button(key: String, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(cb)
 	return b
+
+
+## Each perk of the chosen race: its name (with "map" / "battle") and what it does.
+func _show_perks() -> void:
+	for ch in _perks.get_children():
+		ch.queue_free()
+	for k: String in GameData.table("races")[_races[_race.selected]].get("perks", []):
+		var p := GameData.perk(k)
+		var head := _label(tr("PERK_LINE") % [tr(p["name_key"]), tr("PERK_TYPE_" + String(p["type"]).to_upper())], 20)
+		head.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
+		_perks.add_child(head)
+		var desc := _label(p["desc_key"], 17)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(420, 0)
+		desc.add_theme_color_override("font_color", Color(0.78, 0.78, 0.88))
+		_perks.add_child(desc)
 
 
 func _refresh() -> void:
