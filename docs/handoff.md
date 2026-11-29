@@ -127,10 +127,10 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    prowincji bronią murów; ikony cech rysowane skryptem (nie SpriteKiln) — można zlecić ładniejsze.
 6. **Następny etap (plan właściciela): bohaterowie + księga czarów** — bohater dowodzi armią (doświadczenie, poziomy,
    perki, księga czarów); czar: wybór w księdze pauzuje bitwę → czar na pasku → przeciągnięcie na pole z oznaczeniem
-   zasięgu; ładne efekty. Szczegóły ustalić ankietami (ilu bohaterów, skąd, grafiki per rasa w SpriteKiln, czy giną,
-   ekwipunek?). Potem: technologie + nowe budynki.
+   zasięgu; ładne efekty. **Ustalone ankietami (2026-11-29)** — decyzje i 4 etapy wdrożenia w `docs/game-design.md`,
+   sekcja „Bohaterowie i księga czarów”. Build 38 na telefonie: bez uwag. Potem: technologie + nowe budynki.
 
-Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), szczegóły bohaterów (ankieta), dźwięk (PixelLab
+Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji

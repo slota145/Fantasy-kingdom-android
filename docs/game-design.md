@@ -144,6 +144,37 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
   księga czarów. Czary: wybór w księdze zatrzymuje grę, czar trafia na pasek czarów, skąd przeciąga się go na
   pole bitwy z oznaczeniem zasięgu; ładne efekty czarów.
 
+## Bohaterowie i księga czarów (decyzje właściciela z ankiet, 2026-11-29)
+
+- **Liczba:** limit bohaterów rośnie — start 1, +1 za każdy poziom Ratusza stolicy powyżej 1 (maks. 4). Armia bez
+  bohatera działa jak dziś, ale **nie rzuca czarów** w bitwie.
+- **Rekrutacja:** nowy budynek **Tawerna** — co tydzień 2–3 kandydatów do wynajęcia za złoto. Pierwszy bohater
+  na start gry za darmo.
+- **Jeden typ bohatera na rasę** (6 postaci); kim zostanie (wojownik / mag / dowódca), decydują wybory perków.
+- **Awans:** co poziom wybór 1 z 3 losowanych perków (atak, obrona, magia, mana, ruch, ekonomia, perki rasy);
+  maks. ok. poziom 10. Doświadczenie z bitew (i najazdów).
+- **Porażka:** bohater ucieka ranny do stolicy na 2–3 tury, zachowuje poziom i księgę.
+- **Na polu bitwy:** nie walczy — dowodzi z tyłu (portret w rogu, rzuca czary, daje bonusy perków).
+- **Mana:** własna pula bohatera (rośnie z poziomem i perkami), odnawia się co turę na mapie, nie w bitwie.
+  Mana królestwa przestaje zasilać czary bitewne (do nowego użycia — np. nauka czarów / czary mapy).
+- **Czary:** 6 wspólnych (kula ognia, leczenie, błyskawica, spowolnienie, przyspieszenie, tarcza) + 4 w szkole
+  każdej rasy = 30 czarów w 3 kręgach. Kręgi odblokowuje **Wieża magów** poz. 1–3 (pełni rolę Gildii); bohater
+  uczy się czarów, stojąc w prowincji z Wieżą. Bohater ma księgę swojej rasy.
+- **Rzucanie (wcześniejsza decyzja):** otwarcie księgi pauzuje bitwę → wybrany czar trafia na pasek → przeciągnięcie
+  na pole z oznaczeniem zasięgu; ładne efekty.
+- **Ekwipunek:** nie teraz — artefakty w osobnym, późniejszym etapie (np. z ruin i skarbów).
+- **Grafiki (SpriteKiln):** figurka bohatera na mapie (zamiast sztandaru armii) + portret do UI i bitwy, po 1 na rasę.
+- **AI** też ma bohaterów: wynajmuje, awansuje, uczy się i rzuca czary.
+
+**Etapy wdrożenia:**
+1. Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
+   armii, doświadczenie, poziomy, perki 1 z 3, mana, ucieczka po porażce, zapis; AI. Testy.
+2. Czary: `data/spells.json` (30 czarów), `BattleSim` czyta księgę bohatera i jego manę; nowe efekty (spowolnienie,
+   przyspieszenie, tarcza + szkoły ras); Wieża magów 1–3 i nauka. Auto-rozstrzyganie liczy bohatera. Testy, balans.
+3. UI: Tawerna, karta bohatera (perki, księga), okno awansu, w bitwie portret + księga z pauzą + pasek + przeciąganie
+   z zasięgiem, efekty czarów.
+4. Grafiki: 6 figurek na mapę + 6 portretów (agenci SpriteKiln, brief w `docs/art-briefs/`).
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
@@ -208,7 +239,7 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 
 ## [DO USTALENIA]
 
-1. ~~Bohaterowie~~ — zmiana 2026-11-29: będą (etap 2 „Żywszej kampanii”, szczegóły do ustalenia ankietą).
+1. ~~Bohaterowie~~ — ustalone ankietami 2026-11-29 (sekcja „Bohaterowie i księga czarów”).
 2. Tryby: kampania fabularna, sandbox na losowej mapie, multiplayer (hot-seat / asynchroniczny)?
 3. Warunki zwycięstwa.
 4. Licencja (jeśli open source): kod i grafiki osobno.
