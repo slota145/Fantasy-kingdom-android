@@ -3,8 +3,12 @@ extends Node2D
 ## Draws a Campaign: the map (one shader quad), sea routes, castles/villages, armies and names.
 ## refresh() after any change: it rewrites only the small per-province textures and the markers.
 
-const CELL_PX := 8.0
+const CELL_PX := 16.0   # one map cell; drawn as 2x2 rounded sub-cells (see world_map.gdshader)
+const SUB_PX := CELL_PX / 2.0
 const SHADER := preload("res://assets/shaders/world_map.gdshader")
+const RIVER_SHADER := preload("res://assets/shaders/world_river.gdshader")
+const DECOR_SHADER := preload("res://assets/shaders/world_decor.gdshader")
+const DECOR_DIR := "res://assets/spritekiln/deco_%s/deco_%s"
 const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
 
 var campaign: Campaign
@@ -16,6 +20,11 @@ var _states_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
+var _rivers: Node2D
+var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
+var _river_flank: Array[PackedInt32Array] = []    # per river point: the 4 provinces around it (fog)
+var _vis := PackedByteArray()
+var decor_count := 0   # decorations on the map (for benchmarks / tests)
 var _town_frames: Dictionary = {}     # "race/capital" -> [AtlasTexture, pivot] of the race's castle or village
 var _team_materials: Dictionary = {}  # owner colour (html) -> flag-repainting material
 var _marker_frames: Dictionary = {}   # race -> [AtlasTexture, pivot] of its map marker unit
@@ -49,6 +58,13 @@ func setup(c: Campaign) -> void:
 	sprite.material = _mat
 	add_child(sprite)
 
+	_rivers = Node2D.new()
+	_rivers.material = ShaderMaterial.new()
+	(_rivers.material as ShaderMaterial).shader = RIVER_SHADER
+	_rivers.draw.connect(_draw_rivers)
+	add_child(_rivers)
+	_build_rivers()
+	_build_decor()
 	_routes = Node2D.new()
 	_routes.draw.connect(_draw_routes)
 	add_child(_routes)
@@ -81,7 +97,29 @@ func world_size() -> Vector2:
 
 
 func province_at(world_pos: Vector2) -> int:
-	return campaign.map.cell_at(int(world_pos.x / CELL_PX), int(world_pos.y / CELL_PX))
+	var src := sub_source(campaign.map, Vector2i(floori(world_pos.x / SUB_PX), floori(world_pos.y / SUB_PX)))
+	return campaign.map.cell_at(src.x, src.y)
+
+
+## The cell whose province sub-cell s (2x the cell grid) shows: the EPX rule of world_map.gdshader.
+static func sub_source(m: WorldMap, s: Vector2i) -> Vector2i:
+	var c := Vector2i(floori(s.x / 2.0), floori(s.y / 2.0))
+	var qx := s.x - c.x * 2
+	var qy := s.y - c.y * 2
+	var p := m.cell_at(c.x, c.y)
+	var a := m.cell_at(c.x, c.y - 1)
+	var b := m.cell_at(c.x + 1, c.y)
+	var l := m.cell_at(c.x - 1, c.y)
+	var d := m.cell_at(c.x, c.y + 1)
+	if qx == 0 and qy == 0 and l == a and l != d and a != b and a != p:
+		return c + Vector2i(0, -1)
+	if qx == 1 and qy == 0 and a == b and a != l and b != d and b != p:
+		return c + Vector2i(1, 0)
+	if qx == 0 and qy == 1 and d == l and d != b and l != a and l != p:
+		return c + Vector2i(-1, 0)
+	if qx == 1 and qy == 1 and b == d and b != a and d != l and d != p:
+		return c + Vector2i(0, 1)
+	return c
 
 
 func province_pos(p: int) -> Vector2:
@@ -106,6 +144,9 @@ func refresh(selected: int, targets: PackedInt32Array, vis: PackedByteArray, sel
 	_owners_tex.update(_owners_img)
 	_states_tex.update(_states_img)
 	_rebuild_markers(vis)
+	if vis != _vis:
+		_vis = vis.duplicate()
+		_rivers.queue_redraw()
 	_routes.queue_redraw()
 
 
@@ -241,6 +282,127 @@ func animate_army(a: Dictionary, points: PackedVector2Array) -> Signal:
 		tw.tween_property(marker, "position", points[i] + Vector2(36, 24), 0.2)
 	tw.tween_callback(marker.queue_free)
 	return tw.finished
+
+
+## Terrain decorations (MapDecor.plan) as one MultiMesh over an atlas stitched from the deco_<kind> exports.
+## Kinds whose art is missing are skipped.
+func _build_decor() -> void:
+	var kinds := {}   # kind -> [region (px), pivot, frame size]
+	var x := 0
+	var images: Array[Image] = []
+	for t: String in MapDecor.KINDS:
+		for k: String in MapDecor.KINDS[t]:
+			if k == "" or kinds.has(k) or not KilnFrames.exists(DECOR_DIR % [k, k]):
+				continue
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string((DECOR_DIR % [k, k]) + ".json"))
+			var fs := int(d["spritekiln"]["frame_size"])
+			var pv: Dictionary = d["spritekiln"]["pivot"]
+			var img := (load((DECOR_DIR % [k, k]) + ".png") as Texture2D).get_image()
+			img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			images.append(img.get_region(Rect2i(0, 0, fs, fs)))
+			kinds[k] = [Rect2i(x, 0, fs, fs), Vector2(float(pv["x"]), float(pv["y"])), fs]
+			x += fs + 2
+	if kinds.is_empty():
+		return
+	var atlas := Image.create_empty(x, 64, false, Image.FORMAT_RGBA8)
+	var i := 0
+	for k: String in kinds:
+		atlas.blit_rect(images[i], Rect2i(0, 0, kinds[k][2], kinds[k][2]), kinds[k][0].position)
+		i += 1
+	var items := MapDecor.plan(campaign.map, CELL_PX).filter(func(it: Dictionary) -> bool: return kinds.has(it["kind"]))
+	var quad := ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	quad.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = items.size()
+	var ws := world_size()
+	mm.custom_aabb = AABB(Vector3(-64, -64, 0), Vector3(ws.x + 128, ws.y + 128, 1))   # never culled by a stale box
+	var aw := float(atlas.get_width())
+	for n in items.size():
+		var it: Dictionary = items[n]
+		var info: Array = kinds[it["kind"]]
+		var fs := float(info[2])
+		var origin: Vector2 = it["pos"] - info[1]
+		mm.set_instance_transform_2d(n, Transform2D(Vector2(fs, 0), Vector2(0, fs), origin.round()))
+		var r: Rect2i = info[0]
+		mm.set_instance_color(n, Color(r.position.x / aw, 0.0, fs / aw, fs / 64.0))
+		var sway := 1.0 if MapDecor.SWAY.has(it["kind"]) else 0.0
+		mm.set_instance_custom_data(n, Color(float(it["province"]), sway, MapDecor._hash(n, 7), 0.0))
+	var layer := MultiMeshInstance2D.new()
+	layer.multimesh = mm
+	layer.texture = ImageTexture.create_from_image(atlas)
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var mat := ShaderMaterial.new()
+	mat.shader = DECOR_SHADER
+	mat.set_shader_parameter("states", _states_tex)
+	layer.material = mat
+	add_child(layer)
+	decor_count = items.size()
+
+
+## Smooths each river (Chaikin) into world px; remembers which provinces flank every point (for fog).
+func _build_rivers() -> void:
+	var m := campaign.map
+	for r in m.rivers:
+		var pts := PackedVector2Array()
+		for i in r.size():   # every other corner: the grid staircase becomes a curve after smoothing
+			if i % 2 == 0 or i == r.size() - 1:
+				pts.append(r[i] * CELL_PX)
+		var last := r[r.size() - 1]
+		var sea := Vector2.ZERO   # the mouth runs a little out into the sea
+		for c in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+			if m.cell_at(int(last.x) + c.x, int(last.y) + c.y) < 0:
+				sea += Vector2(c) + Vector2(0.5, 0.5)
+		if sea != Vector2.ZERO:
+			pts.append((last + sea.normalized() * 0.8) * CELL_PX)
+		for k in 3:
+			var sm := PackedVector2Array([pts[0]])
+			for i in pts.size() - 1:
+				sm.append(pts[i].lerp(pts[i + 1], 0.25))
+				sm.append(pts[i].lerp(pts[i + 1], 0.75))
+			sm.append(pts[pts.size() - 1])
+			pts = sm
+		_river_lines.append(pts)
+		var flank := PackedInt32Array()   # provinces beside each point: the four cells around the nearest corner
+		for p in pts:
+			var c := Vector2i(roundi(p.x / CELL_PX), roundi(p.y / CELL_PX))
+			flank.append_array([m.cell_at(c.x - 1, c.y - 1), m.cell_at(c.x, c.y - 1), m.cell_at(c.x - 1, c.y), m.cell_at(c.x, c.y)])
+		_river_flank.append(flank)
+
+
+func _draw_rivers() -> void:
+	for ri in _river_lines.size():
+		var pts := _river_lines[ri]
+		var flank := _river_flank[ri]
+		var n := pts.size()
+		for pass_i in 2:   # dark bank first, then the water
+			for i in n - 1:
+				var seen := false
+				for k in 4:
+					var p := flank[i * 4 + k]
+					if p >= 0 and (_vis.is_empty() or _vis[p] == 1):
+						seen = true
+				var t := float(i) / n
+				var width := lerpf(3.5, 10.0, t)
+				var col := Color("#2c4f9a") if pass_i == 0 else Color("#6cc0ec")
+				if pass_i == 0:
+					width += 3.0
+				if not seen:
+					col = col.lerp(Color(0.16, 0.14, 0.24), 0.72)
+				if pass_i == 0 and i == n - 2:
+					continue   # no dark bank where the river meets the sea
+				_rivers.draw_line(pts[i], pts[i + 1], col, width)
+				if i < n - 2:
+					_rivers.draw_circle(pts[i + 1], width * 0.5, col)
 
 
 func _draw_routes() -> void:

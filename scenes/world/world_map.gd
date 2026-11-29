@@ -50,6 +50,7 @@ func _ready() -> void:
 	camera.bounds = Rect2(Vector2.ZERO, view.world_size())
 	camera.position = view.province_pos(campaign.player()["capital"])
 	camera.zoom = Vector2(0.9, 0.9)
+	camera.min_zoom = 0.15   # the map is big: let the player see a whole continent
 	add_child(camera)
 	camera.tapped.connect(_on_tap)
 	_build_hud()

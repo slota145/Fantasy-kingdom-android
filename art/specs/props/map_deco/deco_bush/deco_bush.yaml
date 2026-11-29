@@ -1,0 +1,60 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Campaign-map decoration: a low round bush, scattered over plains, forest edges and swamps.
+name: deco_bush
+kind: prop
+view: topdown
+size: 32
+directions: [s]                  # a map decoration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.5, 0]}   # pivot (ground under the bush) in the lower part of the frame
+shadow: null                     # many overlap: ground ellipses would make mud
+
+brief:
+  summary: a low, round fairytale bush for the painted campaign map - three leafy clumps, a sunlit yellow-green top and one tiny red berry cluster, like the battle bush shrunk to the map
+  must_keep: [round green clumps, bright top]
+  simplify: [no leaves or twigs; one painted berry dot, 2-3 tones per material]
+  decisions: one direction (s), a static 1-frame idle; about 10 px tall and 14 px wide; the battle bush's clumps scaled down by the bone; the berries are a single paint dot (cape ramp) - a sprinkle of flowers would be noise at 1x; pivot at the middle of its base; no ground shadow
+
+bones:
+  bush: {parent: root, scale: [0.34, 0.35, 0.34]}
+
+materials:
+  leaf: {ramp: leaf, finish: matte, bands: [1, 2]}
+  leaf_top: {ramp: leaf, finish: matte, bands: [3, 4]}   # sunlit tops of the clumps
+  berry: {ramp: cape, bands: [3, 4], outline: false, line: false}
+
+parts:
+  clump_main:
+    material: leaf
+    space: bush
+    prims:
+      - ellipsoid: {c: [0, 0.5, -0.08], r: [0.52, 0.5, 0.48]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.14, 0.92, 0.04], r: 0.38}}]
+      - material: berry
+        prims: [{sphere: {c: [0.22, 0.7, 0.36], r: 0.12}}]
+  clump_left:
+    material: leaf
+    space: bush
+    prims:
+      - ellipsoid: {c: [-0.52, 0.28, 0.1], r: [0.36, 0.3, 0.34]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [-0.6, 0.56, 0.14], r: 0.24}}]
+  clump_right:
+    material: leaf
+    space: bush
+    prims:
+      - ellipsoid: {c: [0.52, 0.26, 0.12], r: [0.34, 0.28, 0.32]}
+    paint:
+      - material: leaf_top
+        prims: [{sphere: {c: [0.44, 0.52, 0.16], r: 0.22}}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    green_clumps: {materials: [leaf, leaf_top], min_px: 60}
