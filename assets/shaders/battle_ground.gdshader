@@ -12,7 +12,13 @@ uniform bool has_walls = false;
 
 varying vec2 world;
 
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Sine-free hash (sin of large arguments is imprecise on mobile GPUs -> blocky noise); cells wrapped to small ints.
+float h(vec2 p) {
+	p = mod(p, 251.0);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
