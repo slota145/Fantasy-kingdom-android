@@ -1,8 +1,8 @@
 {
- "build": 33,
+ "build": 34,
  "min_apk": 3,
  "notes": {
-  "pl": "Ujścia rzek: rzeka kończy się dokładnie na brzegu, lekko się rozszerza i płynnie przechodzi w morze.",
-  "en": "River mouths: rivers end exactly at the coast, open up slightly and fade smoothly into the sea."
+  "pl": "Żegluga (etap 1): w prowincjach nadmorskich zbudujesz Port, a w zakładce „Okręty” 3 typy okrętów swojej rasy. Floty pływają po akwenach, przewożą armie i lądują na obcych wybrzeżach (atak jak na lądzie). Bitwy morskie na razie rozstrzygają się automatycznie. AI też buduje floty i robi desanty. W nowych grach zostają tylko krótkie cieśniny — dalej płynie się statkami.",
+  "en": "Sailing (stage 1): build a Port in coastal provinces and 3 ship types of your race in the new Ships tab. Fleets sail the sea zones, carry armies and land on foreign coasts (attacks work like on land). Naval battles are auto-resolved for now. The AI builds fleets and lands too. New games keep only short straits — farther you sail."
  }
 }
