@@ -206,3 +206,81 @@ func test_save_keeps_blight() -> String:
 			"ai_count": 2, "ai_aggression": 0, "difficulty": 1, "race": "demons", "modifiers": []})
 	var d := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	return "" if d.blight == c.blight and d.blight_kind == c.blight_kind else "save lost blight"
+
+
+# ------------------------------------------------------------------ week events
+
+func test_week_event_rolled_each_week() -> String:
+	var c := _game()
+	var seen := {}
+	for i in 7 * 12:
+		c.end_turn()
+		if c.day() == 1 and c.week() >= 2:
+			if c.week_event == "":
+				return "week %d has no event" % c.week()
+			seen[c.week_event] = true
+	return "" if seen.size() >= 4 else "too few different weeks: %s" % [seen.keys()]
+
+
+func test_week_events_off_with_random_events_off() -> String:
+	var c := _game()
+	c.config["events"] = 0
+	c.turn = 7
+	c.finish_end_turn()
+	return "" if c.week_event == "" else "no week event when random events are off"
+
+
+func test_week_multipliers() -> String:
+	var c := _game()
+	var gold := float(c.income(0)["gold"])
+	var p := Array(c.owner).find(-1)
+	var def := AutoBattle.power(c.defenders(p, 0))
+	var cost := float(c.recruit_cost("knight", 10)["gold"])
+	c.week_event = "merchants"
+	if float(c.income(0)["gold"]) <= gold:
+		return "merchants week should add gold"
+	c.week_event = "dragon"
+	if AutoBattle.power(c.defenders(p, 0)) <= def:
+		return "dragon week should strengthen free lands"
+	c.week_event = "recruits"
+	return "" if float(c.recruit_cost("knight", 10)["gold"]) < cost else "recruits week should make soldiers cheaper"
+
+
+func test_invasion_blocks_income_until_beaten() -> String:
+	var c := _game()
+	var cap: int = c.player()["capital"]
+	var p := -1
+	for q in c.map.neighbors[cap]:
+		if c.owner[q] == -1:
+			p = q
+			break
+	c.owner[p] = 0
+	var gold := float(c.income(0)["gold"])
+	if c._invade(0, 10) != p:
+		return "the only other province should be invaded"
+	if not c.province_yield(p).is_empty() or float(c.income(0)["gold"]) >= gold:
+		return "an invaded province should give nothing"
+	if c.is_friendly(0, p) or not c.can_attack(0, p):
+		return "the owner should be able to attack the invaders"
+	var army := c.army_of(0, cap)
+	army["units"] = {"knight": 300}
+	var r := c.attack(army["id"], p)
+	if not r.get("won", false) or int(r["defender"]) != -1:
+		return "the owner should beat the invaders (defender = free land)"
+	if c.invaders.has(p) or c.owner[p] != 0:
+		return "the province should be free of invaders and still the owner's"
+	return "" if float(c.province_yield(p).get("gold", 0.0)) > 0.0 else "income should come back"
+
+
+func test_save_keeps_week_and_invaders() -> String:
+	var c := _game()
+	var cap: int = c.player()["capital"]
+	for q in c.map.neighbors[cap]:
+		if c.owner[q] == -1:
+			c.owner[q] = 0
+			break
+	c.week_event = "invasion"
+	c._invade(0, 10)
+	var d := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	return "" if d.week_event == "invasion" and d.invaders.size() == c.invaders.size() \
+			and d.invaders.keys()[0] is int else "save lost the week or the invaders"

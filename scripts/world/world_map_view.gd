@@ -320,6 +320,11 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_labels.add_child(l)
 	var per_province := {}
+	for p: int in c.invaders:   # free-land warriors holding a kingdom's province (week event)
+		if vis[p] == 1:
+			per_province[p] = 1
+			_markers.add_child(_army_marker({"id": -1, "faction": -1, "race": c.invaders[p]["race"],
+					"units": c.invaders[p]["units"], "mp": 0}, province_pos(p) + Vector2(36, 24)))
 	for a in c.armies:
 		var p: int = a["province"]
 		if vis[p] == 0 or a["id"] == _hidden_army:
@@ -464,7 +469,8 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	var root := Node2D.new()
 	root.position = pos
 	root.z_index = 1   # armies always above castles and villages
-	var col := Color(campaign.factions[a["faction"]]["color"])
+	var neutral: bool = a["faction"] < 0   # invaders from the free lands
+	var col := KilnFrames.NEUTRAL_FLAG if neutral else Color(campaign.factions[a["faction"]]["color"])
 	if a["id"] == _selected_army:
 		var ring := Polygon2D.new()   # selection ring
 		ring.polygon = _ellipse(22, 10)
@@ -476,7 +482,8 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	root.add_child(base)
 	var s := Sprite2D.new()
 	s.centered = false
-	var frame: Array = _marker_frames.get(campaign.factions[a["faction"]]["race"], _marker_frames["light"])
+	var race: String = a.get("race", "light") if neutral else campaign.factions[a["faction"]]["race"]
+	var frame: Array = _marker_frames.get(race, _marker_frames["light"])
 	s.texture = frame[0]
 	s.offset = -frame[1]
 	s.scale = Vector2(0.75, 0.75)

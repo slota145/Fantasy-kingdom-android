@@ -103,6 +103,21 @@ func _initialize() -> void:
 		scene.camera.zoom = Vector2(z, z)
 		for i in 3:
 			await process_frame
+	if args.has("--invade"):   # world map: week of invasion, invaders in a province next to the capital (selected)
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		for q in camp.map.neighbors[cap]:
+			if camp.owner[q] == -1:
+				camp.owner[q] = 0
+				break
+		camp.turn = 15
+		camp.week_event = "invasion"
+		var p: int = camp._invade(0, 10)
+		scene.selected = p
+		scene._refresh()
+		scene.camera.position = scene.view.province_pos(p)
+		for i in 3:
+			await process_frame
 	if args.has("--raid"):   # world map: the pre-battle dialog of a raid on a free neighbour of the capital
 		var camp = root.get_node("GameState").campaign
 		var cap: int = camp.player()["capital"]

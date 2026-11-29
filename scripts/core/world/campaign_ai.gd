@@ -121,13 +121,15 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 	for q in c.map.neighbors[a["province"]]:
 		if c.is_friendly(f, q) or not c.can_move(a, q):
 			continue
-		var enemy := c.owner[q] != -1
+		var own_invaded := c.owner[q] == f and c.invaders.has(q)
+		var enemy := c.owner[q] != -1 and not own_invaded
 		if enemy and c.rng.randf() > aggression:
 			continue
 		var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q))
 		if mine < theirs * needed_edge:
 			continue
-		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + c.level[q] * 0.1 + c.rng.randf() * 0.2
+		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + (2.0 if own_invaded else 0.0) + c.level[q] * 0.1 \
+				+ c.rng.randf() * 0.2
 		if score > best_score:
 			best_score = score
 			best = q
@@ -144,11 +146,11 @@ static func _step_to_frontier(c: Campaign, a: Dictionary) -> int:
 	while head < queue.size():
 		var p := queue[head]
 		head += 1
-		if c.owner[p] != f and c.can_attack(f, p):
+		if (c.owner[p] != f or c.invaders.has(p)) and c.can_attack(f, p):
 			var step := p
 			while prev[step] != start:
 				step = prev[step]
-			return step if c.owner[step] == f else -1   # never walk into an unbeatable province
+			return step if c.is_friendly(f, step) else -1   # never walk into an unbeatable province
 		if c.owner[p] != f and p != start:
 			continue   # do not plan through other factions' land
 		for q in c.map.neighbors[p]:

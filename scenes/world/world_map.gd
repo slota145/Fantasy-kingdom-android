@@ -309,7 +309,7 @@ func _pre_battle(army_id: int, target: int, raid: bool = false) -> void:
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
 	var lines: PackedStringArray = [tr("PREBATTLE_RAID_TITLE" if raid else "PREBATTLE_TITLE") % campaign.map.names[target],
 			tr("PREBATTLE_YOURS") % _units_text(a["units"]),
-			tr("PREBATTLE_THEIRS") % [_faction_name(campaign.owner[target]), _units_text(def)]]
+			tr("PREBATTLE_THEIRS") % [_faction_name(campaign.defender_faction(target, 0)), _units_text(def)]]
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("PREBATTLE_WALLS"))
 	if a.has("landing"):
@@ -346,7 +346,7 @@ func _fight(army_id: int, target: int, raid: bool = false) -> void:
 	var a := campaign.army_by_id(army_id)
 	GameState.pending_battle = {"army": army_id, "province": target, "attacker": a["units"].duplicate(),
 			"defender": campaign.defenders(target, 0), "defense": campaign.defense_bonus(target),
-			"defender_faction": campaign.owner[target], "raid": raid}
+			"defender_faction": campaign.defender_faction(target, 0), "raid": raid}
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"campaign"
 	GameState.save_campaign()
@@ -928,6 +928,8 @@ func _refresh_top() -> void:
 		(_res_labels[k] as Label).text = "%s %d %s%d" % [tr("RES_" + k.to_upper()), int(res[k]), "+" if d >= 0 else "", d]
 		(_res_labels[k] as Label).add_theme_color_override("font_color", Color(1, 0.6, 0.55) if d < 0 else Color.WHITE)
 	_turn_label.text = tr("HUD_WEEK") % [campaign.week(), campaign.day(), campaign.turn]
+	if campaign.week_event != "" and campaign.week_event != "calm":
+		_turn_label.text += "\n" + tr("WEEK_" + campaign.week_event.to_upper())   # second line: the week's rule
 
 
 func _faction_name(f: int) -> String:
@@ -963,6 +965,8 @@ func _refresh_panel() -> void:
 		_add_text(trait_text(c.traits[p]), 16, Color(1.0, 0.86, 0.55))
 	if c.blight[p] > 0.0:
 		_add_text(tr("PROV_BLIGHT_" + c.blight_kind[p].to_upper()) % int(round(c.blight[p] * 100.0)), 16, Color(0.85, 0.75, 0.9))
+	if c.invaders.has(p):
+		_add_text(tr("PROV_INVADED") % _units_text(c.invaders[p]["units"]), 17, Color(1.0, 0.55, 0.45))
 	if c.devastated[p] > 0:
 		_add_text(tr("PROV_DEVASTATED") % c.devastated[p], 16, Color(1.0, 0.6, 0.5))
 	var a := c.army_by_id(sel_army) if sel_army >= 0 else {}
@@ -1060,7 +1064,7 @@ func _owned_panel(p: int) -> void:
 	for k in Campaign.RESOURCES:
 		if y.get(k, 0.0) > 0.0:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
-	_add_text(tr("PROV_YIELD") % ", ".join(parts), 17, Color(0.8, 0.95, 0.75))
+	_add_text(tr("PROV_YIELD") % (", ".join(parts) if not parts.is_empty() else "—"), 17, Color(0.8, 0.95, 0.75))
 	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
 	for line in _event_mods_text(p):
 		_add_text(line, 17, Color(1.0, 0.85, 0.5))
@@ -1324,6 +1328,11 @@ func _finish_turn() -> void:
 				lines.append(tr("EVENT_STARVING"))
 			"new_week":
 				lines.append(tr("TURN_NEW_WEEK") % int(e["week"]))
+				var wk := String(e.get("event", ""))
+				if wk != "":
+					lines.append(tr("WEEK_EVENT_LINE") % [tr("WEEK_" + wk.to_upper()), tr("WEEK_" + wk.to_upper() + "_DESC")])
+				for p: int in e.get("invaded", []):
+					lines.append(tr("WEEK_INVADED_YOU") % campaign.map.names[p])
 			"army_waiting":
 				lines.append(tr("EVENT_ARMY_WAITING") % campaign.map.names[e["province"]])
 				waiting.append(e)
@@ -1640,7 +1649,9 @@ func _build_hud() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top.add_child(gap)
 	_turn_label = Label.new()
-	_turn_label.add_theme_font_size_override("font_size", 20)
+	_turn_label.add_theme_font_size_override("font_size", 18)
+	_turn_label.add_theme_constant_override("line_spacing", -4)
+	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_turn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_turn_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_top.add_child(_turn_label)

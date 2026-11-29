@@ -854,3 +854,24 @@ RAID_LOOT_GOT,Loot from %s: %s.,Łupy z %s: %s.
 PROV_DEVASTATED,Devastated by a raid: half income for %d more turns.,Spustoszona najazdem: połowa dochodu jeszcze przez %d tur.
 PROV_BLIGHT_WASTELAND,"Undead wasteland (%d%%): other races get less food here.","Pustkowie nieumarłych (%d%%): inne rasy mają tu mniej żywności."
 PROV_BLIGHT_SCORCHED,"Scorched earth (%d%%): other races get less food here.","Spalona ziemia demonów (%d%%): inne rasy mają tu mniej żywności."
+WEEK_EVENT_LINE,%s: %s,%s: %s
+WEEK_CALM,A calm week,Spokojny tydzień
+WEEK_CALM_DESC,nothing unusual happens.,nic niezwykłego się nie dzieje.
+WEEK_HARVEST,Week of plenty,Tydzień urodzaju
+WEEK_HARVEST_DESC,+30% food in every kingdom this week.,+30% żywności we wszystkich królestwach przez ten tydzień.
+WEEK_MERCHANTS,Week of merchants,Tydzień kupców
+WEEK_MERCHANTS_DESC,+20% gold in every kingdom this week.,+20% złota we wszystkich królestwach przez ten tydzień.
+WEEK_MAGIC,Week of magic,Tydzień magii
+WEEK_MAGIC_DESC,mana income doubled this week.,dochód many podwojony przez ten tydzień.
+WEEK_DRAGON,Week of the dragon,Tydzień smoka
+WEEK_DRAGON_DESC,free lands' defenders are 30% stronger this week.,obrońcy wolnych ziem są w tym tygodniu o 30% silniejsi.
+WEEK_PLAGUE,Week of plague,Tydzień zarazy
+WEEK_PLAGUE_DESC,"−20% food everywhere, but free lands' defenders are 15% weaker.","−20% żywności wszędzie, ale obrońcy wolnych ziem są o 15% słabsi."
+WEEK_RECRUITS,Week of recruits,Tydzień rekruta
+WEEK_RECRUITS_DESC,soldiers cost 15% less this week.,żołnierze są w tym tygodniu o 15% tańsi.
+WEEK_BUILDERS,Week of builders,Tydzień budowniczych
+WEEK_BUILDERS_DESC,buildings cost 20% less this week.,budynki są w tym tygodniu o 20% tańsze.
+WEEK_INVASION,Week of invasion,Tydzień najazdu
+WEEK_INVASION_DESC,"warriors from the free lands seize a province of every kingdom: it gives nothing until they are beaten.","wojownicy z wolnych ziem zajmują po jednej prowincji każdego królestwa: nic z niej nie ma, dopóki ich nie pokonasz."
+WEEK_INVADED_YOU,Invaders hold %s! Beat them to get its income back.,Najeźdźcy zajęli %s! Pokonaj ich, żeby odzyskać dochód.
+PROV_INVADED,"Held by invaders (%s): no income until you beat them — attack them with an army from a neighbouring province.","Zajęta przez najeźdźców (%s): brak dochodu, dopóki ich nie pokonasz — zaatakuj armią z sąsiedniej prowincji."
