@@ -1,0 +1,236 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Demons' warship (naval battles and the campaign fleet marker): a sleek obsidian galley with a horned prow,
+# one red sail and a brass fire cannon at the bow. A rigid rig: the `hull` bone rocks on the waterline (y = 0).
+# Only `se` is rendered; the game mirrors it. No water and no ground shadow: the game draws the sea.
+name: demons_warship_ship
+kind: character
+palette: fairytale
+size: 96
+directions: [se]
+camera: {pitch: 38, scale: 0.040, center: [0, 1.0, 0]}
+shadow: null
+snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)
+
+brief:
+  summary: "a sleek, narrow obsidian-and-crimson war galley: a black-crimson hull with molten orange seams and a darker waterline band, a row of bone spikes along the gunwale, two great curved ivory horns at the prow and a horned ram, a raised stern deck with glowing slit windows, one mast with a big bellied red sail on a spiked yard, the owner's pennant (team ramp) at the masthead, a fire brazier at the stern and a brass fire cannon at the bow"
+  must_keep: [obsidian-crimson hull with lava seams, horned prow, red sail, team pennant at the masthead, bow fire cannon]
+  simplify: [no crew, no rigging lines, no oars, cracks are painted emissive lines]
+  decisions: "rigid rig: hull bone pitches/rolls about the waterline so the masthead sways 1-2 px; fire is orange-yellow (never pink/magenta), no royal blue; the sail is the crimson `cape` ramp; idle = 6-frame rocking loop with sail and pennant flutter and brazier flicker; attack = the bow cannon kicks and spits a fire bolt (`release`), recoil, smoke"
+
+ramps:   # this asset only; darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  keel:     ["#120820", "#180a22", "#20102a", "#2a1430", "#361a36"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  deck:     ["#1c1022", "#2e1a2c", "#44263a", "#5c3442", "#76464c"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  smoke:    ["#3a2e44", "#5a5062", "#7e7684", "#a49ca8", "#c8c2cc", "#e8e4ec"]
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  keel:     {ramp: keel, finish: matte}
+  crimson:  {ramp: cape, finish: glossy, crease: true}
+  horn:     {ramp: horn, finish: soft}
+  brass:    {ramp: brass, finish: metal}
+  deck:     {ramp: deck, finish: matte}
+  sail:     {ramp: cape, finish: matte, two_sided: true}
+  flag:     {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false, line: false}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false, line: false}
+  flame:    {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame_core: {ramp: fire, emissive: true, band: 4, outline: false}
+  smoke:    {ramp: smoke, finish: matte, bands: [2, 5], line: false}
+
+channels:
+  root: [0, 0, 0]
+  heave: 0        # hull up/down
+  pitch: 0        # bow down (+)
+  roll: 0         # roll about the keel
+  sail: 0         # sail belly flutter
+  flag: 0         # pennant wave
+  flick: 0        # brazier flame flicker
+  recoil: 0       # cannon slides back
+  flash: 0        # > 0.5: the fire bolt leaves the muzzle
+  smoke: 0        # muzzle smoke phase 0..1 (0 and 1: none)
+
+bones:
+  hull:  {parent: root, pos: "[0, heave, 0]", rot: "[pitch, 0, roll]"}
+  mast:  {parent: hull, pos: [0, 0.5, 0.15], rot: [0, -0.6, 0]}   # the yard is braced round so the sail faces the camera more
+  pennant: {parent: mast, pos: [0, 2.12, 0], rot: "[0, 0.6 + 0.15*flag, 0]"}
+  gun:   {parent: hull, pos: [0, 0.68, 1.05], rot: [-0.08, 0, 0]}
+
+parts:
+  # ---------------- hull ----------------
+  hull:                  # top-view outline laid flat, depth vertical; V-bottom and raked bow by cuts
+    material: obsidian
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.24, 0], rot: [1.5708, 0, 0], depth: 0.48, round: 0.03,
+                  profile: {polygon: [[0, 1.55], [0.26, 1.1], [0.4, 0.45], [0.42, -0.5], [0.36, -1.05], [0.24, -1.3],
+                                      [-0.24, -1.3], [-0.36, -1.05], [-0.42, -0.5], [-0.4, 0.45], [-0.26, 1.1]]}}
+    cut:
+      - plane: {n: [1, -1.1, 0], c: [0.26, 0.0, 0]}
+      - plane: {n: [-1, -1.1, 0], c: [-0.26, 0.0, 0]}
+      - plane: {n: [0, -1, 0.9], c: [0, 0.0, 1.05]}
+    paint:
+      - material: keel                          # the darker waterline band
+        stripes: {axis: y, at: [0.03], width: 0.12}
+      - material: deck
+        prims:
+          - box: {c: [0, 0.5, 0.05], half: [0.34, 0.03, 1.2]}
+      - material: crimson                       # crimson upper strake
+        stripes: {axis: y, at: [0.4], width: 0.14}
+      - material: crack                         # molten seam along the side
+        stripes: {axis: y, at: [0.27], width: 0.045}
+  stern_deck:            # raised stern deck with glowing slit windows
+    material: obsidian
+    space: hull
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.6, -0.98], half: [0.36, 0.18, 0.3]}
+    paint:
+      - material: slit
+        prims:
+          - box: {c: [0.38, 0.6, -0.9], half: [0.06, 0.05, 0.04]}
+          - box: {c: [-0.38, 0.6, -0.9], half: [0.06, 0.05, 0.04]}
+          - box: {c: [0.38, 0.6, -1.1], half: [0.06, 0.05, 0.04]}
+          - box: {c: [-0.38, 0.6, -1.1], half: [0.06, 0.05, 0.04]}
+  gunwale_spikes_L:      # bone spikes leaning out along the rail
+    material: horn
+    space: hull
+    prims:
+      - cone: {a: [0.36, 0.46, 0.75], b: [0.44, 0.78, 0.78], r: [0.055, 0.01]}
+      - cone: {a: [0.4, 0.46, 0.3], b: [0.48, 0.78, 0.3], r: [0.055, 0.01]}
+      - cone: {a: [0.41, 0.46, -0.15], b: [0.49, 0.78, -0.15], r: [0.055, 0.01]}
+      - cone: {a: [0.36, 0.76, -0.75], b: [0.44, 1.06, -0.75], r: [0.055, 0.01]}
+  prow_horn_L:           # great curved ivory horns at the prow
+    material: horn
+    space: hull
+    prims:
+      - tube: {pts: [[0.12, 0.42, 1.3], [0.42, 0.6, 1.5], [0.36, 1.0, 1.6]], r: [0.08, 0.015]}
+  ram:                   # horned ram at the waterline
+    material: horn
+    space: hull
+    prims:
+      - cone: {a: [0, 0.14, 1.35], b: [0, 0.18, 1.85], r: [0.09, 0.015]}
+
+  # ---------------- mast and sail ----------------
+  mast:
+    material: deck
+    space: mast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 2.12, 0], r: 0.04}
+  yard:                  # spiked yard
+    material: obsidian
+    space: mast
+    prims:
+      - cylinder: {a: [-0.6, 1.9, 0.02], b: [0.6, 1.9, 0.02], r: 0.035}
+      - cone: {a: [0.58, 1.9, 0.02], b: [0.74, 2.0, 0.02], r: [0.035, 0.008]}
+      - cone: {a: [-0.58, 1.9, 0.02], b: [-0.74, 2.0, 0.02], r: [0.035, 0.008]}
+  sail:                  # big red sail bellied forward, flutters
+    material: sail
+    space: mast
+    prims:
+      - box: {c: [0, 1.25, 0.06], half: [0.56, 0.018, 0.62], rot: [1.5708, 0, 0], bend: "-0.55 - 0.18*sail"}
+    paint:
+      - material: obsidian
+        stripes: {axis: y, at: [1.25], width: 0.12}
+  pennant:               # the owner's pennant (team key) streaming back from the masthead
+    material: flag
+    space: pennant
+    prims:
+      - extrude: {c: [0, 0.0, -0.3], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[-0.3, 0.13], ["0.3 + 0.04*flag", "0.04*flag"], [-0.3, -0.13]]}}
+
+  # ---------------- fire ----------------
+  brazier:               # brass fire bowl on the stern deck
+    material: brass
+    space: hull
+    prims:
+      - cylinder: {a: [0, 0.78, -1.05], b: [0, 0.86, -1.05], r: 0.08}
+      - cone: {a: [0, 0.86, -1.05], b: [0, 0.96, -1.05], r: [0.08, 0.14]}
+  brazier_fire:
+    material: flame
+    space: hull
+    prims:
+      - cone: {a: [0, 0.94, -1.05], b: ["0.02*flick", "1.2 + 0.06*flick", -1.08], r: [0.11, 0.015]}
+  gun_mount:             # dark mount on the foredeck
+    material: obsidian
+    space: hull
+    prims:
+      - box: {c: [0, 0.58, 1.0], half: [0.16, 0.1, 0.16], round: 0.03}
+  cannon:                # brass fire cannon with a flared, toothed muzzle
+    material: brass
+    space: gun
+    blend: 0.02
+    prims:
+      - cylinder: {a: "[0, 0, -0.2 - recoil]", b: "[0, 0, 0.32 - recoil]", r: 0.075}
+      - cone: {a: "[0, 0, 0.28 - recoil]", b: "[0, 0, 0.42 - recoil]", r: [0.075, 0.11]}
+    paint:
+      - material: obsidian
+        stripes: {axis: z, at: ["-0.05 - recoil", "0.16 - recoil"], width: 0.04}
+  muzzle_glow:           # embers in the muzzle (always a little glow)
+    material: slit
+    space: gun
+    prims:
+      - cylinder: {a: "[0, 0, 0.38 - recoil]", b: "[0, 0, 0.43 - recoil]", r: 0.06}
+  fire_bolt:             # the fire bolt leaving the muzzle on `release`
+    material: flame
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: "[0, 0.03, 0.76 - recoil]", r: [0.24, 0.21, 0.36]}
+      - cone: {a: "[0, 0, 0.7 - recoil]", b: "[0.24, 0.1, 0.98 - recoil]", r: [0.08, 0.02]}
+      - cone: {a: "[0, 0, 0.7 - recoil]", b: "[-0.24, 0.1, 0.96 - recoil]", r: [0.08, 0.02]}
+  fire_bolt_core:
+    material: flame_core
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: "[0, 0.03, 0.72 - recoil]", r: 0.13}
+  gun_smoke:             # smoke cloud after the shot
+    material: smoke
+    space: gun
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[0, 0.1*smoke, 0.6 + 0.3*smoke]", r: "0.06 + 0.15*sin(pi*smoke)"}
+      - sphere: {c: "[0.15*smoke, 0.05 + 0.2*smoke, 0.55 + 0.15*smoke]", r: "0.05 + 0.11*sin(pi*smoke)"}
+
+sockets:
+  muzzle: {bone: gun, offset: [0, 0, 0.62]}   # where the game spawns the fire bolt on `release`
+
+animations:
+  idle:              # gentle rocking on the waves; sail and pennant flutter, the brazier flickers
+    frames: 6
+    ms: 150
+    channels:
+      roll: "0.035*sin(p)"
+      pitch: "0.02*sin(p + 1.4)"
+      heave: "0.03*sin(p + 0.7)"
+      sail: "sin(p - 0.6)"
+      flag: "sin(2*p)"
+      flick: "sin(3*p)"
+  attack:            # aim -> FIRE (`release`: fire bolt, recoil, the hull kicks back) -> smoke -> settle
+    loop: false
+    keys:
+      - {ms: 120, set: {pitch: -0.015, flag: 0.5, flick: 0.5}}
+      - {ms: 140, set: {pitch: -0.03, recoil: -0.02, heave: 0.01, flag: 1, flick: -0.5}}
+      - {ms: 90, event: release, set: {flash: 1, recoil: 0.12, pitch: 0.035, heave: -0.02, root: [0, 0, -0.04], smoke: 0.12, flag: -0.5, sail: 0.6, flick: 1}}
+      - {ms: 110, set: {recoil: 0.14, pitch: 0.03, heave: -0.01, root: [0, 0, -0.06], smoke: 0.4, flag: -1, sail: 1, flick: 0}}
+      - {ms: 130, set: {recoil: 0.07, pitch: -0.01, root: [0, 0, -0.04], smoke: 0.65, flag: 0, sail: 0.4, flick: -1}}
+      - {ms: 130, set: {recoil: 0.02, pitch: 0.005, root: [0, 0, -0.015], smoke: 0.88, flag: 0.6, flick: 0.5}}
+      - {ms: 110, set: {flag: 0.2}}
+
+timing: {attack: {release: 260ms, total: 830ms}}
+
+review:
+  keep:
+    hull: {parts: [hull, stern_deck], min_px: 400}
+    horned_prow: {parts: [prow_horn_L, prow_horn_R, ram], min_px: 20}
+    red_sail: {parts: [sail], min_px: 150}
+    team_pennant: {materials: [flag], min_px: 12}
+    bow_cannon: {parts: [cannon, gun_mount], min_px: 12}

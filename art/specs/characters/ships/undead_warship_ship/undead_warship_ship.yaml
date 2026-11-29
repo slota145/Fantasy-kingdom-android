@@ -1,0 +1,203 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Undead warship: naval battles (seen from above, many on screen) and the fleet marker on the campaign map.
+name: undead_warship_ship
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # one direction, the game mirrors it
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.95, 0]}
+shadow: null                     # the hull sits on the waterline; the game draws the sea
+snap: [root, ship]                # whole-pixel heave: less boiling
+
+brief:
+  summary: a sleek undead ghost warship - a hull of rotten grey-violet wood with pale bone ribs showing on its sides, a bone ram and a skull figurehead with green glowing eyes at the bow, a raised sterncastle with green ghost-lanterns, one mast with a tattered black-violet sail full of holes, a dark iron bow cannon, the owner's long streamer (team) at the masthead
+  must_keep: [tattered dark sail, bone ribs and skull figurehead, green ghost-lights, team streamer]
+  simplify: [no planks, no rigging lines, no crew, ribs are painted bands]
+  decisions: rigid model (kind prop) on a `ship` bone that heaves, rolls and pitches; no water and no shadow; a darker waterline band painted at the bottom of the hull; attack = the bow cannon recoils and belches a green ghost-fire puff (event release); the wood is mid-value violet-grey so the hull still reads on a dark sea; sail violet kept below the team magenta band
+
+ramps:   # this asset only (the shared palette is not edited)
+  rotwood: ["#1a1026", "#2e2038", "#45324c", "#5e4860", "#7a6274", "#9a8090"]   # rotten grey-violet wood
+  udwater: ["#140c1c", "#22182c", "#302440", "#3e3050"]                          # waterline band
+  bone:    ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]   # aged ivory
+  udsail:  ["#140c1c", "#24162e", "#382244", "#4e3058", "#68446e", "#86607e"]   # black-violet rags
+  ghoul:   ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  rustiron: ["#1c1424", "#3a2a36", "#5a4048", "#7c5a56", "#a07a68"]
+
+materials:
+  hull:   {ramp: rotwood, finish: matte, edge_highlight: true}
+  water:  {ramp: udwater, finish: matte, line: false}
+  deck:   {ramp: rotwood, finish: matte, bands: [1, 4]}
+  bone:   {ramp: bone, finish: soft, edge_highlight: true}
+  sail:   {ramp: udsail, finish: matte, two_sided: true, bands: [2, 5]}
+  mast:   {ramp: rotwood, finish: soft}
+  iron:   {ramp: rustiron, finish: metal}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+  glow:   {ramp: ghoul, emissive: true, band: 3, outline: false, line: false, glow: {color: "#7dff9a", mix: 0.5, radius: 1}}
+  socket: {ramp: udwater, emissive: true, band: 0, outline: false}
+
+channels:
+  heave: 0          # up/down on the waves
+  roll_a: 0         # roll about the keel (radians)
+  pitch_a: 0        # bow up/down
+  sail_b: 0         # sail swing about the yard
+  flutter: 0        # streamer swing
+  recoil: 0         # cannon slides back (0..1)
+  puff: 0           # ghost-fire puff size (0: none)
+  drift: 0          # puff drifting forward
+
+bones:
+  ship: {parent: root, pos: "[0, heave, 0]", rot: "[pitch_a, 0, roll_a]", scale: 1.1}
+  mast: {parent: ship, pos: [0, 0.55, 0.0]}
+  yard: {parent: mast, pos: [0, 1.75, 0], rot: "[sail_b, 0, 0]"}
+  streamer: {parent: mast, pos: [0, 2.05, 0], rot: "[0, -0.7 + flutter, 0]"}
+  cannon: {parent: ship, pos: "[0, 0.86, 0.95 - 0.12*recoil]"}
+
+parts:
+  hull:
+    material: hull
+    space: ship
+    prims:
+      - extrude: {c: [0, 0.42, 0], rot: [1.5708, 0, 0], depth: 0.84, shell: 0.08, round: 0.02,
+                  profile: {polygon: [[0, 1.6], [0.3, 1.15], [0.48, 0.45], [0.5, -0.6], [0.42, -1.2], [-0.42, -1.2], [-0.5, -0.6], [-0.48, 0.45], [-0.3, 1.15]], round: 0.04}}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.84}
+      - plane: {n: [0, -1, 0], at: 0.0}
+      - cylinder: {a: [-1, 4.68, 0], b: [1, 4.68, 0], r: 4.0}     # sheer: the gunwale dips amidships
+      - plane: {n: [1, -0.4, 0], at: 0.36}                        # sides flare out from the waterline
+      - plane: {n: [-1, -0.4, 0], at: 0.36}
+    paint:
+      - material: bone                     # the ribs showing through the rotten planks
+        stripes: {axis: z, period: 0.36, width: 0.08, offset: 0.1}
+      - material: water
+        stripes: {axis: y, at: [0.08], width: 0.16}
+      - material: bone
+        stripes: {axis: y, at: [0.66], width: 0.05}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - extrude: {c: [0, 0.3, 0], rot: [1.5708, 0, 0], depth: 0.56,
+                  profile: {polygon: [[0, 1.5], [0.27, 1.1], [0.44, 0.45], [0.46, -0.6], [0.38, -1.15], [-0.38, -1.15], [-0.46, -0.6], [-0.44, 0.45], [-0.27, 1.1]]}}
+  forecastle:       # a raised platform for the bow cannon
+    material: hull
+    space: ship
+    prims:
+      - box: {c: [0, 0.76, 1.0], half: [0.3, 0.08, 0.28], round: 0.02}
+  sterncastle:
+    material: hull
+    space: ship
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.86, -0.92], half: [0.44, 0.2, 0.3], round: 0.02}
+    paint:
+      - material: glow
+        prims:
+          - box: {c: [0.44, 0.88, -0.86], half: [0.04, 0.05, 0.05]}
+          - box: {c: [0.44, 0.88, -1.04], half: [0.04, 0.05, 0.05]}
+      - material: bone
+        stripes: {axis: y, at: [1.03], width: 0.05}
+  lantern_posts:
+    material: bone
+    space: ship
+    prims:
+      - cylinder: {a: [0.36, 1.05, -1.12], b: [0.36, 1.4, -1.12], r: 0.035}
+      - cylinder: {a: [-0.36, 1.05, -1.12], b: [-0.36, 1.4, -1.12], r: 0.035}
+  lanterns:
+    material: glow
+    space: ship
+    prims:
+      - sphere: {c: [0.36, 1.47, -1.12], r: 0.095}
+      - sphere: {c: [-0.36, 1.47, -1.12], r: 0.095}
+  ram:
+    material: bone
+    space: ship
+    prims:
+      - cone: {a: [0, 0.18, 1.45], b: [0, 0.14, 1.95], r: [0.1, 0.02]}
+  skull:            # the figurehead under the bowsprit
+    material: bone
+    space: ship
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0.6, 1.62], r: 0.15}
+      - box: {c: [0, 0.46, 1.66], half: [0.09, 0.05, 0.08], round: 0.02}
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: [0.06, 0.61, 1.76], r: 0.045}
+          - sphere: {c: [-0.06, 0.61, 1.76], r: 0.045}
+  skull_eyes:
+    material: glow
+    space: ship
+    prims:
+      - sphere: {c: [0.06, 0.61, 1.765], r: 0.022}
+      - sphere: {c: [-0.06, 0.61, 1.765], r: 0.022}
+  mast:
+    material: mast
+    space: mast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 2.1, 0], r: 0.065}
+      - cylinder: {a: [-0.85, 1.75, 0], b: [0.85, 1.75, 0], r: 0.045}
+  sail:             # tattered rag hanging from the yard, holes and a ragged hem
+    material: sail
+    space: yard
+    prims:
+      - extrude: {c: [0, 0, 0.05], depth: 0.04,
+                  profile: {polygon: [[-0.8, 0], [0.8, 0], [0.74, -0.85], [0.62, -1.2], [0.46, -0.98], [0.3, -1.3], [0.1, -1.05],
+                                      [-0.1, -1.35], [-0.3, -1.02], [-0.5, -1.22], [-0.66, -0.92], [-0.74, -0.5]]}}
+    cut:
+      - sphere: {c: [0.34, -0.5, 0.05], r: 0.1}
+      - sphere: {c: [-0.36, -0.72, 0.05], r: 0.08}
+  streamer:
+    material: flag
+    space: streamer
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[0, 0.04], [0.45, -0.02], [0.8, -0.1], [0.62, -0.13], [0.82, -0.2], [0.4, -0.2], [0, -0.26]]}}
+  cannon:
+    material: iron
+    space: cannon
+    prims:
+      - cylinder: {a: [0, 0.02, -0.2], b: [0, 0.05, 0.32], r: 0.1, round: 0.02}
+      - torus: {c: [0, 0.05, 0.32], R: 0.1, r: 0.035, rot: [1.5708, 0, 0]}
+      - box: {c: [0, -0.06, -0.08], half: [0.14, 0.05, 0.14], round: 0.02}
+  puff:             # green ghost-fire belching from the muzzle
+    material: glow
+    space: ship
+    when: "puff > 0.05"
+    floating: true
+    blend: 0.06
+    prims:
+      - sphere: {c: "[0, 0.9 + 0.05*drift, 1.38 + 0.25*drift]", r: "0.16*puff"}
+      - sphere: {c: "[0.12, 0.95 + 0.1*drift, 1.3 + 0.3*drift]", r: "0.1*puff"}
+      - sphere: {c: "[-0.12, 0.98 + 0.12*drift, 1.32 + 0.3*drift]", r: "0.11*puff"}
+
+animations:
+  idle:
+    frames: 6
+    ms: 170
+    channels: {heave: "0.03*sin(p)", roll_a: "0.03*sin(p + 0.8)", pitch_a: "0.015*cos(p)",
+               sail_b: "0.08*sin(p - 0.6)", flutter: "0.35*sin(p - 1.0)"}
+  attack:
+    loop: false
+    keys:
+      - {ms: 140, set: {pitch_a: -0.01, sail_b: 0.03}}
+      - {ms: 200, set: {pitch_a: -0.02, sail_b: 0.05, flutter: 0.2}}
+      - {ms: 70, event: release, set: {recoil: 1, puff: 1, pitch_a: 0.035, roll_a: 0.015, sail_b: -0.08, flutter: -0.3}}
+      - {ms: 90, set: {recoil: 0.8, puff: 1.3, drift: 0.5, pitch_a: 0.03, roll_a: -0.015, sail_b: -0.1, flutter: -0.35}}
+      - {ms: 110, set: {recoil: 0.4, puff: 0.9, drift: 1, pitch_a: 0.015, sail_b: -0.04, flutter: 0.1}}
+      - {ms: 120, set: {recoil: 0.15, puff: 0.4, drift: 1.4, pitch_a: 0.005}}
+      - {ms: 150, set: {}}
+
+sockets:
+  muzzle: {bone: ship, offset: [0, 0.9, 1.4]}
+
+timing: {attack: {release: 340ms, total: 880ms}}
+
+review:
+  keep:
+    tattered_sail: {parts: [sail], min_px: 100}
+    bone_ribs_skull: {materials: [bone], min_px: 40}
+    ghost_lights: {materials: [glow], min_px: 6}
+    team_streamer: {parts: [streamer], min_px: 12}

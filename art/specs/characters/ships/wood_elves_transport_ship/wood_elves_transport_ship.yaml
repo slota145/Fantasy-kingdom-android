@@ -1,0 +1,194 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Wood elves transport: naval battles (seen from above, many on screen) and the fleet marker on the campaign map.
+name: wood_elves_transport_ship
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # one direction, the game mirrors it
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.9, 0]}
+shadow: null                     # the hull sits on the waterline; the game draws the sea
+snap: [root, ship]                # whole-pixel heave: less boiling
+
+brief:
+  summary: a wide, deep elven troop ship shaped like a curled leaf - a broad white-gold hull with a gold trim, the bow a leaf tip curling up, the stern curling up like a leaf stalk, a deck full of elf troops in green hoods with a few honey-gold cargo baskets, one big rounded leaf-green sail on a single mast, the owner's pennant (team) at the masthead
+  must_keep: [wide leaf hull, green-hooded troops on deck, big leaf sail, team pennant]
+  simplify: [no planks, no rigging lines, troops are hood shapes only, no faces]
+  decisions: rigid model (kind prop) on a `ship` bone that heaves, rolls and pitches, slower than the warship; no water and no shadow; a darker waterline band painted at the bottom of the hull; few weapons - attack = the troops loose a small volley of three amber arrows forward (event release)
+
+ramps:   # this asset only (the shared palette is not edited)
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold hull
+  elwater: ["#2a1a40", "#3e2c58", "#5a4874", "#7a6890"]                          # waterline band (violet-grey)
+  elsail:  ["#2a1a40", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]   # leaf-green sails
+  elhood:  ["#2a1a40", "#1a3f4a", "#1f6a44", "#2f9a48", "#5cc052", "#a8e47e"]   # troops' hoods
+  amber:   ["#5a2a10", "#c06a18", "#f2a830", "#ffd860", "#fff4b0"]
+
+materials:
+  hull:   {ramp: elwhite, finish: soft, edge_highlight: true}
+  water:  {ramp: elwater, finish: matte, line: false}
+  deck:   {ramp: wood, finish: soft}
+  gold:   {ramp: gold, finish: metal}
+  sail:   {ramp: elsail, finish: matte, two_sided: true, bands: [2, 5]}
+  hood:   {ramp: elhood, finish: matte, bands: [1, 5]}
+  skin:   {ramp: skin, finish: soft, bands: [2, 4]}
+  basket: {ramp: gold, finish: soft, bands: [1, 4]}
+  mast:   {ramp: wood, finish: soft}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+  glow:   {ramp: amber, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ffd860", mix: 0.5, radius: 1}}
+
+channels:
+  heave: 0          # up/down on the waves
+  roll_a: 0         # roll about the keel (radians)
+  pitch_a: 0        # bow up/down
+  sail_b: 0         # sail breathing
+  flutter: 0        # pennant swing
+  aim: 0            # troops lean back to shoot (0..1)
+  shot: -1          # < 0: no arrows; 0..1 arrows flying forward and up
+
+bones:
+  ship: {parent: root, pos: "[0, heave, 0]", rot: "[pitch_a, 0, roll_a]", scale: 1.1}
+  mast: {parent: ship, pos: [0, 0.6, -0.25]}
+  sail: {parent: mast, pos: [0, 0.45, 0.06], rot: "[-0.12 - sail_b, 0, 0]"}
+  pennant: {parent: mast, pos: [0, 1.82, 0], rot: "[0, -0.6 + flutter, 0]"}
+  troops: {parent: ship, pos: [0, 0.66, 0], rot: "[-0.15*aim, 0, 0]"}
+
+parts:
+  hull:
+    material: hull
+    space: ship
+    blend: 0.1
+    prims:
+      - ellipsoid: {c: [0, 0.25, 0], r: [0.74, 0.8, 1.35], shell: 0.08}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.8}
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: water
+        stripes: {axis: y, at: [0.1], width: 0.2}
+      - material: gold
+        stripes: {axis: y, at: [0.7], width: 0.06}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.25, 0], r: [0.68, 0.74, 1.28]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.62}
+      - plane: {n: [0, -1, 0], at: 0.2}
+  leaf_tip:         # the bow: a leaf tip curling up
+    material: hull
+    space: ship
+    prims:
+      - extrude: {c: [0, 0.55, 1.22], rot: [0, 1.5708, 0], depth: 0.12, round: 0.03,
+                  profile: {bezier: [[0.25, -0.25], [0.5, 0.3], [0.55, 1.0], [0.2, 0.55], [-0.15, 0.15], [-0.08, -0.2]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.85], width: 0.08}
+  stalk:            # the stern: a leaf stalk curling up and over
+    material: gold
+    space: ship
+    prims:
+      - tube: {pts: [[0, 0.65, -1.2], [0, 0.95, -1.55], [0, 1.3, -1.35], [0, 1.2, -1.15]], r: [0.09, 0.05]}
+  troops:           # rows of green elf hoods
+    material: hood
+    space: troops
+    blend: 0.02
+    prims:
+      - cone: {a: [0.3, 0.12, 0.55], b: [0.3, 0.32, 0.55 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [0.0, 0.12, 0.62], b: [0.0, 0.32, 0.62 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [-0.3, 0.12, 0.55], b: [-0.3, 0.32, 0.55 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [0.4, 0.12, 0.18], b: [0.4, 0.32, 0.18 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [0.14, 0.12, 0.25], b: [0.14, 0.32, 0.25 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [-0.14, 0.12, 0.25], b: [-0.14, 0.32, 0.25 - 0.06], r: [0.08, 0.02]}
+      - cone: {a: [-0.4, 0.12, 0.18], b: [-0.4, 0.32, 0.18 - 0.06], r: [0.08, 0.02]}
+      - sphere: {c: [0.3, 0.1, 0.55], r: 0.13}
+      - ellipsoid: {c: [0.3, -0.08, 0.55], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [0.0, 0.1, 0.62], r: 0.13}
+      - ellipsoid: {c: [0.0, -0.08, 0.62], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [-0.3, 0.1, 0.55], r: 0.13}
+      - ellipsoid: {c: [-0.3, -0.08, 0.55], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [0.4, 0.1, 0.18], r: 0.13}
+      - ellipsoid: {c: [0.4, -0.08, 0.18], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [0.14, 0.1, 0.25], r: 0.13}
+      - ellipsoid: {c: [0.14, -0.08, 0.25], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [-0.14, 0.1, 0.25], r: 0.13}
+      - ellipsoid: {c: [-0.14, -0.08, 0.25], r: [0.17, 0.14, 0.14]}
+      - sphere: {c: [-0.4, 0.1, 0.18], r: 0.13}
+      - ellipsoid: {c: [-0.4, -0.08, 0.18], r: [0.17, 0.14, 0.14]}
+    paint:
+      - material: skin                     # faces peeking out of the hoods
+        prims:
+          - sphere: {c: [0.3, 0.1, 0.70], r: 0.09}
+          - sphere: {c: [0.0, 0.1, 0.77], r: 0.09}
+          - sphere: {c: [-0.3, 0.1, 0.70], r: 0.09}
+          - sphere: {c: [0.4, 0.1, 0.33], r: 0.09}
+          - sphere: {c: [0.14, 0.1, 0.40], r: 0.09}
+          - sphere: {c: [-0.14, 0.1, 0.40], r: 0.09}
+          - sphere: {c: [-0.4, 0.1, 0.33], r: 0.09}
+  baskets:          # honey-gold cargo baskets at the stern
+    material: basket
+    space: ship
+    prims:
+      - cylinder: {a: [0.32, 0.6, -0.75], b: [0.32, 0.84, -0.75], r: 0.15, round: 0.03}
+      - cylinder: {a: [-0.32, 0.6, -0.75], b: [-0.32, 0.84, -0.75], r: 0.15, round: 0.03}
+      - cylinder: {a: [0.0, 0.6, -0.98], b: [0.0, 0.8, -0.98], r: 0.14, round: 0.03}
+  mast:
+    material: mast
+    space: mast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.85, 0], r: 0.065}
+  sail:             # one big rounded leaf sail
+    material: sail
+    space: sail
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.05,
+                  profile: {bezier: [[0, -0.1], [0.75, 0.0], [0.82, 0.6], [0.7, 1.15], [0, 1.45], [-0.7, 1.15], [-0.82, 0.6], [-0.75, 0.0]]}}
+    paint:
+      - material: gold                     # the midrib
+        prims:
+          - box: {c: [0, 0.65, 0], half: [0.025, 0.7, 0.1]}
+  pennant:
+    material: flag
+    space: pennant
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[0, 0.04], [0.7, -0.04], [0.55, -0.13], [0.66, -0.22], [0, -0.28]]}}
+  arrows:           # the volley leaving forward and up
+    material: glow
+    space: ship
+    when: "shot >= 0"
+    floating: true
+    min_cover: 1
+    prims:
+      - cylinder: {a: "[0.3, 1.0 + 0.4*shot, 0.85 + 0.5*shot]", b: "[0.3, 1.12 + 0.4*shot, 1.15 + 0.5*shot]", r: 0.03}
+      - cylinder: {a: "[0.0, 1.1 + 0.4*shot, 0.95 + 0.5*shot]", b: "[0.0, 1.22 + 0.4*shot, 1.25 + 0.5*shot]", r: 0.03}
+      - cylinder: {a: "[-0.3, 1.0 + 0.4*shot, 0.85 + 0.5*shot]", b: "[-0.3, 1.12 + 0.4*shot, 1.15 + 0.5*shot]", r: 0.03}
+
+animations:
+  idle:
+    frames: 6
+    ms: 190
+    channels: {heave: "0.03*sin(p)", roll_a: "0.025*sin(p + 0.8)", pitch_a: "0.012*cos(p)",
+               sail_b: "0.05*sin(p - 0.6)", flutter: "0.35*sin(p - 1.0)"}
+  attack:
+    loop: false
+    keys:
+      - {ms: 140, set: {aim: 0.5, pitch_a: -0.01}}
+      - {ms: 200, set: {aim: 1, pitch_a: -0.015, flutter: 0.2}}
+      - {ms: 70, event: release, set: {aim: 0.3, shot: 0, pitch_a: 0.015, sail_b: -0.04, flutter: -0.3}}
+      - {ms: 90, set: {shot: 0.8, pitch_a: 0.015, roll_a: -0.01, sail_b: -0.06, flutter: -0.35}}
+      - {ms: 120, set: {pitch_a: 0.008, sail_b: -0.02, flutter: 0.1}}
+      - {ms: 160, set: {}}
+
+sockets:
+  muzzle: {bone: ship, offset: [0, 1.15, 1.1]}
+
+timing: {attack: {release: 340ms, total: 780ms}}
+
+review:
+  keep:
+    leaf_hull: {parts: [hull, leaf_tip], min_px: 200}
+    hooded_troops: {parts: [troops], min_px: 40}
+    leaf_sail: {parts: [sail], min_px: 150}
+    team_pennant: {parts: [pennant], min_px: 12}

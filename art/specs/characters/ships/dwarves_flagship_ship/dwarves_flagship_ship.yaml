@@ -1,0 +1,304 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Dwarves' flagship (naval battles and the campaign fleet marker): a rune monitor - a long, low, heavy iron hull,
+# a great round rune-banded turret with one huge bronze gun, two funnels, an armoured bridge, big side paddle wheels
+# and glowing gold runes; no sails. A rigid rig: the `hull` bone rocks on the waterline (y = 0).
+# Only `se` is rendered; the game mirrors it. No water and no ground shadow: the game draws the sea.
+name: dwarves_flagship_ship
+kind: character
+palette: fairytale
+size: 128
+directions: [se]
+camera: {pitch: 38, scale: 0.040, center: [0, 1.0, 0]}
+shadow: null
+snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)
+
+brief:
+  summary: "a dwarven rune monitor: a long, low, broad riveted warm-iron hull with a deep red strake, a brass rub-rail, big glowing gold runes along the sides and a darker waterline band, a heavy bronze ram; forward, a great round iron turret banded in bronze with a ring of glowing gold runes and ONE huge long bronze gun; behind it two tall iron funnels with brass crowns puffing smoke, an armoured stepped bridge at the stern with forge-lit windows, a big bronze paddle box with a turning wheel on each side, and the owner's banner (team ramp) on a tall iron mast over the bridge"
+  must_keep: [big low iron hull, great rune turret with the big gun, glowing gold runes, two funnels with smoke, side paddle wheels, team banner on the mast]
+  simplify: [no crew, no rigging, rivets as a paint grid, paddles as a few boards on a ring, smoke as a few round puffs]
+  decisions: "the race's pride: bigger in every way than the warship (128 px frame at the same density), a turret and a gun far bigger than any other dwarf ship, more runes; ORIGINAL design; warm-grey iron with violet shadows, no royal blue, no sails; idle = slow heavy rocking, the paddles turn, both funnels smoke, the banner flutters; attack = the big gun fires (`release`: a big muzzle flash, long recoil, the whole hull heels back), a big smoke cloud drifts"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:     ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  darkiron: ["#1e1426", "#2e2436", "#433848", "#5a4e5c", "#7a6c78", "#9a8c96"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  bronze:   ["#2e1a24", "#5a3426", "#87562e", "#b07c3c", "#d4a45a", "#f0d090"]
+  smoke:    ["#3a2e44", "#5a5062", "#7e7684", "#a49ca8", "#c8c2cc", "#e8e4ec"]
+  flash:    ["#7a2a10", "#e06a20", "#ffb030", "#ffe070", "#fff8d0"]
+  forge:    ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+
+materials:
+  iron:     {ramp: iron, finish: metal, crease: true, edge_highlight: true}
+  darkiron: {ramp: darkiron, finish: metal}
+  deckplate: {ramp: darkiron, finish: matte, bands: [1, 3]}
+  brass:    {ramp: brass, finish: metal}
+  bronze:   {ramp: bronze, finish: metal}
+  wood:     {ramp: wood, finish: matte}
+  red:      {ramp: cape, finish: matte}
+  rune:     {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  window:   {ramp: forge, emissive: true, band: 3, outline: false, line: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+  smoke:    {ramp: smoke, finish: matte, bands: [2, 5], line: false}
+  flash:    {ramp: flash, emissive: true, band: 2, outline: false, glow: {color: "#ffb030", mix: 0.45, radius: 1}}
+  flash_core: {ramp: flash, emissive: true, band: 4, outline: false}
+
+channels:
+  root: [0, 0, 0]
+  heave: 0        # hull up/down
+  pitch: 0        # bow down (+)
+  roll: 0         # roll about the keel
+  wheel: 0        # paddle wheel turn (radians)
+  puff: 0         # funnel smoke phase 0..1 (loops)
+  flag: 0         # banner wave
+  recoil: 0       # big gun slides back
+  flash: 0        # > 0.5: muzzle flash
+  smoke: 0        # muzzle smoke phase 0..1 (0 and 1: none)
+
+bones:
+  hull:     {parent: root, pos: "[0, heave, 0]", rot: "[pitch, 0, roll]"}
+  paddle_L: {parent: hull, pos: [0.72, 0.42, -0.35], rot: "[wheel, 0, 0]"}
+  funnel_a: {parent: hull, pos: [0, 1.78, -0.15]}
+  funnel_b: {parent: hull, pos: [0, 1.78, -0.62]}
+  banner:   {parent: hull, pos: [0, 2.6, -1.35], rot: "[0, 0.8 + 0.15*flag, 0]"}   # turned to face the camera in se
+  turret:   {parent: hull, pos: [0, 0.6, 0.7]}
+  gun:      {parent: turret, pos: [0, 0.3, 0.3], rot: [-0.05, 0, 0]}
+
+parts:
+  # ---------------- hull ----------------
+  hull:                  # long, low, broad outline laid flat; V-bottom, raked bow and stern by cuts
+    material: iron
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.3, 0], rot: [1.5708, 0, 0], depth: 0.6, round: 0.04,
+                  profile: {polygon: [[0, 2.0], [0.4, 1.55], [0.62, 0.8], [0.66, -0.6], [0.6, -1.4], [0.4, -1.75],
+                                      [-0.4, -1.75], [-0.6, -1.4], [-0.66, -0.6], [-0.62, 0.8], [-0.4, 1.55]]}}
+    cut:
+      - plane: {n: [1, -0.7, 0], c: [0.52, 0.0, 0]}
+      - plane: {n: [-1, -0.7, 0], c: [-0.52, 0.0, 0]}
+      - plane: {n: [0, -1, 1.0], c: [0, 0.0, 1.6]}
+      - plane: {n: [0, -1, -1.2], c: [0, 0.0, -1.5]}
+    paint:
+      - material: darkiron                      # the darker waterline band
+        stripes: {axis: y, at: [0.04], width: 0.13}
+      - material: deckplate                     # the iron-plated deck
+        prims:
+          - box: {c: [0, 0.62, 0.1], half: [0.62, 0.03, 1.85]}
+      - material: red                           # the dwarves' deep red strake
+        stripes: {axis: y, at: [0.4], width: 0.11}
+      - material: brass                         # brass rub-rail
+        stripes: {axis: y, at: [0.52], width: 0.05}
+      - material: brass                         # rivets
+        grid: {axes: [z, y], spacing: [0.22, 0.14], r: 0.024, offset: [0.05, 0.2]}
+      - material: rune                          # big gold runes along the sides
+        prims:
+          - box: {c: [0.68, 0.22, 1.1], half: [0.08, 0.1, 0.03]}
+          - box: {c: [0.68, 0.26, 1.16], half: [0.08, 0.03, 0.06], rot: [0.6, 0, 0]}
+          - box: {c: [0.68, 0.22, 0.6], half: [0.08, 0.1, 0.03]}
+          - box: {c: [0.68, 0.18, 0.54], half: [0.08, 0.03, 0.06], rot: [0.6, 0, 0]}
+          - box: {c: [0.68, 0.22, -1.0], half: [0.08, 0.1, 0.03]}
+          - box: {c: [0.68, 0.26, -0.94], half: [0.08, 0.03, 0.06], rot: [-0.6, 0, 0]}
+          - box: {c: [-0.68, 0.22, 1.1], half: [0.08, 0.1, 0.03]}
+          - box: {c: [-0.68, 0.26, 1.16], half: [0.08, 0.03, 0.06], rot: [0.6, 0, 0]}
+          - box: {c: [-0.68, 0.22, 0.6], half: [0.08, 0.1, 0.03]}
+          - box: {c: [-0.68, 0.18, 0.54], half: [0.08, 0.03, 0.06], rot: [0.6, 0, 0]}
+          - box: {c: [-0.68, 0.22, -1.0], half: [0.08, 0.1, 0.03]}
+          - box: {c: [-0.68, 0.26, -0.94], half: [0.08, 0.03, 0.06], rot: [-0.6, 0, 0]}
+  ram:                   # heavy bronze ram
+    material: bronze
+    space: hull
+    prims:
+      - cone: {a: [0, 0.2, 1.75], b: [0, 0.22, 2.35], r: [0.14, 0.03]}
+
+  # ---------------- the rune turret and the big gun ----------------
+  turret:                # great round iron turret, bronze bands, a ring of gold runes
+    material: iron
+    space: turret
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.48, 0], r: 0.5, round: 0.05}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.06, 0.42], width: 0.06}
+      - material: rune
+        prims:
+          - box: {c: [0.5, 0.24, 0.0], half: [0.06, 0.09, 0.03]}
+          - box: {c: [0.36, 0.24, 0.36], half: [0.04, 0.09, 0.04], rot: [0, 0.785, 0]}
+          - box: {c: [-0.36, 0.24, 0.36], half: [0.04, 0.09, 0.04], rot: [0, -0.785, 0]}
+          - box: {c: [-0.5, 0.24, 0.0], half: [0.06, 0.09, 0.03]}
+          - box: {c: [0.36, 0.24, -0.36], half: [0.04, 0.09, 0.04], rot: [0, -0.785, 0]}
+          - box: {c: [-0.36, 0.24, -0.36], half: [0.04, 0.09, 0.04], rot: [0, 0.785, 0]}
+          - box: {c: [0, 0.24, -0.5], half: [0.03, 0.09, 0.06]}
+  turret_roof:           # low domed roof with a brass rim
+    material: darkiron
+    space: turret
+    prims:
+      - revolve: {c: [0, 0.48, 0], profile: {polygon: [[-0.5, 0], [0.5, 0], [0.42, 0.1], [0.2, 0.16], [-0.2, 0.16], [-0.42, 0.1]], round: 0.01}}
+  big_gun:               # one huge long bronze gun with iron bands and a flared muzzle
+    material: bronze
+    space: gun
+    blend: 0.02
+    prims:
+      - cylinder: {a: "[0, 0, 0.0 - recoil]", b: "[0, 0, 1.05 - recoil]", r: 0.12, round: 0.02}
+      - cone: {a: "[0, 0, 0.98 - recoil]", b: "[0, 0, 1.14 - recoil]", r: [0.12, 0.16]}
+    paint:
+      - material: darkiron
+        stripes: {axis: z, at: ["0.3 - recoil", "0.62 - recoil", "0.9 - recoil"], width: 0.05}
+      - material: rune
+        stripes: {axis: z, at: ["0.46 - recoil"], width: 0.045}
+  gun_bore:
+    material: darkiron
+    space: gun
+    prims:
+      - cylinder: {a: "[0, 0, 1.08 - recoil]", b: "[0, 0, 1.15 - recoil]", r: 0.09}
+  gun_mantlet:
+    material: darkiron
+    space: turret
+    prims:
+      - box: {c: [0, 0.3, 0.46], half: [0.22, 0.14, 0.1], round: 0.04}
+
+  # ---------------- funnels, bridge, mast ----------------
+  funnels:               # two tall iron funnels with brass bands and crowns
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [0, 0.6, -0.15], b: [0, 1.66, -0.15], r: 0.14}
+      - cylinder: {a: [0, 0.6, -0.62], b: [0, 1.66, -0.62], r: 0.14}
+    paint:
+      - material: brass
+        stripes: {axis: y, at: [1.1, 1.4], width: 0.05}
+  funnel_crowns:
+    material: brass
+    space: hull
+    prims:
+      - cone: {a: [0, 1.62, -0.15], b: [0, 1.78, -0.15], r: [0.14, 0.2]}
+      - cone: {a: [0, 1.62, -0.62], b: [0, 1.78, -0.62], r: [0.14, 0.2]}
+  funnel_smoke:          # smoke puffs from both funnels (offset phases)
+    material: smoke
+    space: hull
+    floating: true
+    prims:
+      - sphere: {c: "[0.02*puff, 1.84 + 0.55*puff, -0.15 - 0.2*puff]", r: "0.05 + 0.16*sin(pi*puff)"}
+      - sphere: {c: "[0.02*((puff + 0.5) - floor(puff + 0.5)), 1.84 + 0.55*((puff + 0.5) - floor(puff + 0.5)), -0.62 - 0.2*((puff + 0.5) - floor(puff + 0.5))]",
+                 r: "0.05 + 0.16*sin(pi*((puff + 0.5) - floor(puff + 0.5)))"}
+  bridge:                # armoured stepped bridge at the stern with forge-lit windows
+    material: iron
+    space: hull
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - box: {c: [0, 0.86, -1.3], half: [0.5, 0.24, 0.3]}
+      - box: {c: [0, 1.2, -1.34], half: [0.34, 0.12, 0.2]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [1.09], width: 0.05}
+      - material: window
+        prims:
+          - box: {c: [0.52, 0.88, -1.2], half: [0.05, 0.06, 0.06]}
+          - box: {c: [0.52, 0.88, -1.42], half: [0.05, 0.06, 0.06]}
+          - box: {c: [-0.52, 0.88, -1.2], half: [0.05, 0.06, 0.06]}
+          - box: {c: [-0.52, 0.88, -1.42], half: [0.05, 0.06, 0.06]}
+          - box: {c: [0.16, 1.22, -1.14], half: [0.07, 0.04, 0.05]}
+          - box: {c: [-0.16, 1.22, -1.14], half: [0.07, 0.04, 0.05]}
+  mast:
+    material: darkiron
+    space: hull
+    prims:
+      - cylinder: {a: [0, 1.3, -1.35], b: [0, 2.72, -1.35], r: 0.04}
+      - sphere: {c: [0, 2.75, -1.35], r: 0.06}
+  banner:                # the owner's banner (team key)
+    material: flag
+    space: banner
+    prims:
+      - extrude: {c: [0, -0.06, -0.42], rot: [0, 1.5708, 0], depth: 0.045, round: 0.012,
+                  profile: {polygon: [[-0.42, 0.2], ["0.42 + 0.05*flag", "0.12 + 0.05*flag"], [0.24, 0.0], ["0.42 - 0.03*flag", "-0.14 + 0.04*flag"], [-0.42, -0.2]]}}
+
+  # ---------------- paddle wheels ----------------
+  paddle_box_L:          # bronze housing over each paddle wheel, with a rune
+    material: bronze
+    space: hull
+    prims:
+      - cylinder: {a: [0.6, 0.44, -0.35], b: [0.9, 0.44, -0.35], r: 0.4, round: 0.03}
+    cut:
+      - plane: {n: [0, -1, 0], c: [0, 0.42, 0]}
+    paint:
+      - material: darkiron
+        rings: {axis: x, at: [0.35], width: 0.05}
+      - material: rune
+        prims:
+          - box: {c: [0.92, 0.64, -0.35], half: [0.04, 0.08, 0.025]}
+          - box: {c: [0.92, 0.64, -0.35], half: [0.04, 0.025, 0.08]}
+  paddle_wheel_L:
+    material: darkiron
+    space: paddle_L
+    prims:
+      - torus: {c: [0.02, 0, 0], R: 0.36, r: 0.035, rot: [0, 0, 1.5708]}
+  paddle_boards_L:
+    material: wood
+    space: paddle_L
+    prims:
+      - box: {c: [0.02, 0, 0], half: [0.12, 0.42, 0.04]}
+      - box: {c: [0.02, 0, 0], half: [0.12, 0.42, 0.04], rot: [1.0472, 0, 0]}
+      - box: {c: [0.02, 0, 0], half: [0.12, 0.42, 0.04], rot: [2.0944, 0, 0]}
+
+  # ---------------- the shot ----------------
+  muzzle_flash:
+    material: flash
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: "[0, 0, 1.5 - recoil]", r: [0.32, 0.3, 0.44]}
+      - cone: {a: "[0, 0, 1.45 - recoil]", b: "[0.42, 0.18, 1.8 - recoil]", r: [0.12, 0.03]}
+      - cone: {a: "[0, 0, 1.45 - recoil]", b: "[-0.42, 0.16, 1.78 - recoil]", r: [0.12, 0.03]}
+      - cone: {a: "[0, 0, 1.6 - recoil]", b: "[0, 0.06, 2.1 - recoil]", r: [0.14, 0.03]}
+  muzzle_flash_core:
+    material: flash_core
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: "[0, 0, 1.4 - recoil]", r: 0.18}
+  gun_smoke:
+    material: smoke
+    space: gun
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[0, 0.12*smoke, 1.35 + 0.4*smoke]", r: "0.09 + 0.22*sin(pi*smoke)"}
+      - sphere: {c: "[0.24*smoke, 0.06 + 0.25*smoke, 1.28 + 0.2*smoke]", r: "0.07 + 0.17*sin(pi*smoke)"}
+      - sphere: {c: "[-0.26*smoke, 0.08 + 0.3*smoke, 1.26 + 0.18*smoke]", r: "0.06 + 0.16*sin(pi*smoke)"}
+
+sockets:
+  muzzle: {bone: gun, offset: [0, 0, 1.35]}   # where the game spawns the shell on `release`
+
+animations:
+  idle:              # slow, heavy rocking; the paddles turn, both funnels smoke, the banner flutters
+    frames: 6
+    ms: 180
+    channels:
+      roll: "0.03*sin(p)"
+      pitch: "0.014*sin(p + 1.4)"
+      heave: "0.035*sin(p + 0.7)"
+      wheel: "-p/3"
+      puff: "t"
+      flag: "sin(2*p)"
+  attack:            # brace -> FIRE (`release`: big flash, long recoil, the hull heels back) -> smoke drifts -> settle
+    loop: false
+    keys:
+      - {ms: 130, set: {pitch: -0.015, puff: 0.15, flag: 0.5}}
+      - {ms: 160, set: {pitch: -0.03, heave: 0.025, puff: 0.3, flag: 1}}
+      - {ms: 90, event: release, set: {flash: 1, recoil: 0.18, pitch: 0.04, heave: -0.03, root: [0, 0, -0.05], smoke: 0.12, puff: 0.45, flag: -0.5}}
+      - {ms: 120, set: {recoil: 0.2, pitch: 0.035, heave: -0.025, root: [0, 0, -0.08], smoke: 0.35, puff: 0.6, flag: -1}}
+      - {ms: 140, set: {recoil: 0.11, pitch: -0.015, root: [0, 0, -0.06], smoke: 0.6, puff: 0.75, flag: 0}}
+      - {ms: 140, set: {recoil: 0.03, pitch: 0.005, root: [0, 0, -0.02], smoke: 0.85, puff: 0.9, flag: 0.6}}
+      - {ms: 120, set: {puff: 1.0, flag: 0.2}}
+
+timing: {attack: {release: 290ms, total: 900ms}}
+
+review:
+  keep:
+    hull: {parts: [hull, bridge], min_px: 900}
+    rune_turret: {parts: [turret, turret_roof, big_gun, gun_mantlet], min_px: 150}
+    runes: {materials: [rune], min_px: 8}
+    funnels: {parts: [funnels, funnel_crowns], min_px: 40}
+    paddle_wheels: {parts: [paddle_box_L, paddle_box_R, paddle_wheel_L, paddle_wheel_R, paddle_boards_L, paddle_boards_R], min_px: 60}
+    team_banner: {materials: [flag], min_px: 20}

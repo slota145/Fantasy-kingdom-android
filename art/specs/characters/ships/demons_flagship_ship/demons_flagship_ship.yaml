@@ -1,0 +1,324 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Demons' flagship (naval battles and the campaign fleet marker): an infernal dreadnought - a huge horned obsidian
+# warship with two red sails, a towering horned stern castle, lava-lit gunports and a broadside of fire cannons.
+# A rigid rig: the `hull` bone rocks on the waterline (y = 0). Only `se` is rendered; the game mirrors it.
+# No water and no ground shadow: the game draws the sea.
+name: demons_flagship_ship
+kind: character
+palette: fairytale
+size: 128
+directions: [se]
+camera: {pitch: 38, scale: 0.040, center: [0, 1.35, 0]}
+shadow: null
+snap: [root, hull]             # the rocking moves the hull in whole pixels (no boiling)
+
+brief:
+  summary: "an infernal dreadnought: a long, high, heavy black-crimson hull with a crimson strake, molten orange seams, a row of lava-lit gunports with brass fire cannons on each side and a darker waterline band; a towering two-tier stern castle crowned with great curved ivory horns and two fire braziers, a horned forecastle with a huge ram and two great prow horns, bone spikes along the rails, two masts with big bellied red sails on spiked yards, and the owner's banner (team ramp) streaming from the main masthead"
+  must_keep: [big heavy obsidian-crimson hull with lava seams, horned stern castle, two red sails, team banner at the main masthead, broadside of fire cannons]
+  simplify: [no crew, no rigging lines, gunports are painted emissive squares, cracks are painted emissive lines]
+  decisions: "the race's pride: bigger in every way than the warship (128 px frame at the same density), more horns, two masts and a broadside; fire is orange-yellow (never pink/magenta), no royal blue; rigid rig with slower, heavier rocking; attack = a broadside: the side cannons (both sides, mirrored) and the bow cannon fire together (`release`), the hull heels away from the recoil, smoke clouds drift up"
+
+ramps:   # this asset only; darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  keel:     ["#120820", "#180a22", "#20102a", "#2a1430", "#361a36"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  brass:    ["#3a1a20", "#6e4022", "#a8702e", "#d6a246", "#f2cc76", "#fff0b8"]
+  deck:     ["#1c1022", "#2e1a2c", "#44263a", "#5c3442", "#76464c"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  smoke:    ["#3a2e44", "#5a5062", "#7e7684", "#a49ca8", "#c8c2cc", "#e8e4ec"]
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  keel:     {ramp: keel, finish: matte}
+  crimson:  {ramp: cape, finish: glossy, crease: true}
+  horn:     {ramp: horn, finish: soft}
+  brass:    {ramp: brass, finish: metal}
+  deck:     {ramp: deck, finish: matte}
+  sail:     {ramp: cape, finish: matte, two_sided: true}
+  flag:     {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false, line: false}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false, line: false}
+  flame:    {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  flame_core: {ramp: fire, emissive: true, band: 4, outline: false}
+  smoke:    {ramp: smoke, finish: matte, bands: [2, 5], line: false}
+
+channels:
+  root: [0, 0, 0]
+  heave: 0        # hull up/down
+  pitch: 0        # bow down (+)
+  roll: 0         # roll about the keel
+  sail: 0         # sail belly flutter
+  flag: 0         # banner wave
+  flick: 0        # brazier flame flicker
+  recoil: 0       # cannons slide back
+  flash: 0        # > 0.5: the fire bolts leave the muzzles
+  smoke: 0        # muzzle smoke phase 0..1 (0 and 1: none)
+
+bones:
+  hull:     {parent: root, pos: "[0, heave, 0]", rot: "[pitch, 0, roll]"}
+  mainmast: {parent: hull, pos: [0, 0.72, -0.15], rot: [0, -0.6, 0]}   # yards braced round so the sails face the camera more
+  foremast: {parent: hull, pos: [0, 0.72, 0.95], rot: [0, -0.6, 0]}
+  banner:   {parent: mainmast, pos: [0, 2.55, 0], rot: "[0, 0.6 + 0.15*flag, 0]"}
+  gun:      {parent: hull, pos: [0, 0.98, 1.72], rot: [-0.08, 0, 0]}
+  side_L:   {parent: hull, pos: [0.66, 0.46, 0], rot: [0, 1.5708, 0]}   # broadside frame: local z points out of the side
+
+parts:
+  # ---------------- hull ----------------
+  hull:                  # long, high outline laid flat; V-bottom and raked bow by cuts
+    material: obsidian
+    space: hull
+    prims:
+      - extrude: {c: [0, 0.36, 0], rot: [1.5708, 0, 0], depth: 0.72, round: 0.04,
+                  profile: {polygon: [[0, 2.05], [0.4, 1.55], [0.62, 0.8], [0.68, -0.4], [0.62, -1.3], [0.46, -1.7],
+                                      [-0.46, -1.7], [-0.62, -1.3], [-0.68, -0.4], [-0.62, 0.8], [-0.4, 1.55]]}}
+    cut:
+      - plane: {n: [1, -1.2, 0], c: [0.42, 0.0, 0]}
+      - plane: {n: [-1, -1.2, 0], c: [-0.42, 0.0, 0]}
+      - plane: {n: [0, -1, 0.9], c: [0, 0.0, 1.5]}
+    paint:
+      - material: keel                          # the darker waterline band
+        stripes: {axis: y, at: [0.04], width: 0.14}
+      - material: deck
+        prims:
+          - box: {c: [0, 0.74, 0.1], half: [0.6, 0.03, 1.75]}
+      - material: crimson                       # crimson upper strake
+        stripes: {axis: y, at: [0.62], width: 0.14}
+      - material: crack                         # molten seam along the side
+        stripes: {axis: y, at: [0.25], width: 0.045}
+      - material: slit                          # lava-lit gunports
+        prims:
+          - box: {c: [0.7, 0.44, 0.7], half: [0.1, 0.06, 0.07]}
+          - box: {c: [0.7, 0.44, 0.0], half: [0.1, 0.06, 0.07]}
+          - box: {c: [0.7, 0.44, -0.7], half: [0.1, 0.06, 0.07]}
+          - box: {c: [-0.7, 0.44, 0.7], half: [0.1, 0.06, 0.07]}
+          - box: {c: [-0.7, 0.44, 0.0], half: [0.1, 0.06, 0.07]}
+          - box: {c: [-0.7, 0.44, -0.7], half: [0.1, 0.06, 0.07]}
+  stern_castle:          # two-tier stern castle with glowing slit windows
+    material: obsidian
+    space: hull
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - box: {c: [0, 0.96, -1.3], half: [0.58, 0.24, 0.4]}
+      - box: {c: [0, 1.32, -1.38], half: [0.44, 0.14, 0.28]}
+    paint:
+      - material: crimson
+        stripes: {axis: y, at: [1.17], width: 0.06}
+      - material: slit
+        prims:
+          - box: {c: [0.6, 0.96, -1.15], half: [0.06, 0.07, 0.05]}
+          - box: {c: [0.6, 0.96, -1.42], half: [0.06, 0.07, 0.05]}
+          - box: {c: [-0.6, 0.96, -1.15], half: [0.06, 0.07, 0.05]}
+          - box: {c: [-0.6, 0.96, -1.42], half: [0.06, 0.07, 0.05]}
+          - box: {c: [0.2, 0.96, -0.88], half: [0.05, 0.07, 0.06]}
+          - box: {c: [-0.2, 0.96, -0.88], half: [0.05, 0.07, 0.06]}
+  stern_horn_L:          # great curved ivory horns crowning the stern castle
+    material: horn
+    space: hull
+    prims:
+      - tube: {pts: [[0.3, 1.42, -1.25], [0.9, 1.66, -1.15], [0.84, 2.35, -1.25]], r: [0.13, 0.02]}
+  forecastle:            # raised horned forecastle
+    material: obsidian
+    space: hull
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - box: {c: [0, 0.86, 1.5], half: [0.4, 0.14, 0.3]}
+    paint:
+      - material: crimson
+        stripes: {axis: y, at: [0.94], width: 0.06}
+  gunwale_spikes_L:      # bone spikes along the rail
+    material: horn
+    space: hull
+    prims:
+      - cone: {a: [0.6, 0.74, 1.0], b: [0.68, 1.06, 1.03], r: [0.06, 0.01]}
+      - cone: {a: [0.66, 0.74, 0.45], b: [0.74, 1.06, 0.45], r: [0.06, 0.01]}
+      - cone: {a: [0.68, 0.74, -0.1], b: [0.76, 1.06, -0.1], r: [0.06, 0.01]}
+      - cone: {a: [0.66, 0.74, -0.6], b: [0.74, 1.06, -0.6], r: [0.06, 0.01]}
+      - cone: {a: [0.4, 1.0, 1.72], b: [0.48, 1.3, 1.75], r: [0.06, 0.01]}
+  prow_horn_L:           # two great curved ivory horns at the prow
+    material: horn
+    space: hull
+    prims:
+      - tube: {pts: [[0.16, 0.7, 1.85], [0.6, 0.9, 2.1], [0.52, 1.45, 2.2]], r: [0.11, 0.02]}
+  ram:                   # huge horned ram at the waterline
+    material: horn
+    space: hull
+    prims:
+      - cone: {a: [0, 0.18, 1.85], b: [0, 0.24, 2.5], r: [0.13, 0.02]}
+
+  # ---------------- masts and sails ----------------
+  mainmast:
+    material: deck
+    space: mainmast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 2.55, 0], r: 0.055}
+  mainyard:
+    material: obsidian
+    space: mainmast
+    prims:
+      - cylinder: {a: [-0.82, 2.3, 0.02], b: [0.82, 2.3, 0.02], r: 0.045}
+      - cone: {a: [0.8, 2.3, 0.02], b: [0.98, 2.42, 0.02], r: [0.045, 0.01]}
+      - cone: {a: [-0.8, 2.3, 0.02], b: [-0.98, 2.42, 0.02], r: [0.045, 0.01]}
+  mainsail:
+    material: sail
+    space: mainmast
+    prims:
+      - box: {c: [0, 1.5, 0.07], half: [0.76, 0.02, 0.76], rot: [1.5708, 0, 0], bend: "-0.45 - 0.14*sail"}
+    paint:
+      - material: obsidian
+        stripes: {axis: y, at: [1.5], width: 0.14}
+      - material: obsidian
+        stripes: {axis: x, at: [0.0], width: 0.12}
+  foremast:
+    material: deck
+    space: foremast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.85, 0], r: 0.045}
+  foreyard:
+    material: obsidian
+    space: foremast
+    prims:
+      - cylinder: {a: [-0.56, 1.68, 0.02], b: [0.56, 1.68, 0.02], r: 0.04}
+      - cone: {a: [0.54, 1.68, 0.02], b: [0.68, 1.78, 0.02], r: [0.04, 0.01]}
+      - cone: {a: [-0.54, 1.68, 0.02], b: [-0.68, 1.78, 0.02], r: [0.04, 0.01]}
+  foresail:
+    material: sail
+    space: foremast
+    prims:
+      - box: {c: [0, 1.12, 0.06], half: [0.5, 0.018, 0.52], rot: [1.5708, 0, 0], bend: "-0.55 - 0.16*sail"}
+    paint:
+      - material: obsidian
+        stripes: {axis: y, at: [1.12], width: 0.11}
+  banner:                # the owner's banner (team key) streaming back from the main masthead
+    material: flag
+    space: banner
+    prims:
+      - extrude: {c: [0, -0.06, -0.44], rot: [0, 1.5708, 0], depth: 0.045, round: 0.012,
+                  profile: {polygon: [[-0.44, 0.2], ["0.44 + 0.05*flag", "0.12 + 0.05*flag"], [0.26, 0.0], ["0.44 - 0.03*flag", "-0.14 + 0.04*flag"], [-0.44, -0.2]]}}
+
+  # ---------------- fire ----------------
+  brazier_L:             # brass fire bowls on the stern castle corners
+    material: brass
+    space: hull
+    prims:
+      - cylinder: {a: [0.34, 1.46, -1.6], b: [0.34, 1.53, -1.6], r: 0.08}
+      - cone: {a: [0.34, 1.53, -1.6], b: [0.34, 1.63, -1.6], r: [0.08, 0.14]}
+  brazier_fire_L:
+    material: flame
+    space: hull
+    prims:
+      - cone: {a: [0.34, 1.61, -1.6], b: ["0.34 + 0.02*flick", "1.88 + 0.06*flick", -1.63], r: [0.11, 0.015]}
+  gun_mount:
+    material: obsidian
+    space: hull
+    prims:
+      - box: {c: [0, 0.9, 1.68], half: [0.17, 0.1, 0.16], round: 0.03}
+  cannon:                # big brass bow fire cannon
+    material: brass
+    space: gun
+    blend: 0.02
+    prims:
+      - cylinder: {a: "[0, 0, -0.22 - recoil]", b: "[0, 0, 0.36 - recoil]", r: 0.085}
+      - cone: {a: "[0, 0, 0.32 - recoil]", b: "[0, 0, 0.48 - recoil]", r: [0.085, 0.125]}
+    paint:
+      - material: obsidian
+        stripes: {axis: z, at: ["-0.05 - recoil", "0.18 - recoil"], width: 0.045}
+  muzzle_glow:
+    material: slit
+    space: gun
+    prims:
+      - cylinder: {a: "[0, 0, 0.44 - recoil]", b: "[0, 0, 0.49 - recoil]", r: 0.07}
+  side_guns_L:           # brass fire cannons poking out of the gunports (local z = out of the side)
+    material: brass
+    space: side_L
+    prims:
+      - cylinder: {a: "[-0.7, 0, -0.06 - recoil]", b: "[-0.7, 0, 0.2 - recoil]", r: 0.05}
+      - cylinder: {a: "[0.0, 0, -0.06 - recoil]", b: "[0.0, 0, 0.2 - recoil]", r: 0.05}
+      - cylinder: {a: "[0.7, 0, -0.06 - recoil]", b: "[0.7, 0, 0.2 - recoil]", r: 0.05}
+  fire_bolt:             # the bow fire bolt on `release`
+    material: flame
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: "[0, 0.03, 0.84 - recoil]", r: [0.26, 0.23, 0.38]}
+      - cone: {a: "[0, 0, 0.8 - recoil]", b: "[0.28, 0.12, 1.1 - recoil]", r: [0.09, 0.02]}
+      - cone: {a: "[0, 0, 0.8 - recoil]", b: "[-0.28, 0.12, 1.08 - recoil]", r: [0.09, 0.02]}
+  fire_bolt_core:
+    material: flame_core
+    space: gun
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: "[0, 0.03, 0.78 - recoil]", r: 0.14}
+  broadside_flash_L:     # fire bursts out of the side cannons on `release`
+    material: flame
+    space: side_L
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - ellipsoid: {c: [-0.7, 0.04, 0.42], r: [0.14, 0.14, 0.22]}
+      - ellipsoid: {c: [0.0, 0.04, 0.42], r: [0.14, 0.14, 0.22]}
+      - ellipsoid: {c: [0.7, 0.04, 0.42], r: [0.14, 0.14, 0.22]}
+  broadside_core_L:
+    material: flame_core
+    space: side_L
+    floating: true
+    when: "flash > 0.5"
+    prims:
+      - sphere: {c: [-0.7, 0.04, 0.36], r: 0.08}
+      - sphere: {c: [0.0, 0.04, 0.36], r: 0.08}
+      - sphere: {c: [0.7, 0.04, 0.36], r: 0.08}
+  broadside_smoke_L:     # smoke clouds rising from the ports after the shot
+    material: smoke
+    space: side_L
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[-0.7, 0.05 + 0.3*smoke, 0.35 + 0.25*smoke]", r: "0.05 + 0.14*sin(pi*smoke)"}
+      - sphere: {c: "[0.0, 0.05 + 0.3*smoke, 0.35 + 0.25*smoke]", r: "0.05 + 0.14*sin(pi*smoke)"}
+      - sphere: {c: "[0.7, 0.05 + 0.3*smoke, 0.35 + 0.25*smoke]", r: "0.05 + 0.14*sin(pi*smoke)"}
+  gun_smoke:
+    material: smoke
+    space: gun
+    floating: true
+    when: "abs(smoke - 0.5) < 0.49"
+    prims:
+      - sphere: {c: "[0, 0.1*smoke, 0.7 + 0.3*smoke]", r: "0.07 + 0.16*sin(pi*smoke)"}
+      - sphere: {c: "[0.16*smoke, 0.05 + 0.2*smoke, 0.64 + 0.15*smoke]", r: "0.05 + 0.12*sin(pi*smoke)"}
+
+sockets:
+  muzzle: {bone: gun, offset: [0, 0, 0.72]}        # where the game spawns the bow fire bolt on `release`
+  broadside_L: {bone: side_L, offset: [0, 0, 0.4]} # the middle of each broadside (automatic broadside_R twin)
+
+animations:
+  idle:              # slow, heavy rocking; sails and banner flutter, the braziers flicker
+    frames: 6
+    ms: 180
+    channels:
+      roll: "0.03*sin(p)"
+      pitch: "0.014*sin(p + 1.4)"
+      heave: "0.035*sin(p + 0.7)"
+      sail: "sin(p - 0.6)"
+      flag: "sin(2*p)"
+      flick: "sin(3*p)"
+  attack:            # brace -> BROADSIDE (`release`: every cannon fires, the hull heels) -> smoke -> settle
+    loop: false
+    keys:
+      - {ms: 130, set: {roll: 0.02, heave: 0.01, flag: 0.5, flick: 0.5}}
+      - {ms: 150, set: {roll: 0.035, recoil: -0.02, heave: 0.025, pitch: -0.02, flag: 1, flick: -0.5}}
+      - {ms: 90, event: release, set: {flash: 1, recoil: 0.1, roll: -0.05, pitch: 0.03, heave: -0.03, smoke: 0.12, flag: -0.5, sail: 0.6, flick: 1}}
+      - {ms: 120, set: {recoil: 0.11, roll: -0.05, pitch: 0.025, heave: -0.025, root: [0, 0, -0.04], smoke: 0.4, flag: -1, sail: 1, flick: 0}}
+      - {ms: 140, set: {recoil: 0.06, roll: 0.02, pitch: -0.01, root: [0, 0, -0.03], smoke: 0.65, flag: 0, sail: 0.4, flick: -1}}
+      - {ms: 140, set: {recoil: 0.015, roll: -0.01, smoke: 0.88, flag: 0.6, flick: 0.5}}
+      - {ms: 120, set: {flag: 0.2}}
+
+timing: {attack: {release: 280ms, total: 890ms}}
+
+review:
+  keep:
+    hull: {parts: [hull, stern_castle, forecastle], min_px: 900}
+    horned_stern_castle: {parts: [stern_horn_L, stern_horn_R], min_px: 20}
+    red_sails: {parts: [mainsail, foresail], min_px: 300}
+    team_banner: {materials: [flag], min_px: 20}
+    cannons: {parts: [cannon, side_guns_L, side_guns_R], min_px: 15}

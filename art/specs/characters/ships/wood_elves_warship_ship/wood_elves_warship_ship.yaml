@@ -1,0 +1,177 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Wood elves warship: naval battles (seen from above, many on screen) and the fleet marker on the campaign map.
+name: wood_elves_warship_ship
+kind: prop
+view: topdown
+size: 96
+directions: [se]                 # one direction, the game mirrors it
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.95, 0]}
+shadow: null                     # the hull sits on the waterline; the game draws the sea
+snap: [root, ship]                # whole-pixel heave: less boiling
+
+brief:
+  summary: a sleek swan-shaped elven warship - a white-gold hull with a curved swan-neck prow and a gold beak, leaf-green sails spread like a swan's raised wings on one mast, a gold leaf trim, gold leaf shields along the bulwarks, the owner's pennant (team) at the masthead
+  must_keep: [swan-neck prow, leaf-green wing sails, white-gold hull, team pennant]
+  simplify: [no planks, no rigging lines, no oars, crew not shown]
+  decisions: rigid model (kind prop) on a `ship` bone that heaves, rolls and pitches; no water and no shadow; a darker waterline band painted at the bottom of the hull; attack = amber light gathers at the swan's beak and a glowing bolt leaves it forward (event release); the swan head is the weapon because a deck ballista hides behind the neck in se
+
+ramps:   # this asset only (the shared palette is not edited)
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold hull
+  elwater: ["#2a1a40", "#3e2c58", "#5a4874", "#7a6890"]                          # waterline band (violet-grey)
+  elsail:  ["#2a1a40", "#1e5248", "#2a8444", "#56b440", "#94dc58", "#d4f69c"]   # leaf-green sails
+  elink:   ["#2a1438", "#3e2050"]
+  amber:   ["#5a2a10", "#c06a18", "#f2a830", "#ffd860", "#fff4b0"]
+
+materials:
+  hull:  {ramp: elwhite, finish: soft, edge_highlight: true}
+  water: {ramp: elwater, finish: matte, line: false}
+  deck:  {ramp: wood, finish: soft}
+  gold:  {ramp: gold, finish: metal}
+  sail:  {ramp: elsail, finish: matte, two_sided: true, bands: [2, 5]}
+  mast:  {ramp: wood, finish: soft}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  glow:  {ramp: amber, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ffd860", mix: 0.5, radius: 1}}
+  eye:   {ramp: amber, emissive: true, band: 3, outline: false}
+
+channels:
+  heave: 0          # up/down on the waves
+  roll_a: 0         # roll about the keel (radians)
+  pitch_a: 0        # bow up/down
+  sail_b: 0         # wing sails breathing
+  flutter: 0        # pennant swing
+  draw: 0           # amber charge at the beak (0..1)
+  shot: -1          # < 0: no bolt in flight; 0..1 bolt travelling forward
+  flash: 0          # muzzle flash size
+
+bones:
+  ship: {parent: root, pos: "[0, heave, 0]", rot: "[pitch_a, 0, roll_a]", scale: 1.1}
+  mast: {parent: ship, pos: [0, 0.56, -0.1]}
+  pennant: {parent: mast, pos: [0, 1.76, 0], rot: "[0, -0.6 + flutter, 0]"}
+  wing_L: {parent: mast, pos: [0.03, 0.5, 0], rot: "[0, -0.3, -0.45 - sail_b]"}
+
+parts:
+  hull:
+    material: hull
+    space: ship
+    blend: 0.12
+    prims:
+      - ellipsoid: {c: [0, 0.22, -0.05], r: [0.56, 0.78, 1.5], shell: 0.08}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.74}
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: water
+        stripes: {axis: y, at: [0.1], width: 0.2}
+      - material: gold
+        stripes: {axis: y, at: [0.66], width: 0.06}
+  deck:
+    material: deck
+    space: ship
+    prims:
+      - ellipsoid: {c: [0, 0.22, -0.05], r: [0.5, 0.72, 1.42]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.58}
+      - plane: {n: [0, -1, 0], at: 0.2}
+  neck:             # the swan neck rising from the bow and curving back
+    material: hull
+    space: ship
+    prims:
+      - tube: {pts: [[0, 0.5, 1.3], [0, 1.0, 1.75], [0, 1.55, 1.4], [0, 1.55, 1.2]], r: [0.17, 0.1]}
+      - sphere: {c: [0, 1.52, 1.32], r: 0.14}
+  collar:           # a gold leaf collar where the neck leaves the hull
+    material: gold
+    space: ship
+    prims:
+      - torus: {c: [0, 0.78, 1.42], R: 0.15, r: 0.04, rot: [-0.7, 0, 0]}
+  beak:
+    material: gold
+    space: ship
+    prims:
+      - cone: {a: [0, 1.5, 1.42], b: [0, 1.42, 1.66], r: [0.07, 0.025]}
+  eye_L:
+    material: eye
+    space: ship
+    prims:
+      - sphere: {c: [0.11, 1.56, 1.36], r: 0.035}
+  tail:             # upswept tail feathers at the stern
+    material: hull
+    space: ship
+    prims:
+      - extrude: {c: [0, 0.5, -1.33], rot: [0, 1.5708, 0], depth: 0.1, round: 0.02,
+                  profile: {bezier: [[0.1, 0.1], [-0.1, 0.25], [-0.35, 0.65], [-0.15, 0.4], [0.15, 0.15], [0.12, 0.1]]}}
+  mast:
+    material: mast
+    space: mast
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.8, 0], r: 0.06}
+  sail_L:           # a leaf-shaped sail raised like a swan's wing
+    material: sail
+    space: wing_L
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.05,
+                  profile: {bezier: [[0, -0.15], [0.6, -0.15], [1.25, 0.35], [1.05, 1.1], [0.45, 1.5], [0.12, 0.6]]}}
+  pennant:
+    material: flag
+    space: pennant
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[0, 0.04], [0.7, -0.04], [0.55, -0.13], [0.66, -0.22], [0, -0.28]]}}
+  shields_L:        # gold leaf shields hung along the bulwark
+    material: gold
+    space: ship
+    prims:
+      - extrude: {c: [0.47, 0.62, 0.55], rot: [0, 1.25, 0], depth: 0.04, profile: {bezier: [[0, -0.12], [0.1, 0], [0, 0.12], [-0.1, 0]]}}
+      - extrude: {c: [0.53, 0.62, 0.0], rot: [0, 1.5708, 0], depth: 0.04, profile: {bezier: [[0, -0.12], [0.1, 0], [0, 0.12], [-0.1, 0]]}}
+      - extrude: {c: [0.49, 0.62, -0.55], rot: [0, 1.85, 0], depth: 0.04, profile: {bezier: [[0, -0.12], [0.1, 0], [0, 0.12], [-0.1, 0]]}}
+  charge:           # amber light gathering at the beak
+    material: glow
+    space: ship
+    when: "draw > 0.1"
+    floating: true
+    prims:
+      - sphere: {c: [0, 1.42, 1.72], r: "0.05 + 0.09*draw"}
+  bolt_fly:
+    material: glow
+    space: ship
+    when: "shot >= 0"
+    floating: true
+    prims:
+      - cone: {a: [0, "1.4 - 0.1*shot", "1.72 + 0.25*shot"], b: [0, "1.37 - 0.12*shot", "2.02 + 0.25*shot"], r: [0.03, 0.08]}
+  flash:
+    material: glow
+    space: ship
+    when: "flash > 0.05"
+    floating: true
+    prims:
+      - sphere: {c: [0, 1.42, 1.75], r: "0.16*flash"}
+
+animations:
+  idle:
+    frames: 6
+    ms: 160
+    channels: {heave: "0.03*sin(p)", roll_a: "0.03*sin(p + 0.8)", pitch_a: "0.015*cos(p)",
+               sail_b: "0.06*sin(p - 0.6)", flutter: "0.35*sin(p - 1.0)"}
+  attack:
+    loop: false
+    keys:
+      - {ms: 120, set: {draw: 0.5, sail_b: 0.02}}
+      - {ms: 160, set: {draw: 1, pitch_a: -0.02, flutter: 0.2}}
+      - {ms: 200, set: {draw: 1, pitch_a: -0.02, flutter: 0.3}}
+      - {ms: 70, event: release, set: {shot: 0, flash: 1, pitch_a: 0.03, roll_a: 0.02, flutter: -0.2}}
+      - {ms: 90, set: {shot: 0.6, flash: 0.6, pitch_a: 0.035, roll_a: -0.02, flutter: -0.35}}
+      - {ms: 120, set: {pitch_a: 0.015, roll_a: 0.01, flutter: 0.1}}
+      - {ms: 150, set: {}}
+
+sockets:
+  muzzle: {bone: ship, offset: [0, 1.4, 1.85]}
+
+timing: {attack: {release: 480ms, total: 910ms}}
+
+review:
+  keep:
+    swan_prow: {parts: [neck, beak], min_px: 30}
+    wing_sails: {parts: [sail_L, sail_R], min_px: 120}
+    white_hull: {parts: [hull], min_px: 150}
+    team_pennant: {parts: [pennant], min_px: 12}
