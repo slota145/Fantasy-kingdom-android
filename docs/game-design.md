@@ -172,11 +172,23 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
   więcej doświadczenia, wywiad we mgle), **Władanie** (gdy stoi w prowincji: złoto/plony, tańsza rekrutacja,
   szybsza budowa, opinia sąsiadów).
 - Perki mają **do 3 stopni** (ponowny wybór wzmacnia, np. +10% → +20% → +30%).
-- **2 perki rasy** bohatera w puli każdej rasy (losowane jak inne). Propozycja do zatwierdzenia:
-  Światło — Paladyn (aura +pancerz), Pobożny (−koszt czarów leczących); orkowie — Herszt (+łupy z najazdów),
-  Krwiożerczy (szał dłużej); nieumarli — Pan grobów (+wskrzeszenia), Lisz (+mana z poległych); elfy —
-  Strażnik puszczy (armia niewidoczna w lesie na mapie), Mistrz łuku (+zasięg łuczników); demony — Pan ognia
-  (+podpalenia), Kusiciel (+szansa uroku); krasnoludy — Mistrz run (dłuższa osłona runiczna), Inżynier (+machiny).
+- **2 perki rasy** bohatera w puli każdej rasy (losowane jak inne). Propozycja (do zatwierdzenia), stopnie I / II / III:
+
+| Rasa | Perk | Grupa | Działanie |
+|---|---|---|---|
+| Światło | Paladyn | Wojna | +10 / 20 / 30% obrażeń armii przeciw nieumarłym i demonom; od I stopnia armia odporna na strach i urok |
+| Światło | Pobożny | Magia | czary leczące i Wskrzeszenie −15 / 25 / 35% many, leczenie +10 / 20 / 30% |
+| Orkowie | Herszt | Władanie | łupy z najazdów i zdobytych prowincji +25 / 50 / 75%; od III stopnia spustoszenie trwa +1 turę |
+| Orkowie | Krwiożerczy | Wojna | perk Szał włącza się wcześniej (próg HP +10 / 20 / 30 pkt. proc.); Żądza krwi trwa +25 / 50 / 75% |
+| Nieumarli | Pan grobów | Magia | wskrzeszanie (nekromanci, Powstanie zmarłych) +20 / 40 / 60% szybciej i więcej; Żniwa dusz +10 / 20 / 30% |
+| Nieumarli | Lisz | Magia | każdy poległy (wróg lub swój) w bitwie daje bohaterowi 1 / 2 / 3 many — jedyna odnowa many w bitwie |
+| Elfy | Strażnik puszczy | Dowództwo | I: armia w lesie niewidoczna dla wrogów na mapie; II: las kosztuje 1 ruch; III: bitwa w lesie — +20% obrażeń przez pierwsze 20 s (zasadzka) |
+| Elfy | Mistrz łuku | Wojna | strzelcy +10 / 20 / 30% zasięgu i +5 / 10 / 15% obrażeń |
+| Demony | Pan ognia | Magia | podpalenia (perk Piekielny ogień, Ogniste piętno) +25 / 50 / 75% obrażeń; czary ogniste −10 / 20 / 30% many |
+| Demony | Kusiciel | Wojna | szansa i czas uroku (sukkubusy) +25 / 50 / 75%; od III stopnia Krwawy pakt nie kosztuje HP |
+| Krasnoludy | Mistrz run | Magia | osłona runiczna kowala run i czary Run trwają +30 / 60 / 90% dłużej; od III stopnia +1 pancerz osłony |
+| Krasnoludy | Inżynier | Wojna | machiny (rusznice, żyrokopter, czołg parowy) +10 / 20 / 30% HP i obrażeń; brama w oblężeniu pada 2× szybciej od II stopnia |
+
 - Siła bohatera na 10. poziomie: **wyraźnie odczuwalna — ok. +30–40% siły armii** (perki + czary); duża armia
   nadal wygrywa z małą. Mierzyć pojedynkami AI.
 
