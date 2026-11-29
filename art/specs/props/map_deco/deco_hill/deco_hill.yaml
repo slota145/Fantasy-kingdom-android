@@ -23,7 +23,7 @@ ramps:
   grass: ["#6e5e4a", "#8c7c50", "#a29458", "#bcae66", "#d2c47c", "#e6da98"]   # the hills ground (#b3a35e): reads as relief, not a sticker
 
 materials:
-  grass: {ramp: grass, finish: matte, bands: [1, 4], gamma: 1.8}
+  grass: {ramp: grass, finish: matte, bands: [2, 4], gamma: 1.8, outline: false, line: false}   # grows out of the ground: no rim at its foot
   stone: {ramp: stone, finish: matte, bands: [1, 3], edge_highlight: true}
 
 parts:

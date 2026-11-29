@@ -11,8 +11,11 @@ uniform sampler2D base : filter_nearest;
 uniform sampler2D ids : filter_nearest;
 uniform sampler2D owners : filter_nearest;
 uniform sampler2D states : filter_nearest;
+uniform sampler2D land : filter_linear;      // terrain colour per cell, spread 1 cell into the sea: smooth blends
+uniform sampler2D river_pairs : filter_nearest;   // N x N: r = 1 where a river separates provinces (x, y)
 uniform vec2 map_size;
-uniform float border = 0.24;   // border band, fraction of a sub-cell
+uniform float border = 0.24;   // thin province border, fraction of a sub-cell
+uniform float realm = 0.62;    // realm (owner) border band, fraction of a sub-cell
 
 int pid(ivec2 c) {
 	if (c.x < 0 || c.y < 0 || c.x >= int(map_size.x) || c.y >= int(map_size.y)) {
@@ -114,25 +117,29 @@ void fragment() {
 		col.a = 1.0;
 		COLOR = col;
 	} else {
-		col.rgb = ground(col.rgb, int(round(col.a * 255.0)), floor(p * 8.0));   // p is in sub-cells of 8 px
+		int g = int(round(col.a * 255.0));
+		col.rgb = ground(texture(land, UV).rgb, g, floor(p * 8.0));   // p is in sub-cells of 8 px
 		col.a = 1.0;
 		vec4 ow = owner_of(id);
 		vec4 st = texelFetch(states, ivec2(id, 0), 0);
 		if (ow.a > 0.5) {
-			col.rgb = mix(col.rgb, ow.rgb, 0.32);
+			col.rgb = mix(col.rgb, ow.rgb, 0.1);   // a light wash: the ground stays the ground
 		}
-		// which neighbour does this fragment border (only inside the band next to that side)
+		// the neighbour this fragment borders, and how deep into the band it is (0 = on the edge)
 		int n = id;
-		if (f.x > 1.0 - border) { int q = spid(c + ivec2(1, 0)); if (q != id) { n = q; } }
-		if (n == id && f.x < border) { int q = spid(c - ivec2(1, 0)); if (q != id) { n = q; } }
-		if (n == id && f.y > 1.0 - border) { int q = spid(c + ivec2(0, 1)); if (q != id) { n = q; } }
-		if (n == id && f.y < border) { int q = spid(c - ivec2(0, 1)); if (q != id) { n = q; } }
-		if (n != id && n >= 0) {
+		float depth = 1.0;
+		if (f.x > 1.0 - realm) { int q = spid(c + ivec2(1, 0)); if (q != id) { n = q; depth = 1.0 - f.x; } }
+		if (n == id && f.x < realm) { int q = spid(c - ivec2(1, 0)); if (q != id) { n = q; depth = f.x; } }
+		if (n == id && f.y > 1.0 - realm) { int q = spid(c + ivec2(0, 1)); if (q != id) { n = q; depth = 1.0 - f.y; } }
+		if (n == id && f.y < realm) { int q = spid(c - ivec2(0, 1)); if (q != id) { n = q; depth = f.y; } }
+		if (n != id) {
 			vec4 on = owner_of(n);
-			bool realm_edge = ow.a > 0.5 && (on.a < 0.5 || distance(on.rgb, ow.rgb) > 0.01);
-			col.rgb = realm_edge ? mix(col.rgb, ow.rgb * 0.85, 0.95) : col.rgb * 0.62;
-		} else if (n == -1 && ow.a > 0.5 && (f.x > 1.0 - border || f.x < border || f.y > 1.0 - border || f.y < border)) {
-			col.rgb = mix(col.rgb, ow.rgb * 0.85, 0.6);   // realm colour along its coast
+			bool realm_edge = ow.a > 0.5 && (n < 0 || on.a < 0.5 || distance(on.rgb, ow.rgb) > 0.01);
+			if (realm_edge) {   // the owner's colour: a dark rim on the edge, a bright band inside
+				col.rgb = depth < border ? ow.rgb * 0.55 : mix(col.rgb, ow.rgb, 0.78);
+			} else if (n >= 0 && depth < border && texelFetch(river_pairs, ivec2(id, n), 0).r < 0.5) {
+				col.rgb *= 0.58;   // a thin line between provinces (none where a river is the border)
+			}
 		}
 		if (st.g > 0.5) {
 			col.rgb = mix(col.rgb, vec3(1.0, 0.93, 0.45), 0.32 + 0.12 * sin(TIME * 5.0));

@@ -24,6 +24,10 @@ var _races: Array[String] = []
 var _overlay: Control
 var _task: int = -1
 var _result: Campaign
+var _preview: TextureRect
+var _preview_task: int = -1
+var _preview_img: Image
+var _preview_dirty := 0.0   # seconds until a new preview starts (debounce); < 0 = nothing pending
 
 
 func _ready() -> void:
@@ -71,8 +75,11 @@ func _ready() -> void:
 	_size.select(1)
 	_type = _option(left, "SETUP_TYPE", MAP_TYPES.map(func(t: Array) -> String: return tr(t[0])))
 	_type.item_selected.connect(func(_i: int) -> void: _refresh())
+	_size.item_selected.connect(func(_i: int) -> void: _map_changed())
+	_type.item_selected.connect(func(_i: int) -> void: _map_changed())
 	_continents = _option(left, "SETUP_CONTINENTS", ["2", "3", "4", "5"])
 	_continents.select(1)
+	_continents.item_selected.connect(func(_i: int) -> void: _map_changed())
 	_continents_row = left.get_child(left.get_child_count() - 2)
 	_ai = _option(left, "SETUP_AI_COUNT", ["1", "2", "3", "4", "5", "6", "7"])
 	_ai.select(2)
@@ -92,8 +99,11 @@ func _ready() -> void:
 	_seed.custom_minimum_size = Vector2(170, 52)
 	_seed.add_theme_font_size_override("font_size", 22)
 	_seed.text = str(randi() % 1000000)
+	_seed.text_changed.connect(func(_t: String) -> void: _map_changed())
 	seed_row.add_child(_seed)
-	var dice := _button("SETUP_RANDOM", func() -> void: _seed.text = str(randi() % 1000000))
+	var dice := _button("SETUP_RANDOM", func() -> void:
+		_seed.text = str(randi() % 1000000)
+		_map_changed())
 	dice.custom_minimum_size = Vector2(120, 52)
 	seed_row.add_child(dice)
 	left.add_child(seed_row)
@@ -102,6 +112,14 @@ func _ready() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	columns.add_child(right)
+	right.add_child(_label("SETUP_PREVIEW", 24))
+	_preview = TextureRect.new()   # the map these settings make, regenerated live
+	_preview.custom_minimum_size = Vector2(480, 270)
+	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.add_child(_preview)
 	right.add_child(_label("SETUP_MODIFIERS", 24))
 	var mods := GameData.table("modifiers")
 	for key: String in mods:
@@ -136,6 +154,7 @@ func _ready() -> void:
 	_overlay.visible = false
 	add_child(_overlay)
 	_refresh()
+	_map_changed()
 
 
 func _option(grid: GridContainer, key: String, items: Array) -> OptionButton:
@@ -196,14 +215,62 @@ func _start() -> void:
 	if _task >= 0:
 		return
 	_overlay.visible = true
+	if _preview_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_preview_task)
+		_preview_task = -1
 	var cfg := config()
 	_task = WorkerThreadPool.add_task(func() -> void: _result = Campaign.new_game(cfg), false, "generate world")
 
 
-func _process(_delta: float) -> void:
+func _map_changed() -> void:
+	_preview_dirty = 0.25
+
+
+## Map preview: the generator on a worker thread, one pixel per cell (terrain colour, sea by depth, rivers).
+static func preview_image(cfg: Dictionary) -> Image:
+	var m := MapGenerator.generate(cfg)
+	var img := Image.create_empty(m.width, m.height, false, Image.FORMAT_RGB8)
+	var colors := {}
+	for t: String in GameData.table("terrain"):
+		if not t.begins_with("_"):
+			colors[t] = Color(GameData.terrain(t)["color"])
+	for y in m.height:
+		for x in m.width:
+			var i := y * m.width + x
+			var p := m.cell[i]
+			if p < 0:
+				img.set_pixel(x, y, Color("#7cc8ea").lerp(Color("#2d5fae"), clampf(-m.elevation[i] * 2.2, 0.0, 1.0)))
+			else:
+				var c: Color = colors.get(m.terrain[p], Color.GREEN)
+				var edge := m.cell_at(x + 1, y) != p or m.cell_at(x, y + 1) != p
+				img.set_pixel(x, y, c.darkened(0.25) if edge and m.cell_at(x + 1, y) >= 0 and m.cell_at(x, y + 1) >= 0 else c)
+	for r in m.rivers:
+		for q in r:
+			img.set_pixel(clampi(int(q.x), 0, m.width - 1), clampi(int(q.y), 0, m.height - 1), Color("#4f9be0"))
+	return img
+
+
+func _process(delta: float) -> void:
+	if _preview_task >= 0 and WorkerThreadPool.is_task_completed(_preview_task):
+		WorkerThreadPool.wait_for_task_completion(_preview_task)
+		_preview_task = -1
+		if _preview_img:
+			_preview.texture = ImageTexture.create_from_image(_preview_img)
+	if _preview_dirty >= 0.0:
+		_preview_dirty -= delta
+		if _preview_dirty < 0.0 and _preview_task < 0 and _task < 0:
+			var cfg := config()
+			_preview_task = WorkerThreadPool.add_task(func() -> void: _preview_img = preview_image(cfg), false, "map preview")
+		elif _preview_dirty < 0.0:
+			_preview_dirty = 0.1   # a preview is still being made: try again in a moment
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		GameState.campaign = _result
 		GameState.save_campaign()
 		get_tree().change_scene_to_file(Scenes.GAME)
+
+
+func _exit_tree() -> void:
+	if _preview_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_preview_task)

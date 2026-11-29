@@ -84,6 +84,7 @@ SETUP_FOG,Fog of war,Mgła wojny
 SETUP_SEED,Map seed,Ziarno mapy
 SETUP_RANDOM,Random,Losuj
 SETUP_MODIFIERS,Modifiers,Modyfikatory
+SETUP_PREVIEW,Map preview,Podgląd mapy
 SETUP_START,Start,Rozpocznij
 SETUP_GENERATING,Generating the world…,Generuję świat…
 RACE_LIGHT,Kingdom of Light (humans and angels),Królestwo Światła (ludzie i anioły)

@@ -49,6 +49,12 @@ func setup(c: Campaign) -> void:
 	_mat.set_shader_parameter("base", sprite.texture)
 	_mat.set_shader_parameter("ids", ImageTexture.create_from_image(_id_image(m)))
 	_mat.set_shader_parameter("map_size", Vector2(m.width, m.height))
+	_mat.set_shader_parameter("land", ImageTexture.create_from_image(_land_image(m, sprite.texture.get_image())))
+	var rp := Image.create_empty(maxi(m.province_count, 1), maxi(m.province_count, 1), false, Image.FORMAT_R8)
+	for pair: Vector2i in m.river_pairs:
+		rp.set_pixel(pair.x, pair.y, Color.WHITE)
+		rp.set_pixel(pair.y, pair.x, Color.WHITE)
+	_mat.set_shader_parameter("river_pairs", ImageTexture.create_from_image(rp))
 	_owners_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
 	_states_img = Image.create_empty(m.province_count, 1, false, Image.FORMAT_RGBA8)
 	_owners_tex = ImageTexture.create_from_image(_owners_img)
@@ -459,6 +465,26 @@ static func _id_image(m: WorldMap) -> Image:
 		data[i * 3] = v & 255
 		data[i * 3 + 1] = (v >> 8) & 255
 	img.set_data(m.width, m.height, false, Image.FORMAT_RGB8, data)
+	return img
+
+
+## The land colours spread one cell into the sea, so the shader's smooth (bilinear) read of them never pulls
+## sea blue into a coast.
+static func _land_image(m: WorldMap, base: Image) -> Image:
+	var img := base.duplicate() as Image
+	img.convert(Image.FORMAT_RGB8)
+	for y in m.height:
+		for x in m.width:
+			if m.cell[y * m.width + x] >= 0:
+				continue
+			var sum := Color(0, 0, 0)
+			var k := 0
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+				if m.cell_at(x + d.x, y + d.y) >= 0:
+					sum += base.get_pixel(x + d.x, y + d.y)
+					k += 1
+			if k > 0:
+				img.set_pixel(x, y, Color(sum.r / k, sum.g / k, sum.b / k))
 	return img
 
 
