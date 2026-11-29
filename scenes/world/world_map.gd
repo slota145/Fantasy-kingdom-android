@@ -299,25 +299,32 @@ func _march() -> void:
 		_pre_battle(sel_army, r["battle"])
 
 
-func _pre_battle(army_id: int, target: int) -> void:
+func _pre_battle(army_id: int, target: int, raid: bool = false) -> void:
 	var a := campaign.army_by_id(army_id)
+	raid = raid and not a.has("landing")
 	var def := campaign.defenders(target, 0)
 	var mine := AutoBattle.power(a["units"])
 	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target))
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
-	var lines: PackedStringArray = [tr("PREBATTLE_TITLE") % campaign.map.names[target],
+	var lines: PackedStringArray = [tr("PREBATTLE_RAID_TITLE" if raid else "PREBATTLE_TITLE") % campaign.map.names[target],
 			tr("PREBATTLE_YOURS") % _units_text(a["units"]),
 			tr("PREBATTLE_THEIRS") % [_faction_name(campaign.owner[target]), _units_text(def)]]
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("PREBATTLE_WALLS"))
 	if a.has("landing"):
 		lines.append(tr("PREBATTLE_LANDING"))
+	if raid:
+		lines.append(tr("PREBATTLE_RAID_LOOT") % _res_text(campaign.raid_loot(target)))
 	lines.append(tr(odds))
 	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
-	_show_popup("\n".join(lines), [
-		[tr("PREBATTLE_FIGHT"), func() -> void: _fight(army_id, target)],
-		[tr("PREBATTLE_AUTO"), func() -> void: _auto_battle(army_id, target)],
+	var buttons: Array = [
+		[tr("PREBATTLE_FIGHT"), func() -> void: _fight(army_id, target, raid)],
+		[tr("PREBATTLE_AUTO"), func() -> void: _auto_battle(army_id, target, raid)]]
+	if not a.has("landing"):   # switch between conquest and a raid for loot
+		buttons.append([tr("PREBATTLE_TO_CONQUEST" if raid else "PREBATTLE_TO_RAID"), func() -> void:
+			_pre_battle(army_id, target, not raid)])
+	buttons.append(
 		[tr("PREBATTLE_HOLD"), func() -> void:
 			var held := campaign.army_by_id(army_id)
 			if held.has("landing"):
@@ -331,24 +338,24 @@ func _pre_battle(army_id: int, target: int) -> void:
 			elif not held.is_empty():
 				held["path"] = []
 			_popup.visible = false
-			_refresh()],
-	])
+			_refresh()])
+	_show_popup("\n".join(lines), buttons)
 
 
-func _fight(army_id: int, target: int) -> void:
+func _fight(army_id: int, target: int, raid: bool = false) -> void:
 	var a := campaign.army_by_id(army_id)
 	GameState.pending_battle = {"army": army_id, "province": target, "attacker": a["units"].duplicate(),
 			"defender": campaign.defenders(target, 0), "defense": campaign.defense_bonus(target),
-			"defender_faction": campaign.owner[target]}
+			"defender_faction": campaign.owner[target], "raid": raid}
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"campaign"
 	GameState.save_campaign()
 	get_tree().change_scene_to_file(Scenes.BATTLE)
 
 
-func _auto_battle(army_id: int, target: int) -> void:
+func _auto_battle(army_id: int, target: int, raid: bool = false) -> void:
 	_popup.visible = false
-	var r := campaign.attack(army_id, target)
+	var r := campaign.attack(army_id, target, {}, raid)
 	_after_battle(r)
 
 
@@ -370,7 +377,7 @@ func _return_from_battle() -> void:
 	var enemy_f: int = pb["attacker_faction"] if pb.get("player_defends", false) else pb["defender_faction"]
 	if enemy_f >= 0:
 		campaign.factions[enemy_f]["res"]["mana"] = float(out["mana1"])
-	var r := campaign.attack(pb["army"], pb["province"], out)
+	var r := campaign.attack(pb["army"], pb["province"], out, bool(pb.get("raid", false)))
 	selected = pb["province"]
 	if pb.get("player_defends", false):
 		_report_defense(r)
@@ -384,7 +391,7 @@ func _after_battle(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	sel_army = -1
-	if r["won"]:
+	if r["won"] and not r.get("raid", false):
 		selected = r["province"]
 	GameState.save_campaign()
 	_refresh()
@@ -954,6 +961,8 @@ func _refresh_panel() -> void:
 	_add_text(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 18)
 	if c.traits[p] != "":
 		_add_text(trait_text(c.traits[p]), 16, Color(1.0, 0.86, 0.55))
+	if c.devastated[p] > 0:
+		_add_text(tr("PROV_DEVASTATED") % c.devastated[p], 16, Color(1.0, 0.6, 0.5))
 	var a := c.army_by_id(sel_army) if sel_army >= 0 else {}
 	if not a.is_empty() and p != a["province"]:
 		_route_panel(a, p)
@@ -1231,6 +1240,8 @@ func _defense_prompt(d: Dictionary) -> void:
 			tr("DEFENSE_ATTACKERS") % _units_text(a["units"]), tr("DEFENSE_OURS") % _units_text(ours)]
 	if a.has("landing"):
 		lines.insert(1, tr("DEFENSE_LANDING"))
+	elif d.get("raid", false):
+		lines.insert(1, tr("DEFENSE_RAID") % _res_text(campaign.raid_loot(target)))
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("DEFENSE_WALLS"))
 	lines.append(tr(odds))
@@ -1244,7 +1255,7 @@ func _defense_prompt(d: Dictionary) -> void:
 func _defend_auto(d: Dictionary) -> void:
 	_popup.visible = false
 	campaign.pending_defenses.pop_front()
-	var r := campaign.attack(d["army"], d["province"])
+	var r := campaign.attack(d["army"], d["province"], {}, bool(d.get("raid", false)))
 	_report_defense(r)
 	GameState.save_campaign()
 	_refresh()
@@ -1256,7 +1267,8 @@ func _defend_fight(d: Dictionary) -> void:
 	var a := campaign.army_by_id(d["army"])
 	GameState.pending_battle = {"army": d["army"], "province": d["province"], "attacker": a["units"].duplicate(),
 			"defender": campaign.defenders(d["province"], a["faction"]), "defense": campaign.defense_bonus(d["province"]),
-			"defender_faction": campaign.owner[d["province"]], "attacker_faction": a["faction"], "player_defends": true}
+			"defender_faction": campaign.owner[d["province"]], "attacker_faction": a["faction"], "player_defends": true,
+			"raid": bool(d.get("raid", false))}
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"campaign"
 	GameState.save_campaign()
@@ -1268,6 +1280,9 @@ func _report_defense(r: Dictionary) -> void:
 		return
 	var where: String = campaign.map.names[r["province"]]
 	var key := "EVENT_LOST_PROVINCE" if r["won"] else "EVENT_REPELLED"
+	if r.get("raid", false) and r["won"]:
+		GameState.turn_report.append(tr("EVENT_RAIDED") % [_faction_name(r["attacker"]), where, _res_text(r.get("loot", {}))])
+		return
 	if r.get("landing", false):
 		key = "EVENT_LANDING_TOOK" if r["won"] else "EVENT_LANDING_REPELLED"
 	GameState.turn_report.append(tr(key) % [_faction_name(r["attacker"]), where])
@@ -1280,6 +1295,8 @@ func _show_defense_result(r: Dictionary) -> void:
 		return
 	var where: String = campaign.map.names[r["province"]]
 	var text := (tr("DEFENSE_LOST") if r["won"] else tr("DEFENSE_HELD")) % where
+	if r["won"] and r.get("raid", false):
+		text = tr("DEFENSE_RAIDED") % [where, _res_text(r.get("loot", {}))]
 	text += "\n" + tr("BATTLE_LOSSES") % [r["defender_lost"], r["attacker_lost"]]
 	if r.has("escaped_to"):
 		text += "\n" + tr("DEFENSE_ESCAPED") % campaign.map.names[r["escaped_to"]]
@@ -1477,6 +1494,8 @@ func _show_battle(r: Dictionary) -> void:
 	var where: String = campaign.map.names[r["province"]]
 	var head := tr("BATTLE_WON_AT") % where if r["won"] else tr("BATTLE_LOST_AT") % where
 	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]] + _plunder_text(r, true)
+	if r.has("loot"):
+		text += "\n" + tr("RAID_LOOT_GOT") % [where, _res_text(r["loot"])]
 	if campaign.winner == 0:
 		GameState.delete_save()
 		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])

@@ -104,3 +104,67 @@ func test_save_keeps_neutral_races() -> String:
 	var c := _game()
 	var d := Campaign.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	return "" if d.garrison_race == c.garrison_race and d.garrison_base == c.garrison_base else "save lost neutral races"
+
+
+# ------------------------------------------------------------------ raids
+
+func _raid_setup(c: Campaign) -> Array:
+	var cap: int = c.player()["capital"]
+	var target := -1
+	for q in c.map.neighbors[cap]:
+		if c.owner[q] == -1:
+			target = q
+			break
+	c.owner[target] = 1
+	c.diplomacy.relations[Diplomacy._key(0, 1)]["state"] = Diplomacy.WAR
+	var army := c.army_of(0, cap)
+	army["units"] = {"knight": 300}
+	return [army, target, cap]
+
+
+func test_raid_takes_loot_and_devastates() -> String:
+	var c := _game()
+	var s := _raid_setup(c)
+	var target: int = s[1]
+	c.factions[1]["res"]["gold"] = 1000.0
+	var gold := float(c.player()["res"]["gold"])
+	var income := float(c.province_yield(target)["gold"])
+	var r := c.attack(s[0]["id"], target, {}, true)
+	if not r.get("won", false) or not r.get("raid", false):
+		return "the raid should win"
+	if c.owner[target] != 1:
+		return "a raid must not take the province"
+	if int(c.army_by_id(s[0]["id"])["province"]) != int(s[2]):
+		return "the raiders should stay home"
+	if float(c.player()["res"]["gold"]) <= gold or float(c.factions[1]["res"]["gold"]) >= 1000.0:
+		return "loot should move from the victim to the raider"
+	if c.devastated[target] <= 0 or float(c.province_yield(target)["gold"]) >= income:
+		return "the raided province should yield less"
+	for i in 4:
+		c.finish_end_turn()
+	return "" if c.devastated[target] == 0 else "devastation should wear off"
+
+
+func test_raid_on_free_land_weakens_garrison() -> String:
+	var c := _game()
+	var s := _raid_setup(c)
+	var target: int = s[1]
+	c.owner[target] = -1
+	c.garrison[target] = 40
+	var r := c.attack(s[0]["id"], target, {}, true)
+	if not r.get("won", false):
+		return "the raid should win"
+	return "" if c.owner[target] == -1 and c.garrison[target] < 40 else "free land should stay free with a weaker garrison"
+
+
+func test_ai_raids_sometimes() -> String:
+	var c := _game(2, 31)
+	c.config["ai_aggression"] = 2
+	for i in 80:
+		c.begin_end_turn()
+		if c.pending_defenses.any(func(d: Dictionary) -> bool: return d.get("raid", false)) \
+				or c.devastated.count(0) < c.devastated.size():
+			return ""
+		c.pending_defenses.clear()
+		c.finish_end_turn()
+	return "the AI never raided in 80 turns"

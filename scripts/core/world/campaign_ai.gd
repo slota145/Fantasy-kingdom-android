@@ -27,10 +27,11 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 				break
 			var target := _choose_target(c, army, aggression, needed_edge)
 			if target >= 0:
+				var raid := _wants_raid(c, f, target)
 				if c.involves_player(target):
-					c.queue_defense(army["id"], target)   # the player decides how to defend
+					c.queue_defense(army["id"], target, raid)   # the player decides how to defend
 				else:
-					c.attack(army["id"], target)
+					c.attack(army["id"], target, {}, raid)
 				break
 			var next := _step_to_frontier(c, army)
 			if next < 0 or not c.can_move(army, next):
@@ -39,6 +40,14 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 			army = c.army_of(f, next)
 	events.append_array(_naval(c, f, needed_edge, by_sea))
 	return events
+
+
+## Raid instead of conquest: another kingdom's land, now and then (orcs love it — they plunder anyway).
+static func _wants_raid(c: Campaign, f: int, target: int) -> bool:
+	if c.owner[target] < 0 or c.devastated[target] > 0:
+		return false
+	var chance := 0.45 if c.has_perk(f, "plunder") else 0.12
+	return c.rng.randf() < chance
 
 
 static func _economy(c: Campaign, f: int) -> void:

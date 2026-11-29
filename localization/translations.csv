@@ -843,3 +843,12 @@ TRAIT_HOLY_SITE,Holy site,Święte miejsce
 TRAIT_HOLY_SITE_DESC,"+2 mana; every kingdom likes its keeper more (+5 opinion).","+2 many; wszystkie królestwa bardziej lubią jego właściciela (+5 opinii)."
 TRAIT_TREASURE_GOT,Treasure of the ruins: %s.,Skarb z ruin: %s.
 OPINION_HOLY_SITES,Keeper of holy sites,Strażnik świętych miejsc
+PREBATTLE_RAID_TITLE,Raid on %s,Najazd na %s
+PREBATTLE_RAID_LOOT,"Raid: you take loot (%s), the province is devastated for 3 turns (half income), your army stays where it is.","Najazd: zabierasz łupy (%s), prowincja jest spustoszona przez 3 tury (połowa dochodu), twoja armia zostaje na miejscu."
+PREBATTLE_TO_RAID,Raid for loot instead,Zamiast tego: najazd po łupy
+PREBATTLE_TO_CONQUEST,Conquest instead,Zamiast tego: podbój
+DEFENSE_RAID,"It is a raid: they want loot (%s), not the land.","To najazd: chcą łupów (%s), nie ziemi."
+DEFENSE_RAIDED,%s was raided. Loot lost: %s.,%s została złupiona. Utracone łupy: %s.
+EVENT_RAIDED,%s raided %s and took %s.,%s najeżdża %s i zabiera %s.
+RAID_LOOT_GOT,Loot from %s: %s.,Łupy z %s: %s.
+PROV_DEVASTATED,Devastated by a raid: half income for %d more turns.,Spustoszona najazdem: połowa dochodu jeszcze przez %d tur.

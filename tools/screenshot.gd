@@ -93,6 +93,15 @@ func _initialize() -> void:
 		scene.camera.zoom = Vector2(z, z)
 		for i in 3:
 			await process_frame
+	if args.has("--raid"):   # world map: the pre-battle dialog of a raid on a free neighbour of the capital
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		for q in camp.map.neighbors[cap]:
+			if camp.owner[q] == -1:
+				scene._pre_battle(camp.army_of(0, cap)["id"], q, true)
+				break
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
 	print("saved ", out)

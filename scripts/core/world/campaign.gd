@@ -25,6 +25,7 @@ var garrison: PackedInt32Array = []     # neutral defenders: their power in knig
 var garrison_base: PackedInt32Array = []  # the garrison's starting strength (weekly growth is a share of it)
 var garrison_race: PackedStringArray = []  # race of a free province's defenders
 var traits: PackedStringArray = []         # province trait (data/traits.json) or ""
+var devastated: PackedInt32Array = []      # turns a raided province still yields less
 var armies: Array[Dictionary] = []      # {id, faction, province, units: {kind: n}, mp, path: [provinces]}
 var next_army_id: int = 1
 ## Fleets at sea: {id, faction, zone, ships: {kind: n}, mp, path: [zones], cargo: {kind: n}} (docs/naval.md).
@@ -93,6 +94,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	for p in n:   # after the capitals (rolled last, so the same seed still gives the same capitals)
 		c.garrison_race[p] = c._roll_neutral_race(p) if c.owner[p] == -1 else c.default_neutral_race(p)
 	c._roll_traits()
+	c.devastated.resize(n)
 	c.garrison_base = c.garrison.duplicate()
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
@@ -406,6 +408,8 @@ func province_yield(p: int) -> Dictionary:
 	if o >= 0 and level[p] > 1:   # the town hall's taxes
 		out["gold"] = out.get("gold", 0.0) + float(GameData.table("campaign")["town_hall_gold"]) * (level[p] - 1)
 	var lvl_mult := 1.0 + 0.5 * (level[p] - 1)
+	if devastated[p] > 0:   # raided not long ago
+		lvl_mult *= float(GameData.table("campaign")["raid"]["devastation_mult"])
 	var rich := 1.5 if has_modifier("rich_lands") else 1.0
 	for k: String in out:
 		out[k] *= lvl_mult * rich
@@ -911,7 +915,9 @@ func move_army(army_id: int, target: int) -> Dictionary:
 ## Attacks a neighbouring foreign province. `outcome` comes from a watched battle
 ## ({attacker_won, attacker_left, defender_left}); empty = auto-resolve. Attacking uses up the army's turn.
 ## Returns {type: "battle", won, province, attacker, defender, attacker_lost, defender_lost}.
-func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
+##
+## raid = true: a raid for loot instead of a conquest (see _raid_won): the army stays where it is.
+func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = false) -> Dictionary:
 	var a := army_by_id(army_id)
 	if a.is_empty():
 		return {}
@@ -934,6 +940,9 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			"defender_lost": AutoBattle.count(def_units) - AutoBattle.count(r["defender_left"])}
 	if landing >= 0:
 		result["landing"] = true   # came from the sea
+		raid = false   # an army coming ashore fights for the land
+	if raid:
+		result["raid"] = true
 	var killed_def := _killed(def_units, r["defender_left"])
 	var killed_att := _killed(a["units"], r["attacker_left"])
 	pending_harvest = {}
@@ -941,7 +950,9 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 		result["plunder"] = _plunder(f, killed_def, def_faction, true)
 	elif def_faction >= 0:
 		result["plunder"] = _plunder(def_faction, killed_att, f, false)
-	if r["attacker_won"]:
+	if r["attacker_won"] and raid:
+		_raid_won(a, target, r, result)
+	elif r["attacker_won"]:
 		var escaped: Dictionary = r.get("defender_left", {}) if r.get("defender_escape", false) else {}
 		for other in armies_in(target):
 			if other["faction"] != f:
@@ -986,6 +997,45 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}) -> Dictionary:
 			result["harvest"] = _offer_harvest(int(others[0]["faction"]), killed_att, int(others[0]["id"]))
 	_update_alive()
 	return result
+
+
+## A won raid: the defenders' survivors stay (a free garrison is weakened), the province is devastated for a few
+## turns and the raider takes loot — the province's yield of a few turns, out of its owner's treasury.
+func _raid_won(a: Dictionary, target: int, r: Dictionary, result: Dictionary) -> void:
+	var rules: Dictionary = GameData.table("campaign")["raid"]
+	var f: int = a["faction"]
+	var def_faction := owner[target]
+	a["units"] = r["attacker_left"]
+	if AutoBattle.count(a["units"]) == 0:
+		armies.erase(a)
+	var others := armies_in(target).filter(func(o: Dictionary) -> bool: return o["faction"] != f)
+	if not others.is_empty():
+		(others[0] as Dictionary)["units"] = r["defender_left"]
+		for i in range(others.size() - 1, -1, -1):
+			if i > 0 or AutoBattle.count(r["defender_left"]) == 0:
+				armies.erase(others[i])
+	elif def_faction == -1:
+		var left := AutoBattle.power(r["defender_left"]) / GameData.unit_power("knight")
+		garrison[target] = int(round(left * (1.0 - float(rules["neutral_loss"]))))
+	var loot := raid_loot(target)
+	for k: String in loot:
+		if def_faction >= 0:   # out of the victim's treasury
+			loot[k] = minf(float(loot[k]), float(factions[def_faction]["res"].get(k, 0)))
+			factions[def_faction]["res"][k] = float(factions[def_faction]["res"][k]) - float(loot[k])
+		factions[f]["res"][k] = float(factions[f]["res"].get(k, 0)) + float(loot[k])
+	devastated[target] = int(rules["devastation_turns"])
+	result["loot"] = loot
+
+
+## What a raid on p would carry off: its yield (gold, food, wood, stone) over a few turns.
+func raid_loot(p: int) -> Dictionary:
+	var turns := float(GameData.table("campaign")["raid"]["loot_turns"])
+	var y := province_yield(p)
+	var out := {}
+	for k in ["gold", "food", "wood", "stone"]:
+		if float(y.get(k, 0.0)) > 0.0:
+			out[k] = roundf(float(y[k]) * turns)
+	return out
 
 
 ## Puts the army into `target` (an AI army merges with its faction's army there). Returns the army that is there.
@@ -1035,7 +1085,7 @@ func end_turn() -> Array[Dictionary]:
 				if not nb.is_empty():
 					events.append(nb)
 			continue
-		var r := attack(d["army"], d["province"])
+		var r := attack(d["army"], d["province"], {}, bool(d.get("raid", false)))
 		if not r.is_empty():
 			events.append(r)
 	for p in pending_proposals:
@@ -1071,8 +1121,8 @@ func queue_naval_defense(fleet_id: int, zone: int) -> void:
 	fl["path"] = []
 
 
-func queue_defense(army_id: int, p: int) -> void:
-	pending_defenses.append({"army": army_id, "province": p})
+func queue_defense(army_id: int, p: int, raid: bool = false) -> void:
+	pending_defenses.append({"army": army_id, "province": p, "raid": raid})
 	var a := army_by_id(army_id)
 	a["mp"] = 0   # the attack is its move this turn
 	a["path"] = []
@@ -1111,6 +1161,9 @@ func finish_end_turn() -> Array[Dictionary]:
 			if fac["player"]:
 				events.append({"type": "starving"})
 	random_events.tick()
+	for p in map.province_count:
+		if devastated[p] > 0:
+			devastated[p] -= 1
 	for a in armies.duplicate():
 		if a.has("landing"):
 			_reembark(a)   # a landing nobody fought out goes back aboard
@@ -1803,7 +1856,8 @@ func land_attack(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "garrison_base": Array(garrison_base),
-			"garrison_race": Array(garrison_race), "traits": Array(traits), "armies": armies,
+			"garrison_race": Array(garrison_race), "traits": Array(traits),
+			"devastated": Array(devastated), "armies": armies,
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
@@ -1832,6 +1886,8 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.garrison_race = PackedStringArray(d.get("garrison_race", []))
 	c.traits = PackedStringArray(d.get("traits", []))
 	c.traits.resize(c.garrison.size())   # saves from before traits: none
+	c.devastated = PackedInt32Array(d.get("devastated", []))
+	c.devastated.resize(c.garrison.size())
 	if c.garrison_race.size() != c.garrison.size():   # saves from before neutral races
 		c.garrison_race.resize(c.garrison.size())
 		for p in c.garrison.size():
@@ -1889,5 +1945,6 @@ static func from_dict(d: Dictionary) -> Campaign:
 		if pd.has("fleet"):
 			c.pending_defenses.append({"fleet": int(pd["fleet"]), "zone": int(pd["zone"])})
 		else:
-			c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"])})
+			c.pending_defenses.append({"army": int(pd["army"]), "province": int(pd["province"]),
+					"raid": bool(pd.get("raid", false))})
 	return c
