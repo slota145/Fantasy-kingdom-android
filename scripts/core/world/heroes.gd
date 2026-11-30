@@ -521,12 +521,19 @@ func book(h: Dictionary) -> Array[String]:
 
 
 ## Spells the hero can learn where it stands now (an own province with a mage tower of the circle).
-func learnable(h: Dictionary) -> Array[String]:
+## anywhere = true: in the kingdom's best mage tower wherever it stands (the AI's shortcut: its heroes stay at the front).
+func learnable(h: Dictionary, anywhere: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var p := province_of(h)
-	if p < 0 or c.owner[p] != h["faction"]:
+	var circle := 0
+	if anywhere:
+		for q in c.map.province_count:
+			if c.owner[q] == h["faction"]:
+				circle = maxi(circle, circle_in(q))
+	elif p < 0 or c.owner[p] != h["faction"]:
 		return out
-	var circle := circle_in(p)
+	else:
+		circle = circle_in(p)
 	for s in book(h):
 		if int(spell_data(s)["circle"]) <= circle and not (h["spells"] as Array).has(s):
 			out.append(s)
@@ -539,7 +546,8 @@ func learn_cost(spell: String) -> Dictionary:
 
 func learn(hero_id: int, spell: String) -> bool:
 	var h := by_id(hero_id)
-	if h.is_empty() or not learnable(h).has(spell) or not c.can_afford(h["faction"], learn_cost(spell)):
+	if h.is_empty() or not learnable(h, not c.factions[h["faction"]]["player"]).has(spell) \
+			or not c.can_afford(h["faction"], learn_cost(spell)):
 		return false
 	c._pay(h["faction"], learn_cost(spell))
 	h["spells"].append(spell)
@@ -599,7 +607,7 @@ func ai_turn(f: int) -> void:
 			var best_army := _ai_army_for(h)
 			if best_army >= 0:
 				assign(h["id"], best_army)
-		for s in learnable(h):
+		for s in learnable(h, true):
 			if float(res.get("mana", 0)) > float(learn_cost(s).get("mana", 0)) + 10.0:
 				learn(h["id"], s)
 

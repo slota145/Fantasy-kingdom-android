@@ -208,7 +208,8 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 Kolejność czarów w kręgach 1–2 szkoły rasy (który jest pierwszy) — propozycja agenta, do korekty po testach.
 
 **Etapy wdrożenia:**
-1. ✅ (2026-11-29, bez wydania — gracz nie ma jeszcze UI) Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
+Wszystkie 4 etapy zrobione (build 39, 2026-11-30); szczegóły techniczne w `docs/handoff.md`.
+1. ✅ Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
    armii, doświadczenie, poziomy, perki 1 z 3, mana, ucieczka po porażce, zapis; AI. Testy.
 2. Czary: `data/spells.json` (30 czarów), `BattleSim` czyta księgę bohatera i jego manę; nowe efekty (spowolnienie,
    przyspieszenie, tarcza + szkoły ras); Wieża magów 1–3 i nauka. Auto-rozstrzyganie liczy bohatera. Testy, balans.

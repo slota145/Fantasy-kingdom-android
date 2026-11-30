@@ -100,10 +100,13 @@ static func _economy(c: Campaign, f: int) -> void:
 			if c.upgrade_units(army["id"], kind, mini(int(army["units"][kind]), Campaign.RECRUIT_BATCH)):
 				break
 	# room for another hero: a tavern in the capital; a mage tower there teaches the heroes spells
-	if c.heroes.of_faction(f).size() < c.heroes.limit(f) and not owned.any(func(q: int) -> bool: return c.heroes.has_tavern(q)) \
-			and float(c.factions[f]["res"]["gold"]) > 300.0 and c.build(f, capital, "tavern"):
+	if not owned.any(func(q: int) -> bool: return c.heroes.has_tavern(q)) \
+			and float(c.factions[f]["res"]["gold"]) > 200.0 and c.build(f, capital, "tavern"):
 		return
-	if gold > 600.0 and c.can_upgrade_building(capital, "mage_tower"):
+	if not (c.buildings[capital] as Array).has("mage_tower") and float(c.factions[f]["res"]["gold"]) > 130.0 \
+			and c.build(f, capital, "mage_tower"):
+		return
+	if gold > 450.0 and c.can_upgrade_building(capital, "mage_tower"):
 		c.upgrade_building(f, capital, "mage_tower")
 	for p in options:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")

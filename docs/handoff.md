@@ -1,8 +1,8 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 38 (2026-11-29).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 39 (2026-11-30).
 
-## Stan gry (build 38)
+## Stan gry (build 39)
 
 - **Kampania** (`scripts/core/world/`): proceduralna mapa prowincji, ekonomia (5 zasobów), budynki i poziomy
   prowincji (stolica mieści wszystkie budynki), armie z punktami ruchu, trasy wieloturowe, dzielenie/łączenie armii,
@@ -63,7 +63,7 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 144 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 172 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -125,33 +125,48 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
    okno najazdu (4 przyciski), dwulinijkowy licznik tygodnia w pasku, pustkowie/spalona ziemia (mapa i bitwa), FPS
    mapy z nowym shaderem. Znane uproszczenia: AI rzadko rozbudowuje Ratusze poza stolicą; najeźdźcy w zajętej
    prowincji bronią murów; ikony cech rysowane skryptem (nie SpriteKiln) — można zlecić ładniejsze.
-6. **Następny etap (plan właściciela): bohaterowie + księga czarów** — bohater dowodzi armią (doświadczenie, poziomy,
+6. ~~Bohaterowie + księga czarów~~ — zrobione (build 39), opis wyżej. Było: **bohaterowie + księga czarów** — bohater dowodzi armią (doświadczenie, poziomy,
    perki, księga czarów); czar: wybór w księdze pauzuje bitwę → czar na pasku → przeciągnięcie na pole z oznaczeniem
    zasięgu; ładne efekty. **Ustalone ankietami (2026-11-29)** — decyzje i 4 etapy wdrożenia w `docs/game-design.md`,
    sekcja „Bohaterowie i księga czarów”. Build 38 na telefonie: bez uwag. Potem: technologie + nowe budynki.
 
-**Bohaterowie — etap 1 zrobiony (logika, bez UI i bez wydania):** `scripts/core/world/heroes.gd` (`Campaign.heroes`),
-dane `data/heroes.json` (zasady: limit, koszt, XP, mana, kręgi), `data/hero_perks.json` (18 wspólnych + 12 rasowych,
-3 stopnie), `data/spells.json` (30 czarów: krąg, mana, koszt nauki; liczby efektów to pierwsze przymiarki — etap 2).
-Nowy budynek `tavern` (`heroes: true`; grafiki jeszcze brak — test `test_every_race_has_town_art` go pomija jak port),
-Wieża magów ma ulepszenie (krąg 2; krąg 3 = ulepszona + poziom prowincji 3). Bohater: `{id, faction, race, name,
-level, xp, mana, perks, spells, army|fleet|province, wounded, offer, pending}`; jedno źródło prawdy = pole `army`
-bohatera (armie nie wiedzą o bohaterze). Zaczepienia w `Campaign`: łączenie/dzielenie armii, `_enter` (AI łączy),
-zaokrętowanie/desant/powrót na okręt, Ofiara krwi i głód (`on_army_gone`), `attack()` (`auto_factor` w
-`AutoBattle.resolve`, `after_battle`: XP + ranny do stolicy), `_update_alive()` → `heroes.sync()` (bohater bez
-armii / na utraconej ziemi ucieka), `finish_end_turn` (`move_points`, `tick`: rany, mana, kandydaci co tydzień),
-koszty (rekrutacja, budowa z `p`, utrzymanie), plony, widoczność (zwiad), opinia (`OPINION_HERO_ENVOY`).
-AI: `heroes.ai_turn` przed ekonomią (perki, wynajem, przydział, nauka), buduje Tawernę i ulepsza Wieżę.
-Testy `tests/test_heroes.gd` (16). Sim 100 tur AI: ~7 ms/turę, bohaterowie AI dochodzą do poz. 8–10, rzadko się
-uczą czarów (Wieże stoją z dala od frontu) — do poprawy w etapie 2.
-Zmiany względem ankiety (powiedziane właścicielowi): limit = 1 +1 za Tawernę +1 za Ratusz stolicy 3 i 4 (maks. 4);
-Strażnik puszczy II = +1 ruch na start tury w lesie (las już kosztuje 1).
-**Następny krok: etap 2** — czary w `BattleSim` z księgi i many bohatera (armia bez bohatera bez czarów), efekty
-bojowe perków (Wojna/Magia/rasowe), auto-rozstrzyganie z czarami, balans pojedynkami. Potem etap 3 (UI) i wydanie.
+**Bohaterowie + księga czarów (build 39)** — decyzje: `docs/game-design.md` sekcja „Bohaterowie i księga czarów”.
+- Logika: `scripts/core/world/heroes.gd` (`Campaign.heroes`), dane `data/heroes.json` (limit, koszt, XP, mana, kręgi,
+  `auto_per_mana`), `data/hero_perks.json` (18 wspólnych + 12 rasowych, 3 stopnie, `auto`), `data/spells.json`
+  (30 czarów: krąg, mana, nauka, `kind` + liczby efektu, `fx`/`color` wyglądu). Budynek `tavern`; Wieża magów ma
+  ulepszenie (krąg 2; krąg 3 = ulepszona + poziom prowincji 3). Jedno źródło prawdy = pole `army`/`fleet` bohatera.
+  Zaczepienia w `Campaign` (łączenie, `_enter`, zaokrętowanie, `attack()` → `auto_factor`, `after_battle`, połowa
+  many przy auto-rozstrzyganiu, raport `hero/_xp/_fled`), `_update_alive` → `heroes.sync()`.
+- Bitwa: `scripts/core/battle/battle_spells.gd` (`sim.spells`): `set_hero(team, spells, mana, max, perks)`, `cast`,
+  strefy (`tick`), przyzwania (`life_t`), piętno, wskrzeszanie. Perki bojowe w `BattleSim` (`_out`, `hero_armor`,
+  `hero_range`, `hero_frenzy`, `hero_death_mana`, maszyny `k_machine`). Strona bez bohatera nie rzuca czarów
+  (stare `SPELLS`/mana królestwa usunięte z bitew lądowych; morskie bez zmian — nadal mana królestwa).
+  AI bitewne: czary szkoły rasy najpierw, od najwyższego kręgu (`_needed` = próg wg rodzaju).
+- UI: `scripts/ui/hero_screen.gd` (karta bohatera: awans 1 z 3, perki, księga z nauką; Tawerna),
+  `scripts/ui/hero_art.gd` (portret wycinany z klatki idle, nazwy, opisy perków z liczbami), mapa: wiersz bohatera
+  w panelu armii, bohaterowie bez armii (znacznik + przycisk), przycisk Tawerny, linia bohatera w oknach bitwy,
+  raport XP/ucieczki; figurka bohatera zamiast żołnierza na znaczniku armii. Bitwa: portret = „Księga” (pauza),
+  pasek 4 czarów, przeciąganie czaru na pole ze znacznikiem zasięgu (albo stuknięcie + stuknięcie), efekty
+  12 stylów w `BattleView._draw_hero_spell`.
+- Grafiki: `hero_<rasa>` (6, `art/specs/characters/hero_<rasa>/`, idle + cast, 96 px), `building_tavern[_<rasa>]`
+  (6). Brief: `docs/art-briefs/hero.md`.
+- Testy: `tests/test_heroes.gd` (17), `tests/test_spells.gd` (11). Zrzuty: `tools/screenshot.gd ... --campaign
+  --hero|--tavern|--hero-panel`, `tools/shot_battle.gd -- /tmp/b 300 --spells`.
+- Balans (`docs/units.md`, build 39): hp ras przeliczone bez czarów (44–58%); z bohaterami (cała księga, 60 many)
+  średnie 34–69% i skrajne pary — **balans szkół czarów wstępny**. Wartość bohatera 10. poz. ~+27–35% armii.
+- AI: wynajmuje (Tawerna w stolicy), wybiera perki od razu, uczy się czarów z najlepszej Wieży królestwa
+  (skrót AI — jej bohaterowie stoją na froncie), buduje i ulepsza Wieżę w stolicy. Sim 100 tur ~10 ms/turę.
+- Znane braki / pomysły: armie AI nie omijają niewidocznych armii elfów w lesie (AI widzi wszystko), bohater na
+  mapie stoi zawsze z armią albo czeka w prowincji (nie chodzi sam), brak ekwipunku (decyzja: później), animacja
+  `cast` bohatera nieużywana w bitwie (tylko portret), znacznik bohatera na mapie mały.
+
+**Następny krok (plan właściciela): technologie + nowe budynki.** Przed nimi warto: poprawić balans szkół czarów
+(więcej ziaren w pojedynkach, pomiar przy starcie kampanii) i zebrać uwagi z telefonu o bohaterach.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. „Żywsza kampania” (build 38) jest
-> gotowa — najpierw zapytaj mnie, co wyszło na telefonie, potem zaplanujmy ankietami bohaterów i księgę czarów.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Bohaterowie i księga czarów
+> (build 39) są gotowi — najpierw zapytaj mnie, co wyszło na telefonie (bohaterowie, Tawerna, księga w bitwie,
+> balans czarów), potem zaplanujmy ankietami technologie i nowe budynki.
