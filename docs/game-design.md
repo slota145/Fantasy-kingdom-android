@@ -321,6 +321,29 @@ mag/kapłan → Nekromanta, duży potwór / latający → Lisz, smok / anioł / 
 elita → elita tej jednostki; nieumarli zostają sobą; machiny i budowle nie wstają. Tabela: `data/perks.json` →
 `soul_harvest.raise_as`; cena many = cena wskrzeszonego nieumarłego.
 
+## Nowa gra: kreator, scenariusze, modyfikatory (decyzje właściciela z ankiet, 2026-11-30)
+
+- **Kreator w 3 krokach** (każdy krok na jednym ekranie, Wstecz/Dalej): 1) rasa (zamki) + scenariusz, 2) świat
+  (typ mapy, suwak wielkości 30–550, kontynenty, ziarno, podgląd, opcja „wybierz miejsce startu”), 3) przeciwnicy
+  i zasady (suwak AI 1–15, agresja, trudność, wydarzenia, wzrost, mgła, modyfikatory).
+- **Wybór miejsca startu** — opcja w kreatorze: po wygenerowaniu świata mapa bez mgły, stuknięcie prowincji →
+  „Czy jesteś pewien?” → AI losują swoje miejsca z dala od gracza.
+- **Scenariusze** (jeden na grę, „Zwykła gra” domyślnie):
+  - *Dobro kontra Zło* — Dobro: Królestwo Światła, Leśne elfy, Krasnoludy; Zło: Demony, Orkowie, Nieumarli.
+    Strony w trwałym sojuszu (nie do zerwania), wojna z drugą stroną; gracz należy do sojuszu swojej rasy.
+  - *Ostatnia twierdza* — AI dzielą całą mapę, gracz ma 1 prowincję; AI walczą też między sobą (normalna dyplomacja).
+  - *Król góry* — Święta Stolica na środku mapy (duże zyski); kto utrzyma ją 10 tur z rzędu — wygrywa.
+  - *Inwazja z zewnątrz* — co 3 tygodnie z krawędzi mapy przychodzą coraz silniejsze hordy (najeźdźcy).
+  - *Wojna domowa* — wszystkie AI tej samej rasy co gracz.
+  - *Imperium upadłe* — jedno AI-imperium ma połowę mapy i słabnie (bunty), małe królestwa w pokoju ze sobą,
+    w wojnie z imperium.
+- **Nowe modyfikatory** (12): ekonomiczne — Ubogie ziemie (−30% plonów), Złota gorączka (więcej cech prowincji),
+  Długa zima (żywność −50% co trzeci tydzień); wojskowe — Tanie armie (rekrutacja −30%), Weterani (start z 2×
+  armią i bohaterem 3 poz.), Bez litości (podbite prowincje tracą poziom); magiczne/świat — Uczone królestwa (nauka
+  ×2), Era smoków (silniejsze wolne ziemie, większe łupy), Wieczna noc (mniejszy zasięg widzenia); dyplomatyczne —
+  Wieczne wojny (AI nie zawiera pokoju), Sojusznicze AI (AI chętniej się sprzymierzają), Bez dyplomacji (wszyscy
+  w wojnie ze wszystkimi, bez pokoju). Wykluczające się pary wyklucza kreator.
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
