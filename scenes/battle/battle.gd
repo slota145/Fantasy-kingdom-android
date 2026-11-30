@@ -170,6 +170,8 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 	var h := w * 0.48
 	sim = BattleSim.new(randi(), w, h)
 	sim.home_team = int(setup.get("home_team", -1))   # before the units: perks of a home defence
+	for t in 2:   # the kingdoms' technologies, before the units (cavalry health)
+		sim.set_tech(t, setup.get("tech%d" % t, {}))
 	sim.load_unit_types(UNITS_JSON)
 	var per_side := total / 2
 	# the benchmark: always Light vs Orcs (comparable numbers); test battles: two different races at random
@@ -349,6 +351,8 @@ func _start_campaign_battle() -> void:
 		"wall_team": 0 if defends else 1,
 		"hero0": hero_setup(c, int(pb.get("hero0", -1))),
 		"hero1": hero_setup(c, int(pb.get("hero1", -1))),
+		"tech0": c.research.battle_values(0),
+		"tech1": c.research.battle_values(enemy_f),
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
 		"terrain": c.map.terrain[pb["province"]],

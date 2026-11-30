@@ -187,7 +187,7 @@ func _spell_card(h: Dictionary, s: String, can_learn: bool) -> Control:
 	if known:
 		col.add_child(_label(tr("HERO_KNOWN"), 15, Color(0.6, 1.0, 0.6)))
 	elif can_learn:
-		var cost := campaign.heroes.learn_cost(s)
+		var cost := campaign.heroes.learn_cost(s, 0)
 		var b := _button(tr("HERO_LEARN") % _cost_text(cost), func() -> void:
 			campaign.heroes.learn(hero_id, s)
 			_done())

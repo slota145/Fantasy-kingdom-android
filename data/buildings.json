@@ -1,5 +1,5 @@
 {
- "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port). heroes = a tavern: hire heroes here (data/heroes.json). effect_key / upgraded_key: extra text for the city screen. mage_tower teaches spell circles to heroes standing in its province (1 built, 2 upgraded, 3 upgraded at province level 3).",
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port). heroes = a tavern: hire heroes here (data/heroes.json). effect_key / upgraded_key: extra text for the city screen. mage_tower teaches spell circles to heroes standing in its province (1 built, 2 upgraded, 3 upgraded at province level 3). library = science (research points, data/techs.json); upgraded = an academy (upgrade_tech: the tech that opens the upgrade; upgraded_yield is added on top). tech = a technology that must be known to build it.",
  "farm": {
   "name_key": "BUILD_FARM",
   "cost": {
@@ -155,5 +155,27 @@
    "wood": 140,
    "stone": 60
   }
+ },
+ "library": {
+  "name_key": "BUILD_LIBRARY",
+  "cost": {
+   "gold": 110,
+   "wood": 40,
+   "stone": 30
+  },
+  "yield": {
+   "science": 4
+  },
+  "upgrade_cost": {
+   "gold": 220,
+   "wood": 40,
+   "stone": 80
+  },
+  "upgrade_tech": "writing",
+  "upgraded_yield": {
+   "science": 4
+  },
+  "effect_key": "CITY_EFFECT_LIBRARY",
+  "upgraded_key": "CITY_UPGRADED_ACADEMY"
  }
 }

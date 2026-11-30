@@ -34,6 +34,9 @@ var _popup_label: Label
 var _popup_buttons: HBoxContainer
 var _city: CityScreen
 var _heroes_screen: HeroScreen
+var _research_screen: ResearchScreen
+var _tech_button: Button
+var _tech_prompt := false   # a technology was learned this turn and nothing new is chosen: offer the tree
 var _diplo: DiplomacyScreen
 var _split_panel: PanelContainer
 var _split_box: VBoxContainer
@@ -82,7 +85,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy or _city.visible or _heroes_screen.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
+	if _popup.visible or _busy or _city.visible or _heroes_screen.visible or _research_screen.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
 		return
 	var p := view.province_at(world_pos)
 	var hit := view.fleet_at(world_pos)
@@ -781,7 +784,7 @@ func _zone_panel(z: int) -> void:
 		_add_text(label, 19, Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
 		_add_text(tr("FLEET_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f), _units_text(f["cargo"])], 16,
 				Color(0.85, 0.9, 0.8))
-		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), Campaign.FLEET_MOVE_POINTS], 16, Color(0.8, 0.85, 0.95))
+		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), campaign.fleet_move_points(0)], 16, Color(0.8, 0.85, 0.95))
 		if is_sel and int(f["mp"]) > 0:
 			_add_text(tr("FLEET_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
 		elif not is_sel:
@@ -932,6 +935,15 @@ func _refresh_top() -> void:
 		(_res_labels[k] as Label).text = "%s %d %s%d" % [tr("RES_" + k.to_upper()), int(res[k]), "+" if d >= 0 else "", d]
 		(_res_labels[k] as Label).add_theme_color_override("font_color", Color(1, 0.6, 0.55) if d < 0 else Color.WHITE)
 	_turn_label.text = tr("HUD_WEEK") % [campaign.week(), campaign.day(), campaign.turn]
+	var cur := campaign.research.current(0)   # science: the tech being researched and how far
+	if cur == "":
+		_tech_button.text = tr("TECH_BUTTON") + "\n" + tr("TECH_CHOOSE") \
+				if not campaign.research.options(0).is_empty() else tr("TECH_BUTTON")
+		_tech_button.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	else:
+		var pct := int(100.0 * campaign.research.points(0) / Research.cost(cur))
+		_tech_button.text = tr("TECH_BAR") % [tr("TECH_BUTTON"), mini(pct, 99)] + "\n" + tr("TECH_" + cur.to_upper())
+		_tech_button.remove_theme_color_override("font_color")
 	if campaign.week_event != "" and campaign.week_event != "calm":
 		_turn_label.text += "\n" + tr("WEEK_" + campaign.week_event.to_upper())   # second line: the week's rule
 
@@ -1095,7 +1107,7 @@ func _owned_panel(p: int) -> void:
 	var c := campaign
 	var y := c.province_yield(p)
 	var parts: PackedStringArray = []
-	for k in Campaign.RESOURCES:
+	for k in Campaign.RESOURCES + PackedStringArray(["science"]):
 		if y.get(k, 0.0) > 0.0:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	_add_text(tr("PROV_YIELD") % (", ".join(parts) if not parts.is_empty() else "—"), 17, Color(0.8, 0.95, 0.75))
@@ -1369,6 +1381,9 @@ func _finish_turn() -> void:
 		match e["type"]:
 			"starving":
 				lines.append(tr("EVENT_STARVING"))
+			"tech_done":
+				lines.append(tr("REPORT_TECH_DONE") % tr("TECH_" + String(e["tech"]).to_upper()))
+				_tech_prompt = campaign.research.current(0) == "" and not campaign.research.options(0).is_empty()
 			"new_week":
 				lines.append(tr("TURN_NEW_WEEK") % int(e["week"]))
 				var wk := String(e.get("event", ""))
@@ -1398,6 +1413,11 @@ func _finish_turn() -> void:
 func _show_summary(lines: PackedStringArray, waiting: Array[Dictionary]) -> void:
 	if lines.size() > 1:
 		var buttons: Array = [["OK", _close_popup]]
+		if _tech_prompt:   # a technology was learned: choose the next one
+			_tech_prompt = false
+			buttons.push_front([tr("TECH_OPEN"), func() -> void:
+				_popup.visible = false
+				_research_screen.open(campaign)])
 		if not waiting.is_empty():
 			var w: Dictionary = waiting[0]
 			buttons.push_front([tr("EVENT_DECIDE"), func() -> void:
@@ -1711,7 +1731,7 @@ func _build_hud() -> void:
 	bar.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.88)))
 	hud.add_child(bar)
 	_top = HBoxContainer.new()
-	_top.add_theme_constant_override("separation", 12)
+	_top.add_theme_constant_override("separation", 8)
 	bar.add_child(_top)
 	_top.add_child(_make_button(tr("MENU_MENU"), _game_menu))
 	for k in Campaign.RESOURCES:
@@ -1721,6 +1741,11 @@ func _build_hud() -> void:
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_res_labels[k] = l
 		_top.add_child(l)
+	_tech_button = _make_button("", func() -> void: _research_screen.open(campaign))
+	_tech_button.add_theme_font_size_override("font_size", 14)
+	_tech_button.custom_minimum_size = Vector2(118, 56)
+	_tech_button.clip_text = true
+	_top.add_child(_tech_button)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top.add_child(gap)
@@ -1732,7 +1757,7 @@ func _build_hud() -> void:
 	_turn_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_top.add_child(_turn_label)
 	var end := _make_button(tr("HUD_END_TURN"), _end_turn)
-	end.custom_minimum_size = Vector2(190, 56)
+	end.custom_minimum_size = Vector2(150, 56)
 	_top.add_child(end)
 
 	_panel = PanelContainer.new()
@@ -1816,6 +1841,9 @@ func _build_hud() -> void:
 	_heroes_screen = HeroScreen.new()
 	hud.add_child(_heroes_screen)
 	_heroes_screen.changed.connect(_refresh)
+	_research_screen = ResearchScreen.new()
+	hud.add_child(_research_screen)
+	_research_screen.changed.connect(_refresh)
 
 
 func _build_event_panel(hud: CanvasLayer) -> void:

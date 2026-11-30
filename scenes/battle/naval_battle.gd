@@ -105,7 +105,8 @@ func start_battle(setup: Dictionary) -> void:
 			var idx := sim.kind_index(k)
 			if idx >= 0 and int(given[k]) > 0:
 				ships[idx] = int(given[k])
-		sim.setup_fleet(t, ships, float(setup.get("cargo%d" % t, 0.0)))
+		sim.setup_fleet(t, ships, float(setup.get("cargo%d" % t, 0.0)) * float(setup.get("boarding%d" % t, 1.0)),
+				float(setup.get("hp_mult%d" % t, 1.0)))
 		_start_ships[t] = sim.active_count(t)
 	if setup.has("mana0"):
 		sim.mana = PackedFloat32Array([float(setup["mana0"]), float(setup["mana1"])])
@@ -147,6 +148,10 @@ func _start_campaign_battle() -> void:
 		"ships1": pb[them + "_ships"],
 		"cargo0": float(pb.get(me + "_cargo", 0.0)),
 		"cargo1": float(pb.get(them + "_cargo", 0.0)),
+		"boarding0": c.research.boarding(0),
+		"boarding1": c.research.boarding(enemy_f),
+		"hp_mult0": c.research.naval_hp(0),
+		"hp_mult1": c.research.naval_hp(enemy_f),
 		"terrain": String(pb.get("terrain", "open")),
 		"ai_level": int(c.config.get("difficulty", 1)),
 		"colors": [Color(c.factions[0]["color"]), Color(c.factions[enemy_f]["color"])],

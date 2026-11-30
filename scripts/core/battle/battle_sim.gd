@@ -155,6 +155,12 @@ var hero_range: PackedFloat32Array = [0.0, 0.0]
 var hero_frenzy: PackedFloat32Array = [0.0, 0.0]
 var hero_death_mana: PackedFloat32Array = [0.0, 0.0]
 var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 %)
+var tech: Array[Dictionary] = [{}, {}]          # per team: its kingdom's technologies (Research.battle_values)
+var tech_dmg: PackedFloat32Array = [0, 0, 0, 0, 0, 0, 0, 0]   # team * 4 + Research class: extra damage share
+var tech_armor: PackedFloat32Array = [0.0, 0.0]
+var tech_evil: PackedFloat32Array = [0.0, 0.0]  # extra damage share against the undead and demons (crusade)
+var k_class: PackedByteArray = []               # Research.CLASS_* of each kind
+var k_evil: PackedByteArray = []                # 1 = an undead or demon kind
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 var terrain: BattleTerrain               # null = an open field
 var gate: int = -1                       # the castle gate (a structure unit) in a siege, -1 = none
@@ -259,6 +265,8 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
 	k_machine.append(1 if d.get("machine", false) else 0)
+	k_class.append(Research.unit_class(type_name))
+	k_evil.append(1 if ["undead", "demons"].has(String(d.get("race", ""))) else 0)
 	var perk_key := GameData.race_perk(String(d.get("race", "")), "battle")
 	var perk: int = 0 if perks_off or (perks_only != "" and perks_only != perk_key) else int(PERK_CODES.get(perk_key, PERK_NONE))
 	k_perk.append(perk)
@@ -270,6 +278,22 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 			k_raise[n] = kind_names.find(k_raise_name[n])
 	sheets.append(sheet)
 	return kind_names.size() - 1
+
+
+## A team's technologies ({field: value}, Research.battle_values); set before its units are added.
+func set_tech(t: int, values: Dictionary) -> void:
+	tech[t] = values.duplicate()
+	var all := float(values.get("dmg_all", 0.0))
+	tech_dmg[t * 4 + Research.CLASS_INFANTRY] = all + float(values.get("dmg_infantry", 0.0))
+	tech_dmg[t * 4 + Research.CLASS_RANGED] = all + float(values.get("dmg_ranged", 0.0))
+	tech_dmg[t * 4 + Research.CLASS_CAVALRY] = all + float(values.get("dmg_cavalry", 0.0))
+	tech_dmg[t * 4 + Research.CLASS_OTHER] = all
+	tech_armor[t] = float(values.get("armor", 0.0))
+	tech_evil[t] = float(values.get("dmg_vs_evil", 0.0))
+
+
+func tech_v(t: int, field: String) -> float:
+	return float(tech[t].get(field, 0.0))
 
 
 func kind_index(type_name: String) -> int:
@@ -288,6 +312,8 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 		full *= _p_stubborn_hp
 	if k_machine[unit_kind] == 1:
 		full *= 1.0 + spells.value(unit_team, "machines")   # an engineer hero
+	if k_class[unit_kind] == Research.CLASS_CAVALRY:
+		full *= 1.0 + tech_v(unit_team, "hp_cavalry")   # heavy cavalry
 	hp.append(full)
 	max_hp.append(full)
 	cooldown.append(rng.randf() * k_cd[unit_kind])
@@ -616,6 +642,8 @@ func _update_units() -> void:
 		if k_regen_forest[k] > 0.0 and has_terrain and tcells[clampi(int(y[i] * inv_tc), 0, tgh - 1) * tgw \
 				+ clampi(int(x[i] * inv_tc), 0, tgw - 1)] == BattleTerrain.FOREST:
 			regen += k_regen_forest[k]   # the wood heals its own
+		elif k_regen_forest[k] > 0.0:
+			regen += k_regen_forest[k] * float(tech[team[i]].get("regen_anywhere", 0.0))   # the forest song
 		if regen > 0.0:
 			hp[i] = minf(hp[i] + regen * TICK, max_hp[i])
 		if poison_t[i] > 0.0:
@@ -679,7 +707,7 @@ func _update_units() -> void:
 				elif j >= 0 and alive[j] == 1:
 					if k_heal[k] > 0.0:
 						if team[j] == team[i]:
-							hp[j] = minf(hp[j] + k_heal[k], max_hp[j])
+							hp[j] = minf(hp[j] + k_heal[k] * (1.0 + tech_v(team[i], "heal")), max_hp[j])
 							fx_events.append({"spell": &"beam", "from": Vector2(x[i], y[i] - 30.0),
 									"to": Vector2(x[j], y[j] - 18.0), "kind": k_beam[k]})
 					elif k_proj[k] == 1:
@@ -847,6 +875,9 @@ func _range_of(i: int) -> float:
 func _out(i: int, j: int) -> float:
 	var m := 1.0 + (dmg_v[i] if dmg_t[i] > 0.0 else 0.0)
 	var t := team[i]
+	m += tech_dmg[t * 4 + k_class[kind[i]]]   # technologies
+	if j >= 0 and k_evil[kind[j]] == 1:
+		m += tech_evil[t]
 	if spells.has_hero[t] == 0:
 		return maxf(m, 0.1)
 	var pv: Dictionary = spells.perks[t]
@@ -984,7 +1015,8 @@ func _shield_around(i: int, target_u: int) -> void:
 	for u in _units_in_radius(Vector2(px[target_u], py[target_u]), k_shield_radius[k]):
 		if team[u] == team[i] and alive[u] == 1 and k_structure[kind[u]] == 0:
 			shield_t[u] = k_shield_time[k] * (1.0 + spells.value(team[i], "rune_time"))   # a rune master hero
-			shield_armor[u] = maxf(shield_armor[u] if shield_t[u] > 0.0 else 0.0, k_shield[k] + spells.value(team[i], "rune_armor"))
+			shield_armor[u] = maxf(shield_armor[u] if shield_t[u] > 0.0 else 0.0,
+					k_shield[k] * (1.0 + tech_v(team[i], "rune_shield")) + spells.value(team[i], "rune_armor"))
 	fx_events.append({"spell": &"runes", "pos": Vector2(px[target_u], py[target_u]), "radius": k_shield_radius[k]})
 
 
@@ -1309,7 +1341,7 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 	if alive[i] == 0:
 		return
 	var armour := k_armor[kind[i]] + (shield_armor[i] if shield_t[i] > 0.0 else 0.0) \
-			+ (arm_v[i] if arm_t[i] > 0.0 else 0.0) + hero_armor[team[i]]
+			+ (arm_v[i] if arm_t[i] > 0.0 else 0.0) + hero_armor[team[i]] + tech_armor[team[i]]
 	if k_perk[kind[i]] == PERK_HOLY_GROUND and orig_team[i] == home_team:
 		armour += _p_holy_armor
 	hp[i] -= amount if pierce else maxf(amount - armour, amount * 0.2)
