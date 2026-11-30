@@ -8,7 +8,8 @@ const LEVELS_AGGRESSION := ["SETUP_AGGRESSION_0", "SETUP_AGGRESSION_1", "SETUP_A
 const LEVELS_DIFFICULTY := ["SETUP_DIFFICULTY_0", "SETUP_DIFFICULTY_1", "SETUP_DIFFICULTY_2"]
 const LEVELS_EVENTS := ["SETUP_EVENTS_0", "SETUP_EVENTS_1", "SETUP_EVENTS_2", "SETUP_EVENTS_3"]
 
-var _race: OptionButton
+var _race_idx := 0   # index into _races; picked by tapping a castle
+var _race_tiles: Array[Button] = []
 var _perks: VBoxContainer   # the chosen race's perks (data/perks.json)
 var _size: OptionButton
 var _type: OptionButton
@@ -54,10 +55,15 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	scroll.add_child(body)
+	body.add_child(_race_row())
 	var columns := HBoxContainer.new()
 	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 40)
-	scroll.add_child(columns)
+	body.add_child(columns)
 
 	var left := GridContainer.new()
 	left.columns = 2
@@ -65,14 +71,6 @@ func _ready() -> void:
 	left.add_theme_constant_override("h_separation", 16)
 	left.add_theme_constant_override("v_separation", 8)
 	columns.add_child(left)
-	_race = _option(left, "SETUP_RACE", [])
-	var races := GameData.table("races")
-	for key: String in races:
-		var r: Dictionary = races[key]
-		_races.append(key)
-		var text := tr(r["name_key"]) if r["enabled"] else tr("SETUP_COMING_SOON") % tr(r["name_key"])
-		_race.add_item(text)
-		_race.set_item_disabled(_race.item_count - 1, not r["enabled"])
 	_size = _option(left, "SETUP_SIZE", SIZES.map(func(s: Array) -> String: return tr(s[0]) % s[1]))
 	_size.select(1)
 	_type = _option(left, "SETUP_TYPE", MAP_TYPES.map(func(t: Array) -> String: return tr(t[0])))
@@ -120,7 +118,6 @@ func _ready() -> void:
 	right.add_child(_label("SETUP_PERKS", 24))
 	_perks = VBoxContainer.new()
 	right.add_child(_perks)
-	_race.item_selected.connect(func(_i: int) -> void: _show_perks())
 	_show_perks()
 	right.add_child(_label("SETUP_PREVIEW", 24))
 	_preview = TextureRect.new()   # the map these settings make, regenerated live
@@ -167,6 +164,46 @@ func _ready() -> void:
 	_map_changed()
 
 
+## The races as a row of their capitals (castle art in the race's colour) with the name under each;
+## tapping a castle picks the race.
+func _race_row() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var races := GameData.table("races")
+	for key: String in races:
+		var r: Dictionary = races[key]
+		var i := _races.size()
+		_races.append(key)
+		var name := tr(r["name_key"]) if r["enabled"] else tr("SETUP_COMING_SOON") % tr(r["name_key"])
+		var art := TextureRect.new()
+		art.texture = KilnFrames.first_frame(KilnFrames.town_base(key, true))[0]
+		art.material = KilnFrames.team_material(Color(String(r.get("color", "#3f6fe0"))))
+		var b := UiKit.action_button("", name, func() -> void:
+			_race_idx = i
+			_mark_race()
+			_show_perks(), Vector2(188, 200), art.texture)
+		(b.get_child(0).get_child(0) as TextureRect).material = art.material
+		(b.get_child(0).get_child(1) as Label).add_theme_font_size_override("font_size", 17)
+		art.free()
+		b.disabled = not r["enabled"]
+		b.toggle_mode = true
+		row.add_child(b)
+		_race_tiles.append(b)
+	_mark_race()
+	return row
+
+
+func _mark_race() -> void:
+	for i in _race_tiles.size():
+		var b := _race_tiles[i]
+		b.set_pressed_no_signal(i == _race_idx)
+		var sel := i == _race_idx
+		b.add_theme_stylebox_override("normal", UiKit.tile_style(UiKit.GOLD_BORDER if sel else UiKit.TILE_BORDER,
+				UiKit.TILE_BG.lightened(0.18) if sel else UiKit.TILE_BG))
+		b.queue_redraw()
+
+
 func _option(grid: GridContainer, key: String, items: Array) -> OptionButton:
 	grid.add_child(_label(key, 22))
 	var o := OptionButton.new()
@@ -199,7 +236,7 @@ func _button(key: String, cb: Callable) -> Button:
 func _show_perks() -> void:
 	for ch in _perks.get_children():
 		ch.queue_free()
-	for k: String in GameData.table("races")[_races[_race.selected]].get("perks", []):
+	for k: String in GameData.table("races")[_races[_race_idx]].get("perks", []):
 		var p := GameData.perk(k)
 		var head := _label(tr("PERK_LINE") % [tr(p["name_key"]), tr("PERK_TYPE_" + String(p["type"]).to_upper())], 20)
 		head.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
@@ -224,7 +261,7 @@ func config() -> Dictionary:
 			mods.append(k)
 	return {
 		"seed": int(_seed.text) if _seed.text.is_valid_int() else hash(_seed.text),
-		"race": _races[_race.selected],
+		"race": _races[_race_idx],
 		"provinces": SIZES[_size.selected][1],
 		"map_type": MAP_TYPES[_type.selected][1],
 		"continents": _continents.selected + 2,
