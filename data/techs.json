@@ -95,15 +95,13 @@
    "branch": "economy",
    "level": 3,
    "effects": {},
-   "unlock": "granary",
-   "soon": true
+   "unlock": "granary"
   },
   "mining": {
    "branch": "economy",
    "level": 3,
    "effects": {},
-   "unlock": "mine",
-   "soon": true
+   "unlock": "mine"
   },
   "guilds": {
    "branch": "economy",
@@ -144,8 +142,7 @@
    "branch": "military",
    "level": 1,
    "effects": {},
-   "unlock": "forge",
-   "soon": true
+   "unlock": "forge"
   },
   "tempered_steel": {
    "branch": "military",
@@ -314,8 +311,7 @@
    "branch": "naval",
    "level": 3,
    "effects": {},
-   "unlock": "siege_workshop",
-   "soon": true
+   "unlock": "siege_workshop"
   },
   "boarding": {
    "branch": "naval",
@@ -437,8 +433,7 @@
    "effects": {
     "hill_gold": 0.25
    },
-   "unlock": "mine",
-   "soon": true
+   "unlock": "mine"
   },
   "rune_forge": {
    "race": "dwarves",

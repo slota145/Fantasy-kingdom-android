@@ -1,0 +1,208 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): an obsidian grain silo with fire peppers.
+name: building_granary_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.9, 0]}
+shadow: null                     # the ash yard is the ground
+
+brief:
+  summary: a demon granary - a tall round obsidian silo on a stepped obsidian plinth, a conical crimson roof with two bone horns, a glowing loft hatch with a charred hoist beam and a sack on a chain; at its foot a heap of burlap grain sacks, golden sheaves and a big basket of red-orange fire peppers, strings of peppers hanging by the door
+  must_keep: [tall obsidian silo on a plinth, conical crimson roof with horns, grain sacks, fire peppers, golden sheaves]
+  simplify: [no masonry or straw texture, sacks are tied blobs, peppers are small cones and spheres]
+  decisions: one direction (s); a silo, taller than the other demon halls, so the card reads as a store and not a house; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, crimson roofs, charred wood and pepper materials shared with the demon farm; the gold sheaves and cream sacks are the food accent; only the hatch, door and a few cracks glow; no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  char:     ["#1a0e26", "#2e1a30", "#4a2434", "#6a363a", "#8e4e44", "#b26a52"]   # charred wood
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+  sack:     ["#3a2036", "#6a4446", "#96705a", "#bc9670", "#dcbe92", "#f2e0bc"]   # dusky burlap
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  silo:   {parent: site, pos: [-0.25, 0, -0.35]}
+  heap:   {parent: site, pos: [0.4, 0, 0.42]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tile:     {ramp: cape, finish: matte, bands: [1, 2], line: false}
+  horn:     {ramp: horn, finish: soft}
+  char:     {ramp: char, finish: soft}
+  iron:     {ramp: blade, finish: metal}
+  sack:     {ramp: sack, finish: matte, bands: [1, 4], crease: true}
+  straw:    {ramp: gold, finish: matte, bands: [1, 4]}
+  pepper:   {ramp: cape, finish: glossy}
+  pepper_hot: {ramp: fire, finish: glossy, bands: [0, 3]}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  door:     {ramp: fire, emissive: true, band: 3, outline: false}
+
+parts:
+  # --- the ash yard
+  yard:
+    material: ground
+    space: site
+    prims:
+      - extrude: {c: [0, 0.03, 0], rot: [1.5708, 0, 0], depth: 0.06,
+                  profile: {polygon: [[-1.1, -0.1], [-0.92, -0.86], [0.2, -0.9], [1.08, -0.66], [1.14, 0.24], [0.9, 0.86], [-0.2, 0.9], [-1.04, 0.7]]}}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.8, 0.06, 0.55], half: [0.16, 0.04, 0.015], rot: [0, 0.5, 0]}
+          - box: {c: [0.95, 0.06, -0.3], half: [0.015, 0.04, 0.14], rot: [0, 0.4, 0]}
+
+  # --- the silo: a stepped plinth, a tall round obsidian body with iron hoops
+  plinth:
+    material: obsidian
+    space: silo
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.12, 0], r: 0.62}
+      - cylinder: {a: [0, 0.1, 0], b: [0, 0.24, 0], r: 0.54}
+  silo_body:
+    material: obsidian
+    space: silo
+    prims:
+      - cylinder: {a: [0, 0.2, 0], b: [0, 1.36, 0], r: 0.46}
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.52, 0.92], width: 0.05}
+      - material: door
+        prims:
+          - extrude: {c: [0.05, 0, 0.46], depth: 0.12, profile: {polygon: [[-0.13, 0.26], [0.13, 0.26], [0.13, 0.48], [0, 0.6], [-0.13, 0.48]]}}
+          - box: {c: [0.05, 1.12, 0.46], half: [0.09, 0.09, 0.06]}
+      - material: crack
+        prims:
+          - box: {c: [-0.3, 0.75, 0.36], half: [0.015, 0.18, 0.08], rot: [0, 0, 0.45]}
+  silo_roof:
+    material: roof
+    space: silo
+    prims:
+      - revolve: {c: [0, 1.32, 0], profile: {polygon: [[-0.6, 0], [0.6, 0], [0.6, 0.04], [0, 0.66], [-0.6, 0.04]]}}
+    paint:
+      - material: tile
+        stripes: {axis: y, at: [1.46, 1.62, 1.78], width: 0.04}
+  silo_horns:
+    material: horn
+    space: silo
+    prims:
+      - tube: {pts: [[0.42, 1.5, 0.1], [0.7, 1.58, 0.12], [0.68, 1.86, 0.1]], r: [0.065, 0.015]}
+      - tube: {pts: [[-0.42, 1.5, 0.1], [-0.7, 1.58, 0.12], [-0.68, 1.86, 0.1]], r: [0.065, 0.015]}
+      - cone: {a: [0, 1.94, 0], b: [0, 2.12, 0], r: [0.04, 0.01]}
+
+  # --- the hoist: a charred beam out of the hatch, a sack on a chain
+  hoist_beam:
+    material: char
+    space: silo
+    prims:
+      - box: {c: [0.38, 1.26, 0.42], half: [0.3, 0.035, 0.035], rot: [0, -0.6, 0]}
+  hoist_chain:
+    material: iron
+    space: silo
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.6, 1.24, 0.6], b: [0.6, 0.98, 0.6], r: 0.016}
+  hoist_sack:
+    material: sack
+    space: silo
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0.6, 0.86, 0.6], r: [0.1, 0.13, 0.09]}
+      - cone: {a: [0.6, 0.97, 0.6], b: [0.6, 1.02, 0.6], r: [0.04, 0.02]}
+
+  # --- pepper strings hanging by the door
+  ristra:
+    material: pepper
+    space: silo
+    priority: 3
+    min_cover: 1
+    prims:
+      - cone: {a: [-0.24, 0.66, 0.44], b: [-0.24, 0.56, 0.46], r: [0.05, 0.012]}
+      - cone: {a: [-0.24, 0.56, 0.44], b: [-0.25, 0.46, 0.46], r: [0.05, 0.012]}
+      - cone: {a: [-0.24, 0.46, 0.44], b: [-0.23, 0.36, 0.46], r: [0.05, 0.012]}
+      - cone: {a: [0.34, 0.66, 0.36], b: [0.34, 0.56, 0.38], r: [0.05, 0.012]}
+      - cone: {a: [0.34, 0.56, 0.36], b: [0.35, 0.46, 0.38], r: [0.05, 0.012]}
+    paint:
+      - material: pepper_hot
+        prims:
+          - box: {c: [-0.24, 0.5, 0.45], half: [0.06, 0.05, 0.06]}
+          - box: {c: [0.34, 0.6, 0.37], half: [0.06, 0.05, 0.06]}
+
+  # --- the heap in front: sacks, sheaves, a basket of fire peppers
+  sacks:
+    material: sack
+    space: heap
+    blend: 0.025
+    prims:
+      - ellipsoid: {c: [-0.3, 0.14, 0.05], r: [0.17, 0.14, 0.14]}
+      - ellipsoid: {c: [0.0, 0.14, 0.12], r: [0.17, 0.14, 0.14]}
+      - ellipsoid: {c: [-0.16, 0.36, 0.06], r: [0.15, 0.13, 0.13]}
+      - cone: {a: [-0.16, 0.46, 0.06], b: [-0.16, 0.54, 0.06], r: [0.05, 0.03]}
+      - ellipsoid: {c: [-0.72, 0.13, 0.3], r: [0.15, 0.13, 0.13]}
+      - cone: {a: [-0.72, 0.22, 0.3], b: [-0.72, 0.3, 0.3], r: [0.05, 0.03]}
+    paint:
+      - material: char
+        prims:
+          - box: {c: [-0.16, 0.46, 0.06], half: [0.06, 0.015, 0.06]}
+          - box: {c: [-0.72, 0.23, 0.3], half: [0.06, 0.015, 0.06]}
+  sheaves:
+    material: straw
+    space: heap
+    blend: 0.015
+    prims:
+      - cone: {a: [0.46, 0.0, -0.12], b: [0.46, 0.4, -0.12], r: [0.14, 0.084]}
+      - cone: {a: [0.46, 0.36000000000000004, -0.12], b: [0.348, 0.56, -0.12], r: [0.035, 0.012]}
+      - cone: {a: [0.46, 0.36000000000000004, -0.12], b: [0.572, 0.56, -0.12], r: [0.035, 0.012]}
+      - cone: {a: [0.46, 0.36000000000000004, -0.12], b: [0.46, 0.56, -0.04], r: [0.035, 0.012]}
+      - cone: {a: [0.46, 0.36000000000000004, -0.12], b: [0.412, 0.56, -0.2], r: [0.035, 0.012]}
+      - cone: {a: [0.46, 0.36000000000000004, -0.12], b: [0.524, 0.56, -0.184], r: [0.035, 0.012]}
+      - cone: {a: [0.72, 0.0, 0.0], b: [0.72, 0.34, 0.0], r: [0.13, 0.078]}
+      - cone: {a: [0.72, 0.30000000000000004, 0.0], b: [0.608, 0.5, 0.0], r: [0.035, 0.012]}
+      - cone: {a: [0.72, 0.30000000000000004, 0.0], b: [0.832, 0.5, 0.0], r: [0.035, 0.012]}
+      - cone: {a: [0.72, 0.30000000000000004, 0.0], b: [0.72, 0.5, 0.08], r: [0.035, 0.012]}
+      - cone: {a: [0.72, 0.30000000000000004, 0.0], b: [0.672, 0.5, -0.08], r: [0.035, 0.012]}
+      - cone: {a: [0.72, 0.30000000000000004, 0.0], b: [0.784, 0.5, -0.064], r: [0.035, 0.012]}
+    paint:
+      - material: char
+        stripes: {axis: y, at: [0.22], width: 0.035}
+
+  basket:
+    material: char
+    space: heap
+    prims:
+      - cylinder: {a: [0.3, 0, 0.32], b: [0.3, 0.2, 0.32], r: 0.22, round: 0.02}
+  basket_peppers:
+    material: pepper
+    space: heap
+    priority: 2
+    prims:
+      - cone: {a: [0.18, 0.24, 0.26], b: [0.08, 0.22, 0.4], r: [0.06, 0.012]}
+      - cone: {a: [0.3, 0.26, 0.24], b: [0.32, 0.22, 0.46], r: [0.06, 0.012]}
+      - cone: {a: [0.42, 0.24, 0.26], b: [0.54, 0.2, 0.4], r: [0.06, 0.012]}
+      - cone: {a: [0.24, 0.26, 0.34], b: [0.18, 0.2, 0.52], r: [0.055, 0.012]}
+      - cone: {a: [0.38, 0.26, 0.34], b: [0.46, 0.2, 0.5], r: [0.055, 0.012]}
+      - cone: {a: [0.62, 0.05, 0.54], b: [0.44, 0.05, 0.64], r: [0.05, 0.012]}
+    paint:
+      - material: pepper_hot
+        prims:
+          - box: {c: [0.3, 0.24, 0.35], half: [0.04, 0.1, 0.15]}
+          - box: {c: [0.1, 0.24, 0.4], half: [0.04, 0.1, 0.04]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    silo: {parts: [silo_body, plinth], min_px: 250}
+    horned_roof: {parts: [silo_roof, silo_horns], min_px: 150}
+    grain_sacks: {parts: [sacks, hoist_sack], min_px: 50}
+    fire_peppers: {parts: [basket_peppers, ristra], min_px: 15}
+    sheaves: {parts: [sheaves], min_px: 30}

@@ -1,5 +1,5 @@
 {
- "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port). heroes = a tavern: hire heroes here (data/heroes.json). effect_key / upgraded_key: extra text for the city screen. mage_tower teaches spell circles to heroes standing in its province (1 built, 2 upgraded, 3 upgraded at province level 3). library = science (research points, data/techs.json); upgraded = an academy (upgrade_tech: the tech that opens the upgrade; upgraded_yield is added on top). tech = a technology that must be known to build it.",
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port). heroes = a tavern: hire heroes here (data/heroes.json). effect_key / upgraded_key: extra text for the city screen. mage_tower teaches spell circles to heroes standing in its province (1 built, 2 upgraded, 3 upgraded at province level 3). library = science (research points, data/techs.json); upgraded = an academy (upgrade_tech: the tech that opens the upgrade; upgraded_yield is added on top). tech = what a technology unlocks (techs.json -> unlock) that must be known to build it. forge = kingdom-wide (does not stack): kingdom (any forge) and kingdom_upgraded (any upgraded forge) are tech-like effects (Campaign.kingdom_bonus). granary: food_upkeep_cut (armies standing in the province), level_cost_cut (its town hall), famine_turns (turns of hunger without desertion, per granary). terrain = only on these terrains; trait_mult = the yield times this with one of trait_bonus. siege_workshop = raises siege machines (units.json requires it).",
  "farm": {
   "name_key": "BUILD_FARM",
   "cost": {
@@ -177,5 +177,80 @@
   },
   "effect_key": "CITY_EFFECT_LIBRARY",
   "upgraded_key": "CITY_UPGRADED_ACADEMY"
+ },
+ "forge": {
+  "name_key": "BUILD_FORGE",
+  "cost": {
+   "gold": 120,
+   "wood": 30,
+   "stone": 40
+  },
+  "tech": "forge",
+  "kingdom": {
+   "dmg_all": 0.1
+  },
+  "upgrade_cost": {
+   "gold": 200,
+   "wood": 40,
+   "stone": 80
+  },
+  "kingdom_upgraded": {
+   "armor": 1
+  },
+  "effect_key": "CITY_EFFECT_FORGE",
+  "upgraded_key": "CITY_UPGRADED_FORGE"
+ },
+ "granary": {
+  "name_key": "BUILD_GRANARY",
+  "cost": {
+   "gold": 80,
+   "wood": 50
+  },
+  "tech": "granary",
+  "yield": {
+   "food": 3
+  },
+  "terrain_bonus": [
+   "plains"
+  ],
+  "food_upkeep_cut": 0.25,
+  "level_cost_cut": 0.25,
+  "famine_turns": 3,
+  "effect_key": "CITY_EFFECT_GRANARY"
+ },
+ "mine": {
+  "name_key": "BUILD_MINE",
+  "cost": {
+   "gold": 100,
+   "wood": 40
+  },
+  "tech": "mine",
+  "yield": {
+   "gold": 8,
+   "stone": 2
+  },
+  "terrain": [
+   "hills",
+   "mountains"
+  ],
+  "terrain_bonus": [
+   "mountains"
+  ],
+  "trait_bonus": [
+   "gold_vein",
+   "gems"
+  ],
+  "trait_mult": 1.5,
+  "effect_key": "CITY_EFFECT_MINE"
+ },
+ "siege_workshop": {
+  "name_key": "BUILD_SIEGE_WORKSHOP",
+  "cost": {
+   "gold": 150,
+   "wood": 80,
+   "stone": 40
+  },
+  "tech": "siege_workshop",
+  "effect_key": "CITY_EFFECT_SIEGE"
  }
 }

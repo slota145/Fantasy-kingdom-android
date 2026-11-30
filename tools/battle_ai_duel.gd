@@ -127,7 +127,7 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 		sim.terrain = BattleTerrain.generate(seed_value * 31, w, h, GameData.terrain(terrain if terrain != "" else "plains")["battle"],
 				zones, wall_x, 1.0 if wall_team == 1 else -1.0)
 		if wall_team >= 0:
-			sim.add_gate(sim.kind_index("gate"), wall_team, Vector2(wall_x, h * 0.5), 2000.0 * (0.6 + 0.4 * walls))
+			sim.add_walls(wall_team, wall_x, 2000.0 * (0.6 + 0.4 * walls))
 	sim.spawn_layout(0, by.call(comp0), zones[0])
 	sim.spawn_layout(1, by.call(comp1), zones[1])
 	var ais := [BattleAI.new(sim, 0, level0, wall_team == 0), BattleAI.new(sim, 1, level1, wall_team == 1)]

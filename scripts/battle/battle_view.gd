@@ -91,11 +91,11 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 		render_data.set_props(sim.terrain, sim.sheets.size())
 	var recolor := PackedByteArray()
 	for k in sim.kind_names:
-		recolor.append(1 if GameData.unit(k).get("race", "") == "light" else 0)
+		recolor.append(1 if ["light", "any"].has(GameData.unit(k).get("race", "")) else 0)   # blue banners
 	render_data.set_recolor(recolor)
 	var axes := PackedByteArray()
 	for k in sim.kind_names:
-		axes.append({"axe": 1, "orb": 3, "breath": 4, "fireball": 5, "bullet": 6, "bomb": 7, "shell": 8}.get(
+		axes.append({"axe": 1, "orb": 3, "breath": 4, "fireball": 5, "bullet": 6, "bomb": 7, "shell": 8, "stone": 8}.get(
 				GameData.unit(k).get("missile", "arrow"), 0))   # missile look
 	render_data.set_axes(axes)
 

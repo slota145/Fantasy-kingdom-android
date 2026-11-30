@@ -513,6 +513,8 @@ func province_yield(p: int) -> Dictionary:
 	for b: String in buildings[p]:
 		var bd := GameData.building(b)
 		var mult := 2.0 if (bd.get("terrain_bonus", []) as Array).has(t) else 1.0
+		if (bd.get("trait_bonus", []) as Array).has(traits[p] if p < traits.size() else ""):
+			mult *= float(bd.get("trait_mult", 1.0))   # a mine on a gold vein or gems
 		for k: String in bd.get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(bd["yield"][k]) * mult
 		if (upgraded[p] as Array).has(b):   # an academy (an upgraded library)
@@ -576,13 +578,53 @@ func upkeep(f: int) -> Dictionary:
 			groups.append(fl["cargo"])
 			mults.append(_tech_cut(f, "upkeep"))
 			mults.append(_tech_cut(f, "upkeep"))
+	var food_cut: Array[float] = []   # a granary where the army stands feeds it for less
+	for a in armies:
+		if a["faction"] == f:
+			food_cut.append(1.0 - _building_value(int(a["province"]), "food_upkeep_cut"))
 	for i in groups.size():
 		var units: Dictionary = groups[i]
 		for kind: String in units:
 			var u: Dictionary = GameData.unit(kind).get("upkeep", {})
 			for k: String in u:
-				out[k] = out.get(k, 0.0) + float(u[k]) * int(units[kind]) * mults[i]
+				var m := mults[i] * (food_cut[i] if k == "food" and i < food_cut.size() else 1.0)
+				out[k] = out.get(k, 0.0) + float(u[k]) * int(units[kind]) * m
 	return out
+
+
+## A number of a building in province p (buildings.json field; 0 without that building there).
+func _building_value(p: int, field: String) -> float:
+	var v := 0.0
+	for b: String in buildings[p]:
+		v += float(GameData.building(b).get(field, 0.0))
+	return v
+
+
+## Kingdom-wide effects of f's buildings (a forge: any one counts, they do not stack): the best `kingdom` value,
+## plus `kingdom_upgraded` of an upgraded one. Same fields as technologies (dmg_all, armor).
+func kingdom_bonus(f: int, field: String) -> float:
+	if f < 0:
+		return 0.0
+	var best := 0.0
+	for p in map.province_count:
+		if owner[p] != f:
+			continue
+		for b: String in buildings[p]:
+			var bd := GameData.building(b)
+			var v := float((bd.get("kingdom", {}) as Dictionary).get(field, 0.0))
+			if (upgraded[p] as Array).has(b):
+				v += float((bd.get("kingdom_upgraded", {}) as Dictionary).get(field, 0.0))
+			best = maxf(best, v)
+	return best
+
+
+## Turns of hunger f's granaries hold off desertion.
+func famine_turns(f: int) -> int:
+	var n := 0.0
+	for p in map.province_count:
+		if owner[p] == f:
+			n += _building_value(p, "famine_turns")
+	return int(n)
 
 
 ## Net change per turn (yields − upkeep); AI income is scaled by difficulty.
@@ -649,9 +691,15 @@ func build_options(p: int) -> Array[String]:
 		return out
 	for b: String in GameData.table("buildings"):
 		if not (buildings[p] as Array).has(b) and (not GameData.building(b).get("coastal", false) or is_coastal(p)) \
-				and building_tech_ok(owner[p], b):
+				and building_terrain_ok(p, b) and building_tech_ok(owner[p], b):
 			out.append(b)
 	return out
+
+
+## A building only some lands take (buildings.json -> terrain: the mine on hills and mountains).
+func building_terrain_ok(p: int, b: String) -> bool:
+	var only: Array = GameData.building(b).get("terrain", [])
+	return only.is_empty() or only.has(map.terrain[p])
 
 
 ## A building a technology opens (buildings.json -> tech): f must know it.
@@ -700,7 +748,12 @@ func upgrade_cost(p: int) -> Dictionary:
 	var costs: Array = GameData.table("campaign")["town_hall"]
 	if level[p] >= MAX_LEVEL:
 		return {}
-	return (costs[clampi(level[p] - 1, 0, costs.size() - 1)] as Dictionary).duplicate()
+	var out := (costs[clampi(level[p] - 1, 0, costs.size() - 1)] as Dictionary).duplicate()
+	var cut := _building_value(p, "level_cost_cut")   # a granary
+	if cut > 0.0:
+		for k: String in out:
+			out[k] = roundi(float(out[k]) * (1.0 - cut))
+	return out
 
 
 func upgrade(f: int, p: int) -> bool:
@@ -740,6 +793,7 @@ func roster(f: int) -> Array[String]:
 		var elite := String(GameData.unit(k).get("upgrade", ""))
 		if elite != "":
 			out.append(elite)
+	out.append_array(GameData.common_units())   # siege machines: every race
 	return out
 
 
@@ -952,11 +1006,23 @@ static func unit_tier(kind: String) -> int:
 	return 1 if b.has("barracks") else 2
 
 
-func defense_bonus(p: int) -> float:
+## How much walls protect province p; `against` = the attacking army: its siege machines cut the walls' share.
+func defense_bonus(p: int, against: Dictionary = {}) -> float:
 	var d := float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
 	if d > 0.0 and owner[p] >= 0 and research != null:
 		d += research.value(owner[p], "walls_defense")   # thick walls
+	if d > 0.0 and not against.is_empty():
+		d *= 1.0 - siege_share(against)
 	return d + float(trait_data(p).get("defense", 0.0))   # a natural fortress
+
+
+## Share of walls an army's siege machines cancel in auto-resolve (data/campaign.json -> siege_full machines = all).
+static func siege_share(units: Dictionary) -> float:
+	var n := 0
+	for k: String in units:
+		if float(GameData.unit(k).get("siege", 1.0)) > 1.0:
+			n += int(units[k])
+	return clampf(float(n) / float(GameData.table("campaign").get("siege_full", 20)), 0.0, 1.0)
 
 
 ## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
@@ -1132,7 +1198,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 		raid = false   # driving invaders out of your own land
 	var att_hero := heroes.of_army(army_id)
 	var def_hero := heroes.defending_hero(target, f)
-	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng,
+	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target, a["units"]), rng,
 			def_faction >= 0, heroes.auto_factor(att_hero) * research.auto_factor(f, a["units"]),
 			heroes.auto_factor(def_hero) * research.auto_factor(def_faction, def_units))
 	if outcome.is_empty() and not r["attacker_won"] and def_faction >= 0 and (buildings[target] as Array).has("walls") \
@@ -1392,9 +1458,15 @@ func finish_end_turn() -> Array[Dictionary]:
 				events.append({"type": "tech_done", "tech": key})
 		_abyss_gate(fac["id"])
 		if float(res["food"]) <= 0.0 and inc["food"] < 0.0:
-			_desert(fac["id"])
-			if fac["player"]:
-				events.append({"type": "starving"})
+			fac["famine"] = int(fac.get("famine", 0)) + 1
+			if int(fac["famine"]) > famine_turns(fac["id"]):
+				_desert(fac["id"])
+				if fac["player"]:
+					events.append({"type": "starving"})
+			elif fac["player"]:
+				events.append({"type": "famine_held", "turns": famine_turns(fac["id"]) - int(fac["famine"]) + 1})
+		else:
+			fac.erase("famine")
 	random_events.tick()
 	for p in map.province_count:
 		if devastated[p] > 0:

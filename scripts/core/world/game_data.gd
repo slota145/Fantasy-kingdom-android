@@ -46,6 +46,15 @@ static func unit_power(key: String) -> float:
 	return p * float(u.get("power", 1.0))
 
 
+## Units every race can raise (units.json race "any": the siege machines), in file order.
+static func common_units() -> Array[String]:
+	var out: Array[String] = []
+	for k: String in table("units"):
+		if String(table("units")[k].get("race", "")) == "any":
+			out.append(k)
+	return out
+
+
 static func perk(key: String) -> Dictionary:
 	return table("perks").get(key, {})
 

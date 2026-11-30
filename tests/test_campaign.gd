@@ -236,11 +236,14 @@ func test_capital_has_room_for_every_building() -> String:
 	var cap: int = c.player()["capital"]
 	for k in c.player()["res"]:
 		c.player()["res"][k] = 99999.0
+	for k: String in Research.all():   # buildings opened by technologies
+		c.research.state[0]["done"].append(k)
+	c.research._cache.clear()
 	var want := 0
 	for b: String in GameData.table("buildings"):
 		c.build(0, cap, b)
-		if not GameData.building(b).get("coastal", false) or c.is_coastal(cap):
-			want += 1   # a port only by the sea
+		if (not GameData.building(b).get("coastal", false) or c.is_coastal(cap)) and c.building_terrain_ok(cap, b):
+			want += 1   # a port only by the sea, a mine only in the hills
 	if (c.buildings[cap] as Array).size() != want:
 		return "the capital should take every building (has %s)" % [c.buildings[cap]]
 	var other := -1
@@ -253,7 +256,7 @@ func test_capital_has_room_for_every_building() -> String:
 func test_undead_are_playable_and_raise_in_auto_battles() -> String:
 	var c := Campaign.new_game({"seed": 5, "provinces": 40, "map_type": "continents", "continents": 2,
 			"ai_count": 3, "ai_aggression": 1, "difficulty": 1, "race": "undead", "modifiers": []})
-	if c.player()["race"] != "undead" or c.roster(0).size() != 14:   # 7 units and their elites
+	if c.player()["race"] != "undead" or c.roster(0).size() != 14 + GameData.common_units().size():   # 7 units, their elites, siege machines
 		return "the player should lead the undead with 7 units and 7 elites"
 	var races := {}
 	for fac in c.factions:

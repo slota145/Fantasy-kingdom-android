@@ -36,7 +36,9 @@ const PROP_ROCK := 2
 const PROP_BUSH := 3
 const PROP_WALL := 4
 const PROP_TOWER := 5
-const PROP_NAMES: PackedStringArray = ["tree_oak", "tree_pine", "rock", "bush", "wall_segment", "wall_tower"]
+const PROP_BREACH := 6
+const PROP_NAMES: PackedStringArray = ["tree_oak", "tree_pine", "rock", "bush", "wall_segment", "wall_tower", "wall_breach"]
+const SECTIONS_PER_SIDE := 2   # wall sections (breakable by siege machines) on each side of the gate
 
 var width: float
 var height: float
@@ -51,6 +53,9 @@ var fords: Array[Vector2] = []
 var wall := false
 var wall_side: float = 1.0      # +1: the defenders are right of the wall, -1: left
 var gate_y: float = 0.0
+var gate_open := false
+var section_ys := PackedFloat32Array()   # wall sections' centres (BattleSim.add_walls)
+var props_version := 0                    # bumped when a prop changes (a breach): the view refreshes them
 ## Decorations: position (ground point) and PROP_* kind.
 var prop_x := PackedFloat32Array()
 var prop_y := PackedFloat32Array()
@@ -95,9 +100,14 @@ func route(from: Vector2, goal: Vector2) -> Vector2:
 	var in_river := absf(from.x - rf) <= river_half + 6.0
 	if side_from == side_goal and not in_river:
 		return goal
+	if wall and absf(goal.x - rg) <= river_half + 2.0 and not _in_ford(goal.y):
+		return goal   # a wall section itself: walk straight up to it
 	var best := fords[0]
 	var best_cost := INF
-	for f in fords:
+	for fi in fords.size():
+		if wall and fi == 0 and not gate_open and fords.size() > 1:
+			continue   # the gate still stands: through a breach
+		var f := fords[fi]
 		var fy := (f.x + f.y) * 0.5
 		var fx := river_at(fy)
 		var cost := from.distance_to(Vector2(fx, fy)) + goal.distance_to(Vector2(fx, fy))
@@ -271,10 +281,53 @@ func _wall(x0: float, side: float) -> void:
 			_add_prop(x0, end, PROP_WALL)   # close the last gap at the tower
 	_add_prop(x0, top, PROP_TOWER)
 	_add_prop(x0, bottom, PROP_TOWER)
+	_pick_sections()
+
+
+func _in_ford(y: float) -> bool:
+	for f in fords:
+		if y >= f.x and y <= f.y:
+			return true
+	return false
+
+
+## Wall sections: SECTIONS_PER_SIDE segments on each side of the gate, evenly between the gate and the towers.
+func _pick_sections() -> void:
+	section_ys.clear()
+	var segs: Array[float] = []
+	for p in prop_x.size():
+		if prop_kind[p] == PROP_WALL:
+			segs.append(prop_y[p])
+	for dir: float in [-1.0, 1.0]:
+		var side: Array[float] = []
+		for y in segs:
+			if (y - gate_y) * dir > GATE_HALF + 40.0:
+				side.append(y)
+		side.sort_custom(func(a: float, b: float) -> bool: return absf(a - gate_y) < absf(b - gate_y))
+		for n in SECTIONS_PER_SIDE:
+			if side.size() >= 2:
+				section_ys.append(side[int(float(side.size()) * (n + 0.5) / (SECTIONS_PER_SIDE + 0.5))])
+
+
+## A wall section at y has fallen: a breach as wide as the gate, rubble instead of its segments.
+func open_breach(y: float) -> void:
+	fords.append(Vector2(y - GATE_HALF, y + GATE_HALF))
+	for gy in gh:
+		var cy := (gy + 0.5) * CELL
+		if cy < y - GATE_HALF or cy > y + GATE_HALF:
+			continue
+		for gx in gw:
+			if absf((gx + 0.5) * CELL - river_x[gy]) <= WALL_HALF:
+				cells[gy * gw + gx] = OPEN
+	for p in prop_x.size():
+		if prop_kind[p] == PROP_WALL and absf(prop_y[p] - y) <= GATE_HALF:
+			prop_kind[p] = PROP_BREACH
+	props_version += 1
 
 
 ## The gate has fallen: its opening can be walked through.
 func open_gate() -> void:
+	gate_open = true
 	for gy in gh:
 		var y := (gy + 0.5) * CELL
 		if y < gate_y - GATE_HALF or y > gate_y + GATE_HALF:

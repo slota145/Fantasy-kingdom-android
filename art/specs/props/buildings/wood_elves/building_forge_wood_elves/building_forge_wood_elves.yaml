@@ -1,0 +1,237 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the forge - a white stone hearth with golden embers under a living tree.
+name: building_forge_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.98, 0]}
+shadow: null                     # the glade is the ground
+
+brief:
+  summary: an elven smithy - a round grassy glade edged with pale stone; at the back left a great golden-green tree whose canopy arches over a round white-gold stone hearth glowing with golden embers and small golden flames; a slender white stone chimney with a teal cap and gold band rises behind the hearth with pale smoke; front centre a steel anvil on a birch stump with a hammer and a glowing golden blade; on the right a pale birch rack with two leaf-bladed swords and a teal leaf shield, the owner's small pennant (team) on its tall post
+  must_keep: [hearth with golden embers, anvil on a stump, chimney with smoke, weapon rack with swords and shield, living tree over the forge]
+  simplify: [no tongs or bellows, the embers are one glowing disc, the smoke is three puffs]
+  decisions: one direction (s); the forge fire is golden (gold ramp, emissive) not orange so it reads elven next to the orc and dwarf forges; tree, wood, stone and dome from castle_wood_elves (eltree, elbark, elwhite, pine dome, gold trim); small team pennant allowed on the forge by the tech brief; no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green canopy, teal shadows
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold stone
+  turf:    ["#1a2a44", "#1e5a4a", "#33884a", "#5aae4a", "#8acc5a"]
+  heart:   ["#3c1a10", "#8a4a22", "#c98a4a", "#ecbe76", "#fbe2a8", "#fff6dc"]   # pale golden heartwood (stump top)
+  ember:   ["#7a3010", "#cf7a1c", "#f2b23a", "#fdd870", "#fff3b0", "#fffbe8"]   # golden forge glow
+  smoke:   ["#3a3462", "#6a6898", "#a0a2c8", "#cfd2e8", "#eef0fa"]               # pale cool smoke
+
+materials:
+  edge:   {ramp: elwhite, finish: matte, edge_highlight: true}
+  turf:   {ramp: turf, finish: matte}
+  stone:  {ramp: elwhite, finish: matte, crease: true, edge_highlight: true}
+  bark:   {ramp: elbark, finish: soft}
+  rackwood: {ramp: elbark, finish: soft, bands: [1, 4]}
+  birchmark: {ramp: elbark, bands: [1, 1], outline: false, line: false}
+  cut:    {ramp: heart, bands: [3, 4], outline: false, line: false}
+  canopy: {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  steel:  {ramp: steel, finish: metal, edge_highlight: true}
+  wood:   {ramp: wood, finish: soft}
+  shield: {ramp: cloth, finish: soft, bands: [2, 5]}
+  smoke:  {ramp: smoke, finish: matte, bands: [2, 4]}
+  coals:  {ramp: ember, emissive: true, band: 2}
+  fire:   {ramp: ember, emissive: true, band: 3, outline: false, glow: {color: "#fdd870", mix: 0.4, radius: 1}}
+  core:   {ramp: ember, emissive: true, band: 5, outline: false}
+  hot:    {ramp: ember, emissive: true, band: 3}
+  flag:   {ramp: team, finish: matte, two_sided: true}
+  dark:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the glade
+  glade:
+    material: edge
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.08, 0], r: 1.1, round: 0.02}
+    paint:
+      - material: turf
+        prims:
+          - cylinder: {a: [0, 0.06, 0], b: [0, 0.12, 0], r: 1.03}
+
+  # --- the living tree at the back left, its crown leaning over the hearth
+  trunk:
+    material: bark
+    space: site
+    blend: 0.08
+    prims:
+      - cone: {a: [-0.62, 0.08, -0.55], b: [-0.6, 1.1, -0.6], r: [0.17, 0.1]}
+      - tube: {pts: [[-0.6, 0.9, -0.6], [-0.36, 1.24, -0.6], [-0.1, 1.38, -0.58]], r: [0.08, 0.04]}
+      - tube: {pts: [[-0.5, 0.2, -0.45], [-0.36, 0.1, -0.32], [-0.3, 0.09, -0.24]], r: [0.07, 0.03]}
+      - tube: {pts: [[-0.72, 0.2, -0.45], [-0.86, 0.1, -0.3], [-0.9, 0.09, -0.2]], r: [0.07, 0.03]}
+    paint:
+      - material: birchmark
+        spots: {scale: 0.1, density: 0.22, seed: 11}
+  canopy:
+    material: canopy
+    space: site
+    blend: 0.08
+    prims:
+      - sphere: {c: [-0.62, 1.38, -0.62], r: 0.36}
+      - sphere: {c: [-0.22, 1.48, -0.64], r: 0.28}
+      - sphere: {c: [-0.86, 1.16, -0.5], r: 0.22}
+      - sphere: {c: [-0.42, 1.6, -0.68], r: 0.24}
+
+  # --- the hearth: a round white stone basin with golden embers and flames, a chimney behind
+  chimney:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - cone: {a: [0.12, 0.08, -0.62], b: [0.12, 1.2, -0.62], r: [0.19, 0.12]}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.0], width: 0.04}
+  chimney_cap:
+    material: dome
+    space: site
+    prims:
+      - revolve: {c: [0.12, 1.2, -0.62], profile: {polygon: [[-0.19, 0], [0.19, 0], [0.16, 0.08], [0.08, 0.16], [0, 0.2], [-0.08, 0.16], [-0.16, 0.08]]}}
+  smoke:
+    material: smoke
+    space: site
+    floating: true                           # puffs rising from the chimney
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.16, 1.42, -0.62], r: 0.08}
+      - sphere: {c: [0.26, 1.52, -0.64], r: 0.11}
+      - sphere: {c: [0.2, 1.68, -0.66], r: 0.13}
+      - sphere: {c: [0.34, 1.66, -0.66], r: 0.08}
+  hearth:
+    material: stone
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - revolve: {c: [0.1, 0.08, -0.25], profile: {polygon: [[-0.36, 0], [0.36, 0], [0.4, 0.3], [0.36, 0.36], [-0.36, 0.36], [-0.4, 0.3]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.3], width: 0.035}
+  coals:
+    material: coals
+    space: site
+    prims:
+      - cylinder: {a: [0.1, 0.42, -0.25], b: [0.1, 0.45, -0.25], r: 0.32}
+  flame:
+    material: fire
+    space: site
+    blend: 0.04
+    prims:
+      - cone: {a: [0.1, 0.44, -0.22], b: [0.12, 0.84, -0.2], r: [0.15, 0.02]}
+      - cone: {a: [0.2, 0.44, -0.18], b: [0.27, 0.7, -0.16], r: [0.09, 0.015]}
+      - cone: {a: [0.0, 0.44, -0.18], b: [-0.07, 0.72, -0.16], r: [0.09, 0.015]}
+  flame_core:
+    material: core
+    space: site
+    prims:
+      - cone: {a: [0.1, 0.44, -0.12], b: [0.11, 0.64, -0.1], r: [0.07, 0.02]}
+
+  # --- the anvil on a birch stump, a hammer and a glowing blade
+  stump:
+    material: bark
+    space: site
+    prims:
+      - cylinder: {a: [-0.12, 0.08, 0.46], b: [-0.12, 0.32, 0.46], r: 0.19, round: 0.02}
+    paint:
+      - material: birchmark
+        spots: {scale: 0.09, density: 0.2, seed: 7}
+      - material: cut
+        prims:
+          - cylinder: {a: [-0.12, 0.3, 0.46], b: [-0.12, 0.36, 0.46], r: 0.21}
+  anvil:
+    material: steel
+    space: site
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [-0.12, 0.39, 0.46], half: [0.1, 0.07, 0.08], round: 0.01}
+      - box: {c: [-0.12, 0.5, 0.46], half: [0.24, 0.05, 0.11], round: 0.015}
+      - cone: {a: [0.11, 0.5, 0.46], b: [0.3, 0.51, 0.46], r: [0.07, 0.015]}
+  hot_blade:
+    material: hot
+    space: site
+    prims:
+      - box: {c: [-0.15, 0.565, 0.5], half: [0.17, 0.012, 0.035], rot: [0, 0.25, 0]}
+  hammer_haft:
+    material: wood
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.5, 0.1, 0.66], b: [-0.32, 0.5, 0.58], r: 0.028}
+  hammer_head:
+    material: steel
+    space: site
+    prims:
+      - box: {c: [-0.31, 0.53, 0.58], half: [0.09, 0.05, 0.05], rot: [0, 0, 0.3], round: 0.012}
+
+  # --- the weapon rack on the right, leaf swords, a teal shield, the owner's pennant
+  rack:
+    material: rackwood
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.42, 0.08, 0.2], b: [0.42, 0.72, 0.2], r: 0.04}
+      - cylinder: {a: [0.98, 0.08, 0.02], b: [0.98, 1.24, 0.02], r: 0.04}
+      - cylinder: {a: [0.38, 0.64, 0.21], b: [1.02, 0.64, 0.01], r: 0.032}
+      - cylinder: {a: [0.4, 0.2, 0.22], b: [1.0, 0.2, 0.03], r: 0.028}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.7], width: 0.04}
+  rack_finials:
+    material: gold
+    space: site
+    min_cover: 1
+    prims:
+      - sphere: {c: [0.42, 0.75, 0.2], r: 0.04}
+      - sphere: {c: [0.98, 1.27, 0.02], r: 0.04}
+  swords:
+    material: steel
+    space: site
+    prims:
+      - extrude: {c: [0.53, 0, 0.21], rot: [0, -0.3, 0], depth: 0.035, profile: {polygon: [[0.0, 0.12], [0.065, 0.3], [0.055, 0.5], [0.0, 0.62], [-0.055, 0.5], [-0.065, 0.3]]}}
+      - extrude: {c: [0.66, 0, 0.17], rot: [0, -0.3, 0], depth: 0.035, profile: {polygon: [[0.0, 0.12], [0.065, 0.3], [0.055, 0.5], [0.0, 0.62], [-0.055, 0.5], [-0.065, 0.3]]}}
+  sword_hilts:
+    material: gold
+    space: site
+    min_cover: 1
+    prims:
+      - box: {c: [0.53, 0.64, 0.21], half: [0.07, 0.015, 0.02], rot: [0, -0.3, 0]}
+      - box: {c: [0.66, 0.64, 0.17], half: [0.07, 0.015, 0.02], rot: [0, -0.3, 0]}
+      - cylinder: {a: [0.53, 0.64, 0.21], b: [0.53, 0.74, 0.21], r: 0.022}
+      - cylinder: {a: [0.66, 0.64, 0.17], b: [0.66, 0.74, 0.17], r: 0.022}
+  shield:
+    material: shield
+    space: site
+    prims:
+      - extrude: {c: [0.84, 0, 0.13], rot: [0, -0.3, 0], depth: 0.05, round: 0.015, profile: {polygon: [[0.0, 0.14], [0.12, 0.26], [0.15, 0.42], [0.1, 0.56], [0.0, 0.62], [-0.1, 0.56], [-0.15, 0.42], [-0.12, 0.26]]}}
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0.84, 0.38, 0.13], half: [0.018, 0.22, 0.1], rot: [0, -0.3, 0]}
+  pennant:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [0.98, 0, 0.04], depth: 0.04, profile: {polygon: [[0.02, 1.2], [-0.3, 1.12], [0.02, 0.98]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    hearth_embers: {parts: [hearth, coals, flame, flame_core], min_px: 80}
+    anvil: {parts: [anvil, stump], min_px: 40}
+    chimney_smoke: {parts: [chimney, chimney_cap, smoke], min_px: 60}
+    weapon_rack: {parts: [rack, swords, shield], min_px: 50}
+    tree: {parts: [canopy, trunk], min_px: 200}
