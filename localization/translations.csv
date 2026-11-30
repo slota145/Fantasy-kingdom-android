@@ -873,7 +873,7 @@ WEEK_BUILDERS,Week of builders,Tydzień budowniczych
 WEEK_BUILDERS_DESC,buildings cost 20% less this week.,budynki są w tym tygodniu o 20% tańsze.
 WEEK_INVASION,Week of invasion,Tydzień najazdu
 WEEK_INVASION_DESC,"warriors from the free lands seize a province of every kingdom: it gives nothing until they are beaten.","wojownicy z wolnych ziem zajmują po jednej prowincji każdego królestwa: nic z niej nie ma, dopóki ich nie pokonasz."
-WEEK_INVADED_YOU,Invaders hold %s! Beat them to get its income back.,Najeźdźcy zajęli %s! Pokonaj ich, żeby odzyskać dochód.
+WEEK_INVADED_YOU,Invaders hold %s! Beat them to get its income back.,"Najeźdźcy zajęli %s! Pokonaj ich, żeby odzyskać dochód."
 PROV_INVADED,"Held by invaders (%s): no income until you beat them — attack them with an army from a neighbouring province.","Zajęta przez najeźdźców (%s): brak dochodu, dopóki ich nie pokonasz — zaatakuj armią z sąsiedniej prowincji."
 BUILD_TAVERN,Tavern,Tawerna
 CITY_EFFECT_TAVERN,Hire heroes here (new candidates every week).,Tu wynajmiesz bohaterów (nowi kandydaci co tydzień).
@@ -1151,11 +1151,11 @@ TECH_MINING_DESC,Unlocks the Mine (gold from hills and mountains).,Odblokowuje K
 TECH_GUILDS,Craft Guilds,Cechy rzemieślnicze
 TECH_GUILDS_DESC,Buildings cost 15% less.,Budynki kosztują o 15% mniej.
 TECH_ROADS,Paved Roads,Brukowane drogi
-TECH_ROADS_DESC,Unlocks building roads (faster marches).,Odblokowuje budowę dróg (szybszy marsz).
+TECH_ROADS_DESC,"Unlocks roads: build one in a province; a step between two road provinces costs half the movement (for anyone).","Odblokowuje drogi: budujesz je w prowincji; krok między dwiema prowincjami z drogą kosztuje połowę ruchu (dla każdego)."
 TECH_BANKING,Banking,Bankowość
 TECH_BANKING_DESC,+10% to every income.,+10% wszystkich dochodów.
 TECH_TRADE_ROUTES,Trade Routes,Szlaki kupieckie
-TECH_TRADE_ROUTES_DESC,Unlocks caravans (trade between your and allied towns).,Odblokowuje karawany (handel między twoimi i sojuszniczymi miastami).
+TECH_TRADE_ROUTES_DESC,"Unlocks caravans: every city with a market sends a trade route to another of your or allied cities (gold each turn; enemies on the way stop it).","Odblokowuje karawany: każde miasto z rynkiem wysyła szlak handlowy do innego twojego lub sojuszniczego miasta (złoto co turę; wróg na trasie go przerywa)."
 TECH_DRILL,Drill,Musztra
 TECH_DRILL_DESC,Recruiting costs 10% less gold.,Rekrutacja kosztuje o 10% mniej złota.
 TECH_SMITHING,Smithing,Kowalstwo
@@ -1187,7 +1187,7 @@ TECH_ASTROLOGY_DESC,+20% science.,+20% nauki.
 TECH_POWER_CHANNELS,Channels of Power,Kanały mocy
 TECH_POWER_CHANNELS_DESC,Spells cost 10% less mana in battle.,Czary kosztują w bitwie o 10% mniej many.
 TECH_MAGE_EYES,Mage's Eyes,Oczy maga
-TECH_MAGE_EYES_DESC,Unlocks watchtowers (wider sight).,Odblokowuje wieże strażnicze (większy zasięg widzenia).
+TECH_MAGE_EYES_DESC,"Unlocks the watchtower: sees 2 rings of provinces further and warns of enemy armies; takes no building slot.","Odblokowuje wieżę strażniczą: widzi 2 pierścienie prowincji dalej i ostrzega przed wrogimi armiami; nie zajmuje miejsca na budynek."
 TECH_ENCHANTED_BLADES,Enchanted Blades,Zaklęte ostrza
 TECH_ENCHANTED_BLADES_DESC,All your soldiers deal 5% more damage.,Wszyscy twoi żołnierze zadają o 5% więcej obrażeń.
 TECH_RENEWAL,Renewal,Odnowa
@@ -1211,7 +1211,7 @@ TECH_ENGINEERING_DESC,Unlocks the Siege Workshop (catapults and rams that breach
 TECH_BOARDING,Boarding,Abordaż
 TECH_BOARDING_DESC,Soldiers aboard fight 20% harder in a boarding.,Żołnierze na pokładzie walczą o 20% mocniej w abordażu.
 TECH_ESPIONAGE,Espionage,Wywiad
-TECH_ESPIONAGE_DESC,"Unlocks spies (a look under the fog, sabotage).","Odblokowuje szpiegów (podgląd pod mgłą, sabotaż)."
+TECH_ESPIONAGE_DESC,"Unlocks spies: hidden agents that see under the fog, sabotage buildings and steal gold or science.","Odblokowuje szpiegów: ukryci agenci, którzy widzą pod mgłą, sabotują budynki i kradną złoto lub naukę."
 TECH_ADMIRALTY,Admiralty,Admiralicja
 TECH_ADMIRALTY_DESC,Fleets +10% strength in naval battles.,Floty +10% siły w bitwach morskich.
 TECH_FORTRESS,Fortress,Twierdza
@@ -1267,3 +1267,40 @@ UPG_HEALTH,+%d%% health,+%d%% zdrowia
 UPG_HEAL,+%d%% healing,+%d%% leczenia
 UPG_RUNE,+%d%% runic shield,+%d%% osłony runicznej
 UPG_TITLE,Upgrades (technologies and the Forge):,Ulepszenia (technologie i Kuźnia):
+PROV_MOVE_STEPS,Movement: %s / %s,Ruch: %s / %s
+BUILD_WATCHTOWER,Watchtower,Wieża strażnicza
+CITY_EFFECT_WATCHTOWER,"Sees 2 rings of provinces further and warns of enemy armies coming into sight. Spies are caught more often here. Takes no building slot.","Widzi 2 pierścienie prowincji dalej i ostrzega, gdy wroga armia wejdzie w zasięg. Szpiedzy są tu częściej łapani. Nie zajmuje miejsca na budynek."
+ROAD_NAME,road,droga
+ROAD_BUILT,"Road: built (a step to another road province costs half)","Droga: zbudowana (krok do innej prowincji z drogą kosztuje połowę)"
+ROAD_BUILDING,Road: under construction (ready next turn),Droga: w budowie (gotowa w następnej turze)
+ROAD_BUILD,Build a road (%s),Zbuduj drogę (%s)
+CARAVAN_SEND,Send a caravan (%s),Wyślij karawanę (%s)
+CARAVAN_PICK,Where should the caravan go?,Dokąd ma iść karawana?
+CARAVAN_TARGET,%s — +%.1f gold per turn,%s — +%.1f złota na turę
+CARAVAN_NO_TARGETS,"No town to trade with: you need another of your or allied towns (level 2 or a capital) within reach, not cut off by enemies.","Brak miasta do handlu: potrzebne inne twoje lub sojusznicze miasto (poziom 2 albo stolica) w zasięgu, nieodcięte przez wrogów."
+CARAVAN_ROUTE,Caravan to %s: +%.1f gold per turn,Karawana do %s: +%.1f złota na turę
+CARAVAN_BLOCKED,Caravan to %s: stopped (enemies on the way),Karawana do %s: wstrzymana (wróg na trasie)
+CARAVAN_CLOSE,End the caravan route,Zakończ szlak karawany
+CARAVAN_NEEDS_MARKET,Caravans set out from towns with a market.,Karawany wyruszają z miast z rynkiem.
+SPY_TITLE,Spy,Szpieg
+SPY_SELECT,Select your spy,Wybierz szpiega
+SPY_RECRUIT,Recruit a spy (%s) — %d/%d,Zwerbuj szpiega (%s) — %d/%d
+SPY_MOVES,Moves left: %d (any land; hidden from others),Pozostały ruch: %d (dowolny teren; niewidoczny dla innych)
+SPY_RESTING,Lying low: %d more turn(s),Ukrywa się: jeszcze %d tur(y)
+SPY_HINT,Tap a highlighted province to move the spy.,"Stuknij podświetloną prowincję, by przenieść szpiega."
+SPY_NO_TARGET,"Move the spy into another kingdom's province (not an ally) to act.","Przenieś szpiega do prowincji innego królestwa (nie sojusznika), by działać."
+SPY_CHANCES,success %d%% · risk %d%%,sukces %d%% · ryzyko %d%%
+SPY_ACT_SABOTAGE,Sabotage,Sabotaż
+SPY_ACT_STEAL_GOLD,Steal gold,Kradzież złota
+SPY_ACT_STEAL_SCIENCE,Steal science,Kradzież nauki
+SPY_DONE_SABOTAGE,Your spy destroyed: %s in %s.,Twój szpieg zniszczył: %s w %s.
+SPY_DONE_GOLD,Your spy stole %d gold in %s.,Twój szpieg ukradł %d złota w %s.
+SPY_DONE_SCIENCE,Your spy stole %d science points in %s.,Twój szpieg wykradł %d punktów nauki w %s.
+SPY_FAILED,The spy did not manage it this time.,Tym razem szpiegowi się nie udało.
+SPY_CAUGHT_MINE,Your spy was caught in %s!,Twój szpieg został złapany w %s!
+SPY_CAUGHT_THEIRS,A spy of %s was caught in %s.,Złapano szpiega: %s w %s.
+SPY_HIT_SABOTAGE,Sabotage! Destroyed: %s in %s.,Sabotaż! Zniszczono: %s w %s.
+SPY_HIT_GOLD,A thief took %d gold in %s.,Złodziej zabrał %d złota w %s.
+SPY_HIT_SCIENCE,%d science points were stolen in %s.,Wykradziono %d punktów nauki w %s.
+SPY_UNKNOWN_CULPRIT,(The culprit got away.),(Sprawca uciekł.)
+EVENT_TOWER_ALERT,Watchtower: an army of %s (%d) spotted in %s!,Wieża strażnicza: armia %s (%d) w zasięgu — %s!

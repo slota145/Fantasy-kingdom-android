@@ -589,14 +589,15 @@ func tick(new_week: bool) -> void:
 ## Movement points of the army at the start of a turn (pathfinder perk).
 ## An elven warden's army starting the turn in a forest gets more (forest_move).
 func move_points(a: Dictionary) -> int:
-	var mp := Campaign.MOVE_POINTS + int(army_value(a, "move"))
+	var steps := int(army_value(a, "move"))   # bonuses count in plain steps
 	if c.research != null:   # logistics; the great horde (an army led by a hero)
 		var f := int(a["faction"])
-		mp += int(c.research.value(f, "move"))
+		steps += int(c.research.value(f, "move"))
 		if not of_army(int(a.get("id", -1))).is_empty():
-			mp += int(c.research.value(f, "hero_army_move"))
+			steps += int(c.research.value(f, "hero_army_move"))
 	if c.map.terrain[int(a["province"])] == "forest":
-		mp += int(army_value(a, "forest_move"))
+		steps += int(army_value(a, "forest_move"))
+	var mp := Campaign.MOVE_POINTS + steps * Campaign.MP_UNIT
 	return mp
 
 

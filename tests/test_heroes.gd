@@ -253,10 +253,10 @@ func test_map_perks() -> String:
 		return "recruiter III: −30% recruit cost"
 	if float(c.building_cost(0, "market", cap)["gold"]) >= build:
 		return "builder: cheaper buildings where the hero stands"
-	if c.heroes.move_points(a) != Campaign.MOVE_POINTS + 1:
+	if c.heroes.move_points(a) != Campaign.MOVE_POINTS + Campaign.MP_UNIT:
 		return "pathfinder I: +1 move"
 	c.end_turn()
-	if int(c.army_by_id(h["army"])["mp"]) != Campaign.MOVE_POINTS + 1:
+	if int(c.army_by_id(h["army"])["mp"]) != Campaign.MOVE_POINTS + Campaign.MP_UNIT:
 		return "the pathfinder's army starts the turn with more points"
 	return ""
 

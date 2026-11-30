@@ -209,3 +209,27 @@ budynki”). Otwarte pytanie do właściciela: czy pełna gałąź wojskowa (+45
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
+
+## Build 45 — etap 4 technologii (drogi, wieże, karawany, szpiedzy)
+Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `data/campaign.json` (`road`, `caravan`, `spy`).
+- **Punkty ruchu ×2** (`Campaign.MP_UNIT = 2`, `MOVE_POINTS = 6`): koszt terenu z `terrain.json` i premie ruchu
+  (bohater, technologie) liczą się w „krokach” i są mnożone. Droga: krok między dwiema prowincjami z `roads[p] == 2`
+  kosztuje połowę (min 1), nie dotyczy przepraw morskich. Panel pokazuje ruch w krokach (`_steps`: „2”, „1.5”).
+  Zapis `version 4`; starsze zapisy mnożą `mp` armii ×2 przy wczytaniu.
+- **Drogi**: `Campaign.roads` (0/1 w budowie/2), `build_road()` (przycisk w panelu własnej prowincji), gotowe w
+  następnej turze; rysowane w `WorldMapView._draw_routes` (brązowy pas). Każdy może z nich korzystać. Sabotaż szpiega
+  niszczy drogę, gdy w prowincji nie ma budynków.
+- **Wieża strażnicza**: budynek `watchtower` (`no_slot` — nie zajmuje miejsca, `Campaign.used_slots()`), widzi
+  `1 + sight` pierścieni (`reveal_rings`), alarm `tower_alert` w `begin_end_turn` (wroga armia, która weszła w zasięg
+  w turze AI). Grafiki 6 ras: `building_watchtower[_<race>]`.
+- **Karawany**: `scripts/core/world/caravans.gd` (`Campaign.caravans`): z miasta z rynkiem do innego swojego/
+  sojuszniczego miasta (poz. ≥ 2 lub stolica, ≤ 10 kroków), droga omija ziemie wrogów; wroga armia/najeźdźcy na trasie
+  = 0 złota. Wartość = base + per_step·kroki + per_level·(poziomy) + road_bonus·drogi (×1,25 do sojusznika).
+  Szlak znika, gdy miasto zmieni właściciela, straci rynek albo sojusz się skończy. Złota kropkowana linia na mapie.
+- **Szpiedzy**: `scripts/core/world/spies.gd` (`Campaign.spies`), figurka `spy_map` (rysowana tylko dla gracza).
+  Werbunek w mieście (max 3), 2 kroki/turę po dowolnym terenie, widzi swoją prowincję + sąsiadów. Akcje w prowincji
+  nie-sojuszniczego królestwa: sabotaż (losowy budynek albo droga), kradzież złota (15% zapasu, 20–150), kradzież
+  nauki (2× nauka ofiary na turę). Szansa sukcesu/wykrycia z danych, wieża ofiary +20% wykrycia; złapany szpieg ginie
+  i psuje opinię ofiary. Po akcji 2 tury ukrywania. AI: drogi od stolicy, wieże na granicy, karawany z rynków,
+  1–2 szpiegów przeciw wrogom (zdarzenia `spy` trafiają do raportu tury gracza).
+- Testy: `tests/test_stage4.gd`. Zrzut: `tools/screenshot.gd ... --campaign --stage4`.

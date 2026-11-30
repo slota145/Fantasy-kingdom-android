@@ -114,8 +114,7 @@
    "branch": "economy",
    "level": 4,
    "effects": {},
-   "unlock": "roads",
-   "soon": true
+   "unlock": "roads"
   },
   "banking": {
    "branch": "economy",
@@ -128,8 +127,7 @@
    "branch": "economy",
    "level": 5,
    "effects": {},
-   "unlock": "caravans",
-   "soon": true
+   "unlock": "caravans"
   },
   "drill": {
    "branch": "military",
@@ -241,8 +239,7 @@
    "branch": "magic",
    "level": 3,
    "effects": {},
-   "unlock": "watchtowers",
-   "soon": true
+   "unlock": "watchtowers"
   },
   "enchanted_blades": {
    "branch": "magic",
@@ -324,8 +321,7 @@
    "branch": "naval",
    "level": 4,
    "effects": {},
-   "unlock": "spies",
-   "soon": true
+   "unlock": "spies"
   },
   "admiralty": {
    "branch": "naval",
