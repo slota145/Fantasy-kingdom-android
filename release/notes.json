@@ -1,8 +1,8 @@
 {
- "build": 49,
+ "build": 50,
  "min_apk": 3,
  "notes": {
-  "pl": "Poprawka: podgląd mapy w kreatorze nie zmienia już rozmiaru przy największej mapie.",
-  "en": "Fix: the map preview in the setup no longer changes size at the biggest map."
+  "pl": "Nowe animowane menu główne: bajkowy pejzaż z zamkiem, dryfujące chmury, majestatyczny smok przelatujący w oddali i łopoczące flagi.",
+  "en": "New animated main menu: a fairytale landscape with a castle, drifting clouds, a majestic dragon flying in the distance and waving flags."
  }
 }

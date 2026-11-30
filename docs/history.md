@@ -286,3 +286,14 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   ta sama mapa)`. `Campaign.start_candidates()`, `_pick_capitals(count, first, reserved)`. Zrzut: `--pick`.
 - UI: licznik Świętej Stolicy w górnym pasku, korona na mapie, panel prowincji; dyplomacja: zablokowane relacje.
 - Testy: `tests/test_scenarios.gd` (13), `test_settings` łapie wiersze CSV z nadmiarem kolumn (przecinek bez cudzysłowu).
+
+## Build 50 — animowane menu główne (PixelLab)
+- Grafiki z PixelLab (płatny generator — na prośbę właściciela, 2026-11-30): tło `create_image_pro` 640×360
+  (ref: zamek `castle_map`, ~25 generacji), chmury 128×64 (4 warianty, użyte 3), smok 64×64 — pierwszy był zbyt
+  infantylny (uwaga właściciela), drugi „majestatyczny, groźny, NIE cute/chibi” (16 wariantów, wybrany nr 14),
+  animacje `animate_image` (smok 8 klatek, flagi zamku 8 klatek; ostatnia = pierwsza → pętla). Razem ~49 generacji.
+  Smok rysowany w skali 0,5 krajobrazu (1 px smoka = 1 px ekranu) — daleko, nad górami, wolne uderzenia skrzydeł.
+- `assets/ui/menu/` (bg, cloud0-2, dragon.png i flags.png = paski klatek). Flagi: z klatek wzięte tylko piksele flag
+  (różowe; reszta przezroczysta), bo model ruszał też niebo.
+- `scripts/ui/menu_backdrop.gd` (`MenuBackdrop`): tło „cover” (dowolne proporcje ekranu), chmury dryfują i znikają
+  przed zamkiem, smok przelatuje co 9–16 s, flagi 7 kl/s. Menu przesunięte w lewą część (`Center` anchor_right 0.42).
