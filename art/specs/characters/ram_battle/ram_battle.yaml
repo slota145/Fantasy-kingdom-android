@@ -1,0 +1,197 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant battering ram (siege machine shared by every race). A rig of its own (no humanoid template): a wheeled
+# wooden frame under a gabled roof of stitched hides, with an iron-capped log hung from the ridge beam on two ropes.
+# Frame 96 at the shared density (0.04): physically big, not zoomed; only `se` is rendered, the game flips it and hops it.
+name: ram_battle
+kind: character
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.040, center: [0, 1.1, 0.25]}
+snap: [root, frame]
+shadow: {rx: 26, ry: 11, alpha: 120}
+
+brief:
+  summary: "a fairytale covered battering ram - a long wooden chassis on four spoked wheels with iron tyres, four corner posts carrying a gabled roof of stitched tan hides with a wooden ridge beam and eaves, a heavy log with iron bands and a blunt iron cap hanging from the ridge on two ropes and sticking out at the front, and a small royal-blue swallowtail pennant on a pole at the back of the ridge"
+  must_keep: [gabled hide roof, iron-capped log sticking out at the front, four spoked wheels, royal-blue pennant]
+  simplify: [no crew, ropes instead of chains, hide seams as paint, spokes as two crossed bars per wheel]
+  decisions: "shared by all races, no crew (a machine alone reads at any race; the roof would hide them anyway); the pennant is the knight's royal blue `cloth` so the game recolours it for the enemy; every other colour avoids saturated blue (iron is a warm violet-grey, hides a light tan so the roof parts from the darker wood); battle variant renders only `se`; idle = at rest, only the pennant flutters (the game hops the sprite while it moves); attack = the log is hauled back and held, then swings forward and strikes (`hit` on the frame the log is furthest forward, the machine jolts), rebounds and settles"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:     ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  rope:     ["#3a2030", "#6a4636", "#9a7450", "#c4a06c", "#e4c890", "#f6e6bc"]
+  darkwood: ["#22101e", "#3e2020", "#5e3428", "#824c32", "#a46a40", "#c48c56"]
+  hide:     ["#3a1e2c", "#5e3a32", "#8a5e42", "#b2845a", "#d2a874", "#ead09a"]
+
+materials:
+  wood: {ramp: wood, finish: soft, crease: true}
+  darkwood: {ramp: darkwood, finish: soft, crease: true}
+  iron: {ramp: iron, finish: metal}
+  rope: {ramp: rope, finish: matte}
+  hide: {ramp: hide, finish: matte, bands: [1, 4]}
+  patch: {ramp: leather, finish: matte, bands: [1, 3]}
+  cloth: {ramp: cloth, finish: matte, bands: [1, 3]}   # saturated tones only: the game recolours them for the enemy
+
+channels:
+  root: [0, 0, 0]
+  frame_y: 0        # chassis height offset
+  fpitch: 0         # chassis pitch (+: front down)
+  swing: 0          # the log's swing on its ropes (+: forward)
+  wheel: 0          # wheel turn (radians)
+  flag: 0           # pennant flutter about its pole
+
+bones:
+  frame:  {parent: root, pos: "[0, frame_y, 0]", rot: "[fpitch, 0, 0]"}
+  ram:    {parent: frame, pos: [0, 1.36, 0.1], rot: "[-swing, 0, 0]"}
+  flagb:  {parent: frame, pos: [0, 1.86, -1.08], rot: "[0, flag, 0]"}
+  wf_L:   {parent: root, pos: [0.6, 0.27, 0.68], rot: "[wheel, 0, 0]"}
+  wb_L:   {parent: root, pos: [0.6, 0.27, -0.68], rot: "[wheel, 0, 0]"}
+
+parts:
+  # ---------------- the chassis ----------------
+  rail_L:
+    material: darkwood
+    space: frame
+    prims:
+      - box: {c: [0.46, 0.34, 0], half: [0.065, 0.07, 1.08], round: 0.015}
+    paint:
+      - material: iron
+        stripes: {axis: z, at: [-0.98, 0.98], width: 0.06}
+  crossbeams:
+    material: darkwood
+    space: frame
+    prims:
+      - box: {c: [0, 0.34, 1.0], half: [0.42, 0.06, 0.07], round: 0.012}
+      - box: {c: [0, 0.34, -1.0], half: [0.42, 0.06, 0.07], round: 0.012}
+  axle_L:
+    material: iron
+    space: root
+    prims:
+      - cylinder: {a: [0.4, 0.27, 0.68], b: [0.64, 0.27, 0.68], r: 0.04}
+      - cylinder: {a: [0.4, 0.27, -0.68], b: [0.64, 0.27, -0.68], r: 0.04}
+  post_L:                 # front and back corner posts carrying the eaves
+    material: wood
+    space: frame
+    prims:
+      - box: {c: [0.46, 0.66, 0.98], half: [0.05, 0.3, 0.05], round: 0.01}
+      - box: {c: [0.46, 0.66, -0.98], half: [0.05, 0.3, 0.05], round: 0.01}
+  # ---------------- the roof ----------------
+  roof:                   # gabled roof of stitched hides: an inverted V along the machine
+    material: hide
+    space: frame
+    prims:
+      - extrude: {c: [0, 0, -0.02], depth: 2.36, round: 0.02,
+                  profile: {polygon: [[-0.74, 0.9], [0, 1.52], [0.74, 0.9], [0.62, 0.88], [0, 1.4], [-0.62, 0.88]]}}
+    paint:
+      - material: patch   # darker hides sewn in among the tan ones
+        spots: {scale: 0.35, density: 0.3, seed: 3}
+      - material: rope    # stitched seams between the hides
+        stripes: {axis: z, at: [-0.6, 0.0, 0.6], width: 0.06}
+        edge: true
+      - material: darkwood
+        stripes: {axis: z, at: [-1.16, 1.12], width: 0.07}
+  ridge:                  # ridge beam along the top, sticking out a little at both gables
+    material: wood
+    space: frame
+    prims:
+      - cylinder: {a: [0, 1.5, -1.3], b: [0, 1.5, 1.28], r: 0.06, round: 0.015}
+  eave_L:
+    material: wood
+    space: frame
+    prims:
+      - box: {c: [0.66, 0.9, -0.02], half: [0.05, 0.05, 1.22], round: 0.012}
+  # ---------------- the ram ----------------
+  ropes:                  # two ropes from the ridge beam to the log (they swing with it)
+    material: rope
+    space: ram
+    prims:
+      - cylinder: {a: [0, 0.06, -0.55], b: [0, -0.66, -0.55], r: 0.025}
+      - cylinder: {a: [0, 0.06, 0.55], b: [0, -0.66, 0.55], r: 0.025}
+  log:                    # the heavy log, iron bands where the ropes hold it
+    material: wood
+    space: ram
+    prims:
+      - cylinder: {a: [0, -0.78, -1.05], b: [0, -0.78, 1.4], r: 0.15, round: 0.03}
+    paint:
+      - material: iron
+        stripes: {axis: z, at: [-0.55, 0.55], width: 0.07}
+      - material: darkwood
+        rings: {axis: z, at: [0.06], width: 0.04}
+  ram_head:               # the blunt iron cap
+    material: iron
+    space: ram
+    blend: 0.03
+    prims:
+      - cylinder: {a: [0, -0.78, 1.3], b: [0, -0.78, 1.58], r: 0.2, round: 0.03}
+      - cone: {a: [0, -0.78, 1.52], b: [0, -0.78, 1.76], r: [0.18, 0.1]}
+    paint:
+      - material: darkwood
+        stripes: {axis: z, at: [1.4], width: 0.05}
+  # ---------------- wheels ----------------
+  wheel_f_L:
+    material: iron
+    space: wf_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.22, r: 0.05, rot: [0, 0, 1.5708]}
+  wheel_b_L:
+    material: iron
+    space: wb_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.22, r: 0.05, rot: [0, 0, 1.5708]}
+  spokes_f_L:
+    material: darkwood
+    space: wf_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035]}
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035], rot: [1.5708, 0, 0]}
+      - cylinder: {a: [-0.04, 0, 0], b: [0.06, 0, 0], r: 0.06}
+  spokes_b_L:
+    material: darkwood
+    space: wb_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035]}
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035], rot: [1.5708, 0, 0]}
+      - cylinder: {a: [-0.04, 0, 0], b: [0.06, 0, 0], r: 0.06}
+  # ---------------- the pennant ----------------
+  pennant_pole:
+    material: wood
+    space: frame
+    prims:
+      - cylinder: {a: [0, 1.48, -1.08], b: [0, 2.04, -1.08], r: 0.025}
+  pennant:                # royal blue swallowtail (the knight's cloth: the game recolours it for the enemy)
+    material: cloth
+    space: flagb
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[0.0, 0.15], [0.52, 0.09], [0.34, -0.01], [0.52, -0.11], [0.0, -0.15]]}}
+
+sockets:
+  hit: {bone: ram, offset: [0, -0.78, 1.8]}   # the front of the iron cap: where the game puts the impact
+
+animations:
+  idle:              # at rest; only the pennant flutters (the game hops the sprite while it moves)
+    frames: 4
+    ms: 160
+    channels:
+      flag: "0.22*sin(p)"
+  attack:            # haul back -> hold -> swing -> STRIKE (`hit`, the machine jolts) -> rebound -> settle
+    loop: false
+    keys:
+      - {ms: 110, set: {swing: -0.18, flag: 0.1}}
+      - {ms: 130, set: {swing: -0.42, fpitch: -0.01, flag: 0.18}}
+      - {ms: 120, set: {swing: -0.47, fpitch: -0.012, flag: 0.2}}
+      - {ms: 60, set: {swing: -0.02, flag: 0.05}}
+      - {ms: 80, event: hit, set: {swing: 0.3, fpitch: 0.03, frame_y: 0.02, root: [0, 0, 0.03], wheel: 0.12, flag: -0.25}}
+      - {ms: 110, set: {swing: 0.16, fpitch: -0.015, root: [0, 0, 0.02], wheel: 0.08, flag: -0.3}}
+      - {ms: 110, set: {swing: -0.06, root: [0, 0, 0.01], wheel: 0.03, flag: -0.1}}
+      - {ms: 80, set: {swing: 0.0, flag: 0.05}}
+
+timing: {attack: {hit: 420ms, total: 800ms}}
+
+review:
+  keep:
+    roof: {parts: [roof, ridge, eave_L, eave_R], min_px: 300}
+    ram_head: {parts: [ram_head, log], min_px: 40}
+    wheels: {parts: [wheel_f_L, wheel_b_L, wheel_f_R, wheel_b_R, spokes_f_L, spokes_b_L, spokes_f_R, spokes_b_R], min_px: 60}
+    pennant: {materials: [cloth], min_px: 12}

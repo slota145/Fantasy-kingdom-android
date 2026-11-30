@@ -1,0 +1,239 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the siege workshop - a log yard with a beam shed and a crude catapult being built.
+name: building_siege_workshop_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.72, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: an orc siege yard - an open shed of log posts and cross beams under a half roof of hides at the back, with stacked beams under it; in front a big crude catapult of lashed logs on four solid plank wheels - a base frame, an A-frame of uprights with a cross bar, a long throwing arm raised with a hide sling cup holding a boulder, rope lashings, red war paint; a spare wheel leaning on the shed, a huge mallet on the ground and the owner's small banner (team) on a post at the right
+  must_keep: [crude catapult with raised arm, solid wheels, beam shed, boulder in the cup, team banner]
+  simplify: [lashings are painted bands, no ropes between the parts, the wheels have no spokes]
+  decisions: one direction (s); the catapult is seen side-on and in front so its arm and wheels make the silhouette; small team banner allowed on the siege workshop by the tech brief; ramps from castle_orcs (log, stake, bone, hidepale, rust) plus iron, rock and soil; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  shed:  {parent: site, pos: [-0.22, 0, -0.58], rot: [0, 0.1, 0]}
+  cat:   {parent: site, pos: [0.12, 0, 0.32], rot: [0, -0.08, 0]}
+  flag:  {parent: site, pos: [-1.0, 0, 0.1]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  iron: ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  rock: ["#2a2444", "#4e4a66", "#7c7690", "#a8a2b4", "#d0ccd8"]
+  soil: ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+  heart: ["#5a3024", "#a06a3a", "#d8a860", "#f0cc84", "#fae4aa", "#fff4d4"]   # pale cut wood
+
+materials:
+  soil:  {ramp: soil, finish: matte}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  wood:  {ramp: wood, finish: soft}
+  heart: {ramp: heart, finish: matte}
+  hide:  {ramp: hidepale, finish: matte, crease: true}
+  hide2: {ramp: leather, finish: matte}
+  rope:  {ramp: hidepale, finish: matte}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  iron:  {ramp: iron, finish: metal, edge_highlight: true}
+  rock:  {ramp: rock, finish: matte, edge_highlight: true}
+  flag:  {ramp: team, finish: matte, two_sided: true}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  ground:
+    material: soil
+    space: site
+    prims:
+      - ellipsoid: {c: [0, 0, 0.0], r: [1.34, 0.04, 0.92]}
+
+  # --- the shed: log posts, cross beams, a half roof of hides, stacked beams under it
+  shed_posts:
+    material: log
+    space: shed
+    prims:
+      - cylinder: {a: [-0.75, 0, 0.3], b: [-0.75, 0.92, 0.3], r: 0.05}
+      - cylinder: {a: [0.75, 0, 0.3], b: [0.75, 0.92, 0.3], r: 0.05}
+      - cylinder: {a: [-0.75, 0, -0.3], b: [-0.75, 1.1, -0.3], r: 0.05}
+      - cylinder: {a: [0.75, 0, -0.3], b: [0.75, 1.1, -0.3], r: 0.05}
+      - cylinder: {a: [-0.9, 0.92, 0.3], b: [0.9, 0.92, 0.3], r: 0.045}
+      - cylinder: {a: [-0.9, 1.1, -0.3], b: [0.9, 1.1, -0.3], r: 0.045}
+      - cylinder: {a: [-0.75, 0.2, 0.3], b: [-0.75, 0.86, -0.3], r: 0.035}
+  shed_roof:
+    material: hide2
+    space: shed
+    prims:
+      - box: {c: [-0.22, 1.04, 0.0], half: [0.58, 0.025, 0.4], rot: [0.3, 0, 0], round: 0.01}
+    paint:
+      - material: hide
+        prims:
+          - box: {c: [-0.55, 1.05, 0.0], half: [0.2, 0.2, 0.5]}
+      - material: paint
+        stripes: {axis: x, at: [0.1], width: 0.07}
+  shed_tips:
+    material: bone
+    space: shed
+    prims:
+      - cone: {a: [-0.9, 0.92, 0.3], b: [-1.02, 1.0, 0.32], r: [0.04, 0.01]}
+      - cone: {a: [0.9, 0.92, 0.3], b: [1.02, 1.0, 0.32], r: [0.04, 0.01]}
+      - cone: {a: [0.9, 1.1, -0.3], b: [1.02, 1.2, -0.3], r: [0.04, 0.01]}
+  shed_beams:
+    material: stake
+    space: shed
+    prims:
+      - box: {c: [0.0, 0.07, -0.05], half: [0.62, 0.07, 0.07]}
+      - box: {c: [0.0, 0.07, 0.12], half: [0.62, 0.07, 0.07]}
+      - box: {c: [0.0, 0.21, 0.03], half: [0.6, 0.07, 0.07]}
+    paint:
+      - material: heart
+        prims:
+          - box: {c: [0.62, 0.14, 0.03], half: [0.03, 0.2, 0.2]}
+  spare_wheel:
+    material: wood
+    space: shed
+    prims:
+      - cylinder: {a: [0.42, 0.22, 0.32], b: [0.44, 0.24, 0.38], r: 0.2}
+    paint:
+      - material: rust
+        prims:
+          - torus: {c: [0.44, 0.23, 0.37], R: 0.17, r: 0.025, rot: [1.4, 0, 0]}
+  spare_hub:
+    material: iron
+    space: shed
+    prims:
+      - sphere: {c: [0.44, 0.23, 0.39], r: 0.045}
+
+  # --- the catapult: base frame on four solid wheels, A-frame, raised arm with a sling cup
+  cat_base:
+    material: log
+    space: cat
+    prims:
+      - cylinder: {a: [-0.58, 0.2, 0.2], b: [0.58, 0.2, 0.2], r: 0.06}
+      - cylinder: {a: [-0.58, 0.2, -0.2], b: [0.58, 0.2, -0.2], r: 0.06}
+      - cylinder: {a: [-0.5, 0.22, -0.26], b: [-0.5, 0.22, 0.26], r: 0.05}
+      - cylinder: {a: [0.5, 0.22, -0.26], b: [0.5, 0.22, 0.26], r: 0.05}
+    paint:
+      - material: paint
+        stripes: {axis: x, at: [-0.2], width: 0.07}
+  cat_wheels:
+    material: wood
+    space: cat
+    prims:
+      - cylinder: {a: [-0.38, 0.17, 0.27], b: [-0.38, 0.17, 0.33], r: 0.17}
+      - cylinder: {a: [0.38, 0.17, 0.27], b: [0.38, 0.17, 0.33], r: 0.17}
+      - cylinder: {a: [-0.38, 0.17, -0.27], b: [-0.38, 0.17, -0.33], r: 0.17}
+      - cylinder: {a: [0.38, 0.17, -0.27], b: [0.38, 0.17, -0.33], r: 0.17}
+    paint:
+      - material: rust
+        prims:
+          - torus: {c: [-0.38, 0.17, 0.33], R: 0.145, r: 0.025, rot: [1.5708, 0, 0]}
+          - torus: {c: [0.38, 0.17, 0.33], R: 0.145, r: 0.025, rot: [1.5708, 0, 0]}
+  cat_hubs:
+    material: iron
+    space: cat
+    prims:
+      - sphere: {c: [-0.38, 0.17, 0.34], r: 0.04}
+      - sphere: {c: [0.38, 0.17, 0.34], r: 0.04}
+  cat_frame:
+    material: heart
+    space: cat
+    prims:
+      - cylinder: {a: [-0.18, 0.22, 0.2], b: [0.0, 0.78, 0.16], r: 0.05}
+      - cylinder: {a: [0.22, 0.22, 0.2], b: [0.04, 0.78, 0.16], r: 0.05}
+      - cylinder: {a: [-0.18, 0.22, -0.2], b: [0.0, 0.78, -0.16], r: 0.05}
+      - cylinder: {a: [0.22, 0.22, -0.2], b: [0.04, 0.78, -0.16], r: 0.05}
+      - cylinder: {a: [0.02, 0.78, -0.24], b: [0.02, 0.78, 0.24], r: 0.05}
+    paint:
+      - material: rope
+        stripes: {axis: y, at: [0.7], width: 0.05}
+  cat_tips:
+    material: bone
+    space: cat
+    prims:
+      - cone: {a: [0.02, 0.78, 0.24], b: [0.02, 0.8, 0.36], r: [0.04, 0.01]}
+  cat_arm:
+    material: heart
+    space: cat
+    prims:
+      - cylinder: {a: [-0.48, 0.26, 0.0], b: [0.4, 1.3, 0.0], r: 0.055}
+    paint:
+      - material: rope
+        stripes: {axis: x, at: [-0.4], width: 0.06}
+      - material: paint
+        stripes: {axis: x, at: [0.2], width: 0.06}
+  cat_rope:
+    material: rope
+    space: cat
+    prims:
+      - cylinder: {a: [-0.36, 0.26, -0.14], b: [-0.36, 0.26, 0.14], r: 0.07}
+  cat_cup:
+    material: hide2
+    space: cat
+    prims:
+      - revolve: {c: [0.44, 1.3, 0.0], rot: [0, 0, -0.85], profile: {polygon: [[-0.14, 0.0], [0.14, 0.0], [0.16, 0.1], [-0.16, 0.1]]}}
+  cat_stone:
+    material: rock
+    space: cat
+    prims:
+      - sphere: {c: [0.5, 1.42, 0.0], r: 0.12}
+
+  # --- tools and parts on the ground
+  mallet:
+    material: wood
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.72, 0.04, 0.62], b: [-0.38, 0.04, 0.76], r: 0.03}
+  mallet_head:
+    material: log
+    space: site
+    prims:
+      - cylinder: {a: [-0.8, 0.1, 0.5], b: [-0.7, 0.1, 0.7], r: 0.1}
+  boulders:
+    material: rock
+    space: site
+    prims:
+      - sphere: {c: [0.72, 0.1, 0.66], r: 0.11}
+      - sphere: {c: [0.88, 0.08, 0.56], r: 0.09}
+      - sphere: {c: [0.6, 0.07, 0.8], r: 0.08}
+
+  # --- the owner's small banner on a post
+  flag_pole:
+    material: log
+    space: flag
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.36, 0], r: 0.035}
+      - cylinder: {a: [-0.2, 1.24, 0.02], b: [0.2, 1.24, 0.02], r: 0.025}
+  flag_tip:
+    material: bone
+    space: flag
+    prims:
+      - cone: {a: [0, 1.36, 0], b: [0, 1.5, 0], r: [0.04, 0.01]}
+  banner:
+    material: flag
+    space: flag
+    prims:
+      - extrude: {c: [0, 0, 0.04], depth: 0.04,
+                  profile: {polygon: [[-0.18, 1.22], [0.18, 1.22], [0.18, 0.88], [0, 0.96], [-0.18, 0.88]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    catapult: {parts: [cat_arm, cat_frame, cat_base], min_px: 80}
+    wheels: {parts: [cat_wheels], min_px: 30}
+    beam_shed: {parts: [shed_posts, shed_roof, shed_beams], min_px: 120}
+    boulder_cup: {parts: [cat_stone, cat_cup], min_px: 15}
+    team_banner: {parts: [banner], min_px: 20}

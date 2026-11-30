@@ -1,0 +1,166 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: the siege workshop (siege engines) of the Kingdom of Light.
+name: building_siege_workshop
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.0, 0.86, 0]}
+shadow: {rx: 42, ry: 13, alpha: 80}
+
+brief:
+  summary: a royal siege workshop - a big open timber shed with a terracotta roof on stout posts over a light stone back wall; in the yard in front an unfinished catapult on four wheels (base frame, A-frame uprights and a throwing arm, no sling yet); a spare wagon wheel leans on the shed, a stack of logs lies on the left; a small team banner flies on the shed's gable
+  must_keep: [open timber shed, unfinished catapult with wheels and arm, spare wheel, log stack, team banner]
+  simplify: [no stone or tile texture, the beam stack is round logs (squared beams read as a waffle), no ropes on the catapult, no tools]
+  decisions: one direction (s); the catapult stands in front of the open shed, its arm raised to the right so its silhouette reads against the roof; the shed is open on the camera side so it reads as a workshop rather than a hall; the banner is the team ramp (the only magenta)
+
+bones:
+  site:   {parent: root, scale: 1.25}
+  shed:   {parent: site, pos: [-0.15, 0, -0.5], rot: [0, 0.2, 0]}
+  engine: {parent: site, pos: [0.3, 0, 0.5], rot: [0, -1.25, 0]}
+  beams:  {parent: site, pos: [-0.72, 0, 0.55], rot: [0, 0.35, 0]}
+
+ramps:
+  iron: ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  fresh: ["#3a2030", "#6a3a28", "#9a643a", "#c48a50", "#e2ae6c", "#f6d49a"]   # new-cut timber, lighter than the shed
+
+materials:
+  stone:   {ramp: stone, finish: matte, crease: true, edge_highlight: true}
+  roof:    {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  roof_row: {ramp: roof, finish: matte, bands: [1, 2], line: false}
+  wood:    {ramp: wood, finish: soft}
+  fresh:   {ramp: fresh, finish: soft}
+  iron:    {ramp: iron, finish: metal}
+  team:    {ramp: team, finish: matte, two_sided: true}
+  dark:    {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the open shed: stone back wall, posts, roof
+  back_wall:
+    material: stone
+    space: shed
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.5, -0.4], half: [0.95, 0.5, 0.08]}
+      - box: {c: [-0.9, 0.5, -0.05], half: [0.06, 0.5, 0.35]}
+  shed_floor:
+    material: dark
+    space: shed
+    prims:
+      - box: {c: [0, 0.01, 0], half: [0.9, 0.01, 0.35]}
+  posts:
+    material: wood
+    space: shed
+    prims:
+      - box: {c: [0.92, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0.0, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [-0.92, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0.92, 0.5, -0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0, 1.0, 0.38], half: [0.98, 0.05, 0.06]}
+      - cylinder: {a: [0.86, 0.72, 0.38], b: [0.62, 0.97, 0.38], r: 0.03}
+      - cylinder: {a: [-0.86, 0.72, 0.38], b: [-0.62, 0.97, 0.38], r: 0.03}
+  shed_roof:
+    material: roof
+    space: shed
+    prims:
+      - extrude: {c: [0, 1.0, 0], rot: [0, 1.5708, 0], depth: 2.12,
+                  profile: {polygon: [[-0.56, 0], [0, 0.5], [0.56, 0], [0.47, 0], [0, 0.41], [-0.47, 0]]}}
+      - extrude: {c: [0, 1.0, 0], rot: [0, 1.5708, 0], depth: 1.96,
+                  profile: {polygon: [[-0.47, 0], [0, 0.41], [0.47, 0]]}}
+    paint:
+      - material: roof_row
+        stripes: {axis: y, at: [1.14, 1.3], width: 0.035}
+  banner_pole:
+    material: wood
+    space: shed
+    min_cover: 1
+    prims:
+      - cylinder: {a: [1.06, 1.0, 0], b: [1.06, 1.62, 0], r: 0.022}
+  banner:
+    material: team
+    space: shed
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[1.08, 1.61], [1.38, 1.53], [1.08, 1.45]]}}
+
+  # --- spare wheel leaning on the left post
+  spare_wheel:
+    material: wood
+    floating: true                           # stands on the ground
+    space: shed
+    prims:
+      - cylinder: {a: [-0.62, 0.22, 0.48], b: [-0.62, 0.22, 0.54], r: 0.22}
+    paint:
+      - material: iron
+        rings: {axis: z, at: [0.2], width: 0.04}
+      - material: iron
+        prims:
+          - sphere: {c: [-0.62, 0.22, 0.55], r: 0.05}
+
+  # --- the unfinished catapult
+  base_frame:
+    material: fresh
+    space: engine
+    prims:
+      - box: {c: [-0.2, 0.2, 0], half: [0.04, 0.04, 0.42]}
+      - box: {c: [0.2, 0.2, 0], half: [0.04, 0.04, 0.42]}
+      - box: {c: [0, 0.2, 0.36], half: [0.24, 0.035, 0.035]}
+      - box: {c: [0, 0.2, -0.36], half: [0.24, 0.035, 0.035]}
+      - box: {c: [0, 0.2, -0.02], half: [0.24, 0.035, 0.035]}
+  uprights:
+    material: fresh
+    space: engine
+    prims:
+      - cylinder: {a: [-0.2, 0.22, 0.2], b: [-0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [-0.2, 0.22, -0.24], b: [-0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [0.2, 0.22, 0.2], b: [0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [0.2, 0.22, -0.24], b: [0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [-0.24, 0.6, -0.02], b: [0.24, 0.6, -0.02], r: 0.035}
+  arm:
+    material: fresh
+    space: engine
+    prims:
+      - cylinder: {a: [0, 0.2, 0.3], b: [0, 0.98, -0.42], r: 0.04}
+      - box: {c: [0, 1.0, -0.44], half: [0.1, 0.04, 0.1], rot: [0.8, 0, 0]}
+  engine_wheels:
+    material: wood
+    space: engine
+    prims:
+      - cylinder: {a: [-0.25, 0.14, 0.26], b: [-0.31, 0.14, 0.26], r: 0.14}
+      - cylinder: {a: [0.25, 0.14, 0.26], b: [0.31, 0.14, 0.26], r: 0.14}
+      - cylinder: {a: [-0.25, 0.14, -0.26], b: [-0.31, 0.14, -0.26], r: 0.14}
+      - cylinder: {a: [0.25, 0.14, -0.26], b: [0.31, 0.14, -0.26], r: 0.14}
+    paint:
+      - material: iron
+        prims:
+          - cylinder: {a: [-0.4, 0.14, 0.26], b: [0.4, 0.14, 0.26], r: 0.04}
+          - cylinder: {a: [-0.4, 0.14, -0.26], b: [0.4, 0.14, -0.26], r: 0.04}
+
+  # --- stack of squared beams
+  beam_stack:
+    material: wood
+    floating: true                           # lies on the ground
+    space: beams
+    prims:
+      - cylinder: {a: [-0.4, 0.07, -0.1], b: [0.4, 0.07, -0.1], r: 0.07}
+      - cylinder: {a: [-0.42, 0.07, 0.04], b: [0.38, 0.07, 0.04], r: 0.07}
+      - cylinder: {a: [-0.38, 0.07, 0.18], b: [0.42, 0.07, 0.18], r: 0.07}
+      - cylinder: {a: [-0.4, 0.19, -0.03], b: [0.4, 0.19, -0.03], r: 0.07}
+      - cylinder: {a: [-0.38, 0.19, 0.11], b: [0.4, 0.19, 0.11], r: 0.07}
+    paint:
+      - material: fresh                      # sawn ends
+        prims:
+          - box: {c: [-0.45, 0.13, 0.04], half: [0.04, 0.2, 0.3]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    open_shed: {parts: [posts, shed_roof, back_wall], min_px: 300}
+    catapult: {parts: [base_frame, uprights, arm, engine_wheels], min_px: 60}
+    spare_wheel: {parts: [spare_wheel], min_px: 15}
+    beam_stack: {parts: [beam_stack], min_px: 30}
+    team_banner: {parts: [banner], min_px: 6}
