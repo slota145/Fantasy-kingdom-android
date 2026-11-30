@@ -328,9 +328,7 @@ func _build_hud() -> void:
 	_mana_bar.custom_minimum_size = Vector2(180, 26)
 	_mana_bar.show_percentage = false
 	_mana_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.35, 0.55, 1.0)
-	_mana_bar.add_theme_stylebox_override("fill", fill)
+	_mana_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill("blue"))
 	top.add_child(_mana_bar)
 	_terrain_label = _label(20)
 	_terrain_label.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))

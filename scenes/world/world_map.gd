@@ -2098,7 +2098,7 @@ func _build_hud() -> void:
 	add_child(hud)
 	var bar := PanelContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.88)))
+	bar.add_theme_stylebox_override("panel", UiTheme.box("strip"))
 	hud.add_child(bar)
 	_hud_parts.append(bar)
 	_top = HBoxContainer.new()
@@ -2189,7 +2189,7 @@ func _build_hud() -> void:
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_popup.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_popup.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_popup.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 1.0)))
+	_popup.add_theme_stylebox_override("panel", UiTheme.panel())
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
 	_popup.add_child(vb)
@@ -2213,7 +2213,7 @@ func _build_hud() -> void:
 	_split_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_split_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_split_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_split_panel.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 1.0)))
+	_split_panel.add_theme_stylebox_override("panel", UiTheme.panel())
 	_split_box = VBoxContainer.new()
 	_split_box.add_theme_constant_override("separation", 10)
 	_split_panel.add_child(_split_box)
@@ -2239,11 +2239,7 @@ func _build_event_panel(hud: CanvasLayer) -> void:
 	_event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_event_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_event_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var st := _style(Color(0.1, 0.08, 0.17, 1.0))
-	st.border_color = Color(0.85, 0.7, 0.35)
-	st.set_border_width_all(3)
-	st.set_content_margin_all(18)
-	_event_panel.add_theme_stylebox_override("panel", st)
+	_event_panel.add_theme_stylebox_override("panel", UiTheme.panel())
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	_event_panel.add_child(vb)

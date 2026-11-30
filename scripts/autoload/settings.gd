@@ -11,7 +11,9 @@ var locale: String = ""
 
 func _ready() -> void:
 	load_settings()
-	get_tree().root.theme = UiTheme.build()   # the wood-and-gold look for every scene (scripts/ui/ui_theme.gd)
+	# The wood-and-gold look (scripts/ui/ui_theme.gd), merged into the engine default theme so that it also
+	# reaches controls under CanvasLayers and popups (a theme set on the root window stops at a CanvasLayer).
+	ThemeDB.get_default_theme().merge_with(UiTheme.build())
 	if has_locale():
 		TranslationServer.set_locale(locale)
 

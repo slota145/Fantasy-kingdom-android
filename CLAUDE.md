@@ -40,7 +40,8 @@ scripts/       skrypty współdzielone
                campaign_ai, auto_battle, diplomacy, events (wydarzenia losowe)
   battle/      widok bitwy (MultiMesh), naval_view (bitwa morska: Sprite2D na okręt, woda w shaderze)
   world/       widok mapy kampanii (WorldMapView: jeden shader + tekstury per prowincja)
-  ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map)
+  ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map), UiTheme (wygląd drewno+złoto: panele,
+               przyciski, kafle — używaj zamiast StyleBoxFlat; grafiki assets/ui/kit/)
   ui/ world/ units/
 data/          dane balansu (JSON / .tres)
 localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commitowane)

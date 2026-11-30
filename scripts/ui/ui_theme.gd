@@ -6,6 +6,7 @@ extends RefCounted
 ## something: built, allied, enemy...).
 
 const KIT := "res://assets/ui/kit/%s.png"
+const FONT := "res://assets/fonts/Jersey15FK-Regular.ttf"   # Jersey 15 scaled 1.3x (unitsPerEm 1350->1040; SIL OFL 1.1, assets/fonts/Jersey15-OFL.txt): pixel look + Polish letters
 const TEXT := Color(1.0, 0.95, 0.84)
 const TEXT_DIM := Color(0.78, 0.7, 0.62)
 const OUTLINE := Color(0.14, 0.07, 0.12)
@@ -72,13 +73,18 @@ static func button(state: String = "", tint: Color = Color.WHITE) -> StyleBoxTex
 	return box("button" if state == "" else "button_" + state, tint, "button")
 
 
-## Puts the kit look on one button: plank (wide buttons) or tile (square icon buttons).
-static func style_button(b: BaseButton, square: bool = false, tint: Color = Color.WHITE) -> void:
+## Puts the kit look on one button: plank (wide buttons) or tile (square icon buttons). toggle: a button that
+## stays on (spell armed, auto battle) shows the bright "selected" plank while on.
+static func style_button(b: BaseButton, square: bool = false, tint: Color = Color.WHITE, toggle: bool = false) -> void:
 	var base := "tile" if square else "button"
+	var on := base + ("_selected" if toggle else "_pressed")
 	b.add_theme_stylebox_override("normal", box(base, tint, base))
 	b.add_theme_stylebox_override("hover", box(base, tint.lightened(0.12), base))
-	b.add_theme_stylebox_override("pressed", box(base + "_pressed", tint, base))
-	b.add_theme_stylebox_override("hover_pressed", box(base + "_pressed", tint, base))
+	b.add_theme_stylebox_override("pressed", box(on, tint, base))
+	b.add_theme_stylebox_override("hover_pressed", box(on, tint, base))
+	if toggle:
+		b.add_theme_color_override("font_pressed_color", Color.WHITE)
+		b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 	b.add_theme_stylebox_override("disabled", box(base + "_disabled", tint, base))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
@@ -99,7 +105,7 @@ static func frame_for(c: Color, margin: float = -1.0) -> StyleBoxTexture:
 	return s
 
 
-## A bar's fill: red (health, progress) or blue (mana).
+## A bar's fill: red (health, progress), blue (mana) or white (tinted to any colour with tint).
 static func bar_fill(color: String = "red", tint: Color = Color.WHITE) -> StyleBoxTexture:
 	var s := box("bar_" + color, tint, "bar")
 	s.set_content_margin_all(0)
@@ -110,6 +116,8 @@ static func build() -> Theme:
 	if _theme != null:
 		return _theme
 	var t := Theme.new()
+	if ResourceLoader.exists(FONT):
+		t.default_font = load(FONT) as Font
 	# Text: warm light with a dark outline, readable on wood and on the map.
 	for type in ["Label", "Button", "CheckBox", "CheckButton", "OptionButton", "LinkButton", "MenuButton"]:
 		t.set_color("font_color", type, TEXT)

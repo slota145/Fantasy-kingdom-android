@@ -31,14 +31,14 @@ func open(c: Campaign, f: int = -1) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.06, 0.14, 1.0)
+	var bg := Panel.new()   # the whole screen in the big wood-and-gold frame
+	bg.add_theme_stylebox_override("panel", UiTheme.panel())
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 30)
 	add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 12)
@@ -134,9 +134,8 @@ func _fill_detail() -> void:
 	bar.value = op["value"]
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(420, 22)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.4, 0.85, 0.45) if op["value"] >= 0 else Color(0.9, 0.4, 0.35)
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("fill", UiTheme.bar_fill("white",
+			Color(0.4, 0.85, 0.45) if op["value"] >= 0 else Color(0.9, 0.4, 0.35)))
 	_detail.add_child(_label(tr("DIPLO_OPINION") % op["value"], 20))
 	_detail.add_child(bar)
 	for r: Array in op["reasons"]:

@@ -51,14 +51,14 @@ func open(c: Campaign, p: int, start_tab: String) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.06, 0.14, 1.0)
+	var bg := Panel.new()   # the whole screen in the big wood-and-gold frame
+	bg.add_theme_stylebox_override("panel", UiTheme.panel())
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 30)
 	add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
@@ -368,13 +368,7 @@ func _recruit_tab() -> Control:
 				e.custom_minimum_size = Vector2(80, 72)
 				e.alignment = HORIZONTAL_ALIGNMENT_CENTER
 				e.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				var gold := Color(0.95, 0.78, 0.3)
-				for st in ["normal", "hover", "pressed", "hover_pressed"]:
-					var box := _style(Color(0.2, 0.16, 0.1) if st.begins_with("normal") or st == "hover" else Color(0.36, 0.28, 0.1))
-					box.set_border_width_all(3)
-					box.border_color = gold
-					box.set_content_margin_all(4)
-					e.add_theme_stylebox_override(st, box)
+				UiTheme.style_button(e, true, Color(1.15, 1.0, 0.7))   # elite: a warmer, golden tile
 				line.add_child(e)
 
 	var right := VBoxContainer.new()

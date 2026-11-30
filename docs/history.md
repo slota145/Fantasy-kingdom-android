@@ -297,3 +297,24 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   (różowe; reszta przezroczysta), bo model ruszał też niebo.
 - `scripts/ui/menu_backdrop.gd` (`MenuBackdrop`): tło „cover” (dowolne proporcje ekranu), chmury dryfują i znikają
   przed zamkiem, smok przelatuje co 9–16 s, flagi 7 kl/s. Menu przesunięte w lewą część (`Center` anchor_right 0.42).
+
+## Build 52 — UI drewno + złoto (PixelLab) i pikselowy font
+- Decyzja właściciela (ankieta 2026-11-30): styl **drewno + złoto**, zakres: wspólny zestaw UI, HUD mapy, ekrany
+  kampanii, HUD bitwy, pikselowy font. Dźwięk/muzyka później (patrz handoff).
+- Grafiki PixelLab `create_ui_asset` (paleta z `fairytale.yaml`: wood/gold/cape/ink) + `create_ui_states`
+  (pressed/disabled/selected), ~65 generacji. Elementy pocięte do `assets/ui/kit/` (1 px tekstury = 1 jednostka UI):
+  panel (duże okna, złote narożniki z rubinem), frame (smukła ramka), button(+stany), tile(+stany), slot, ribbon,
+  bar/bar_red/bar_blue/bar_white (white = szara kopia wypełnienia, barwiona modulate), strip (górny pasek), knob.
+  Napisy wypalone w szablonie = bezużyteczne — generuj elementy przez `pieces` BEZ etykiet („NO text”).
+- `scripts/ui/ui_theme.gd` (`UiTheme`): 9-slice `StyleBoxTexture` (marginesy w `SLICE`/`CONTENT`), `build()` = globalny
+  Theme. **Settings._ready scala go z `ThemeDB.get_default_theme()`** — motyw na root Window NIE dochodzi do węzłów pod
+  CanvasLayer (HUD mapy/bitwy). Pomocnicze: `panel()`, `frame()`, `tile(state)`, `button(state)`,
+  `style_button(b, square, tint, toggle)` (toggle = jasny „selected” gdy włączony), `frame_for(color)` (stare płaskie
+  kolory → odcień: neutralny fiolet = bez tintu, zielony/czerwony… = ten odcień), `bar_fill(color, tint)`,
+  `add_backdrop(parent)` (animowane tło menu przyciemnione — nowa gra, wczytaj, aktualizacje, język).
+- `UiKit.tile_style` → drewniany kafel (wyróżniony = „selected”). Pełnoekranowe ekrany (miasto, dyplomacja, bohater,
+  badania) w dużej ramce `panel()`, marginesy 30.
+- Font: PixelLab `create_font` nie ma polskich liter → **Jersey 15** (Google Fonts, SIL OFL; licencja
+  `assets/fonts/Jersey15-OFL.txt`), przeskalowany 1,3× przez `unitsPerEm` 1350→1040 (fontTools), nazwa „Jersey 15 FK”
+  — rozmiary czcionek w kodzie zostały bez zmian. Odrzucone: Pixelify Sans („B” wygląda jak „G”), VT323, Silkscreen
+  (bez polskich liter).
