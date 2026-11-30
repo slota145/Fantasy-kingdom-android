@@ -36,6 +36,7 @@ var decor_count := 0   # decorations on the map (for benchmarks / tests)
 var _town_frames: Dictionary = {}     # "race/capital" -> [AtlasTexture, pivot] of the race's castle or village
 var _team_materials: Dictionary = {}  # owner colour (html) -> flag-repainting material
 var _marker_frames: Dictionary = {}   # race -> [AtlasTexture, pivot] of its map marker unit
+const HERO_GOLD := Color(1.0, 0.82, 0.3)
 var _hero_frames: Dictionary = {}     # race -> [AtlasTexture, pivot] of its hero (an army led by a hero shows it)
 var _label_settings := LabelSettings.new()
 var _plan: Node2D
@@ -485,6 +486,12 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 		ring.polygon = _ellipse(22, 10)
 		ring.color = Color(1.0, 0.95, 0.55, 0.9)
 		root.add_child(ring)
+	var led := not neutral and not campaign.heroes.of_army(a["id"]).is_empty()
+	if led:   # gold rim: a hero leads this army
+		var rim := Polygon2D.new()
+		rim.polygon = _ellipse(18, 8)
+		rim.color = HERO_GOLD
+		root.add_child(rim)
 	var base := Polygon2D.new()   # faction-coloured disc under the soldier
 	base.polygon = _ellipse(14, 6)
 	base.color = col
@@ -493,18 +500,17 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	s.centered = false
 	var race: String = a.get("race", "light") if neutral else campaign.factions[a["faction"]]["race"]
 	var frame: Array = _marker_frames.get(race, _marker_frames["light"])
-	var led := not neutral and not campaign.heroes.of_army(a["id"]).is_empty()
 	if led:   # a hero at the head of the army stands for it on the map
 		frame = _hero_frames.get(race, frame)
 	s.texture = frame[0]
 	s.offset = -frame[1]
-	s.scale = Vector2(0.75, 0.75) if not led else Vector2(0.62, 0.62)
+	s.scale = Vector2(0.75, 0.75) if not led else Vector2(1.0, 1.0)
 	s.flip_h = a["faction"] != 0
 	root.add_child(s)
 	var l := Label.new()
 	l.text = str(AutoBattle.count(a["units"]))
 	l.label_settings = _label_settings
-	l.position = Vector2(8, -30)
+	l.position = Vector2(14 if led else 8, -30)
 	l.add_theme_color_override("font_color", col.lightened(0.5))
 	root.add_child(l)
 	if int(a["mp"]) > 0 and a["faction"] == 0:
@@ -521,8 +527,12 @@ func _hero_marker(h: Dictionary, pos: Vector2) -> Node2D:
 	root.position = pos
 	root.z_index = 1
 	var col := Color(campaign.factions[h["faction"]]["color"])
+	var rim := Polygon2D.new()   # gold rim: a hero
+	rim.polygon = _ellipse(17, 7.5)
+	rim.color = HERO_GOLD
+	root.add_child(rim)
 	var base := Polygon2D.new()
-	base.polygon = _ellipse(10, 4)
+	base.polygon = _ellipse(13, 5.5)
 	base.color = col
 	root.add_child(base)
 	var s := Sprite2D.new()
@@ -530,7 +540,7 @@ func _hero_marker(h: Dictionary, pos: Vector2) -> Node2D:
 	var frame: Array = _hero_frames.get(String(h["race"]), _hero_frames.get("light"))
 	s.texture = frame[0]
 	s.offset = -frame[1]
-	s.scale = Vector2(0.55, 0.55)
+	s.scale = Vector2(1.0, 1.0)
 	s.flip_h = h["faction"] != 0
 	if int(h["wounded"]) > 0:
 		s.modulate = Color(0.65, 0.6, 0.7, 0.85)

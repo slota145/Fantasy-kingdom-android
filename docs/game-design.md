@@ -217,6 +217,38 @@ Wszystkie 4 etapy zrobione (build 39, 2026-11-30); szczegóły techniczne w `doc
    z zasięgiem, efekty czarów.
 4. Grafiki: 6 figurek na mapę + 6 portretów (agenci SpriteKiln, brief w `docs/art-briefs/`).
 
+## Technologie i nowe budynki (decyzje właściciela z ankiet, 2026-11-30)
+
+Uwagi z telefonu do builda 39: Tawerna, księga w bitwie i balans czarów — OK; znacznik bohatera na mapie za mały
+(build 41: figurka bohatera 1,0× ze złotą obwódką).
+
+- **Zdobywanie:** nowy zasób **nauka** (punkty z budynków: Biblioteka, ulepszenie → Akademia). Co turę punkty płyną
+  do wybranej technologii (jak w Civilization).
+- **Drzewko:** gałęzie tematyczne wspólne dla ras (propozycja: Gospodarka, Wojsko, Magia, Żegluga/Fortyfikacje),
+  każda 4–6 poziomów, + 1–2 technologie rasowe na rasę.
+- **Efekty (wszystkie 4 rodzaje):** bonusy liczbowe (+% plonów, tańsze jednostki, +pancerz/obrażenia, mana, ruch),
+  odblokowanie nowych budynków, nowe akcje, ulepszenia jednostek.
+- **Tempo:** całe drzewko w ~40–60 tur typowej kampanii; AI bada wg charakteru rasy.
+- **Nowe budynki:** Biblioteka/Akademia (nauka), Kuźnia (broń/zbroje: +obrażenia/+pancerz), Spichlerz (zapas
+  żywności, wzrost) + Kopalnia (złoto/klejnoty na wzgórzach i w górach), Warsztat oblężniczy (machiny w bitwie:
+  katapulta, taran — do murów).
+- **Nowe akcje:** drogi (szybszy ruch, widoczne na mapie), szpiedzy (podgląd pod mgłą, sabotaż), karawany (handel
+  między własnymi/sojuszniczymi miastami), zwiad/mapa świata (zasięg widzenia, wieże strażnicze).
+- **Wygląd ulepszeń jednostek:** efekt w shaderze (połysk zbroi, ogień na pociskach) + ikonka w karcie jednostki,
+  bez nowych sprite'ów.
+- **Ekran:** osobny ekran drzewka (przycisk „Nauka” w pasku), stuknięcie = opis + „Badaj”, postęp bieżącego badania
+  na pasku.
+
+**Proponowane etapy** (każdy kończy się wydaniem):
+1. Logika: zasób nauka, `data/techs.json` (gałęzie, koszty, efekty jako dane), `scripts/core/world/research.gd`
+   (wybór, postęp, efekty liczbowe podpięte do `Campaign`/`BattleSim`/`AutoBattle`), Biblioteka/Akademia, AI, zapis,
+   testy. Ekran drzewka + pasek postępu.
+2. Nowe budynki: Kuźnia, Spichlerz, Kopalnia, Warsztat oblężniczy (machiny w bitwie oblężniczej) + grafiki 6 ras
+   (agenci SpriteKiln, brief `docs/art-briefs/building-race.md`).
+3. Ulepszenia jednostek z technologii (shader + ikonki), balans pojedynkami AI.
+4. Nowe akcje: drogi, zwiad/wieże, karawany, szpiedzy (każda osobno, w tej kolejności — do potwierdzenia).
+Do ustalenia w trakcie (ankieta przy etapie 1): dokładna lista technologii w gałęziach i technologie rasowe.
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
