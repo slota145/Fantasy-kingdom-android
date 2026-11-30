@@ -1388,3 +1388,18 @@ MOD_ALLIANCE_AI_DESC,"Computer kingdoms like each other more and ally readily �
 MOD_NO_DIPLOMACY,No diplomacy,Bez dyplomacji
 MOD_NO_DIPLOMACY_DESC,Everybody is at war with everybody from the start; no peace is possible.,Wszyscy od początku w wojnie ze wszystkimi; pokój jest niemożliwy.
 OPINION_KINDRED_RULERS,Kindred rulers (allied AI),Bratnie dwory (sojusznicze AI)
+SETUP_STEP,Step %d / 3 · %s,Krok %d / 3 · %s
+SETUP_STEP_RACE,Race and scenario,Rasa i scenariusz
+SETUP_STEP_WORLD,The world,Świat
+SETUP_STEP_RULES,Opponents and rules,Przeciwnicy i zasady
+SETUP_NEXT,Next,Dalej
+SETUP_BACK,Back,Wstecz
+SETUP_SCENARIO,Scenario,Scenariusz
+SETUP_PICK_START,Choose where to start,Wybierz miejsce startu
+SETUP_PICK_START_DESC,"After the world is made, tap the province you like; the computer kingdoms then take their places away from you.","Po stworzeniu świata stuknij prowincję, która ci się podoba; królestwa komputera zajmą miejsca z dala od ciebie."
+SETUP_YOUR_SIDE,Your side: %s,Twoja strona: %s
+SETUP_GROUP_ECONOMY,Economy,Ekonomia
+SETUP_GROUP_MILITARY,Military,Wojsko
+SETUP_GROUP_WORLD,World and magic,Świat i magia
+SETUP_GROUP_DIPLOMACY,Diplomacy,Dyplomacja
+SETUP_MODS_HINT,Tap a modifier to switch it on or off.,"Stuknij modyfikator, by go włączyć lub wyłączyć."

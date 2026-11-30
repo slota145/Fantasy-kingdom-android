@@ -50,6 +50,8 @@ func test_every_key_translated() -> String:
 		var row := f.get_csv_line()
 		if row.size() < 2 or row[0] == "":
 			continue
+		if row.size() > header.size():   # an unquoted comma split a text into an extra column
+			missing.append("%s (too many columns: quote the text)" % row[0])
 		for i in range(1, header.size()):
 			if i >= row.size() or row[i].strip_edges() == "":
 				missing.append("%s/%s" % [row[0], header[i]])

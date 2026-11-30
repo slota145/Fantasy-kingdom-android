@@ -5,12 +5,14 @@ const MAX_TEXTURE := 4096   # common mobile GPU limit (the smooth province map i
 
 
 func test_setup_sizes_fit_phone_textures() -> String:
-	var sizes: Array = (load("res://scenes/ui/new_game.gd") as GDScript).get_script_constant_map()["SIZES"]
-	for s: Array in sizes:
-		for t: String in MapGenerator.LAND_FRACTION:
-			var d := MapGenerator.dimensions(int(s[1]), t)
-			if d.x * 4 > MAX_TEXTURE or d.y * 4 > MAX_TEXTURE:
-				return "%s on %s: %dx%d cells is too big for the smooth texture" % [s[0], t, d.x, d.y]
+	var consts := (load("res://scenes/ui/new_game.gd") as GDScript).get_script_constant_map()
+	var biggest := int(consts["SIZE_MAX"])
+	for s: Array in consts["SIZES"]:
+		biggest = maxi(biggest, int(s[1]))
+	for t: String in MapGenerator.LAND_FRACTION:
+		var d := MapGenerator.dimensions(biggest, t)
+		if d.x * 4 > MAX_TEXTURE or d.y * 4 > MAX_TEXTURE:
+			return "%d provinces on %s: %dx%d cells is too big for the smooth texture" % [biggest, t, d.x, d.y]
 	return ""
 
 

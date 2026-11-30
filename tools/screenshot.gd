@@ -97,6 +97,10 @@ func _initialize() -> void:
 		scene.camera.position = scene.view.province_pos(int(sp["province"])) + Vector2(200, 0)
 		for i in 4:
 			await process_frame
+	if args.has("--step") and scene.has_method("_show_step"):   # new game: show step N (1..3)
+		scene._show_step(int(args[args.find("--step") + 1]) - 1)
+		for i in 20:
+			await process_frame
 	if args.has("--roads"):   # world map: N provinces around the capital yours, with built roads (no panel)
 		var camp = root.get_node("GameState").campaign
 		var cap: int = camp.player()["capital"]
