@@ -1,8 +1,8 @@
 {
- "build": 38,
+ "build": 39,
  "min_apk": 3,
  "notes": {
-  "pl": "Żywsza kampania: tygodnie (7 tur) i rosnący w siłę neutralni wszystkich ras (tempo w ustawieniach nowej gry), Ratusz z 4 poziomami (poziom prowincji), cechy prowincji z ikonami (rzadkie surowce, żyła złota, stadnina, ruiny ze skarbem, święte miejsca...), najazdy po łupy zamiast podboju, pustkowie nieumarłych i spalona ziemia demonów, wydarzenie tygodnia (w tym najazd wolnych wojowników na twoją prowincję).",
-  "en": "Livelier campaign: weeks (7 turns) and neutral defenders of every race growing stronger (pace in new game settings), a 4-level Town Hall (province level), province traits with icons (rare goods, gold vein, stud farm, ruins with treasure, holy sites...), raids for loot instead of conquest, undead wasteland and demons' scorched earth, a week event (including free-land warriors invading your province)."
+  "pl": "Bohaterowie i księga czarów: Tawerna (wynajem bohaterów), bohater prowadzi armię, zdobywa doświadczenie i co poziom wybiera 1 z 3 perków (także perki rasy), ma własną manę i księgę (6 wspólnych + 4 czary rasy, nauka w Wieży magów). W bitwie: portret bohatera otwiera księgę (pauza), czary na pasku, przeciągnij czar na pole. Armia bez bohatera nie czaruje. Przeliczony balans ras.",
+  "en": "Heroes and the spellbook: the tavern (hire heroes), a hero leads an army, gains experience and picks 1 of 3 perks per level (race perks too), has its own mana and spellbook (6 common + 4 race spells, learned at the mage tower). In battle: the hero's portrait opens the book (pause), spells on a bar, drag a spell onto the field. An army without a hero casts nothing. Races rebalanced."
  }
 }
