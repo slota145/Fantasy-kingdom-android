@@ -255,3 +255,14 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   `_process` przesuwa je tam i z powrotem z postojami (rng tylko wizualny).
 - Zrzut sieci dróg: `tools/screenshot.gd ... pl 30 --campaign --no-fog --roads 10 --zoom 1.2` (liczba klatek po języku
   jest wymagana, inaczej flagi się przesuwają).
+
+## Build 47 — większe mapy i do 15 przeciwników
+- Rozmiary w kreatorze: + Gigantyczna 250, Kolosalna 400, Epicka 550 prowincji. Sufit: tekstura wygładzonej mapy
+  (szerokość mapy × 4 px) ≤ 4096 px na telefonach, najciaśniej na wyspach (550 → 4044 px). `MapGenerator.dimensions()`;
+  test `tests/test_big_games.gd` pilnuje, żeby każdy rozmiar z `new_game.gd SIZES` się mieścił.
+- Pomiary (kontener, programowy GL): generowanie 160 → 1,6 s, 500 → 4,9 s, 800 → 7,9 s (wątek + nakładka); tura AI
+  ~20–30 ms; klatka mapy 160 → 27 ms, 500 → 37 ms, 800 → 47 ms; odświeżenie (tap) 14 → 33 → 48 ms; dekoracje 22k → 59k → 102k.
+- Przeciwnicy: `Campaign.MAX_AI = 15`, 16 kolorów AI; `Campaign.ai_palette()` pomija kolory bliskie kolorowi gracza
+  (wcześniej leśne elfy dzieliły zieleń z AI).
+- Kamera: minimalny zoom dopasowany do wysokości świata (`min(0.15, 720 / wysokość)`).
+- `tools/screenshot.gd`: flaga `--provinces N`.

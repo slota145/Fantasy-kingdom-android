@@ -10,7 +10,8 @@ func _initialize() -> void:
 	if args.size() > 2:
 		TranslationServer.set_locale(args[2])
 	if args.has("--campaign"):   # scenes that need a running campaign (the world map)
-		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42, "provinces": 60, "map_type": "continents",
+		root.get_node("GameState").campaign = Campaign.new_game({"seed": 42,
+				"provinces": int(args[args.find("--provinces") + 1]) if args.has("--provinces") else 60, "map_type": "continents",
 				"continents": 3, "fog": not args.has("--no-fog"),
 				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3,
 				"race": args[args.find("--race") + 1] if args.has("--race") else "light"})

@@ -5,7 +5,9 @@ extends RefCounted
 
 const RESOURCES: PackedStringArray = ["gold", "wood", "stone", "food", "mana"]
 const MAX_LEVEL := 4
-const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
+const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f",
+		"#7b4a26", "#a6cf2e", "#23407a", "#efe6c8", "#5c5f70", "#7a1630", "#6fd3d0", "#b9a0e8", "#f08070"]
+const MAX_AI := 15   # opponents in one game (new game setup offers 1..MAX_AI)
 const RECRUIT_BATCH := 10
 const MP_UNIT := 2   # movement points per plain step: a road halves a step (data "move" costs are in steps)
 const MOVE_POINTS := 3 * MP_UNIT
@@ -86,12 +88,13 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		if c.has_modifier("barbarian_lands"):
 			g *= 2.0
 		c.garrison[p] = int(round(g * c.rng.randf_range(0.8, 1.3)))
-	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, AI_COLORS.size())
+	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, MAX_AI)
 	var capitals := c._pick_capitals(ai_count + 1)
+	var ai_colors := ai_palette(GameData.table("races").get(cfg.get("race", "light"), {}).get("color", "#3f6fe0"))
 	var quick := c.has_modifier("quick_start")
 	for i in capitals.size():
 		var race: String = cfg.get("race", "light") if i == 0 else c._ai_race(i)
-		var color: String = GameData.table("races").get(race, {}).get("color", "#3f6fe0") if i == 0 else AI_COLORS[i - 1]
+		var color: String = GameData.table("races").get(race, {}).get("color", "#3f6fe0") if i == 0 else ai_colors[(i - 1) % ai_colors.size()]
 		var res := {"gold": 300, "wood": 120, "stone": 100, "food": 120, "mana": 20}
 		if quick:
 			for k: String in res:
@@ -321,6 +324,17 @@ func _ai_race(i: int) -> String:
 
 
 ## Capitals far apart: the first on a big landmass, each next one the province farthest (in steps) from the others.
+## The AI colours for a game, without those too close to the player's own colour (e.g. the wood elves' green).
+static func ai_palette(player_color: String) -> PackedStringArray:
+	var pc := Color(player_color)
+	var out := PackedStringArray()
+	for h in AI_COLORS:
+		var c := Color(h)
+		if absf(c.r - pc.r) + absf(c.g - pc.g) + absf(c.b - pc.b) > 0.25:
+			out.append(h)
+	return out
+
+
 func _pick_capitals(count: int) -> PackedInt32Array:
 	var n := map.province_count
 	var mass_size := {}
