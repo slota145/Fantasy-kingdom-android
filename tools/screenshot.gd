@@ -14,7 +14,9 @@ func _initialize() -> void:
 				"provinces": int(args[args.find("--provinces") + 1]) if args.has("--provinces") else 60, "map_type": "continents",
 				"continents": 3, "fog": not args.has("--no-fog"),
 				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3,
-				"race": args[args.find("--race") + 1] if args.has("--race") else "light"})
+				"race": args[args.find("--race") + 1] if args.has("--race") else "light",
+				"pick_start": args.has("--pick"),   # world map: "choose where to start" (the bare world)
+				"scenario": args[args.find("--scenario") + 1] if args.has("--scenario") else "normal"})
 	if args.has("--blight"):   # world map: the capital's neighbours turned too (undead / demon player)
 		var camp = root.get_node("GameState").campaign
 		var cap: int = camp.player()["capital"]

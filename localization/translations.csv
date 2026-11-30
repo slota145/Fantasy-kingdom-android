@@ -1403,3 +1403,10 @@ SETUP_GROUP_MILITARY,Military,Wojsko
 SETUP_GROUP_WORLD,World and magic,Świat i magia
 SETUP_GROUP_DIPLOMACY,Diplomacy,Dyplomacja
 SETUP_MODS_HINT,Tap a modifier to switch it on or off.,"Stuknij modyfikator, by go włączyć lub wyłączyć."
+PICK_TAP,Tap the province where your kingdom begins,"Stuknij prowincję, w której zaczyna się twoje królestwo"
+PICK_RANDOM,Random,Losowo
+PICK_CONFIRM,"Begin in %s (%s)?
+The computer kingdoms will take their places away from you.","Zacząć w %s (%s)?
+Królestwa komputera zajmą miejsca z dala od ciebie."
+PICK_YES,"Yes, here","Tak, tutaj"
+PICK_BAD,You cannot begin here: choose a province on a bigger land.,Tu nie można zacząć: wybierz prowincję na większym lądzie.
