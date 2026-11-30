@@ -93,7 +93,7 @@ func _initialize() -> void:
 		scene.sel_spy = int(sp["id"])
 		scene.selected = int(sp["province"])
 		scene._refresh()
-		scene.camera.position = scene.view.province_pos(chain[1])
+		scene.camera.position = scene.view.province_pos(int(sp["province"])) + Vector2(200, 0)
 		for i in 4:
 			await process_frame
 	if args.has("--capital"):   # world map: centre on faction N's capital (e.g. to see another race's castle)

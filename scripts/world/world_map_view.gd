@@ -352,7 +352,7 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var spp: int = sp["province"]
 		var i: int = per_province.get(spp, 0)
 		per_province[spp] = i + 1
-		var pos := province_pos(spp) + Vector2(-34 - 22 * i, 26 + 8 * i)
+		var pos := province_pos(spp) + Vector2(-48 - 22 * i, 2 + 8 * i)
 		_markers.add_child(_spy_marker(sp, pos))
 		_spy_hits.append([sp["id"], pos])
 	_fleet_hits.clear()
@@ -397,7 +397,7 @@ func _spy_marker(sp: Dictionary, pos: Vector2) -> Node2D:
 	s.centered = false
 	s.texture = _spy_frame[0]
 	s.offset = -_spy_frame[1]
-	s.scale = Vector2(0.75, 0.75)
+	s.scale = Vector2(0.9, 0.9)
 	if int(sp["rest"]) > 0:
 		s.modulate = Color(0.7, 0.7, 0.8)
 	root.add_child(s)
@@ -840,8 +840,8 @@ func _draw_routes() -> void:
 			var a := province_pos(p)
 			var b := province_pos(q)
 			var done := c.roads[p] == 2 and c.roads[q] == 2
-			_routes.draw_line(a, b, Color(0.35, 0.22, 0.14, 0.75 if done else 0.3), 9.0)
-			_routes.draw_line(a, b, Color(0.86, 0.72, 0.5, 0.9 if done else 0.35), 5.0)
+			_routes.draw_line(a, b, Color(0.35, 0.22, 0.14, 0.8 if done else 0.3), 12.0)
+			_routes.draw_line(a, b, Color(0.9, 0.76, 0.52, 0.95 if done else 0.35), 7.0)
 	for r in c.caravans.of_faction(0):   # the player's caravans: a gold dotted trail
 		var w := c.caravans.way(0, int(r["from"]), int(r["to"]))
 		var col := Color(0.6, 0.6, 0.6, 0.7) if c.caravans.blocked(r) else Color(1.0, 0.84, 0.3, 0.95)

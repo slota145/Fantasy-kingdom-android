@@ -1,14 +1,14 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 44 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 45 (2026-11-30).
 
-## Stan gry (build 44) — gdzie czego szukać
+## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
   bitwy `scripts/core/battle/` (masowe, AI, teren, oblężenia z wyłomami i machinami, czary bohaterów), bitwy morskie
   (`docs/naval.md`). 6 ras × 7 jednostek + elita (`docs/units.md`), perki ras (`data/perks.json`), bohaterowie +
-  księga czarów, technologie etapy 1–3 (`data/techs.json`, `research.gd`, budynki z etapu 2, ulepszenia widoczne w
-  bitwie i ikonki). Decyzje projektowe: `docs/game-design.md` (szukaj sekcji, nie czytaj całości).
+  księga czarów, technologie etapy 1–4 (`data/techs.json`, `research.gd`, budynki z etapu 2, ulepszenia widoczne w
+  bitwie i ikonki; etap 4: drogi, wieże strażnicze, karawany `caravans.gd`, szpiedzy `spies.gd`). Decyzje projektowe: `docs/game-design.md` (szukaj sekcji, nie czytaj całości).
 - Szczegóły każdego systemu i buildu: `docs/history.md`. Testy: ~200 w `tests/` + e2e w `tools/check.sh`.
 
 ## Jak pracuje właściciel (ważne)
@@ -52,13 +52,16 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
-- **Build 44** (etap 3 technologii: połysk ulepszonych jednostek, płonące strzały, ikonki ulepszeń; Żniwa dusz:
-  wskrzeszeni wstają jako nieumarli tej samej roli) — do sprawdzenia na telefonie. Szczegóły: `docs/history.md`.
+- **Build 45** (etap 4 technologii: drogi, wieże strażnicze, karawany, szpiedzy; punkty ruchu liczone ×2 —
+  `Campaign.MP_UNIT`) — do sprawdzenia na telefonie: przyciski w panelu prowincji (droga, karawana, szpieg),
+  wybór i ruch szpiega (stuknięcie figurki), raport tury (alarm wieży, wrogie akcje szpiegów), czytelność dróg i
+  złotej linii karawany. Szczegóły: `docs/history.md` „Build 45”.
+- **Technologie skończone** (etapy 1–4). Balans liczb etapu 4 (koszty, szanse szpiegów, złoto karawan) na oko —
+  do korekty po uwagach.
 - **Otwarte pytanie:** czy pełna gałąź wojskowa (+45% siły armii, `docs/units.md` „Technologie w bitwie”) nie jest za mocna.
-- **Następny krok: etap 4 technologii** — drogi, zwiad/wieże, karawany, szpiedzy (`docs/game-design.md`,
-  „Technologie i nowe budynki”).
 - Znane braki z wcześniejszych etapów (AI morskie, wpływ rzek na grę, itp.): `docs/history.md`.
-- Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab płatny — tylko za zgodą).
+- Otwarte decyzje / następny duży temat do wyboru z właścicielem: warunki zwycięstwa/tryby, licencja (open source?),
+  dźwięk (PixelLab płatny — tylko za zgodą).
 
 ## Oszczędzanie tokenów (polecenie właściciela 2026-11-30)
 - Nie czytaj całych dużych plików (`game-design.md`, `history.md`, `units.md`) — `grep -n` i czytaj fragment.
@@ -68,7 +71,6 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 44 (etap 3 technologii:
-> połysk ulepszonych jednostek, płonące strzały, ikonki ulepszeń; przemiana wskrzeszonych u nieumarłych) jest
-> gotowy — zapytaj, co wyszło na telefonie. Potem etap 4 technologii (drogi, zwiad/wieże, karawany, szpiedzy) —
-> zacznij krótką ankietą.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 45 (etap 4 technologii:
+> drogi, wieże strażnicze, karawany, szpiedzy) jest gotowy — zapytaj, co wyszło na telefonie. Potem zaproponuj
+> krótką ankietą następny duży temat (np. warunki zwycięstwa i tryby gry).
