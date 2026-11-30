@@ -154,7 +154,10 @@ func _fill_detail() -> void:
 	actions.add_theme_constant_override("h_separation", 12)
 	actions.add_theme_constant_override("v_separation", 10)
 	_detail.add_child(actions)
-	match st:
+	var fixed := d.locked(0, f)   # the scenario fixed this relation (good vs evil, no diplomacy)
+	if fixed:
+		_detail.add_child(_label(tr("DIPLO_LOCKED"), 18, Color(0.85, 0.8, 1.0)))
+	match st if not fixed else "":
 		Diplomacy.WAR:
 			actions.add_child(_button(tr("DIPLO_PROPOSE_PEACE"), func() -> void: _propose("peace")))
 		Diplomacy.PEACE:
@@ -174,6 +177,8 @@ func _fill_detail() -> void:
 		else:
 			actions.add_child(_button(tr("DIPLO_PROPOSE_TRADE"), func() -> void: _propose("trade")))
 		var war := _button(tr("DIPLO_CONFIRM_WAR") if _confirm_war else tr("DIPLO_DECLARE_WAR"), func() -> void:
+			if fixed:
+				return
 			if not _confirm_war:
 				_confirm_war = true   # a second press confirms: no wars by a slip of the thumb
 				_rebuild()
@@ -182,6 +187,7 @@ func _fill_detail() -> void:
 			_answer = tr("DIPLO_WAR_DECLARED")
 			_done())
 		war.add_theme_color_override("font_color", Color(1, 0.6, 0.55))
+		war.disabled = fixed
 		actions.add_child(war)
 	for amount in [100, 300]:
 		var g := _button(tr("DIPLO_GIFT") % amount, func() -> void:

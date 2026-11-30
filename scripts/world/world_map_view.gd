@@ -328,6 +328,13 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		if vis[p] == 0:
 			s.modulate = Color(0.5, 0.48, 0.6)
 		_markers.add_child(s)
+		if p == int(c.scenario_state.get("hill", -1)):   # king of the hill: a crown over the Holy City
+			var crown := Sprite2D.new()
+			crown.texture = UiKit.icon("elite")
+			crown.scale = Vector2(2.5, 2.5)
+			crown.position = pos + Vector2(0, -78)
+			crown.z_index = 2
+			_labels.add_child(crown)
 		if c.traits.size() > p and c.traits[p] != "":
 			var icon := Sprite2D.new()   # the province trait (data/traits.json)
 			icon.texture = trait_icon(c.traits[p])

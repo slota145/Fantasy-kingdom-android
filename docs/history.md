@@ -266,3 +266,23 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   (wcześniej leśne elfy dzieliły zieleń z AI).
 - Kamera: minimalny zoom dopasowany do wysokości świata (`min(0.15, 720 / wysokość)`).
 - `tools/screenshot.gd`: flaga `--provinces N`.
+
+## Build 48 — kreator nowej gry, scenariusze, wybór miejsca startu, nowe modyfikatory
+- Decyzje z ankiet: `docs/game-design.md` „Nowa gra: kreator, scenariusze, modyfikatory”.
+- Kreator (`scenes/ui/new_game.gd`): 3 strony (`_race_page`, `_world_page`, `_rules_page`), Wstecz/Dalej; suwaki
+  `_slider()` (−/+, duży złoty uchwyt) — wielkość 30–550 co 10 (nazwa z `SIZES`), AI 1–15 (max = prowincje/4),
+  kontynenty 2–5; kafle scenariuszy i modyfikatorów (`UiKit.action_button`, złota ramka = wybrane);
+  wykluczenia: `excludes` w `data/modifiers.json` i scenariusza. Zrzut: `tools/screenshot.gd ... --step N`.
+- Scenariusze: `data/scenarios.json` + `scripts/core/world/scenarios.gd` (`Scenarios`): `ai_race` (wojna domowa,
+  dobro/zło), `reserved` + `pick_hill` (Święta Stolica: najbliżej środka mapy, nie stolica), `setup_world`
+  (`_share_land` — ostatnia twierdza 100%, imperium 50%), `setup_diplomacy` (sojusze/wojny + `Diplomacy.lock`),
+  `tick` (licznik Świętej Stolicy → `winner`, bunty imperium), `on_week` (fale inwazji co 3 tyg. = najeźdźcy w
+  prowincji najbliżej krawędzi każdego królestwa), `income_mult` (korupcja imperium ×0,6). Stan:
+  `Campaign.scenario_state` (zapisywany). AI ceni Świętą Stolicę (+3 do oceny celu).
+- Modyfikatory (12 nowych): efekty w `campaign.gd` przez `Scenarios.mod_value`; dyplomatyczne w `diplomacy.gd`
+  (`locked`, wieczne wojny, opinia „Bratnie dwory”).
+- Wybór miejsca startu: `config.pick_start` → mapa w trybie wyboru (`world_map.gd` `_clear_for_pick`, `_start_pick`,
+  `_pick_tapped`, `_begin_at`): pusty świat bez mgły, stuknięcie → potwierdzenie → `Campaign.new_game(cfg + start,
+  ta sama mapa)`. `Campaign.start_candidates()`, `_pick_capitals(count, first, reserved)`. Zrzut: `--pick`.
+- UI: licznik Świętej Stolicy w górnym pasku, korona na mapie, panel prowincji; dyplomacja: zablokowane relacje.
+- Testy: `tests/test_scenarios.gd` (13), `test_settings` łapie wiersze CSV z nadmiarem kolumn (przecinek bez cudzysłowu).

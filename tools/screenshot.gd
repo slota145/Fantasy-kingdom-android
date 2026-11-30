@@ -14,7 +14,9 @@ func _initialize() -> void:
 				"provinces": int(args[args.find("--provinces") + 1]) if args.has("--provinces") else 60, "map_type": "continents",
 				"continents": 3, "fog": not args.has("--no-fog"),
 				"ai_count": int(args[args.find("--ai") + 1]) if args.has("--ai") else 3,
-				"race": args[args.find("--race") + 1] if args.has("--race") else "light"})
+				"race": args[args.find("--race") + 1] if args.has("--race") else "light",
+				"pick_start": args.has("--pick"),   # world map: "choose where to start" (the bare world)
+				"scenario": args[args.find("--scenario") + 1] if args.has("--scenario") else "normal"})
 	if args.has("--blight"):   # world map: the capital's neighbours turned too (undead / demon player)
 		var camp = root.get_node("GameState").campaign
 		var cap: int = camp.player()["capital"]
@@ -96,6 +98,10 @@ func _initialize() -> void:
 		scene._refresh()
 		scene.camera.position = scene.view.province_pos(int(sp["province"])) + Vector2(200, 0)
 		for i in 4:
+			await process_frame
+	if args.has("--step") and scene.has_method("_show_step"):   # new game: show step N (1..3)
+		scene._show_step(int(args[args.find("--step") + 1]) - 1)
+		for i in 20:
 			await process_frame
 	if args.has("--roads"):   # world map: N provinces around the capital yours, with built roads (no panel)
 		var camp = root.get_node("GameState").campaign

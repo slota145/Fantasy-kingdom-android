@@ -1,0 +1,17 @@
+{
+  "_comment": "Scenarios of the new game setup (scripts/core/world/scenarios.gd). One per game; 'normal' = none. excludes = modifiers that do not fit.",
+  "normal":        {"name_key": "SCEN_NORMAL",        "desc_key": "SCEN_NORMAL_DESC",        "icon": "city"},
+  "good_vs_evil":  {"name_key": "SCEN_GOOD_VS_EVIL",  "desc_key": "SCEN_GOOD_VS_EVIL_DESC",  "icon": "defenders",
+                    "sides": {"good": ["light", "wood_elves", "dwarves"], "evil": ["demons", "orcs", "undead"]},
+                    "excludes": ["eternal_wars", "alliance_ai", "no_diplomacy"]},
+  "last_stand":    {"name_key": "SCEN_LAST_STAND",    "desc_key": "SCEN_LAST_STAND_DESC",    "icon": "army",
+                    "player_res_mult": 2.0, "player_army_mult": 1.5},
+  "king_of_hill":  {"name_key": "SCEN_KING_OF_HILL",  "desc_key": "SCEN_KING_OF_HILL_DESC",  "icon": "elite",
+                    "hold_turns": 10, "garrison_mult": 3.0, "yield": {"gold": 25, "mana": 8, "science": 8}},
+  "invasion":      {"name_key": "SCEN_INVASION",      "desc_key": "SCEN_INVASION_DESC",      "icon": "sacrifice",
+                    "every_weeks": 3, "strength": 28, "growth": 0.45, "neutral_growth": 0.5},
+  "civil_war":     {"name_key": "SCEN_CIVIL_WAR",     "desc_key": "SCEN_CIVIL_WAR_DESC",     "icon": "split"},
+  "fallen_empire": {"name_key": "SCEN_FALLEN_EMPIRE", "desc_key": "SCEN_FALLEN_EMPIRE_DESC", "icon": "hero",
+                    "share": 0.5, "income_mult": 0.6, "rebel_base": 0.015, "rebel_per_week": 0.005, "rebel_max": 0.06, "safe_steps": 2,
+                    "excludes": ["no_diplomacy"]}
+}

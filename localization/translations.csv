@@ -1335,3 +1335,78 @@ ACT_CARGO,Aboard %d / %d,Na pokładzie %d / %d
 ACT_LAND,Land,Desant
 ACT_FLEET_OF,"Fleet of %s (strength %d)","Flota (%s), siła %d"
 ACT_ABOARD,Soldiers aboard,Żołnierze na pokładzie
+SCEN_NORMAL,Normal game,Zwykła gra
+SCEN_NORMAL_DESC,"Every kingdom for itself: conquer, trade and make alliances as you like.","Każde królestwo dla siebie: podbijaj, handluj i zawieraj sojusze, jak chcesz."
+SCEN_GOOD_VS_EVIL,Good vs Evil,Dobro kontra Zło
+SCEN_GOOD_VS_EVIL_DESC,"The Kingdom of Light, wood elves and dwarves stand in a lasting alliance against demons, orcs and undead. Your race decides your side; the alliances cannot be broken.","Królestwo Światła, leśne elfy i krasnoludy w trwałym sojuszu przeciw demonom, orkom i nieumarłym. Twoja rasa wybiera stronę; sojuszy nie da się zerwać."
+SCEN_LAST_STAND,Last stronghold,Ostatnia twierdza
+SCEN_LAST_STAND_DESC,"The computer kingdoms have shared the whole world. You hold one province (with a bigger treasury and army) — win everything back.","Królestwa komputera podzieliły cały świat. Ty masz jedną prowincję (z większym skarbcem i armią) — wywalcz wszystko z powrotem."
+SCEN_KING_OF_HILL,King of the hill,Król góry
+SCEN_KING_OF_HILL_DESC,"The Holy City in the middle of the world gives gold, mana and science. Whoever holds it %d turns in a row wins.","Święta Stolica na środku świata daje złoto, manę i naukę. Kto utrzyma ją %d tur z rzędu — wygrywa."
+SCEN_INVASION,Invasion from beyond,Inwazja z zewnątrz
+SCEN_INVASION_DESC,"Every %d weeks hordes come from the edges of the world, stronger each time. Survive — alone or together.","Co %d tygodnie z krańców świata przychodzą hordy, za każdym razem silniejsze. Przetrwaj — sam albo w sojuszu."
+SCEN_CIVIL_WAR,Civil war,Wojna domowa
+SCEN_CIVIL_WAR_DESC,"Every kingdom is of your own race: a fight for the crown of one people, the same troops on every side.","Wszystkie królestwa są twojej rasy: walka o koronę jednego narodu, te same wojska po każdej stronie."
+SCEN_FALLEN_EMPIRE,Fallen empire,Imperium upadłe
+SCEN_FALLEN_EMPIRE_DESC,"One great empire holds half the world but crumbles — its far provinces rebel. The small kingdoms are at peace with each other and at war with it.","Jedno wielkie imperium ma pół świata, ale się kruszy — jego dalekie prowincje się buntują. Małe królestwa są ze sobą w pokoju, a z imperium w wojnie."
+SCEN_HOLY_CITY,Holy City,Święta Stolica
+SCEN_HILL_HOLD,"Holy City: %s, %d / %d turns","Święta Stolica: %s, %d / %d tur"
+SCEN_HILL_FREE,Holy City: nobody holds it,Święta Stolica: nikt jej nie trzyma
+SCEN_EMPIRE,The Empire of %s,Imperium %s
+SCEN_SIDE_GOOD,Good,Dobro
+SCEN_SIDE_EVIL,Evil,Zło
+GAME_VICTORY_HILL,"Victory! You have held the Holy City long enough — the world bows to you.","Zwycięstwo! Utrzymałeś Świętą Stolicę wystarczająco długo — świat chyli przed tobą czoła."
+GAME_DEFEAT_HILL,"Defeat. %s has held the Holy City long enough and rules the world.","Porażka. %s utrzymuje Świętą Stolicę wystarczająco długo i włada światem."
+REPORT_HORDE,"A horde from beyond the world's edge seizes %s!","Horda zza krańca świata zajmuje %s!"
+REPORT_HORDE_WAVE,Wave %d of the invasion has come.,Nadeszła %d. fala inwazji.
+REPORT_REBELLION,"Rebellion in the empire: %s breaks away.","Bunt w imperium: %s się oderwała."
+REPORT_WINTER,"Long winter: food yields are halved this week.","Długa zima: plony żywności są w tym tygodniu o połowę mniejsze."
+DIPLO_LOCKED,This relation is fixed by the scenario.,Tę relację ustala scenariusz.
+DIPLO_REFUSE_ETERNAL,"In this age nobody makes peace.","W tej epoce nikt nie zawiera pokoju."
+MOD_POOR_LANDS,Poor lands,Ubogie ziemie
+MOD_POOR_LANDS_DESC,All provinces yield 30% less.,Wszystkie prowincje dają o 30% mniej.
+MOD_GOLD_RUSH,Gold rush,Złota gorączka
+MOD_GOLD_RUSH_DESC,Twice as many provinces with special traits (gold veins and other riches).,Dwa razy więcej prowincji z cechami (złoża złota i inne bogactwa).
+MOD_LONG_WINTER,Long winter,Długa zima
+MOD_LONG_WINTER_DESC,Every third week food yields are halved.,Co trzeci tydzień plony żywności spadają o połowę.
+MOD_CHEAP_ARMIES,Cheap armies,Tanie armie
+MOD_CHEAP_ARMIES_DESC,Recruiting costs 30% less.,Rekrutacja kosztuje o 30% mniej.
+MOD_VETERANS,Veterans,Weterani
+MOD_VETERANS_DESC,Every kingdom starts with a double army and a level 3 hero.,Każde królestwo zaczyna z podwójną armią i bohaterem 3. poziomu.
+MOD_NO_MERCY,No mercy,Bez litości
+MOD_NO_MERCY_DESC,A conquered kingdom's province loses a town hall level.,Podbita prowincja królestwa traci poziom ratusza.
+MOD_LEARNED,Learned kingdoms,Uczone królestwa
+MOD_LEARNED_DESC,Twice as much science everywhere.,Dwa razy więcej nauki wszędzie.
+MOD_AGE_OF_DRAGONS,Age of dragons,Era smoków
+MOD_AGE_OF_DRAGONS_DESC,"Wild beasts roam free lands: their defenders are 50% stronger, but beating them brings loot.","Dzikie bestie w wolnych ziemiach: ich obrońcy są o 50% silniejsi, ale pokonani dają łupy."
+MOD_ETERNAL_NIGHT,Eternal night,Wieczna noc
+MOD_ETERNAL_NIGHT_DESC,"Your provinces do not see their neighbours (only capitals, armies, towers and scouts do).","Twoje prowincje nie widzą sąsiadów (widzą tylko stolice, armie, wieże i zwiadowcy)."
+MOD_ETERNAL_WARS,Eternal wars,Wieczne wojny
+MOD_ETERNAL_WARS_DESC,Computer kingdoms never make peace once at war.,Królestwa komputera nigdy nie zawierają pokoju po wybuchu wojny.
+MOD_ALLIANCE_AI,Allied AI,Sojusznicze AI
+MOD_ALLIANCE_AI_DESC,"Computer kingdoms like each other more and ally readily — also against you.","Królestwa komputera bardziej się lubią i chętnie się sprzymierzają — także przeciw tobie."
+MOD_NO_DIPLOMACY,No diplomacy,Bez dyplomacji
+MOD_NO_DIPLOMACY_DESC,Everybody is at war with everybody from the start; no peace is possible.,Wszyscy od początku w wojnie ze wszystkimi; pokój jest niemożliwy.
+OPINION_KINDRED_RULERS,Kindred rulers (allied AI),Bratnie dwory (sojusznicze AI)
+SETUP_STEP,Step %d / 3 · %s,Krok %d / 3 · %s
+SETUP_STEP_RACE,Race and scenario,Rasa i scenariusz
+SETUP_STEP_WORLD,The world,Świat
+SETUP_STEP_RULES,Opponents and rules,Przeciwnicy i zasady
+SETUP_NEXT,Next,Dalej
+SETUP_BACK,Back,Wstecz
+SETUP_SCENARIO,Scenario,Scenariusz
+SETUP_PICK_START,Choose where to start,Wybierz miejsce startu
+SETUP_PICK_START_DESC,"After the world is made, tap the province you like; the computer kingdoms then take their places away from you.","Po stworzeniu świata stuknij prowincję, która ci się podoba; królestwa komputera zajmą miejsca z dala od ciebie."
+SETUP_YOUR_SIDE,Your side: %s,Twoja strona: %s
+SETUP_GROUP_ECONOMY,Economy,Ekonomia
+SETUP_GROUP_MILITARY,Military,Wojsko
+SETUP_GROUP_WORLD,World and magic,Świat i magia
+SETUP_GROUP_DIPLOMACY,Diplomacy,Dyplomacja
+SETUP_MODS_HINT,Tap a modifier to switch it on or off.,"Stuknij modyfikator, by go włączyć lub wyłączyć."
+PICK_TAP,Tap the province where your kingdom begins,"Stuknij prowincję, w której zaczyna się twoje królestwo"
+PICK_RANDOM,Random,Losowo
+PICK_CONFIRM,"Begin in %s (%s)?
+The computer kingdoms will take their places away from you.","Zacząć w %s (%s)?
+Królestwa komputera zajmą miejsca z dala od ciebie."
+PICK_YES,"Yes, here","Tak, tutaj"
+PICK_BAD,You cannot begin here: choose a province on a bigger land.,Tu nie można zacząć: wybierz prowincję na większym lądzie.

@@ -371,6 +371,16 @@ func max_level() -> int:
 	return (rules()["xp"] as Array).size()
 
 
+## Gives the hero the experience of `level` at once: the levels wait as perk choices (the AI picks at once).
+func raise_to(h: Dictionary, level: int) -> void:
+	level = mini(level, max_level())
+	if int(h["level"]) + int(h["pending"]) >= level:
+		return
+	h["xp"] = maxf(float(h["xp"]), xp_for(level))
+	h["pending"] = level - int(h["level"])
+	_next_offer(h)
+
+
 func gain_xp(h: Dictionary, amount: float) -> void:
 	if amount <= 0.0:
 		return

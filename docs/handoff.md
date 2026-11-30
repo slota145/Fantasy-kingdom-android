@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 47 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 48 (2026-11-30).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -52,9 +52,12 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
+- **Build 48**: kreator nowej gry w 3 krokach (suwaki), 6 scenariuszy, wybór miejsca startu, 12 nowych
+  modyfikatorów — do sprawdzenia na telefonie: wygoda suwaków i kafli, każdy scenariusz (zwłaszcza balans: Ostatnia
+  twierdza, Imperium upadłe, siła fal Inwazji, 10 tur Króla góry). Szczegóły: `docs/history.md` „Build 48”.
 - **Build 47**: mapy do 550 prowincji (Gigantyczna/Kolosalna/Epicka) i do 15 przeciwników — do sprawdzenia na
   telefonie: czas generowania i płynność dużej mapy (sufit tekstur 4096 px, `docs/history.md` „Build 47”).
-- **Build 46** (UI z ikonami — `UiKit`, `assets/ui/icons/`; kręte drogi z wozami; wybór rasy zamkami) — do
+- Build 46 (UI z ikonami — `UiKit`, `assets/ui/icons/`; kręte drogi z wozami; wybór rasy zamkami) — do
   sprawdzenia na telefonie: czytelność ikon i podpisów pod kwadratami, kafelki armii, portret bohatera, ekran miasta,
   drogi i wozy (płynność na S25), wybór rasy. Szczegóły: `docs/history.md` „Build 46”.
 - **Dalsze upiększanie UI** (kierunek właściciela: mniej tekstu, więcej ikon): zostały tekstowe — raport tury,
@@ -73,6 +76,6 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 47 (UI z ikonami, kręte drogi
-> z wozami, wybór rasy zamkami, mapy do 550 prowincji i do 15 AI) jest gotowy — zapytaj, co wyszło na telefonie. Potem kontynuujemy upiększanie UI
-> (raporty, okna bitew, wydarzenia, dyplomacja) albo inny temat z ankiety.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 48 (kreator nowej gry
+> w 3 krokach, scenariusze, wybór miejsca startu, nowe modyfikatory) jest gotowy — zapytaj, co wyszło na telefonie
+> (balans scenariuszy!). Potem kontynuujemy upiększanie UI (raporty, okna bitew, wydarzenia) albo inny temat z ankiety.

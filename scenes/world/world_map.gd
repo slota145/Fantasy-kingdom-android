@@ -49,6 +49,9 @@ var _event_title: Label
 var _event_text: Label
 var _event_choices: VBoxContainer
 var _after_events: Callable   # what happens once every pending event is answered
+var _picking := false   # "choose where to start": the bare world, a tap picks the player's capital
+var _pick_banner: Control
+var _hud_parts: Array[Control] = []   # hidden while picking
 
 
 func _ready() -> void:
@@ -57,6 +60,9 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(Scenes.MAIN_MENU)
 		return
 	RenderingServer.set_default_clear_color(Color("#2d5fae"))
+	_picking = bool(campaign.config.get("pick_start", false)) and not campaign.config.has("start")
+	if _picking:
+		_clear_for_pick()
 	view = WorldMapView.new()
 	add_child(view)
 	view.setup(campaign)
@@ -70,6 +76,9 @@ func _ready() -> void:
 	camera.tapped.connect(_on_tap)
 	_build_hud()
 	selected = campaign.player()["capital"]
+	if _picking:
+		_start_pick()
+		return
 	if not GameState.pending_battle.is_empty():
 		_return_from_battle()
 	elif campaign.ending_turn:
@@ -84,9 +93,84 @@ func _notification(what: int) -> void:
 		GameState.save_campaign()
 
 
+# ------------------------------------------------------------------ choosing where to start
+
+## The world as it is before anybody rules it: no kingdoms, armies or ships (this campaign is only a
+## preview; the real one is made again from the same world once the player has picked).
+func _clear_for_pick() -> void:
+	var c := campaign
+	c.owner.fill(-1)
+	c.armies.clear()
+	c.fleets.clear()
+	c.invaders.clear()
+	c.blight.fill(0.0)
+	for p in c.map.province_count:
+		c.level[p] = 1
+		c.buildings[p] = []
+	c.heroes.heroes.clear()
+	c.spies.spies.clear()
+
+
+func _start_pick() -> void:
+	for n in _hud_parts:
+		n.visible = false
+	_panel.visible = false
+	selected = -1
+	camera.position = view.world_size() * 0.5
+	var fit := minf(1280.0 / view.world_size().x, 720.0 / view.world_size().y) * 0.95
+	camera.zoom = Vector2.ONE * clampf(fit, camera.min_zoom, 0.9)
+	_pick_banner = PanelContainer.new()
+	_pick_banner.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.9)))
+	_pick_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_pick_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_pick_banner.offset_top = 10
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	_pick_banner.add_child(row)
+	row.add_child(UiKit.icon_rect("city", 40))
+	var l := UiKit.label(tr("PICK_TAP"), 22, Color(1.0, 0.92, 0.6))
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	row.add_child(_make_button(tr("PICK_RANDOM"), func() -> void:
+		var cands := campaign.start_candidates()
+		_pick_tapped(cands[randi() % cands.size()])))
+	_popup.get_parent().add_child(_pick_banner)
+	_refresh()
+
+
+func _pick_tapped(p: int) -> void:
+	if p < 0:
+		return
+	selected = p
+	_refresh()
+	if not campaign.start_candidates().has(p):
+		_show_popup(tr("PICK_BAD"), [["OK", _close_popup]])
+		return
+	var terrain := tr(GameData.terrain(campaign.map.terrain[p])["name_key"])
+	_show_popup(tr("PICK_CONFIRM") % [campaign.map.names[p], terrain], [
+		[tr("PROV_CANCEL"), func() -> void:
+			_close_popup()
+			selected = -1
+			_refresh()],
+		[tr("PICK_YES"), func() -> void: _begin_at(p)]])
+
+
+## The real campaign: the same settings and world, the player's capital where they tapped.
+func _begin_at(p: int) -> void:
+	var cfg := campaign.config.duplicate(true)
+	cfg["start"] = p
+	GameState.campaign = Campaign.new_game(cfg, campaign.map)
+	GameState.save_campaign()
+	get_tree().change_scene_to_file(Scenes.GAME)
+
+
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
+	if _picking:
+		if not _popup.visible:
+			_pick_tapped(view.province_at(world_pos))
+		return
 	if _popup.visible or _busy or _city.visible or _heroes_screen.visible or _research_screen.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
 		return
 	var p := view.province_at(world_pos)
@@ -913,7 +997,7 @@ func _landing_panel(fl: Dictionary, p: int) -> void:
 # ------------------------------------------------------------------ refresh
 
 func _visibility() -> PackedByteArray:
-	if campaign.config.get("fog", true):
+	if campaign.config.get("fog", true) and not _picking:
 		return campaign.visible_to(0)
 	var all := PackedByteArray()
 	all.resize(campaign.map.province_count)
@@ -931,6 +1015,9 @@ func _sea_visibility() -> PackedByteArray:
 
 
 func _refresh() -> void:
+	if _picking:
+		view.refresh(selected, PackedInt32Array(), _visibility())
+		return
 	var reach: PackedInt32Array = []
 	var zone_reach: PackedInt32Array = []
 	var a := campaign.army_by_id(sel_army) if sel_army >= 0 else {}
@@ -996,6 +1083,11 @@ func _refresh_top() -> void:
 		_tech_button.remove_theme_color_override("font_color")
 	if campaign.week_event != "" and campaign.week_event != "calm":
 		_turn_label.text += "\n" + tr("WEEK_" + campaign.week_event.to_upper())   # second line: the week's rule
+	var hill := int(campaign.scenario_state.get("hill", -1))
+	if hill >= 0:   # king of the hill: who holds the Holy City and for how long
+		var holder := campaign.owner[hill]
+		_turn_label.text += "\n" + (tr("SCEN_HILL_HOLD") % [_faction_name(holder), int(campaign.scenario_state.get("turns", 0)),
+				int(Scenarios.data("king_of_hill")["hold_turns"])] if holder >= 0 else tr("SCEN_HILL_FREE"))
 
 
 func _faction_name(f: int) -> String:
@@ -1027,6 +1119,12 @@ func _refresh_panel() -> void:
 	_add_text(c.map.names[p], 28, Color.WHITE)
 	_add_text(_faction_name(o), 20, Color(c.factions[o]["color"]).lightened(0.3) if o >= 0 else Color(0.8, 0.8, 0.85))
 	_add_text(tr("PROV_TERRAIN_LEVEL") % [tr(GameData.terrain(c.map.terrain[p])["name_key"]), c.level[p]], 18)
+	if p == int(c.scenario_state.get("hill", -1)):
+		var hl := HBoxContainer.new()
+		hl.add_child(UiKit.icon_rect("elite", 28))
+		hl.add_child(UiKit.label(tr("SCEN_HOLY_CITY"), 19, Color(1.0, 0.86, 0.4)))
+		_panel_box.add_child(hl)
+		_panel_box.add_child(UiKit.cost_row(Scenarios.data("king_of_hill")["yield"], {}, 22, 16, true))
 	if c.traits[p] != "":
 		_add_text(trait_text(c.traits[p]), 16, Color(1.0, 0.86, 0.55))
 	if c.blight[p] > 0.0:
@@ -1633,6 +1731,7 @@ func _finish_turn() -> void:
 			lines.append(tr("HERO_LEVELS_WAITING") % HeroArt.name_of(h))
 	GameState.turn_report = PackedStringArray()
 	var game_over := ""
+	var game_text := ""
 	var waiting: Array[Dictionary] = []
 	for e in events:
 		match e["type"]:
@@ -1660,11 +1759,23 @@ func _finish_turn() -> void:
 			"fleet_waiting":   # your fleet sailed up to an enemy fleet and awaits orders
 				lines.append(tr("EVENT_FLEET_WAITING"))
 				waiting.append(e)
+			"horde_wave":
+				lines.append(tr("REPORT_HORDE_WAVE") % int(e["wave"]))
+			"horde":
+				lines.append(tr("REPORT_HORDE") % campaign.map.names[int(e["province"])])
+			"rebellion":
+				lines.append(tr("REPORT_REBELLION") % campaign.map.names[int(e["province"])])
+			"winter":
+				lines.append(tr("REPORT_WINTER"))
 			"victory", "defeat":
 				game_over = e["type"]
+				if String(e.get("reason", "")) == "hill":
+					game_text = tr("GAME_VICTORY_HILL") if game_over == "victory" else tr("GAME_DEFEAT_HILL") % _faction_name(int(e["by"]))
 	if game_over != "":
 		GameState.delete_save()
-		_show_popup(tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT"), [[tr("MENU_BACK"), _to_menu]])
+		if game_text == "":
+			game_text = tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT")
+		_show_popup(game_text, [[tr("MENU_BACK"), _to_menu]])
 	else:
 		_run_events(func() -> void: _show_summary(lines, waiting))
 
@@ -1989,6 +2100,7 @@ func _build_hud() -> void:
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.17, 0.88)))
 	hud.add_child(bar)
+	_hud_parts.append(bar)
 	_top = HBoxContainer.new()
 	_top.add_theme_constant_override("separation", 8)
 	bar.add_child(_top)
@@ -2069,6 +2181,7 @@ func _build_hud() -> void:
 	corner.offset_top = -108
 	corner.offset_bottom = -12
 	hud.add_child(corner)
+	_hud_parts.append(corner)
 	corner.add_child(UiKit.action_button("next", tr("ACT_NEXT_ARMY"), _next_army))
 	corner.add_child(UiKit.action_button("diplomacy", tr("ACT_DIPLOMACY"), func() -> void: _diplo.open(campaign)))
 

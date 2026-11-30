@@ -1,7 +1,19 @@
 {
-  "_comment": "Optional game modifiers chosen on the new-game screen.",
-  "rich_lands":      {"name_key": "MOD_RICH_LANDS",      "desc_key": "MOD_RICH_LANDS_DESC"},
-  "magic_storm":     {"name_key": "MOD_MAGIC_STORM",     "desc_key": "MOD_MAGIC_STORM_DESC"},
-  "quick_start":     {"name_key": "MOD_QUICK_START",     "desc_key": "MOD_QUICK_START_DESC"},
-  "barbarian_lands": {"name_key": "MOD_BARBARIAN_LANDS", "desc_key": "MOD_BARBARIAN_LANDS_DESC"}
+  "_comment": "Optional game modifiers chosen on the new-game screen. group = column in the setup; excludes = modifiers that cannot be on together.",
+  "rich_lands":      {"name_key": "MOD_RICH_LANDS",      "desc_key": "MOD_RICH_LANDS_DESC",      "group": "economy", "icon": "food", "excludes": ["poor_lands"]},
+  "poor_lands":      {"name_key": "MOD_POOR_LANDS",      "desc_key": "MOD_POOR_LANDS_DESC",      "group": "economy", "icon": "stone", "excludes": ["rich_lands"], "yield_mult": 0.7},
+  "gold_rush":       {"name_key": "MOD_GOLD_RUSH",       "desc_key": "MOD_GOLD_RUSH_DESC",       "group": "economy", "icon": "gold", "trait_mult": 2.0},
+  "long_winter":     {"name_key": "MOD_LONG_WINTER",     "desc_key": "MOD_LONG_WINTER_DESC",     "group": "economy", "icon": "end_turn", "every_weeks": 3, "food_mult": 0.5},
+  "quick_start":     {"name_key": "MOD_QUICK_START",     "desc_key": "MOD_QUICK_START_DESC",     "group": "military", "icon": "march"},
+  "cheap_armies":    {"name_key": "MOD_CHEAP_ARMIES",    "desc_key": "MOD_CHEAP_ARMIES_DESC",    "group": "military", "icon": "recruit", "recruit_mult": 0.7},
+  "veterans":        {"name_key": "MOD_VETERANS",        "desc_key": "MOD_VETERANS_DESC",        "group": "military", "icon": "hero", "army_mult": 2.0, "hero_level": 3},
+  "no_mercy":        {"name_key": "MOD_NO_MERCY",        "desc_key": "MOD_NO_MERCY_DESC",        "group": "military", "icon": "attack"},
+  "magic_storm":     {"name_key": "MOD_MAGIC_STORM",     "desc_key": "MOD_MAGIC_STORM_DESC",     "group": "world", "icon": "mana"},
+  "learned":         {"name_key": "MOD_LEARNED",         "desc_key": "MOD_LEARNED_DESC",         "group": "world", "icon": "science", "science_mult": 2.0},
+  "barbarian_lands": {"name_key": "MOD_BARBARIAN_LANDS", "desc_key": "MOD_BARBARIAN_LANDS_DESC", "group": "world", "icon": "defenders"},
+  "age_of_dragons":  {"name_key": "MOD_AGE_OF_DRAGONS",  "desc_key": "MOD_AGE_OF_DRAGONS_DESC",  "group": "world", "icon": "sabotage", "garrison_mult": 1.5, "loot_share": 0.5},
+  "eternal_night":   {"name_key": "MOD_ETERNAL_NIGHT",   "desc_key": "MOD_ETERNAL_NIGHT_DESC",   "group": "world", "icon": "spy"},
+  "eternal_wars":    {"name_key": "MOD_ETERNAL_WARS",    "desc_key": "MOD_ETERNAL_WARS_DESC",    "group": "diplomacy", "icon": "attack", "excludes": ["alliance_ai", "no_diplomacy"]},
+  "alliance_ai":     {"name_key": "MOD_ALLIANCE_AI",     "desc_key": "MOD_ALLIANCE_AI_DESC",     "group": "diplomacy", "icon": "diplomacy", "excludes": ["eternal_wars", "no_diplomacy"], "opinion": 25},
+  "no_diplomacy":    {"name_key": "MOD_NO_DIPLOMACY",    "desc_key": "MOD_NO_DIPLOMACY_DESC",    "group": "diplomacy", "icon": "cancel", "excludes": ["eternal_wars", "alliance_ai"]}
 }
