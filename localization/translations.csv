@@ -880,3 +880,213 @@ CITY_EFFECT_TAVERN,Hire heroes here (new candidates every week).,Tu wynajmiesz b
 CITY_EFFECT_SPELLS,Heroes standing here learn spells (circle 1; upgraded: circle 2; upgraded at level 3: circle 3).,Bohaterowie stojący tutaj uczą się czarów (krąg 1; ulepszona: krąg 2; ulepszona na poziomie 3: krąg 3).
 CITY_UPGRADED_TOWER,Upgraded: higher spell circles,Ulepszona: wyższe kręgi czarów
 OPINION_HERO_ENVOY,Their hero's envoys,Posłowie ich bohatera
+HERO_LIGHT_0,Aldric,Aldric
+HERO_LIGHT_1,Seraphine,Seraphine
+HERO_LIGHT_2,Gareth,Gareth
+HERO_LIGHT_3,Elinor,Elinor
+HERO_LIGHT_4,Roland,Roland
+HERO_LIGHT_5,Isolde,Isolde
+HERO_LIGHT_6,Cedric,Cedric
+HERO_LIGHT_7,Rowena,Rowena
+HERO_ORCS_0,Grashnak,Grashnak
+HERO_ORCS_1,Urzog,Urzog
+HERO_ORCS_2,Muglash,Muglash
+HERO_ORCS_3,Kragga,Kragga
+HERO_ORCS_4,Thrak,Thrak
+HERO_ORCS_5,Ghorza,Ghorza
+HERO_ORCS_6,Bolgrim,Bolgrim
+HERO_ORCS_7,Yazhka,Yazhka
+HERO_UNDEAD_0,Morvath,Morvath
+HERO_UNDEAD_1,Sereth,Sereth
+HERO_UNDEAD_2,Vargul,Vargul
+HERO_UNDEAD_3,Necrisse,Necrisse
+HERO_UNDEAD_4,Kalvor,Kalvor
+HERO_UNDEAD_5,Ysmera,Ysmera
+HERO_UNDEAD_6,Dravok,Dravok
+HERO_UNDEAD_7,Ossiane,Ossiane
+HERO_WOOD_ELVES_0,Faelan,Faelan
+HERO_WOOD_ELVES_1,Lirael,Lirael
+HERO_WOOD_ELVES_2,Thalion,Thalion
+HERO_WOOD_ELVES_3,Nimeria,Nimeria
+HERO_WOOD_ELVES_4,Caelwen,Caelwen
+HERO_WOOD_ELVES_5,Eryndor,Eryndor
+HERO_WOOD_ELVES_6,Sylvara,Sylvara
+HERO_WOOD_ELVES_7,Ilvaris,Ilvaris
+HERO_DEMONS_0,Azrakhel,Azrakhel
+HERO_DEMONS_1,Vexira,Vexira
+HERO_DEMONS_2,Malgorth,Malgorth
+HERO_DEMONS_3,Sythra,Sythra
+HERO_DEMONS_4,Baelzor,Baelzor
+HERO_DEMONS_5,Nyxara,Nyxara
+HERO_DEMONS_6,Karnoth,Karnoth
+HERO_DEMONS_7,Zerith,Zerith
+HERO_DWARVES_0,Thorgar,Thorgar
+HERO_DWARVES_1,Brynja,Brynja
+HERO_DWARVES_2,Hrolf,Hrolf
+HERO_DWARVES_3,Dagna,Dagna
+HERO_DWARVES_4,Kazrik,Kazrik
+HERO_DWARVES_5,Gunnhild,Gunnhild
+HERO_DWARVES_6,Barrik,Barrik
+HERO_DWARVES_7,Ingrid,Ingrid
+HERO_TITLE_LIGHT,Paladin-king,Król-paladyn
+HERO_TITLE_ORCS,Warchief,Wódz wojenny
+HERO_TITLE_UNDEAD,Lich lord,Władca liszy
+HERO_TITLE_WOOD_ELVES,Forest warden,Strażnik puszczy
+HERO_TITLE_DEMONS,Demon lord,Książę otchłani
+HERO_TITLE_DWARVES,Rune thane,Tan run
+HPERK_ATTACK,Weapon master,Mistrz oręża
+HPERK_ATTACK_DESC,Damage of the army +%s.,Obrażenia armii +%s.
+HPERK_DEFENSE,Shield wall,Mur tarcz
+HPERK_DEFENSE_DESC,Armour of the army +%s.,Pancerz armii +%s.
+HPERK_CHARGE,Charge,Szarża
+HPERK_CHARGE_DESC,A charging blow hits %s harder.,Cios z rozpędu mocniejszy o %s.
+HPERK_ARCHERY,Archery,Łucznictwo
+HPERK_ARCHERY_DESC,Range of ranged units +%s.,Zasięg strzelców +%s.
+HPERK_MORALE,Morale,Morale
+HPERK_MORALE_DESC,Resists fear %s.,Odporność na strach %s.
+HPERK_MANA,Deep well,Głęboka studnia
+HPERK_MANA_DESC,Hero mana +%s.,Mana bohatera +%s.
+HPERK_SPELL_POWER,Spell power,Moc czarów
+HPERK_SPELL_POWER_DESC,Spells %s stronger.,Czary silniejsze o %s.
+HPERK_THRIFT,Thrift,Oszczędność
+HPERK_THRIFT_DESC,Spells cost %s less mana.,Czary tańsze o %s many.
+HPERK_CHANNELING,Channeling,Przepływ many
+HPERK_CHANNELING_DESC,Mana comes back %s faster on the map.,Mana wraca o %s szybciej na mapie.
+HPERK_OPENING,Opening salvo,Pierwsza salwa
+HPERK_OPENING_DESC,The first spell of a battle costs %s less.,Pierwszy czar w bitwie tańszy o %s.
+HPERK_PATHFINDER,Pathfinder,Tropiciel
+HPERK_PATHFINDER_DESC,Army movement +%s.,Ruch armii +%s.
+HPERK_LOGISTICS,Logistics,Zaopatrzenie
+HPERK_LOGISTICS_DESC,Upkeep of the army %s lower.,Utrzymanie armii niższe o %s.
+HPERK_LEARNING,Quick learner,Pojętny
+HPERK_LEARNING_DESC,Experience +%s.,Doświadczenie +%s.
+HPERK_SCOUTING,Scouting,Zwiad
+HPERK_SCOUTING_DESC,The army sees %s more ring(s) of provinces.,Armia widzi o %s pierścień(e) prowincji dalej.
+HPERK_STEWARDSHIP,Stewardship,Gospodarz
+HPERK_STEWARDSHIP_DESC,Gold and food of the province where the hero stands +%s.,"Złoto i plony prowincji, w której stoi bohater, +%s."
+HPERK_RECRUITER,Recruiter,Werbownik
+HPERK_RECRUITER_DESC,Recruiting where the hero stands %s cheaper.,"Rekrutacja tam, gdzie stoi bohater, tańsza o %s."
+HPERK_BUILDER,Builder,Budowniczy
+HPERK_BUILDER_DESC,Building where the hero stands %s cheaper.,"Budowa tam, gdzie stoi bohater, tańsza o %s."
+HPERK_ENVOY,Envoy,Poseł
+HPERK_ENVOY_DESC,Every kingdom's opinion of yours +%s.,Opinia innych królestw o twoim +%s.
+HPERK_PALADIN,Paladin,Paladyn
+HPERK_PALADIN_DESC,Damage against undead and demons +%s; the army knows no fear (%s).,Obrażenia przeciw nieumarłym i demonom +%s; armia nie zna strachu (%s).
+HPERK_PIOUS,Pious,Pobożny
+HPERK_PIOUS_DESC,Healing spells %s cheaper and %s stronger.,Czary leczące tańsze o %s i silniejsze o %s.
+HPERK_WARLORD,Warlord,Herszt
+HPERK_WARLORD_DESC,Loot +%s; raided land stays waste %s turn(s) longer.,Łupy +%s; spustoszenie trwa o %s tur(y) dłużej.
+HPERK_BLOODTHIRSTY,Bloodthirsty,Krwiożerczy
+HPERK_BLOODTHIRSTY_DESC,Frenzy starts %s sooner; Bloodlust lasts %s longer.,Szał zaczyna się o %s wcześniej; Żądza krwi trwa o %s dłużej.
+HPERK_GRAVE_LORD,Grave lord,Pan grobów
+HPERK_GRAVE_LORD_DESC,Raising the dead +%s; Soul harvest +%s.,Wskrzeszanie +%s; Żniwa dusz +%s.
+HPERK_LICH,Lich,Lisz
+HPERK_LICH_DESC,Every death in battle gives the hero %s mana.,Każdy poległy w bitwie daje bohaterowi %s many.
+HPERK_WARDEN,Forest warden,Strażnik puszczy
+HPERK_WARDEN_DESC,Hidden in forests (%s); +%s move starting in a forest; ambush: +%s damage early in forest battles.,Niewidoczny w lesie (%s); +%s ruchu na start w lesie; zasadzka: +%s obrażeń na początku bitwy w lesie.
+HPERK_MARKSMAN,Marksman,Mistrz łuku
+HPERK_MARKSMAN_DESC,Range of ranged units +%s and their damage +%s.,Zasięg strzelców +%s i ich obrażenia +%s.
+HPERK_FIRE_LORD,Fire lord,Pan ognia
+HPERK_FIRE_LORD_DESC,Burning +%s; fire spells %s cheaper.,Podpalenia +%s; czary ognia tańsze o %s.
+HPERK_TEMPTER,Tempter,Kusiciel
+HPERK_TEMPTER_DESC,Charm lasts %s longer; Blood pact without the health cost (%s).,Urok trwa o %s dłużej; Krwawy pakt bez kosztu zdrowia (%s).
+HPERK_RUNE_MASTER,Rune master,Mistrz run
+HPERK_RUNE_MASTER_DESC,Runes last %s longer; runic shield armour +%s.,Runy trwają o %s dłużej; pancerz osłony runicznej +%s.
+HPERK_ENGINEER,Engineer,Inżynier
+HPERK_ENGINEER_DESC,War machines +%s health and damage; the gate breaks faster (%s).,Machiny +%s zdrowia i obrażeń; brama pada szybciej (%s).
+SPELL_HEAL_DESC,Heals friends in the circle.,Leczy sojuszników w kręgu.
+SPELL_HASTE,Haste,Przyspieszenie
+SPELL_HASTE_DESC,Friends in the circle move faster.,Sojusznicy w kręgu poruszają się szybciej.
+SPELL_FIREBALL_DESC,Burns enemies in the circle.,Pali wrogów w kręgu.
+SPELL_SLOW,Slow,Spowolnienie
+SPELL_SLOW_DESC,Enemies in the circle move slower.,Wrogowie w kręgu poruszają się wolniej.
+SPELL_LIGHTNING_DESC,A bolt jumps from enemy to enemy.,Piorun przeskakuje z wroga na wroga.
+SPELL_SHIELD,Shield,Tarcza
+SPELL_SHIELD_DESC,Friends take half damage from missiles.,Sojusznicy dostają o połowę mniej od pocisków.
+SPELL_BLESS,Blessing,Błogosławieństwo
+SPELL_BLESS_DESC,Friends in the circle hit harder.,Sojusznicy w kręgu biją mocniej.
+SPELL_HOLY_CIRCLE,Holy circle,Święty krąg
+SPELL_HOLY_CIRCLE_DESC,A circle that heals friends for a while.,"Krąg, który przez chwilę leczy sojuszników."
+SPELL_JUDGMENT,Judgment,Osąd
+SPELL_JUDGMENT_DESC,A pillar of light; burns undead and demons harder.,Słup światła; mocniej pali nieumarłych i demony.
+SPELL_RESURRECTION,Resurrection,Wskrzeszenie
+SPELL_RESURRECTION_DESC,The fallen of your army stand up again.,Polegli twojej armii wstają z powrotem.
+SPELL_BLOODLUST,Bloodlust,Żądza krwi
+SPELL_BLOODLUST_DESC,"Faster and stronger, but less armour.","Szybciej i mocniej, ale mniej pancerza."
+SPELL_WAR_CRY,War cry,Ryk wodza
+SPELL_WAR_CRY_DESC,Enemies in the circle are struck with fear.,Wrogów w kręgu ogarnia strach.
+SPELL_FURY_TOTEM,Fury totem,Totem wściekłości
+SPELL_FURY_TOTEM_DESC,A totem: friends around it hit harder.,Totem: sojusznicy wokół biją mocniej.
+SPELL_EARTHQUAKE,Earthquake,Trzęsienie ziemi
+SPELL_EARTHQUAKE_DESC,The ground shakes: damage and a knock-down.,Ziemia drży: obrażenia i powalenie.
+SPELL_DRAIN_LIFE,Drain life,Wyssanie życia
+SPELL_DRAIN_LIFE_DESC,Hurts enemies and heals friends with it.,Rani wrogów i tym leczy sojuszników.
+SPELL_RAISE_DEAD,Raise the dead,Powstanie zmarłych
+SPELL_RAISE_DEAD_DESC,Corpses rise as skeletons.,Trupy wstają jako szkielety.
+SPELL_PLAGUE,Plague,Zaraza
+SPELL_PLAGUE_DESC,A sickness that spreads among enemies.,"Choroba, która przenosi się na wrogów."
+SPELL_DANCE_OF_DEATH,Dance of death,Taniec śmierci
+SPELL_DANCE_OF_DEATH_DESC,All the fallen rise for a while — on your side.,Wszyscy polegli wstają na chwilę — po twojej stronie.
+SPELL_ENTANGLE,Entangle,Splątanie
+SPELL_ENTANGLE_DESC,Roots hold enemies in place.,Korzenie przytrzymują wrogów.
+SPELL_LEAF_BLADES,Leaf blades,Ostrza liści
+SPELL_LEAF_BLADES_DESC,A whirl of sharp leaves.,Wir ostrych liści.
+SPELL_GROVE,Grove,Gaj
+SPELL_GROVE_DESC,A wood grows on the field and heals friends.,Na polu wyrasta las i leczy sojuszników.
+SPELL_WRATH_OF_ANCIENTS,Wrath of the ancients,Gniew prastarych
+SPELL_WRATH_OF_ANCIENTS_DESC,Ents come to fight for a while.,Enty przychodzą walczyć na chwilę.
+SPELL_BRAND,Fire brand,Ogniste piętno
+SPELL_BRAND_DESC,Enemies burn and burst when they fall.,"Wrogowie płoną i wybuchają, gdy padną."
+SPELL_BLOOD_PACT,Blood pact,Krwawy pakt
+SPELL_BLOOD_PACT_DESC,Friends give health for much more damage.,Sojusznicy oddają zdrowie za dużo większe obrażenia.
+SPELL_HELL_RIFT,Hell rift,Szczelina piekieł
+SPELL_HELL_RIFT_DESC,A wall of fire.,Ściana ognia.
+SPELL_BRIMSTONE_RAIN,Brimstone rain,Deszcz siarki
+SPELL_BRIMSTONE_RAIN_DESC,Burning stones fall on a wide area.,Płonące kamienie spadają na duży obszar.
+SPELL_IRON_RUNE,Iron rune,Runa żelaza
+SPELL_IRON_RUNE_DESC,Friends in the circle get more armour.,Sojusznicy w kręgu mają więcej pancerza.
+SPELL_THUNDER_RUNE,Thunder rune,Runa gromu
+SPELL_THUNDER_RUNE_DESC,A trap: bursts when an enemy steps on it.,"Pułapka: wybucha, gdy wróg na nią wejdzie."
+SPELL_STONE_WALL,Stone wall,Kamienna ściana
+SPELL_STONE_WALL_DESC,A wall that holds enemies back.,"Ściana, która zatrzymuje wrogów."
+SPELL_ANCESTOR_RUNE,Ancestor rune,Runa przodków
+SPELL_ANCESTOR_RUNE_DESC,Spirits of the ancestors fight for a while.,Duchy przodków walczą przez chwilę.
+HERO_LEVEL,Level %d,Poziom %d
+HERO_XP,Experience %d / %d,Doświadczenie %d / %d
+HERO_MANA,Mana %d / %d,Mana %d / %d
+HERO_WOUNDED,Wounded: %d turn(s),Ranny: %d tur(y)
+HERO_NONE,No hero — no spells,Brak bohatera — bez czarów
+HERO_OF_ARMY,"Hero: %s (level %d), mana %d","Bohater: %s (poziom %d), mana %d"
+HERO_BUTTON,Hero,Bohater
+HERO_CARD_PERKS,Perks,Perki
+HERO_CARD_SPELLS,Spellbook,Księga czarów
+HERO_NO_PERKS,No perks yet.,Jeszcze bez perków.
+HERO_LEVEL_UP,Level up! Choose a perk:,Awans! Wybierz perk:
+HERO_RANK,%s %s,%s %s
+HERO_LEARN,Learn (%s),Naucz się (%s)
+HERO_KNOWN,known,znany
+HERO_NEEDS_TOWER,learn in a province with a mage tower (circle %d),nauka w prowincji z wieżą magów (krąg %d)
+HERO_CIRCLE,Circle %d,Krąg %d
+HERO_SPELL_COST,%d mana,%d many
+HERO_LEAVE,Leave the army,Opuść armię
+HERO_LEAD,Lead this army,Poprowadź tę armię
+HERO_IDLE_HERE,Hero %s waits here.,Bohater %s czeka tutaj.
+HERO_CLOSE,Close,Zamknij
+HERO_LEVELS_WAITING,%s: a new level waits — choose a perk,%s: czeka nowy poziom — wybierz perk
+HERO_FLED,%s was beaten and fled wounded to the capital.,%s przegrał i uciekł ranny do stolicy.
+HERO_XP_GAINED,%s gained %d experience.,%s zdobył %d doświadczenia.
+TAVERN_TITLE,Tavern — heroes for hire,Tawerna — bohaterowie do wynajęcia
+TAVERN_OPEN,Heroes for hire,Bohaterowie do wynajęcia
+TAVERN_HEROES,Your heroes: %d / %d,Twoi bohaterowie: %d / %d
+TAVERN_LIMIT_HINT,"More heroes: a tavern (+1), the capital's town hall level 3 and 4 (+1 each).","Więcej bohaterów: tawerna (+1), ratusz stolicy poziom 3 i 4 (po +1)."
+TAVERN_HIRE,Hire (%s),Wynajmij (%s)
+TAVERN_FULL,No room for another hero.,Brak miejsca na kolejnego bohatera.
+TAVERN_EMPTY,No candidates left this week.,W tym tygodniu nie ma już kandydatów.
+TAVERN_STARTS_WITH,Starts with: %s,Na start: %s
+BATTLE_BOOK,Spellbook,Księga
+BATTLE_BOOK_TITLE,Spellbook — the battle is paused,Księga czarów — bitwa wstrzymana
+BATTLE_BOOK_HINT,"Pick spells for the bar, then drag one from the bar onto the field.","Wybierz czary na pasek, potem przeciągnij czar z paska na pole."
+BATTLE_BOOK_ON_BAR,on the bar,na pasku
+BATTLE_BOOK_RESUME,Back to battle,Wróć do bitwy
+BATTLE_NO_HERO,No hero — no spells,Brak bohatera — bez czarów
+BATTLE_DRAG_HINT,Drag onto the field,Przeciągnij na pole

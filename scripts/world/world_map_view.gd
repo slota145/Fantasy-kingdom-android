@@ -36,6 +36,7 @@ var decor_count := 0   # decorations on the map (for benchmarks / tests)
 var _town_frames: Dictionary = {}     # "race/capital" -> [AtlasTexture, pivot] of the race's castle or village
 var _team_materials: Dictionary = {}  # owner colour (html) -> flag-repainting material
 var _marker_frames: Dictionary = {}   # race -> [AtlasTexture, pivot] of its map marker unit
+var _hero_frames: Dictionary = {}     # race -> [AtlasTexture, pivot] of its hero (an army led by a hero shows it)
 var _label_settings := LabelSettings.new()
 var _plan: Node2D
 var _plan_points := PackedVector2Array()
@@ -128,6 +129,7 @@ func setup(c: Campaign) -> void:
 		var unit: String = GameData.table("races")[race].get("marker_unit", "knight")
 		var sheet: String = GameData.unit(unit).get("sheet", KNIGHT)
 		_marker_frames[race] = _frame(sheet if FileAccess.file_exists(sheet + ".json") else KNIGHT)
+		_hero_frames[race] = _frame(HeroArt.base(race))
 
 
 func world_size() -> Vector2:
@@ -327,11 +329,18 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 					"units": c.invaders[p]["units"], "mp": 0}, province_pos(p) + Vector2(36, 24)))
 	for a in c.armies:
 		var p: int = a["province"]
-		if vis[p] == 0 or a["id"] == _hidden_army:
-			continue
+		if vis[p] == 0 or a["id"] == _hidden_army or (a["faction"] != 0 and c.heroes.hidden(a)):
+			continue   # an elven warden's army in the woods is not seen
 		var i: int = per_province.get(p, 0)   # several armies in one province fan out
 		per_province[p] = i + 1
 		_markers.add_child(_army_marker(a, province_pos(p) + Vector2(36 + 26 * i, 24 + 10 * i)))
+	for h in c.heroes.heroes:   # heroes standing alone (waiting for an army, or healing their wounds)
+		var hp: int = h["province"]
+		if h["army"] >= 0 or h["fleet"] >= 0 or vis[hp] == 0:
+			continue
+		var i: int = per_province.get(hp, 0)
+		per_province[hp] = i + 1
+		_markers.add_child(_hero_marker(h, province_pos(hp) + Vector2(36 + 26 * i, 24 + 10 * i)))
 	_fleet_hits.clear()
 	var per_zone := {}
 	for fl in c.fleets:
@@ -484,9 +493,12 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 	s.centered = false
 	var race: String = a.get("race", "light") if neutral else campaign.factions[a["faction"]]["race"]
 	var frame: Array = _marker_frames.get(race, _marker_frames["light"])
+	var led := not neutral and not campaign.heroes.of_army(a["id"]).is_empty()
+	if led:   # a hero at the head of the army stands for it on the map
+		frame = _hero_frames.get(race, frame)
 	s.texture = frame[0]
 	s.offset = -frame[1]
-	s.scale = Vector2(0.75, 0.75)
+	s.scale = Vector2(0.75, 0.75) if not led else Vector2(0.62, 0.62)
 	s.flip_h = a["faction"] != 0
 	root.add_child(s)
 	var l := Label.new()
@@ -500,6 +512,29 @@ func _army_marker(a: Dictionary, pos: Vector2) -> Node2D:
 		dot.polygon = PackedVector2Array([Vector2(-4, -44), Vector2(4, -44), Vector2(0, -38)])
 		dot.color = Color(1.0, 0.92, 0.4)
 		root.add_child(dot)
+	return root
+
+
+## A hero without an army: its figure on a small disc of its kingdom's colour (greyed while wounded).
+func _hero_marker(h: Dictionary, pos: Vector2) -> Node2D:
+	var root := Node2D.new()
+	root.position = pos
+	root.z_index = 1
+	var col := Color(campaign.factions[h["faction"]]["color"])
+	var base := Polygon2D.new()
+	base.polygon = _ellipse(10, 4)
+	base.color = col
+	root.add_child(base)
+	var s := Sprite2D.new()
+	s.centered = false
+	var frame: Array = _hero_frames.get(String(h["race"]), _hero_frames.get("light"))
+	s.texture = frame[0]
+	s.offset = -frame[1]
+	s.scale = Vector2(0.55, 0.55)
+	s.flip_h = h["faction"] != 0
+	if int(h["wounded"]) > 0:
+		s.modulate = Color(0.65, 0.6, 0.7, 0.85)
+	root.add_child(s)
 	return root
 
 

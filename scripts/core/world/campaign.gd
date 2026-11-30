@@ -1133,12 +1133,21 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 				armies.erase(others[i])
 			result["harvest"] = _offer_harvest(int(others[0]["faction"]), killed_att, int(others[0]["id"]))
 	var knight := GameData.unit_power("knight")
+	if outcome.is_empty():   # an auto-resolved battle: the heroes spent half their mana on spells
+		for h: Dictionary in [att_hero, def_hero]:
+			if not h.is_empty():
+				h["mana"] = float(h["mana"]) * 0.5
+	var xp_before := [float(att_hero.get("xp", 0.0)), float(def_hero.get("xp", 0.0))]
 	heroes.after_battle(att_hero, def_hero, r["attacker_won"], AutoBattle.power(killed_def) / knight,
 			AutoBattle.power(killed_att) / knight, raid)
-	if not att_hero.is_empty():
-		result["hero"] = att_hero["id"]
-	if not def_hero.is_empty():
-		result["defender_hero"] = def_hero["id"]
+	for side in 2:   # for the report: who led, what they learned, who fled
+		var h: Dictionary = att_hero if side == 0 else def_hero
+		if h.is_empty():
+			continue
+		var pre := "hero" if side == 0 else "defender_hero"
+		result[pre] = h["id"]
+		result[pre + "_xp"] = int(round(float(h["xp"]) - float(xp_before[side])))
+		result[pre + "_fled"] = int(h["wounded"]) > 0
 	_update_alive()
 	return result
 

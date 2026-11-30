@@ -26,7 +26,7 @@ func _run() -> void:
 	await process_frame
 	var battle := current_scene
 	print("E2E battle scene=", battle.name, " campaign_mode=", battle.campaign_mode, " allies=", battle.sim.alive_count[0],
-			" enemies=", battle.sim.alive_count[1], " mana=", battle.sim.mana[0], " max=", battle.sim.mana_max)
+			" enemies=", battle.sim.alive_count[1], " mana=", battle.sim.mana[0], " max=", battle.sim.mana_cap[0])
 	battle._start_fight()   # skip the deployment
 	battle._speed = 4.0
 	battle._queue_cast(&"fireball", Vector2(battle.sim.width * 0.6, battle.sim.height * 0.5))
