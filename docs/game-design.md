@@ -247,7 +247,32 @@ Uwagi z telefonu do builda 39: Tawerna, księga w bitwie i balans czarów — OK
    (agenci SpriteKiln, brief `docs/art-briefs/building-race.md`).
 3. Ulepszenia jednostek z technologii (shader + ikonki), balans pojedynkami AI.
 4. Nowe akcje: drogi, zwiad/wieże, karawany, szpiedzy (każda osobno, w tej kolejności — do potwierdzenia).
-Do ustalenia w trakcie (ankieta przy etapie 1): dokładna lista technologii w gałęziach i technologie rasowe.
+**Lista technologii (ankieta 2026-11-30)** — 4 gałęzie × 5 poziomów × 2 technologie. Poziom N+1 odblokowuje się
+po zbadaniu jednej z dwóch technologii poziomu N; drugą można dobadać później (nic nie przepada).
+(e2)/(e4) = odblokowanie z etapu 2/4: w etapie 1 widoczne i badalne, opis „funkcja w przygotowaniu”; gdy etap wejdzie,
+zbadane od razu działają.
+
+| Poz. | Gospodarka | Wojsko | Magia | Żegluga i fortyfikacje |
+|---|---|---|---|---|
+| 1 | Pług żelazny: +15% żywności · Piły wodne: +15% drewna i kamienia | Musztra: rekrutacja −10% złota · Kowalstwo: Kuźnia (e2) | Kryształy many: +20% many · Zwoje: nauka czarów −25% | Kartografia: okręty +1 ruch · Kamieniarstwo: mury −25% kosztu |
+| 2 | Pieniądz bity: +15% złota · Pismo: Akademia (ulepszenie Biblioteki) | Hartowana stal: piechota +10% obrażeń · Kolczugi: wszyscy +1 pancerz | Medytacja: bohaterowie +20% max many · Astrologia: +20% nauki | Mocne kadłuby: okręty +20% HP · Grube mury: bonus murów +30% → +45% HP |
+| 3 | Spichlerze: Spichlerz (e2) · Górnictwo: Kopalnia (e2) | Logistyka: armie +1 ruch · Kwatermistrzostwo: utrzymanie −15% | Kanały mocy: czary −10% many · Oczy maga: wieże strażnicze (e4) | Stocznie: okręty −15% kosztu · Inżynieria: Warsztat oblężniczy (e2) |
+| 4 | Cechy rzemieślnicze: budynki −15% kosztu · Brukowane drogi: drogi (e4) | Płonące pociski: strzelcy +15% obrażeń · Ciężka jazda: konnica +15% obrażeń, +10% HP | Zaklęte ostrza: wszyscy +5% obrażeń · Odnowa: bohater +50% regeneracji many | Abordaż: +20% siły w abordażu · Wywiad: szpiedzy (e4) |
+| 5 | Bankowość: +10% wszystkich dochodów · Szlaki kupieckie: karawany (e4) | Sztuka wojny: bohaterowie +25% XP, auto-bitwy +10% · Gwardia: ulepszanie do elity −25% | Arcymagia: krąg 3 bez wymogu poziomu 3 · Źródło mocy: +2 many z każdej prowincji | Admiralicja: floty +10% siły w bitwach morskich · Twierdza: prowincja z murami −30% strat obrońców w auto-bitwie |
+
+**Technologie rasowe** (2 na rasę: wczesna ≈ wymaga poziomu 2 swojej gałęzi, szczyt ≈ po poziomie 5):
+- Światło: Święte śluby (Świątynia +2 many, leczenie kapłanów +20%) · Krucjata (+15% obrażeń przeciw nieumarłym
+  i demonom, +10% przeciw reszcie).
+- Orkowie: Krwawe łupy (perk Łupieżca +50% złota) · Wielka Horda (rekrutacja −20%, +1 ruch armii z bohaterem).
+- Nieumarli: Plugawa ziemia (pustkowie we własnych prowincjach daje +1 many zamiast kar) · Wieczna armia (Żniwa dusz
+  −30% many i 1/3 poległych zamiast 1/4).
+- Elfy leśne: Ścieżki leśne (las i bagna kosztują 1 ruchu) · Pieśń Puszczy (regeneracja z lasu wszędzie, połowa siły).
+- Demony: Pakty krwi (Ofiara krwi 75% złota / 35% many) · Brama Otchłani (raz na 5 tur darmowy oddział w stolicy).
+- Krasnoludy: Głębokie sztolnie (Kopalnia (e2) od razu dostępna, +25% złota ze wzgórz i gór) · Runiczna kuźnia
+  (wszyscy +1 pancerz, runiczna osłona +50%).
+
+**Nauka:** stolica +2/turę (pierwsza technologia po ~5 turach), Biblioteka +4 (× poziom prowincji), Akademia +8.
+Całe drzewko ~50 tur przy 2–3 bibliotekach.
 
 ## Stan implementacji (2026-11-28)
 
