@@ -1,8 +1,8 @@
 {
- "build": 54,
+ "build": 55,
  "min_apk": 3,
  "notes": {
-  "pl": "TEST grafiki: zwykły Rycerz (Światło) narysowany w PixelLab, z nową animacją ataku. Paladyni (ulepszeni rycerze) zostali w starym stylu — porównaj ich w bitwie testowej lub w kampanii.",
-  "en": "Art TEST: the basic Knight (Light) drawn with PixelLab, new attack animation. Paladins keep the old style for comparison."
+  "pl": "Cała rasa Światła z nowymi grafikami PixelLab (14 jednostek, w tym serafin). Jednostki stoją luźniej w szyku. Poprawka: żołnierze nie wchodzą do wody przy brodzie.",
+  "en": "The whole Light race with new PixelLab art (14 units, including the seraph). Units stand further apart in formation. Fix: soldiers no longer step into the water at fords."
  }
 }
