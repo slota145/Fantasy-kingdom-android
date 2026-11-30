@@ -1090,3 +1090,17 @@ BATTLE_BOOK_ON_BAR,on the bar,na pasku
 BATTLE_BOOK_RESUME,Back to battle,Wróć do bitwy
 BATTLE_NO_HERO,No hero — no spells,Brak bohatera — bez czarów
 BATTLE_DRAG_HINT,Drag onto the field,Przeciągnij na pole
+MENU_LOAD,Load game,Wczytaj grę
+LOAD_TITLE,Saved games,Zapisane gry
+LOAD_EMPTY,No saved games yet.,Brak zapisanych gier.
+LOAD_LOAD,Load,Wczytaj
+LOAD_DELETE,Delete,Usuń
+LOAD_DELETE_SURE,Sure?,Na pewno?
+LOAD_COPY,saved copy,zapisana kopia
+LOAD_LATEST,last played,ostatnio grana
+"LOAD_INFO","Week %d (turn %d) · %d provinces · %d rivals left · %s","Tydzień %d (tura %d) · prowincje: %d · rywale: %d · %s"
+GAME_MENU_TITLE,Game menu,Menu gry
+GAME_SAVE_COPY,Save a copy,Zapisz kopię
+GAME_COPY_SAVED,A copy of the game was saved. You can load it from Load game in the main menu.,Zapisano kopię gry. Wczytasz ją w menu głównym → Wczytaj grę.
+GAME_TO_MAIN_MENU,Main menu,Menu główne
+GAME_SAVE_FAILED,Could not save the copy.,Nie udało się zapisać kopii.

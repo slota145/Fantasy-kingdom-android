@@ -1680,6 +1680,22 @@ func _close_popup() -> void:
 	_popup.visible = false
 
 
+## The Menu button: keep a copy of the game, or go back to the main menu (the game autosaves).
+func _game_menu() -> void:
+	_show_popup(tr("GAME_MENU_TITLE"), [[tr("PROV_CANCEL"), _close_popup]])
+	_popup_list.add_child(_list_button(tr("GAME_SAVE_COPY"), func() -> void:
+		var ok := GameState.save_copy()
+		_show_popup(tr("GAME_COPY_SAVED") if ok else tr("GAME_SAVE_FAILED"), [["OK", _close_popup]])))
+	_popup_list.add_child(_list_button(tr("GAME_TO_MAIN_MENU"), _to_menu))
+	_popup_list.visible = true
+
+
+func _list_button(text: String, cb: Callable) -> Button:
+	var b := _make_button(text, cb)
+	b.custom_minimum_size = Vector2(560, 60)
+	return b
+
+
 func _to_menu() -> void:
 	GameState.save_campaign()
 	get_tree().change_scene_to_file(Scenes.MAIN_MENU)
@@ -1697,7 +1713,7 @@ func _build_hud() -> void:
 	_top = HBoxContainer.new()
 	_top.add_theme_constant_override("separation", 12)
 	bar.add_child(_top)
-	_top.add_child(_make_button(tr("MENU_MENU"), _to_menu))
+	_top.add_child(_make_button(tr("MENU_MENU"), _game_menu))
 	for k in Campaign.RESOURCES:
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 17)

@@ -1,5 +1,5 @@
 extends Control
-## Main menu: new game, language switch, quit.
+## Main menu: continue the last game, load a saved one, new game, language switch, quit.
 
 @onready var _language_button: Button = %LanguageButton
 
@@ -8,6 +8,8 @@ func _ready() -> void:
 	%NewGameButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.NEW_GAME))
 	%ContinueButton.visible = GameState.has_save()
 	%ContinueButton.pressed.connect(_continue)
+	%LoadButton.visible = %ContinueButton.visible
+	%LoadButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.LOAD_GAME))
 	_language_button.pressed.connect(_on_language_pressed)
 	%BattleButton.pressed.connect(_open_battle.bind(&"play"))
 	%BenchmarkButton.pressed.connect(_open_battle.bind(&"benchmark"))
