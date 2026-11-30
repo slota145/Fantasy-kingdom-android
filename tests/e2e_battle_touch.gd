@@ -31,11 +31,15 @@ func _run() -> void:
 		await process_frame
 	var fails := 0
 	# deployment: tap one of your squads
+	# a squad well inside the screen (the random test army can put one off-screen or under the HUD buttons)
+	var safe := Rect2(Vector2(160, 110), scene.get_viewport().get_visible_rect().size - Vector2(320, 260))
 	var sq := -1
+	var screen := Vector2.ZERO
 	for id in scene.sim.squad_count:
-		if scene.sim.sq_team[id] == 0:
+		var p: Vector2 = scene.get_canvas_transform() * scene.sim.squad_center(id)
+		if scene.sim.sq_team[id] == 0 and (sq < 0 or safe.has_point(p)):
 			sq = id
-	var screen: Vector2 = scene.get_canvas_transform() * scene.sim.squad_center(sq)
+			screen = p
 	await _tap(screen)
 	print("E2E select squad: ", scene._sel_squad == sq)
 	fails += 0 if scene._sel_squad == sq else 1

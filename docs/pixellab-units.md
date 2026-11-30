@@ -17,7 +17,9 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
    `attack` 8 klatek (opis ruchu broni). Koszt 1 gen. (64 px), 2 (96–128), 3–4 (168).
    Limit Tier 2: **10 zadań naraz** — puszczaj paczkami po 10, czekaj `wait_for_jobs` (timeout ≤ 55 s, klient ucina 60 s).
 3. **Obejrzyj ataki** (arkusz klatek) — powtórz zły (nowa nazwa np. `attack2`, 1 gen.). Typowe wpadki: broń
-   zamienia się w inną (widły → kosa), łuk „łamie się” w ostatniej klatce.
+   zamienia się w inną (widły → kosa), łuk „łamie się” albo tylko się unosi (opisz rękę: „right hand pulls the
+   bowstring far back to the chin”), cięcie wygląda jak blok (opisz zamach: „raising the sword high, then swinging it
+   down hard”). Najlepiej od razu 2–3 warianty opisu (v3 i `pixminimax`) i wybrać.
 4. **Pobierz i skonwertuj**: `curl -o x.zip https://api.pixellab.ai/mcp/characters/<id>/download` (rozpakuj do
    pustego katalogu), potem `tools/pixellab_sheet.py <katalog> assets/pixellab/<unit>_battle <unit>_battle
    --attack <nazwa> --hit <klatka trafienia> --windup <hit-2> --event hit|release|cast`.
@@ -29,7 +31,7 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
 |---|---|---|
 | peasant | 8a7771f0-acd6-4d3e-b934-e0a0ee5ae67e | attack2 (4) |
 | peasant_elite | 6f2c6cea-c899-4b6f-bb12-fed20afd0494 | attack (6) |
-| archer | a1e08683-65a6-4137-9730-ea7601123bd1 | attack2 (5, release) |
+| archer | a1e08683-65a6-4137-9730-ea7601123bd1 | attack3 (6, release) |
 | archer_elite | 94c8ba45-90ec-4a6d-a08e-cafc21686895 | attack (6, release) |
 | knight | 73128391-e247-4f98-8787-f858d3408220 | attack (4) |
 | knight_elite | e138f45d-850f-4043-a9d5-da168c64913a | attack (5) |
@@ -39,6 +41,6 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
 | cavalry_elite | dd7a449a-21e9-4455-9985-98f0ef3945ee | attack (3) |
 | griffin_rider | f2a7119e-bd20-47fe-a0d1-a6e6ead4284f | attack (4) |
 | griffin_rider_elite | 05afddc7-ac8d-4c1d-bc5e-1ba584d6acb9 | attack (3) |
-| angel (128) | 1ef75dd8-ae4c-48d2-a1ff-37c3c08ca01b | attack (3) |
+| angel (128) | 1ef75dd8-ae4c-48d2-a1ff-37c3c08ca01b | attack2 (4) |
 | angel_elite — serafin (128) | 97302d4e-11f4-4eca-acf8-82a57f0a32bd | attack (3) |
 Podgląd: `docs/style-exploration/pixellab-light/battle_set.png`. Koszt Światła: ~120 generacji.
