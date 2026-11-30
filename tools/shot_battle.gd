@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle screenshots: deployment, a split squad, and the clash of the lines.
-## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched]
+## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched] [--spells]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -45,6 +45,27 @@ func _run() -> void:
 	for i in 250:
 		await process_frame
 	await _shot(out + "_overview.png", 5)
+	if args.has("--spells"):   # the hero's spells: the drag marker, the open spellbook, and cast effects
+		scene._camera.zoom = Vector2(1.0, 1.0)
+		scene._camera.position = Vector2(scene.sim.width * 0.5, scene.sim.height * 0.5)
+		for i in 5:
+			await process_frame
+		var spells: PackedStringArray = scene.sim.spells.known[0]
+		scene.sim.mana[0] = 500.0
+		var center := Vector2(scene.sim.width * 0.5, scene.sim.height * 0.5)
+		for k in mini(spells.size(), 4):   # cast a few right into the fight
+			scene._queue_cast(StringName(spells[spells.size() - 1 - k]), center + Vector2(k * 70 - 100, k * 30 - 40))
+		for i in 6:
+			await process_frame
+		scene._drag_spell = scene._bar[0]
+		scene._drag_moved = true
+		scene._drag_screen = scene.get_viewport_rect().size * 0.5 + Vector2(-150, -60)
+		scene._overlay.queue_redraw()
+		await _shot(out + "_spells.png", 2)
+		scene._drag_spell = ""
+		scene._toggle_book()
+		await _shot(out + "_book.png", 5)
+		scene._toggle_book()
 	scene._camera.zoom = Vector2(1.2, 1.2)
 	for i in 450:
 		await process_frame

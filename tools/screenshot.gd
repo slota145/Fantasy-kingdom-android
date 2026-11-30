@@ -127,6 +127,27 @@ func _initialize() -> void:
 				break
 		for i in 3:
 			await process_frame
+	if args.has("--hero") or args.has("--tavern") or args.has("--hero-panel"):   # world map: heroes (a level to choose)
+		for i in 3:
+			await process_frame
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		var h: Dictionary = camp.heroes.of_faction(0)[0]
+		camp.heroes.gain_xp(h, 30.0)
+		camp.heroes.choose_perk(h["id"], h["offer"][0])
+		camp.factions[0]["res"]["mana"] = 200.0
+		camp.buildings[cap].append("mage_tower")
+		camp.buildings[cap].append("tavern")
+		if args.has("--hero"):
+			scene._heroes_screen.open_hero(camp, h["id"], h["army"])
+		elif args.has("--tavern"):
+			scene._heroes_screen.open_tavern(camp, cap)
+		else:
+			scene.selected = cap
+			scene._refresh()
+			scene.camera.position = scene.view.province_pos(cap)
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
 	print("saved ", out)

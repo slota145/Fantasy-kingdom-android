@@ -28,7 +28,7 @@ const TEST_ARMY_DEMONS := {"imp": 0.3, "fire_hurler": 0.2, "horned_warrior": 0.2
 const TEST_ARMY_DWARVES := {"miner": 0.28, "rifleman": 0.2, "ironshield": 0.26, "ram_rider": 0.1, "runesmith": 0.05,
 		"gyrocopter": 0.06, "steam_tank": 0.05}
 const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD, TEST_ARMY_ELVES, TEST_ARMY_DEMONS, TEST_ARMY_DWARVES]
-const BAR_SLOTS := 5          # spells on the bar (picked in the spellbook)
+const BAR_SLOTS := 4          # spells on the bar (picked in the spellbook)
 const DRAG_START := 18.0       # px a finger moves off a bar slot before it drags the spell
 
 var sim: BattleSim
@@ -311,8 +311,15 @@ func _setup_heroes(setup: Dictionary, a: int, b: int) -> void:
 		if t == 0:
 			_hero_race = String(h["race"])
 	_bar.clear()
+	var start: Array[String] = []   # to start with: the race's own spells first (the strongest), then the common
 	for s in sim.spells.known[0]:
-		if _bar.size() < BAR_SLOTS - 2:   # a few to start with; the book changes them
+		start.append(s)
+	start.sort_custom(func(x: String, y: String) -> bool:
+		var cx := int(BattleSpells.data(x)["circle"]) + (0 if BattleSpells.data(x)["school"] == "common" else 10)
+		var cy := int(BattleSpells.data(y)["circle"]) + (0 if BattleSpells.data(y)["school"] == "common" else 10)
+		return cx > cy)
+	for s in start:
+		if _bar.size() < BAR_SLOTS - 1:   # one slot left free for a pick from the book
 			_bar.append(s)
 	_rebuild_spell_bar()
 
@@ -967,8 +974,8 @@ func _rebuild_spell_bar() -> void:
 		var b := Button.new()
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.text = "%s\n%d" % [HeroArt.spell_name(s), int(round(sim.spells.cost(0, StringName(s))))]
-		b.custom_minimum_size = Vector2(140, 72)
-		b.add_theme_font_size_override("font_size", 17)
+		b.custom_minimum_size = Vector2(132, 72)
+		b.add_theme_font_size_override("font_size", 16)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = HeroArt.spell_color(s).darkened(0.55)
 		sb.border_color = HeroArt.spell_color(s)

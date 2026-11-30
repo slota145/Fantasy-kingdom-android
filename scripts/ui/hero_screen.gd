@@ -107,7 +107,8 @@ func _hero_card() -> void:
 	row.add_child(info)
 	var lvl := int(h["level"])
 	info.add_child(_label(tr("HERO_LEVEL") % lvl, 24, Color(1.0, 0.9, 0.55)))
-	var next := hs.xp_for(lvl + 1) if lvl < hs.max_level() else float(h["xp"])
+	var reached := lvl + int(h["pending"])   # levels waiting for a perk count as reached
+	var next := hs.xp_for(reached + 1) if reached < hs.max_level() else float(h["xp"])
 	info.add_child(_bar(float(h["xp"]), next, Color(0.95, 0.8, 0.3), tr("HERO_XP") % [int(h["xp"]), int(next)]))
 	info.add_child(_bar(float(h["mana"]), hs.mana_max(h), Color(0.35, 0.55, 1.0),
 			tr("HERO_MANA") % [int(h["mana"]), int(hs.mana_max(h))]))
