@@ -2276,12 +2276,8 @@ func _build_event_panel(hud: CanvasLayer) -> void:
 	hud.add_child(_event_panel)
 
 
-func _style(color: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = color
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(12)
-	return s
+func _style(color: Color) -> StyleBox:
+	return UiTheme.frame_for(color, 12)
 
 
 func _add_text(text: String, size: int, color: Color = Color(0.92, 0.92, 0.96), translate: bool = false) -> Label:

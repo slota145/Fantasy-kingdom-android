@@ -11,6 +11,7 @@ var locale: String = ""
 
 func _ready() -> void:
 	load_settings()
+	get_tree().root.theme = UiTheme.build()   # the wood-and-gold look for every scene (scripts/ui/ui_theme.gd)
 	if has_locale():
 		TranslationServer.set_locale(locale)
 

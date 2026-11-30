@@ -215,9 +215,5 @@ func _button(text: String, cb: Callable) -> Button:
 	return b
 
 
-func _style(c: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = c
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(6)
-	return s
+func _style(c: Color) -> StyleBox:
+	return UiTheme.frame_for(c, 6)

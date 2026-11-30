@@ -104,13 +104,14 @@ static func thumb(base: String) -> Texture2D:
 	return tex
 
 
-static func tile_style(border: Color = TILE_BORDER, bg: Color = TILE_BG) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(3)
+## A wooden tile (UiTheme): a gold border = highlighted (selected state), a coloured bg = that hue as a tint.
+static func tile_style(border: Color = TILE_BORDER, bg: Color = TILE_BG) -> StyleBox:
+	var hl := border == GOLD_BORDER
+	var tint := Color.WHITE if bg.is_equal_approx(TILE_BG) else UiTheme.tint_for(bg)
+	if bg.is_equal_approx(TILE_BG.lightened(0.12)):
+		tint = Color(1.12, 1.08, 1.0)
+	var s := UiTheme.tile("selected" if hl else "", Color(0.9, 0.84, 0.78) if hl else tint)
+	s.set_content_margin_all(5)
 	return s
 
 
@@ -149,12 +150,7 @@ static func action_button(key: String, caption: String, cb: Callable, size: Vect
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	b.tooltip_text = caption
 	b.set_meta("caption", caption)
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var s := tile_style(GOLD_BORDER if st == "pressed" else TILE_BORDER,
-				TILE_BG.lightened(0.12) if st == "hover" else TILE_BG)
-		if st == "focus":
-			s.draw_center = false
-		b.add_theme_stylebox_override(st, s)
+	UiTheme.style_button(b, true)
 	var col := VBoxContainer.new()
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	col.offset_left = 3

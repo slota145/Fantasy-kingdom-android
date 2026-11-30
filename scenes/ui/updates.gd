@@ -9,6 +9,8 @@ extends Control
 
 
 func _ready() -> void:
+	$Background.visible = false
+	UiTheme.add_backdrop(self, 0.7)
 	%BackButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.MAIN_MENU))
 	_action.pressed.connect(_on_action)
 	UpdateService.state_changed.connect(_on_state)
