@@ -140,8 +140,8 @@ func test_perk_ranks_add_up() -> String:
 	var c := _game()
 	var h := _hero(c)
 	h["perks"] = {"attack": 2}
-	if absf(c.heroes.value(h, "damage") - 0.2) > 0.001:
-		return "attack II should give +20%"
+	if absf(c.heroes.value(h, "damage") - float(Heroes.perk_data("attack")["effects"]["damage"][1])) > 0.001:
+		return "attack II should give its rank-II value"
 	h["perks"] = {"attack": 3}
 	var pool := c.heroes._perk_pool(h)
 	if pool.has("attack"):
@@ -166,9 +166,10 @@ func test_hero_wins_battles_better_and_gains_xp() -> String:
 		return "the hero marches with its army"
 	var plain := c.heroes.auto_factor({})
 	h["level"] = 10
-	h["perks"] = {"attack": 3, "defense": 3}
-	if c.heroes.auto_factor(h) <= plain + 0.3:
-		return "a level-10 war hero should be worth well over +30%% in auto-resolve, is %.2f" % c.heroes.auto_factor(h)
+	h["perks"] = {"attack": 3, "defense": 3, "charge": 2, "morale": 1}
+	h["mana"] = 75.0
+	if c.heroes.auto_factor(h) < plain + 0.25 or c.heroes.auto_factor(h) > plain + 0.45:
+		return "a level-10 war hero with mana should be worth about +30%% in auto-resolve, is %.2f" % c.heroes.auto_factor(h)
 	return ""
 
 

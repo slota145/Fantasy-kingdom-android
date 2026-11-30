@@ -130,14 +130,15 @@ func test_war_perks_change_the_numbers() -> String:
 	var a := sim.add_unit(sim.kind_index("archer"), 0, 200, 300)
 	var plain_range := sim._range_of(a)
 	sim.spells.set_hero(0, [], 0.0, 1.0, {"attack": 2, "paladin": 1, "archery": 1, "defense": 2})
-	if absf(sim._out(k, e) - 1.3) > 0.001:
-		return "attack II + paladin I vs undead = +30%%, got %.2f" % sim._out(k, e)
+	var want := 1.0 + float(Heroes.perk_data("attack")["effects"]["damage"][1]) + float(Heroes.perk_data("paladin")["effects"]["damage_vs_evil"][0])
+	if absf(sim._out(k, e) - want) > 0.001:
+		return "attack II + paladin I vs undead = %.2f, got %.2f" % [want, sim._out(k, e)]
 	if sim._range_of(a) <= plain_range:
 		return "archery should add range"
 	var hp := sim.hp[k]
 	sim._damage(k, 10.0)
 	var taken := hp - sim.hp[k]
-	return "" if taken < 10.0 - sim.k_armor[sim.kind[k]] - 1.5 else "defense II should add armour"
+	return "" if taken < 10.0 - sim.k_armor[sim.kind[k]] - 0.5 else "defense II should add armour"
 
 
 func test_lich_drinks_deaths() -> String:

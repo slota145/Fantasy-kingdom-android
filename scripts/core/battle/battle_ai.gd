@@ -337,8 +337,10 @@ func _cast_spells() -> void:
 	var order: Array[String] = []
 	for s in sp.known[team]:
 		order.append(s)
-	order.sort_custom(func(a: String, b: String) -> bool:
-		return int(BattleSpells.data(a)["circle"]) > int(BattleSpells.data(b)["circle"]))
+	order.sort_custom(func(a: String, b: String) -> bool:   # the race's own school first, the strongest circle first
+		var ca := int(BattleSpells.data(a)["circle"]) + (0 if BattleSpells.data(a)["school"] == "common" else 10)
+		var cb := int(BattleSpells.data(b)["circle"]) + (0 if BattleSpells.data(b)["school"] == "common" else 10)
+		return ca > cb)
 	for s in order:
 		var spell := StringName(s)
 		if not sp.can_cast(team, spell):

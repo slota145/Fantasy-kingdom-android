@@ -234,3 +234,28 @@ transporty z wojskiem (abordaż) i trudny poziom AI.
 4. Jednostki Światła noszą królewski niebieski (przemalowywany na karmazyn dla wroga); orkowie i nieumarli nie mogą mieć
    tego niebieskiego. Drużynę i tak widać po cienkim konturze (niebieski = ty, czerwony = wróg).
 5. W nagłówku specu zapisz `# upgrade idea: ...` — pomysł na wygląd ulepszonej wersji (ulepszenia po wszystkich rasach).
+
+### Build 39 — bohaterowie i księga czarów (2026-11-30)
+
+Czary rzuca teraz tylko bohater (z księgi i swojej many), a nie królestwo. Dawny balans (44–55%) opierał się na tym,
+że obie strony miały 100 many na kulę ognia, błyskawicę i leczenie. Bez czarów rasy rozjechały się (Światło 28%,
+orkowie 13%, elfy 82%), więc hp wszystkich jednostek rasy przeliczono mnożnikiem: orkowie ×1.11, Światło ×1.05,
+nieumarli ×1.01, elfy ×0.945, demony ×0.935, krasnoludy ×0.94.
+
+Narzędzie: `tools/race_matrix.sh` + nowe zmienne `tools/battle_ai_duel.gd`: `HERO_A` / `HERO_B` (`book` albo perki
+`attack:3,defense:2`), `HERO_MANA`, `HERO_BOOK=common|school`, `SCALE_A` / `SCALE_B` (wielkość armii).
+`BattleSpells.tally` zlicza rzucone czary (do analizy).
+
+| warunki | Światło | orkowie | nieumarli | elfy | demony | krasnoludy |
+|---|---:|---:|---:|---:|---:|---:|
+| bez bohaterów (30 bitew/parę) | 44% | 46% | 48% | 54% | 58% | 48% |
+| bohaterowie z całą księgą, 60 many | 40% | 34% | 40% | 69% | 66% | 49% |
+
+Z bohaterami wyniki par są skrajne (0/30 albo 30/30) i skaczą przy każdej zmianie czaru — **balans szkół czarów jest
+wstępny**. Zasada przyjęta przy strojeniu: czar ataku ≈ 20 obrażeń na punkt many (tłum 8–25 wrogów), krąg 3 trochę
+więcej; buffy droższe (14 → 18–20 many). AI rzuca najpierw czary szkoły rasy (od najwyższego kręgu), potem wspólne.
+Do zrobienia: więcej różnych ziaren w pojedynkach, pomiar przy starcie kampanii (30 many, Leczenie + krąg 1).
+
+Wartość bohatera (lustro Światło–Światło, `SCALE_B`): księga bez perków ~+5–10% armii; wojownik 10. poz.
+(atak III, obrona III, szarża II, morale I) ~+27%; z księgą ~+35%; mag 10. poz. (moc III, mana III, oszczędność III,
+175 many) ~+20%. Auto-rozstrzyganie: `Heroes.auto_factor` (perki `auto` + 0,0006 × mana).

@@ -6,8 +6,9 @@ extends SceneTree
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
 ## env: PERKS_OFF=1 (race perks off), PERKS_ONLY=<perk> (only that battle perk works),
 ##      HOME_RACE=<race> (that race defends its own province: holy ground, stubborn)
-##      HERO_A / HERO_B = "book" or "attack:3,defense:2" (a hero with its race's book and these perks; unset = none),
-##      HERO_MANA=100, SCALE_A / SCALE_B = 1.3 (army size factor) — a hero's worth: find the SCALE_B that evens it
+##      HERO_A / HERO_B = "book" or "attack:3,defense:2": the first / second race (team 0 / 1) gets a hero with its
+##      race's book and these perks (unset = none); HERO_MANA=100; SCALE_A / SCALE_B = 1.3 (army size factor).
+##      A hero's worth: the SCALE_B that evens it out (count winner=0, not "A won", when the levels are equal)
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
@@ -35,13 +36,11 @@ func _initialize() -> void:
 		var pair := ("light:orcs" if army == "mixed" else army).split(":")
 		var comp_a: Dictionary = _scaled(_army(pair[0]), float(OS.get_environment("SCALE_A")) if OS.get_environment("SCALE_A") != "" else 1.0)
 		var comp_b: Dictionary = _scaled(_army(pair[pair.size() - 1]), float(OS.get_environment("SCALE_B")) if OS.get_environment("SCALE_B") != "" else 1.0)
-		var comp0: Dictionary = comp_a if a_side == 0 else comp_b
-		var comp1: Dictionary = comp_b if a_side == 0 else comp_a
-		var heroes: Array = [OS.get_environment("HERO_A" if a_side == 0 else "HERO_B"),
-				OS.get_environment("HERO_B" if a_side == 0 else "HERO_A")]
-		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
+		# the first race is always team 0 (tools/race_matrix.sh counts winner=0); only the AI levels swap sides
+		var heroes: Array = [OS.get_environment("HERO_A"), OS.get_environment("HERO_B")]
+		var r := run(1000 + b / 2, comp_a, comp_b, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
 				(1 - a_side) if siege > 0 else -1, siege,
-				_home_team(pair) if a_side == 0 or _home_team(pair) < 0 else 1 - _home_team(pair), heroes)
+				_home_team(pair), heroes)
 		if r["winner"] == a_side:
 			wins += 1
 			left_sum += r["left"][a_side] / float(r["start"][a_side])
@@ -106,7 +105,8 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 		var book: Array = []
 		for s: String in GameData.table("spells")["spells"]:
 			var school := String(BattleSpells.data(s)["school"])
-			if school == "common" or school == race:
+			var only := OS.get_environment("HERO_BOOK")   # "common" / "school": only those spells
+			if (school == "common" and only != "school") or (school == race and only != "common"):
 				book.append(s)
 		var hp := {}
 		for pair in perk_env.split(",", false):

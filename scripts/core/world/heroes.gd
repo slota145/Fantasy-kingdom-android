@@ -404,6 +404,8 @@ func _next_offer(h: Dictionary) -> void:
 	h["offer"] = offer
 	if offer.is_empty():   # nothing left to learn: the level comes anyway
 		_level_up(h)
+	elif not c.factions[h["faction"]]["player"]:
+		choose_perk(h["id"], _ai_pick(h))   # the AI chooses at once
 
 
 ## Takes one of the offered perks: the hero goes up a level (its mana grows with it).
@@ -587,7 +589,7 @@ func ai_turn(f: int) -> void:
 		while not (h["offer"] as Array).is_empty():
 			choose_perk(h["id"], _ai_pick(h))
 	var res: Dictionary = c.factions[f]["res"]
-	if of_faction(f).size() < limit(f) and float(res.get("gold", 0)) > float(hire_cost(f).get("gold", 0)) + 50.0:
+	if of_faction(f).size() < limit(f) and float(res.get("gold", 0)) > float(hire_cost(f).get("gold", 0)) + 250.0:
 		for p in c.map.province_count:
 			if can_hire(f, p):
 				hire(f, p, 0)

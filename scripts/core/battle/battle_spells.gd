@@ -13,6 +13,7 @@ var perks: Array[Dictionary] = [{}, {}]   # field -> value (Heroes.perk_values)
 var has_hero: PackedByteArray = [0, 0]
 var casts: PackedInt32Array = [0, 0]       # spells cast so far (the opening perk discounts the first)
 var zones: Array[Dictionary] = []          # {spell, team, pos, radius, t, acc, [a, b] (a line)}
+static var tally: Dictionary = {}          # tools: "team:spell" -> casts (balance measurements)
 
 
 func _init(battle: BattleSim) -> void:
@@ -79,6 +80,7 @@ func cast(t: int, spell: StringName, at: Vector2) -> bool:
 	var d := data(spell)
 	sim.mana[t] -= cost(t, spell)
 	casts[t] += 1
+	tally["%d:%s" % [t, spell]] = int(tally.get("%d:%s" % [t, spell], 0)) + 1
 	sim._rebuild_grid()
 	var r := float(d.get("radius", 0.0))
 	var col := Color(String(d.get("color", "#ffffff")))
@@ -320,6 +322,9 @@ func _zone_effect(z: Dictionary) -> void:
 			if d.has("damage_mult"):
 				for i in _allies(t, at, r):
 					_buff(i, d, ZONE_TICK * 1.5, 1.0)
+		"forest":   # the grove: the wood heals its friends a little
+			for i in _allies(t, at, r):
+				sim.hp[i] = minf(sim.hp[i] + float(d.get("heal_per_s", 0.0)) * ZONE_TICK * power(t), sim.max_hp[i])
 		"zone_damage":
 			for i in _enemies(t, at, r):
 				sim._damage(i, float(d["dps"]) * ZONE_TICK * power(t), true)
