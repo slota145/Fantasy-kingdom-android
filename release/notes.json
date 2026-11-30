@@ -1,8 +1,8 @@
 {
- "build": 50,
+ "build": 51,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowe animowane menu główne: bajkowy pejzaż z zamkiem, dryfujące chmury, majestatyczny smok przelatujący w oddali i łopoczące flagi.",
-  "en": "New animated main menu: a fairytale landscape with a castle, drifting clouds, a majestic dragon flying in the distance and waving flags."
+  "pl": "Poprawka: animowane flagi w menu nie zostawiają już czarnych pasków.",
+  "en": "Fix: the animated flags in the menu no longer leave dark stripes."
  }
 }

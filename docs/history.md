@@ -293,7 +293,7 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   infantylny (uwaga właściciela), drugi „majestatyczny, groźny, NIE cute/chibi” (16 wariantów, wybrany nr 14),
   animacje `animate_image` (smok 8 klatek, flagi zamku 8 klatek; ostatnia = pierwsza → pętla). Razem ~49 generacji.
   Smok rysowany w skali 0,5 krajobrazu (1 px smoka = 1 px ekranu) — daleko, nad górami, wolne uderzenia skrzydeł.
-- `assets/ui/menu/` (bg, cloud0-2, dragon.png i flags.png = paski klatek). Flagi: z klatek wzięte tylko piksele flag
+- `assets/ui/menu/` (bg, cloud0-2, dragon.png i flags.png = paski klatek). Flagi: z klatek wzięte tylko piksele flag + 2 px wokół (kontur; bez tego stary kontur zostawał jako czarne paski — build 51)
   (różowe; reszta przezroczysta), bo model ruszał też niebo.
 - `scripts/ui/menu_backdrop.gd` (`MenuBackdrop`): tło „cover” (dowolne proporcje ekranu), chmury dryfują i znikają
   przed zamkiem, smok przelatuje co 9–16 s, flagi 7 kl/s. Menu przesunięte w lewą część (`Center` anchor_right 0.42).
