@@ -7,7 +7,7 @@ view: topdown
 size: 96                         # a card illustration; same pitch and density as every asset
 directions: [s]                  # a menu illustration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0, 1.36, 0]}
+camera: {pitch: 38, scale: 0.04, center: [0, 1.3, 0]}
 shadow: {rx: 40, ry: 13, alpha: 80}
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s); the same layout as the Light granary (store turned, sacks right, sheaves left) so the card reads as the same building across races; the crypt says undead with its pointed gable, bone and skull niches, while straw and burlap stay warm-pale so "food" reads; necro, slate, bone, ghoul, dead and wither ramps copied from the undead set, burlap a duller ramp of its own; no team colour; a static prop with a 1-frame idle
 
 bones:
-  site:    {parent: root, scale: 1.18}
+  site:    {parent: root, scale: 1.09}
   store:   {parent: site, pos: [-0.12, 0, -0.3], rot: [0, -0.35, 0]}
   sacks:   {parent: site, pos: [0.72, 0, 0.42], rot: [0, -0.2, 0]}
   sheaves: {parent: site, pos: [-0.9, 0, 0.32]}

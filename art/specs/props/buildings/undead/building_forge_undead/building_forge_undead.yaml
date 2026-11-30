@@ -7,7 +7,7 @@ view: topdown
 size: 96                         # a card illustration; same pitch and density as every asset
 directions: [s]                  # a menu illustration, never rotated
 palette: fairytale
-camera: {pitch: 38, scale: 0.04, center: [0.1, 1.08, 0]}
+camera: {pitch: 38, scale: 0.04, center: [0.16, 1.12, 0]}
 shadow: {rx: 42, ry: 13, alpha: 80}
 
 brief:
@@ -17,7 +17,7 @@ brief:
   decisions: one direction (s); the layout follows the other forges (hall at the back, anvil in front, rack on the right) so the card reads as the same building across races; the hearth fire is the green ghoul light so it is the brightest thing on the card; necro, slate, bone, ghoul and dead ramps copied from the undead set; a small team pennant on the rack (allowed for the forge); a static prop with a 1-frame idle
 
 bones:
-  site:   {parent: root, scale: 1.33}
+  site:   {parent: root, scale: 1.24}
   hall:   {parent: site, pos: [-0.15, 0, -0.5], rot: [0, 0.12, 0]}
   anvil:  {parent: site, pos: [0.36, 0, 0.74], rot: [0, -0.2, 0], scale: 1.5}
   rack:   {parent: site, pos: [1.0, 0, 0.12], rot: [0, -0.35, 0]}
