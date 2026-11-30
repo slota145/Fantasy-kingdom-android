@@ -1633,6 +1633,7 @@ func _finish_turn() -> void:
 			lines.append(tr("HERO_LEVELS_WAITING") % HeroArt.name_of(h))
 	GameState.turn_report = PackedStringArray()
 	var game_over := ""
+	var game_text := ""
 	var waiting: Array[Dictionary] = []
 	for e in events:
 		match e["type"]:
@@ -1660,11 +1661,23 @@ func _finish_turn() -> void:
 			"fleet_waiting":   # your fleet sailed up to an enemy fleet and awaits orders
 				lines.append(tr("EVENT_FLEET_WAITING"))
 				waiting.append(e)
+			"horde_wave":
+				lines.append(tr("REPORT_HORDE_WAVE") % int(e["wave"]))
+			"horde":
+				lines.append(tr("REPORT_HORDE") % campaign.map.names[int(e["province"])])
+			"rebellion":
+				lines.append(tr("REPORT_REBELLION") % campaign.map.names[int(e["province"])])
+			"winter":
+				lines.append(tr("REPORT_WINTER"))
 			"victory", "defeat":
 				game_over = e["type"]
+				if String(e.get("reason", "")) == "hill":
+					game_text = tr("GAME_VICTORY_HILL") if game_over == "victory" else tr("GAME_DEFEAT_HILL") % _faction_name(int(e["by"]))
 	if game_over != "":
 		GameState.delete_save()
-		_show_popup(tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT"), [[tr("MENU_BACK"), _to_menu]])
+		if game_text == "":
+			game_text = tr("GAME_VICTORY" if game_over == "victory" else "GAME_DEFEAT")
+		_show_popup(game_text, [[tr("MENU_BACK"), _to_menu]])
 	else:
 		_run_events(func() -> void: _show_summary(lines, waiting))
 

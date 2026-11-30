@@ -50,7 +50,18 @@ func trading(a: int, b: int) -> bool:
 	return a != b and relations.get(_key(a, b), {}).get("trade", false)
 
 
+## A relation the scenario fixed (good vs evil, no diplomacy): nobody can change it.
+func lock(a: int, b: int) -> void:
+	relations[_key(a, b)]["locked"] = true
+
+
+func locked(a: int, b: int) -> bool:
+	return a != b and a >= 0 and b >= 0 and relations.get(_key(a, b), {}).get("locked", false)
+
+
 func _set_state(a: int, b: int, s: String) -> void:
+	if locked(a, b):
+		return
 	var r: Dictionary = relations[_key(a, b)]
 	r["state"] = s
 	r["since"] = c.turn
@@ -87,6 +98,8 @@ func opinion(from: int, to: int) -> Dictionary:
 			reasons.append(["OPINION_ALLIES", 25])
 	if trading(from, to):
 		reasons.append(["OPINION_TRADE", 10])
+	if c.has_modifier("alliance_ai") and not c.factions[from]["player"] and not c.factions[to]["player"]:
+		reasons.append(["OPINION_KINDRED_RULERS", int(GameData.table("modifiers")["alliance_ai"].get("opinion", 25))])
 	if c.has_perk(to, "diplomats"):   # race perk of the Kingdom of Light: everyone likes its envoys
 		reasons.append(["OPINION_DIPLOMATS", int(GameData.perk("diplomats").get("opinion", 0))])
 	if c.heroes != null and c.heroes.best(to, "opinion") > 0.0:   # a hero with the envoy perk
@@ -151,7 +164,7 @@ func strength(f: int) -> float:
 
 ## Declares war. Breaking a young treaty is a betrayal that everybody remembers.
 func declare_war(a: int, b: int) -> void:
-	if at_war(a, b):
+	if at_war(a, b) or locked(a, b):
 		return
 	var r: Dictionary = relations[_key(a, b)]
 	if r["state"] != WAR and c.turn - int(r["since"]) < TREATY_TRUST:
@@ -200,10 +213,14 @@ func gift(from: int, to: int, gold: float) -> bool:
 ## An AI's answer to a proposal from `from`: {accepted, reason (translation key)}.
 func answer(ai: int, from: int, kind: String) -> Dictionary:
 	var op: int = opinion(ai, from)["value"]
+	if locked(ai, from):
+		return {"accepted": false, "reason": "DIPLO_LOCKED"}
 	match kind:
 		"peace":
 			if not at_war(ai, from):
 				return {"accepted": false, "reason": "DIPLO_NOT_AT_WAR"}
+			if c.has_modifier("eternal_wars"):
+				return {"accepted": false, "reason": "DIPLO_REFUSE_ETERNAL"}
 			var ratio := strength(ai) / maxf(strength(from), 1.0)
 			var losing := ratio < 0.8
 			var weary := c.turn - int(relations[_key(ai, from)]["since"])
@@ -264,7 +281,8 @@ func ai_turn(proposals: Array[Dictionary]) -> Array[Dictionary]:
 			var theirs := strength(g)
 			var since := c.turn - int(relations[_key(f, g)]["since"])
 			if st == WAR:
-				var wants_peace := (mine < theirs * 0.7 and since >= 4) or (since > 15 and c.rng.randf() < 0.15)
+				var wants_peace := ((mine < theirs * 0.7 and since >= 4) or (since > 15 and c.rng.randf() < 0.15)) \
+						and not c.has_modifier("eternal_wars")
 				if wants_peace:
 					if c.factions[g]["player"]:
 						_offer(proposals, f, "peace")
@@ -275,7 +293,7 @@ func ai_turn(proposals: Array[Dictionary]) -> Array[Dictionary]:
 				declare_war(f, g)
 				if c.factions[g]["player"]:
 					events.append({"type": "war_declared", "by": f})
-			elif st == PEACE and op >= 35 and c.rng.randf() < 0.1:
+			elif st == PEACE and op >= 35 and c.rng.randf() < (0.25 if c.has_modifier("alliance_ai") else 0.1):
 				if c.factions[g]["player"]:
 					_offer(proposals, f, "alliance")
 				elif opinion(g, f)["value"] >= 35:

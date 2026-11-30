@@ -182,6 +182,8 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 			continue
 		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + (2.0 if own_invaded else 0.0) + c.level[q] * 0.1 \
 				+ c.rng.randf() * 0.2
+		if q == int(c.scenario_state.get("hill", -1)):
+			score += 3.0   # king of the hill: everybody wants the Holy City
 		if score > best_score:
 			best_score = score
 			best = q

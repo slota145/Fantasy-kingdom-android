@@ -60,16 +60,19 @@ var pending_harvest: Dictionary = {}
 var roads: PackedByteArray = []
 var caravans: Caravans                          # trade routes (scripts/core/world/caravans.gd)
 var spies: Spies                                # spies on the map (scripts/core/world/spies.gd)
+var scenario_state: Dictionary = {}             # the running scenario's state (scripts/core/world/scenarios.gd)
 
 
 # ------------------------------------------------------------------ setup
 
-static func new_game(cfg: Dictionary) -> Campaign:
+## A new campaign. `pre_map`: the world already generated from this config (the start pick reuses it).
+## cfg "start": the player's chosen capital; "scenario" and "modifiers": see data/scenarios.json, modifiers.json.
+static func new_game(cfg: Dictionary, pre_map: WorldMap = null) -> Campaign:
 	var c := Campaign.new()
 	c.config = cfg.duplicate(true)
 	if not c.config.has("gen"):
 		c.config["gen"] = MapGenerator.VERSION   # loaded saves keep the version they were made with
-	c.map = MapGenerator.generate(c.config)
+	c.map = pre_map if pre_map != null else MapGenerator.generate(c.config)
 	c.rng.seed = int(cfg.get("seed", 1)) * 7919 + 1
 	var n := c.map.province_count
 	c.owner.resize(n)
@@ -87,9 +90,10 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		var g := float(GameData.terrain(c.map.terrain[p]).get("garrison", 8))
 		if c.has_modifier("barbarian_lands"):
 			g *= 2.0
+		g *= Scenarios.mod_value(c, "age_of_dragons", "garrison_mult")
 		c.garrison[p] = int(round(g * c.rng.randf_range(0.8, 1.3)))
 	var ai_count := clampi(int(cfg.get("ai_count", 3)), 1, MAX_AI)
-	var capitals := c._pick_capitals(ai_count + 1)
+	var capitals := c._pick_capitals(ai_count + 1, int(cfg.get("start", -1)), Scenarios.reserved(c))
 	var ai_colors := ai_palette(GameData.table("races").get(cfg.get("race", "light"), {}).get("color", "#3f6fe0"))
 	var quick := c.has_modifier("quick_start")
 	for i in capitals.size():
@@ -107,9 +111,9 @@ static func new_game(cfg: Dictionary) -> Campaign:
 		c.buildings[cap] = ["barracks", "farm"]
 		c.garrison[cap] = 0
 		var army: Dictionary = (GameData.table("races")[race].get("start_army", {"knight": 20}) as Dictionary).duplicate()
-		if quick:
-			for k: String in army:
-				army[k] *= 2
+		var mult := (2.0 if quick else 1.0) * Scenarios.mod_value(c, "veterans", "army_mult")
+		for k: String in army:
+			army[k] = int(round(int(army[k]) * mult))
 		c._add_army(i, cap, army)
 	for fac in c.factions:   # the undead and the demons have ruled their capitals' land for ages
 		var k := c.blight_of(int(fac["id"]))
@@ -119,13 +123,18 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	for p in n:   # after the capitals (rolled last, so the same seed still gives the same capitals)
 		c.garrison_race[p] = c._roll_neutral_race(p) if c.owner[p] == -1 else c.default_neutral_race(p)
 	c._roll_traits()
+	Scenarios.setup_world(c)
 	c.devastated.resize(n)
 	c.garrison_base = c.garrison.duplicate()
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
+	Scenarios.setup_diplomacy(c)
 	c.random_events = CampaignEvents.new(c)
 	c.heroes = Heroes.new(c)
 	c.heroes.setup()
+	if c.has_modifier("veterans"):   # every kingdom's first hero starts experienced
+		for h in c.heroes.heroes:
+			c.heroes.raise_to(h, int(Scenarios.mod_value(c, "veterans", "hero_level", 1.0)))
 	c.research = Research.new(c)
 	c.research.setup()
 	c.caravans = Caravans.new(c)
@@ -151,7 +160,7 @@ func _roll_neutral_race(p: int) -> String:
 func _roll_traits() -> void:
 	traits.resize(map.province_count)
 	var table := GameData.table("traits")
-	var chance := float(table["chance"])
+	var chance := minf(float(table["chance"]) * Scenarios.mod_value(self, "gold_rush", "trait_mult"), 0.9)
 	for p in map.province_count:
 		if owner[p] >= 0 or rng.randf() >= chance:
 			continue
@@ -314,6 +323,9 @@ func _weekly_growth() -> void:
 
 ## AI races: every playable race takes turns, starting with the one the player did not pick.
 func _ai_race(i: int) -> String:
+	var forced := Scenarios.ai_race(self, i)
+	if forced != "":
+		return forced
 	var races: Array[String] = []
 	for k: String in GameData.table("races"):
 		if GameData.table("races")[k]["enabled"]:
@@ -335,19 +347,14 @@ static func ai_palette(player_color: String) -> PackedStringArray:
 	return out
 
 
-func _pick_capitals(count: int) -> PackedInt32Array:
+func _pick_capitals(count: int, first: int = -1, reserved: Array[int] = []) -> PackedInt32Array:
 	var n := map.province_count
-	var mass_size := {}
-	for p in n:
-		mass_size[map.landmass[p]] = mass_size.get(map.landmass[p], 0) + 1
-	var candidates: Array[int] = []
-	for p in n:
-		if mass_size[map.landmass[p]] >= 4:
-			candidates.append(p)
+	var candidates := start_candidates()
+	candidates = candidates.filter(func(p: int) -> bool: return not reserved.has(p))
 	if candidates.is_empty():
 		for p in n:
 			candidates.append(p)
-	var chosen: PackedInt32Array = [candidates[rng.randi() % candidates.size()]]
+	var chosen: PackedInt32Array = [first if first >= 0 else candidates[rng.randi() % candidates.size()]]
 	var dist := _steps_from(chosen[0])
 	while chosen.size() < mini(count, candidates.size()):
 		var best := -1
@@ -363,6 +370,18 @@ func _pick_capitals(count: int) -> PackedInt32Array:
 		for p in n:
 			dist[p] = mini(dist[p], d2[p])
 	return chosen
+
+
+## Provinces a kingdom may start in: on a landmass of at least 4 provinces.
+func start_candidates() -> Array[int]:
+	var mass_size := {}
+	for p in map.province_count:
+		mass_size[map.landmass[p]] = mass_size.get(map.landmass[p], 0) + 1
+	var out: Array[int] = []
+	for p in map.province_count:
+		if mass_size[map.landmass[p]] >= 4:
+			out.append(p)
+	return out
 
 
 func _steps_from(start: int) -> PackedInt32Array:
@@ -574,6 +593,9 @@ func province_yield(p: int) -> Dictionary:
 	if has_woods(p):   # elven woods (race perk): the forest's yield on top of the land's own
 		for k: String in GameData.terrain("forest").get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(GameData.terrain("forest")["yield"][k])
+	var holy := Scenarios.extra_yield(self, p)   # the Holy City (king of the hill)
+	for k: String in holy:
+		out[k] = out.get(k, 0.0) + float(holy[k])
 	var tr_d := trait_data(p)
 	for k: String in tr_d.get("yield", {}):
 		out[k] = out.get(k, 0.0) + float(tr_d["yield"][k])
@@ -594,7 +616,7 @@ func province_yield(p: int) -> Dictionary:
 		lvl_mult *= float(GameData.table("campaign")["raid"]["devastation_mult"])
 	if blight[p] > 0.0 and out.has("food") and blight_kind[p] != blight_of(o):   # dead land feeds only its makers
 		out["food"] *= lerpf(1.0, float(GameData.table("campaign")["blight_food"]), blight[p])
-	var rich := 1.5 if has_modifier("rich_lands") else 1.0
+	var rich := (1.5 if has_modifier("rich_lands") else 1.0) * Scenarios.mod_value(self, "poor_lands", "yield_mult")
 	var steward := heroes.local(p, o, "yield") if heroes != null else 0.0   # a hero with the stewardship perk
 	for k: String in out:
 		out[k] *= lvl_mult * rich * (1.0 + (steward if k == "gold" or k == "food" else 0.0))
@@ -602,6 +624,10 @@ func province_yield(p: int) -> Dictionary:
 			out[k] *= random_events.province_mult(p, k)
 		if k == "mana" and has_modifier("magic_storm"):
 			out[k] *= 2.0
+		if k == "science":
+			out[k] *= Scenarios.mod_value(self, "learned", "science_mult")
+		if k == "food" and Scenarios.winter(self):
+			out[k] *= float(GameData.table("modifiers")["long_winter"]["food_mult"])
 		if tech:
 			out[k] *= 1.0 + research.value(o, "yield_" + k) + (research.value(o, "yield_all") if k != "science" else 0.0)
 	if tech and research.value(o, "mana_per_province") > 0.0:   # source of power
@@ -688,6 +714,10 @@ func income(f: int) -> Dictionary:
 			out[k] *= random_events.faction_mult(f, k)
 	for k: String in out:
 		out[k] *= week_mult("income", k)
+	var corrupt := Scenarios.income_mult(self, f)   # the fallen empire's corruption
+	if corrupt != 1.0:
+		for k: String in out:
+			out[k] *= corrupt
 	if not factions[f]["player"]:
 		var mult: float = [0.8, 1.0, 1.25][clampi(int(config.get("difficulty", 1)), 0, 2)]
 		for k: String in out:
@@ -833,7 +863,7 @@ func recruit_cost(kind: String, count: int, p: int = -1, f: int = -1) -> Diction
 	if td.has("recruit_discount") and (GameData.unit(kind).get("requires", {}).get("buildings", []) as Array).has(
 			String(td.get("discount_building", ""))):
 		mult -= float(td["recruit_discount"])   # a stud farm: cheaper riders
-	mult *= week_mult("recruit")
+	mult *= week_mult("recruit") * Scenarios.mod_value(self, "cheap_armies", "recruit_mult")
 	if p >= 0 and heroes != null:
 		mult *= 1.0 - heroes.local(p, owner[p], "recruit_cost")   # a recruiter hero stands here
 	mult *= _tech_cut(f, "recruit_cost") * (_tech_cut(f, "ship_cost") if GameData.unit(kind).get("naval", false) else 1.0)
@@ -1308,6 +1338,13 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 	pending_harvest = {}
 	if r["attacker_won"]:
 		result["plunder"] = _plunder(f, killed_def, def_faction, true, heroes.value(att_hero, "loot"))
+		if def_faction < 0 and has_modifier("age_of_dragons"):   # the beasts' hoard
+			var hoard := 0.0
+			for k: String in killed_def:
+				hoard += float(GameData.unit(k).get("cost", {}).get("gold", 0)) * int(killed_def[k])
+			hoard *= Scenarios.mod_value(self, "age_of_dragons", "loot_share", 0.0)
+			factions[f]["res"]["gold"] = float(factions[f]["res"]["gold"]) + hoard
+			result["plunder"] = int(result.get("plunder", 0)) + int(round(hoard))
 	elif def_faction >= 0:
 		result["plunder"] = _plunder(def_faction, killed_att, f, false, heroes.value(def_hero, "loot"))
 	if r["attacker_won"] and not raid:
@@ -1328,6 +1365,8 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 					result["escaped_to"] = q
 					break
 		garrison[target] = 0
+		if def_faction >= 0 and has_modifier("no_mercy") and level[target] > 1:   # a conquered town is sacked
+			level[target] -= 1
 		a["units"] = r["attacker_left"]
 		a.erase("landing")
 		if AutoBattle.count(a["units"]) == 0:
@@ -1567,6 +1606,7 @@ func finish_end_turn() -> Array[Dictionary]:
 				events.append({"type": "famine_held", "turns": famine_turns(fac["id"]) - int(fac["famine"]) + 1})
 		else:
 			fac.erase("famine")
+	Scenarios.tick(self, events)
 	random_events.tick()
 	for p in map.province_count:
 		if devastated[p] > 0:
@@ -1587,6 +1627,7 @@ func finish_end_turn() -> Array[Dictionary]:
 	if day() == 1:
 		_weekly_growth()
 		_roll_week()
+		Scenarios.on_week(self, events)
 		var mine: Array = invaders.keys().filter(func(p: int) -> bool: return owner[p] == 0)
 		events.append({"type": "new_week", "week": week(), "event": week_event, "invaded": mine})
 	heroes.tick(day() == 1)
@@ -1706,8 +1747,19 @@ func visible_to(f: int) -> PackedByteArray:
 	for a in armies:
 		if friends.call(a["faction"]):
 			seen.append(a["province"])
+	var night := has_modifier("eternal_night")   # own land sees only itself, except capitals and armies
+	var lit := {}
+	if night:
+		for a in armies:
+			if friends.call(a["faction"]):
+				lit[a["province"]] = true
+		for fac in factions:
+			if friends.call(int(fac["id"])):
+				lit[int(fac["capital"])] = true
 	for p in seen:
 		vis[p] = 1
+		if night and not lit.has(p):
+			continue
 		for q in map.neighbors[p]:
 			vis[q] = 1
 	if heroes != null:   # scouting heroes see further: rings of provinces around their army
@@ -2340,7 +2392,7 @@ func to_dict() -> Dictionary:
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
 			"pending_harvest": pending_harvest, "heroes": heroes.to_dict(), "research": research.to_dict(),
-			"roads": Array(roads), "caravans": caravans.to_dict(), "spies": spies.to_dict()}
+			"roads": Array(roads), "caravans": caravans.to_dict(), "spies": spies.to_dict(), "scenario_state": scenario_state}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -2417,6 +2469,7 @@ static func from_dict(d: Dictionary) -> Campaign:
 	c.next_army_id = int(d["next_army_id"])
 	c.rng.state = int(d["rng_state"])
 	c.winner = int(d.get("winner", -1))
+	c.scenario_state = d.get("scenario_state", {})
 	c.ending_turn = bool(d.get("ending_turn", false))
 	c.diplomacy = Diplomacy.new(c)
 	if d.has("diplomacy"):
