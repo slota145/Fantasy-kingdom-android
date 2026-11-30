@@ -1,0 +1,125 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# SPY: the campaign-map figure of a spy (shared by all races). Shown small next to a province (idle frame 0,
+# scaled ~0.75). Only `se` is rendered; one calm idle loop. Same camera.scale as every asset.
+name: spy_map
+palette: "fairytale"
+extends: humanoid   # its skeleton, body, kits and animations: write here only what differs
+directions: [se]
+size: 64
+snap: [root, torso_rot]
+
+brief:
+  summary: a hooded agent wrapped in a dark-violet cloak and hood (violet hue ~0.75, never black, never royal blue), a slate mask over the lower face with only the eyes showing, a dark warm-grey tunic and trousers, soft leather boots, a dagger in a sheath on the right hip with the right hand resting on its hilt, a small rolled scroll with a red seal in the left hand held at the chest; leaning forward a little, head lowered - sneaky, not heroic
+  head: a deep pointed hood of the cloak's violet over the head (the hood kit, mantle on), a dark fringe peeking under its brim, a slate cloth mask from the nose down to the neck; eyes only (minimal face), no nose, no mouth
+  must_keep: [dark-violet hooded cloak, mask over the lower face with eyes visible, dagger at the belt, rolled scroll]
+  simplify: [no buckles or straps beyond the belt, the scroll as a cream cylinder with a red seal dot, no pattern on the cloak]
+  decisions: "no team colour (shared by all races); no royal blue and no saturated magenta (the world-map team key, hue 0.815-0.88) anywhere, so this spec brings its own violet, slate, steel and eye ramps instead of the palette's blue steel/cloth/ink; the cloak is the cape kit (wide, long) plus the hood kit's mantle, all in one violet; the dagger sits on the right hip (the side nearer the camera in se) with the hand on its hilt; posture: forward lean and lowered head so it reads as sneaking, unlike the upright heroes and soldiers; `snap: [root, torso_rot]` halves the idle boil (QA)"
+
+remove: [use.sword, animations.walk, animations.attack]
+
+ramps:   # this asset only (the shared palette is not edited)
+  cloak: ["#160a24", "#26143c", "#382056", "#4c2d70", "#63408c", "#7e58a8"]   # violet, hue ~0.74-0.77
+  garb:  ["#1e1418", "#33242a", "#4c3a3c", "#685450", "#8a7468"]              # dark warm grey-brown
+  mask:  ["#1a1422", "#2c2438", "#443a52", "#5e5470", "#7c7290"]              # slate, low saturation
+  blade: ["#241c28", "#4a4450", "#7a7680", "#aeaab2", "#dcdae0", "#ffffff"]   # neutral steel (no blue)
+  parch: ["#3a2420", "#7a5a40", "#c0a070", "#e6d0a0", "#fff2d0"]
+  seal:  ["#3a0f2a", "#7a1424", "#b8242e", "#e04a40"]
+  eye:   ["#26103a", "#3a1c50"]
+  hair:  ["#1e1218", "#3a2228", "#5a3632", "#7a4e40", "#9a6a52"]
+
+materials:
+  skin: {ramp: skin, gamma: 0.75}
+  cloth: {ramp: garb, finish: matte}
+  hood: {ramp: cloak, finish: matte}
+  cape: {ramp: cloak, finish: matte}
+  mask: {ramp: mask, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  steel: {ramp: blade, finish: metal}
+  gold: {ramp: gold, finish: metal}
+  parch: {ramp: parch, finish: soft}
+  seal: {ramp: seal, finish: glossy}
+  ink: {ramp: eye, emissive: true, band: 0, outline: false}
+
+channels:
+  lean: 0.14
+  hand_L: [0.04, 0.3, 0.32]     # the scroll held before the chest
+  hand_R: [0.30, 0.04, 0.0]     # hanging at the side, clear of the dagger
+
+bones:
+  dagger: {parent: pelvis, pos: [-0.15, 0.08, 0.17], rot: [0.3, 0, -0.6]}   # the sheath on the front of the right hip, hilt up and in
+
+use:
+  - {kit: hair, as: hair, at: head, with: {fringe: 0.8, part: 0.3, locks: 0.3, length: 0.1, volume: 0.9}}
+  - {kit: hood, as: hood, at: head, with: {size: 1.0, depth: 0.2, tip: 0.12, tilt: -0.25, mantle: true}}
+  - {kit: cape, as: cape, at: pelvis, with: {length: 0.95, width: 0.46, flare: 0.36, drape: 0.12, collar: false, clasp: true}}
+
+parts:
+  hood_mantle:      # the hood kit's mantle, longer: a capelet over the upper arms, so violet wraps the front too
+    prims:
+      - revolve: {c: [0, 0, 0], shell: 0.065,
+                  profile: {bezier: [[0.1, 0.78], [0.28, 0.75], [0.34, 0.63], [0.38, 0.5], [0.39, 0.3],
+                                     [0, 0.3], [-0.39, 0.3], [-0.38, 0.5], [-0.34, 0.63], [-0.28, 0.75],
+                                     [-0.1, 0.78], [0, 0.78]]}}
+    cut:
+      - plane: {n: [0, -1, 0], at: -0.33}
+      - plane: {n: [0, 1, 0], at: 0.75}
+  mask:            # cloth over the nose, mouth and chin, wrapping round to the neck
+    material: mask
+    space: head
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, -0.02, 0.03], r: [0.17, 0.11, 0.15]}
+      - cone: {a: [0, -0.04, 0.0], b: [0, -0.2, -0.01], r: [0.13, 0.11]}
+    cut:
+      - plane: {n: [0, 1, 0], at: 0.055}
+  dagger_sheath:    # dark leather scabbard
+    material: leather
+    space: dagger
+    prims:
+      - cone: {a: [0, 0.0, 0], b: [0, -0.26, 0], r: [0.04, 0.026]}
+  dagger_guard:
+    material: steel
+    space: dagger
+    prims:
+      - box: {c: [0, 0.025, 0], half: [0.065, 0.015, 0.025], round: 0.008}
+  dagger_hilt:
+    material: leather
+    space: dagger
+    prims:
+      - cylinder: {a: [0, 0.04, 0], b: [0, 0.12, 0], r: 0.022}
+  dagger_pommel:
+    material: steel
+    space: dagger
+    prims:
+      - sphere: {c: [0, 0.135, 0], r: 0.03}
+  scroll:           # a small rolled scroll in the left fist
+    material: parch
+    space: wrist_L
+    prims:
+      - cylinder: {a: [-0.13, 0.0, 0.05], b: [0.09, 0.0, 0.05], r: 0.042, round: 0.01}
+  scroll_seal:
+    material: seal
+    space: wrist_L
+    prims:
+      - sphere: {c: [0.0, 0.0, 0.095], r: 0.03}
+
+animations:
+  idle:             # calm, wary breathing; the cloak and the mantle stir
+    frames: 4
+    ms: 200
+    channels:
+      bob: "0.02*sin(p)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "0.04 - 0.03*sin(p - 0.5)"
+      head_yaw: "-0.35 + 0.05*sin(p - 1.2)"
+      hand_L: "[0.04, 0.3 + 0.012*sin(p - 0.6), 0.32]"
+      cape_sway: "0.1 + 0.08*sin(p - 1.4)"
+      coat: "0.12*sin(p - 1.0)"
+
+review:
+  keep:
+    violet_cloak: {materials: [cape, hood], min_px: 60}
+    mask: {parts: [mask], min_px: 4}
+    dagger: {parts: [dagger_hilt, dagger_guard, dagger_pommel, dagger_sheath], min_px: 4}
+    scroll: {parts: [scroll, scroll_seal], min_px: 3}
