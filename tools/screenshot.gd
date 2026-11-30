@@ -61,6 +61,41 @@ func _initialize() -> void:
 			camp.end_turn()
 	for i in frames:
 		await process_frame
+	if args.has("--stage4"):   # world map: roads, a caravan, a watchtower and a selected spy around the capital
+		var camp = root.get_node("GameState").campaign
+		for k in ["roads", "trade_routes", "mage_eyes", "espionage"]:
+			camp.research.state[0]["done"].append(k)
+		camp.research._cache.clear()
+		var cap: int = camp.player()["capital"]
+		for k in Campaign.RESOURCES:
+			camp.factions[0]["res"][k] = 3000.0
+		camp.buildings[cap].append("market")
+		camp.buildings[cap].append("watchtower")
+		var chain: Array[int] = [cap]
+		var cur := cap
+		for i in 3:
+			var nxt := -1
+			for q in camp.map.neighbors[cur]:
+				if not chain.has(q) and not camp.map.is_sea_route(cur, q):
+					nxt = q
+			if nxt < 0:
+				break
+			chain.append(nxt)
+			cur = nxt
+		for q in chain:
+			camp.owner[q] = 0
+			camp.roads[q] = 2
+		camp.level[cur] = 2
+		camp.caravans.routes.append({"faction": 0, "from": cap, "to": cur})
+		var sp: Dictionary = camp.spies.recruit(0, cap)
+		sp["province"] = camp.map.neighbors[cur][0]
+		sp["mp"] = 2
+		scene.sel_spy = int(sp["id"])
+		scene.selected = int(sp["province"])
+		scene._refresh()
+		scene.camera.position = scene.view.province_pos(int(sp["province"])) + Vector2(200, 0)
+		for i in 4:
+			await process_frame
 	if args.has("--capital"):   # world map: centre on faction N's capital (e.g. to see another race's castle)
 		var camp = root.get_node("GameState").campaign
 		scene.camera.position = scene.view.province_pos(camp.factions[int(args[args.find("--capital") + 1])]["capital"])

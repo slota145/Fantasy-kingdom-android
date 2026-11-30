@@ -17,6 +17,7 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 		_shipyard(c, f)   # ships before soldiers: nothing is left to take by land
 	c.heroes.ai_turn(f)   # before recruiting spends the gold
 	_economy(c, f)
+	_stage4(c, f, events)
 	var aggression: float = [0.15, 0.5, 0.9][clampi(int(c.config.get("ai_aggression", 1)), 0, 2)]
 	var needed_edge: float = [1.5, 1.25, 1.05][clampi(int(c.config.get("difficulty", 1)), 0, 2)]
 	for a in c.armies.duplicate():
@@ -469,3 +470,107 @@ static func _hunt(c: Campaign, fl: Dictionary, needed_edge: float, events: Array
 	var r := c.order_fleet(fl["id"], c.find_fleet_path(f, fl["zone"], best))
 	if not (r.get("battle", {}) as Dictionary).is_empty():
 		events.append(r["battle"])
+
+
+# ------------------------------------------------------------------ roads, watchtowers, caravans, spies
+
+static func _gold(c: Campaign, f: int) -> float:
+	return float(c.factions[f]["res"]["gold"])
+
+
+static func _stage4(c: Campaign, f: int, events: Array[Dictionary]) -> void:
+	var owned: Array[int] = []
+	for p in c.map.province_count:
+		if c.owner[p] == f:
+			owned.append(p)
+	var capital := int(c.factions[f]["capital"])
+	# roads: from the capital outwards, one a turn
+	if c.research.unlocked(f, "roads") and _gold(c, f) > 200.0 and c.rng.randf() < 0.5:
+		for p in owned:
+			if c.roads[p] == 0 and (p == capital or Array(c.map.neighbors[p]).any(func(q: int) -> bool: return c.roads[q] != 0 and c.owner[q] == f)):
+				if c.can_afford(f, c.road_cost(f)):
+					c.build_road(f, p)
+				break
+	# watchtowers on the border
+	if c.research.unlocked(f, "watchtowers") and _gold(c, f) > 150.0 and c.rng.randf() < 0.3:
+		for p in owned:
+			if Array(c.map.neighbors[p]).any(func(q: int) -> bool: return c.owner[q] != f) and c.build_options(p).has("watchtower") \
+					and c.can_afford(f, c.building_cost(f, "watchtower", p)):
+				c.build(f, p, "watchtower")
+				break
+	# caravans from every market
+	if c.caravans.unlocked(f):
+		for p in owned:
+			if not c.caravans.can_send(f, p) or _gold(c, f) < 120.0:
+				continue
+			var best := -1
+			var best_v := 0.0
+			for q in c.caravans.targets(f, p):
+				var v := c.caravans.value(f, p, q)
+				if v > best_v:
+					best_v = v
+					best = q
+			if best >= 0:
+				c.caravans.open(f, p, best)
+	_spies(c, f, capital, events)
+
+
+static func _spies(c: Campaign, f: int, capital: int, events: Array[Dictionary]) -> void:
+	if not c.spies.unlocked(f):
+		return
+	var enemies := {}
+	for g in c.factions.size():
+		if g != f and c.factions[g]["alive"] and c.diplomacy.at_war(f, g):
+			enemies[g] = true
+	if enemies.is_empty():
+		return
+	var want := 2 if _gold(c, f) > 500.0 else 1
+	if c.spies.of_faction(f).size() < want and _gold(c, f) > 250.0 and c.can_afford(f, c.spies.cost(f)):
+		c.spies.recruit(f, capital)
+	# distance of every province to the nearest enemy province
+	var dist := {}
+	var queue: Array[int] = []
+	for p in c.map.province_count:
+		if enemies.has(c.owner[p]):
+			dist[p] = 0
+			queue.append(p)
+	var head := 0
+	while head < queue.size():
+		var u: int = queue[head]
+		head += 1
+		for v in c.map.neighbors[u]:
+			if not dist.has(v):
+				dist[v] = int(dist[u]) + 1
+				queue.append(v)
+	for s in c.spies.of_faction(f):
+		var acts := c.spies.actions(s)
+		if not acts.is_empty() and enemies.has(c.owner[int(s["province"])]):
+			var g := c.owner[int(s["province"])]
+			var act := "steal_science"
+			if float(c.factions[g]["res"]["gold"]) > 150.0:
+				act = "steal_gold"
+			elif acts.has("sabotage"):
+				act = "sabotage"
+			var r := c.spies.act(int(s["id"]), act)
+			if not r.is_empty() and g == 0:
+				events.append(r)
+			continue
+		if int(s["rest"]) > 0 or int(s["mp"]) <= 0:
+			continue
+		var best := -1
+		var best_score := 1 << 30
+		var reach := c.spies.reachable(s)
+		for q: int in reach:
+			var score := int(dist.get(q, 99)) * 10 + (5 if int(reach[q]) >= int(s["mp"]) and int(dist.get(q, 99)) == 0 else 0)
+			if score < best_score:
+				best_score = score
+				best = q
+		if best >= 0 and int(dist.get(best, 99)) < int(dist.get(int(s["province"]), 99)):
+			c.spies.move(int(s["id"]), best)
+			var moved := c.spies.by_id(int(s["id"]))
+			var acts2 := c.spies.actions(moved)
+			if not acts2.is_empty() and enemies.has(c.owner[best]):
+				var r2 := c.spies.act(int(s["id"]), "steal_gold" if float(c.factions[c.owner[best]]["res"]["gold"]) > 150.0 \
+						else ("sabotage" if acts2.has("sabotage") else "steal_science"))
+				if not r2.is_empty() and c.owner[best] == 0:
+					events.append(r2)

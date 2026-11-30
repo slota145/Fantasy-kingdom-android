@@ -1,0 +1,152 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: a watchtower - a tall stone-and-timber lookout with a blue cone roof and a lit brazier.
+name: building_watchtower
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.85, 0]}
+shadow: {rx: 20, ry: 7, alpha: 90}
+
+brief:
+  summary: a watchtower - a tall slender light-stone shaft on a round plinth with arrow slits and a small wooden door, a wooden ladder up its side, a corbelled ring carrying a wide timber lookout deck with posts and a railing, a royal-blue cone roof on the posts, a burning brazier on the front of the deck and a small owner-colour pennant on the roof tip
+  must_keep: [tall slender stone shaft, open timber lookout deck, blue cone roof, lit brazier, ladder]
+  simplify: [no stone texture, slits are painted, the railing is one ring]
+  decisions: one direction (s); the brazier stands at the front edge of the deck, outside the roof's eave, so the camera sees the fire; the roof is the knight's royal blue (cloth) as on the light walls' pennant; ember ramp from building_forge; the team pennant is the only magenta; a static prop with a 1-frame idle
+
+bones:
+  tower: {parent: root, scale: 0.96, rot: [0, 0.785, 0]}       # turned so a corner post faces the camera
+  front: {parent: root, scale: 0.96}                          # unturned: the brazier and ladder at the front
+
+ramps:
+  ember: ["#5a1a10", "#b83a18", "#f0702a", "#ffa040", "#ffd870", "#fff6c8"]
+
+materials:
+  stone:  {ramp: stone, finish: matte, crease: true, edge_highlight: true}
+  wood:   {ramp: wood, finish: soft, crease: true}
+  deck:   {ramp: wood, finish: matte, bands: [1, 2], line: false}
+  rail:   {ramp: wood, finish: soft, bands: [3, 5]}
+  roof:   {ramp: cloth, finish: matte, bands: [1, 4], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  iron:   {ramp: steel, finish: metal, bands: [0, 3]}
+  fire:   {ramp: ember, emissive: true, band: 3, glow: {color: "#ffa040", mix: 0.45, radius: 2}}
+  core:   {ramp: ember, emissive: true, band: 5, outline: false, line: false}
+  team:   {ramp: team, finish: matte, two_sided: true}
+  slit:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- round plinth and the slender tapered shaft
+  plinth:
+    material: stone
+    space: front
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.12, 0], r: 0.56}
+      - cylinder: {a: [0, 0.12, 0], b: [0, 0.22, 0], r: 0.46}
+  shaft:
+    material: stone
+    space: front
+    prims:
+      - revolve: {c: [0, 0.22, 0], profile: {polygon: [[-0.36, 0], [0.36, 0], [0.28, 1.86], [-0.28, 1.86]]}}
+    paint:
+      - material: wood                       # small arched door
+        prims:
+          - box: {c: [0, 0.38, 0.4], half: [0.1, 0.16, 0.1]}
+          - cylinder: {a: [0, 0.54, 0.3], b: [0, 0.54, 0.5], r: 0.1}
+      - material: slit
+        prims:
+          - box: {c: [-0.08, 1.0, 0.36], half: [0.03, 0.1, 0.1]}
+          - box: {c: [0.06, 1.55, 0.32], half: [0.03, 0.09, 0.1]}
+
+  # --- corbel ring and the timber deck
+  corbel:
+    material: stone
+    space: front
+    blend: {mode: chamfer, k: 0.012}
+    prims:
+      - revolve: {c: [0, 1.96, 0], profile: {polygon: [[-0.28, 0], [0.28, 0], [0.48, 0.14], [-0.48, 0.14]]}}
+  deck:
+    material: deck
+    space: front
+    prims:
+      - cylinder: {a: [0, 2.1, 0], b: [0, 2.18, 0], r: 0.6}
+  posts:
+    material: rail
+    space: tower
+    prims:
+      - box: {c: [0.36, 2.56, 0.36], half: [0.045, 0.38, 0.045]}
+      - box: {c: [-0.36, 2.56, 0.36], half: [0.045, 0.38, 0.045]}
+      - box: {c: [0.36, 2.56, -0.36], half: [0.045, 0.38, 0.045]}
+      - box: {c: [-0.36, 2.56, -0.36], half: [0.045, 0.38, 0.045]}
+  railing:
+    material: rail
+    space: front
+    min_cover: 1
+    prims:
+      - torus: {c: [0, 2.32, 0], R: 0.56, r: 0.028}
+
+  # --- the blue cone roof with a gold finial and the owner pennant
+  roof:
+    material: roof
+    space: front
+    prims:
+      - revolve: {c: [0, 2.9, 0], profile: {polygon: [[-0.66, 0], [0.66, 0], [0.48, 0.14], [0, 0.92], [-0.48, 0.14]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [2.96], width: 0.05}
+  finial:
+    material: gold
+    space: front
+    prims:
+      - sphere: {c: [0, 3.84, 0], r: 0.05}
+      - cylinder: {a: [0, 3.78, 0], b: [0, 4.14, 0], r: 0.018}
+  pennant:
+    material: team
+    space: front
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.045, profile: {polygon: [[0.02, 4.14], [0.32, 4.05], [0.02, 3.96]]}}
+
+  # --- the brazier at the front edge of the deck
+  brazier:
+    material: iron
+    space: front
+    prims:
+      - cylinder: {a: [0, 2.14, 0.5], b: [0, 2.36, 0.72], r: 0.025}       # bracket out of the deck
+      - revolve: {c: [0, 2.34, 0.72], profile: {polygon: [[-0.06, 0], [0.06, 0], [0.16, 0.1], [0.15, 0.14], [-0.15, 0.14], [-0.16, 0.1]]}}
+  fire:
+    material: fire
+    space: front
+    blend: 0.04
+    prims:
+      - sphere: {c: [0, 2.52, 0.72], r: 0.13}
+      - cone: {a: [0, 2.54, 0.72], b: [0.03, 2.9, 0.72], r: [0.11, 0.01]}
+    paint:
+      - material: core
+        prims:
+          - sphere: {c: [0, 2.5, 0.82], r: 0.08}
+
+  # --- wooden ladder up the side of the shaft
+  ladder:
+    material: wood
+    space: front
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.36, 0, 0.42], b: [0.3, 2.1, 0.3], r: 0.026}
+      - cylinder: {a: [0.56, 0, 0.18], b: [0.46, 2.1, 0.08], r: 0.026}
+      - cylinder: {a: [0.36, 0.4, 0.4], b: [0.55, 0.4, 0.17], r: 0.02}
+      - cylinder: {a: [0.35, 0.8, 0.38], b: [0.53, 0.8, 0.15], r: 0.02}
+      - cylinder: {a: [0.34, 1.2, 0.36], b: [0.51, 1.2, 0.13], r: 0.02}
+      - cylinder: {a: [0.32, 1.6, 0.33], b: [0.49, 1.6, 0.11], r: 0.02}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone_shaft: {parts: [shaft], min_px: 120}
+    lookout_deck: {parts: [deck, posts, railing], min_px: 40}
+    blue_roof: {parts: [roof], min_px: 80}
+    brazier_fire: {parts: [fire], min_px: 10}
+    ladder: {parts: [ladder], min_px: 12}

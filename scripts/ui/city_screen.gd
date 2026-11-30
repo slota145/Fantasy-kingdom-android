@@ -169,7 +169,7 @@ func _overview_tab() -> Control:
 	var names: PackedStringArray = []
 	for b: String in c.buildings[p]:
 		names.append(tr(GameData.building(b)["name_key"]))
-	info.add_child(_label(tr("PROV_BUILDINGS") % [(c.buildings[p] as Array).size(), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 20))
+	info.add_child(_label(tr("PROV_BUILDINGS") % [c.used_slots(p), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 20))
 	info.add_child(_label(tr("CITY_TOWN_HALL_LEVEL") % [c.level[p], Campaign.MAX_LEVEL], 18, Color(1, 0.88, 0.5)))
 	var army := c.army_of(0, p)
 	info.add_child(_label(tr("PROV_YOUR_ARMY") % _units_text(army.get("units", {})), 20, Color(0.7, 0.85, 1.0)))
@@ -188,7 +188,7 @@ func _build_tab() -> Control:
 	box.add_theme_constant_override("separation", 10)
 	scroll.add_child(box)
 	var built: Array = c.buildings[p]
-	box.add_child(_label(tr("CITY_SLOTS") % [built.size(), c.slots(p)], 20))
+	box.add_child(_label(tr("CITY_SLOTS") % [c.used_slots(p), c.slots(p)], 20))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)

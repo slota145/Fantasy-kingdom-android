@@ -7,7 +7,8 @@ const RESOURCES: PackedStringArray = ["gold", "wood", "stone", "food", "mana"]
 const MAX_LEVEL := 4
 const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
 const RECRUIT_BATCH := 10
-const MOVE_POINTS := 3
+const MP_UNIT := 2   # movement points per plain step: a road halves a step (data "move" costs are in steps)
+const MOVE_POINTS := 3 * MP_UNIT
 const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1, "science": 2}   # the court and its lands
 const FLEET_MOVE_POINTS := 3   # sea zones a fleet sails per turn
 const BOARDING_SHARE := 0.25   # soldiers aboard add this share of their power to a fleet in a naval battle
@@ -52,6 +53,11 @@ var heroes: Heroes                              # heroes leading armies (scripts
 var research: Research                          # technologies (scripts/core/world/research.gd)
 ## Soul harvest (undead race perk) after a won battle: {faction, army, pool: {kind: n}} until used or the next battle.
 var pending_harvest: Dictionary = {}
+## Roads per province (tech "roads"): 0 none, 1 being built (ready next turn), 2 built. A step between two road
+## provinces costs half. Anyone may use them.
+var roads: PackedByteArray = []
+var caravans: Caravans                          # trade routes (scripts/core/world/caravans.gd)
+var spies: Spies                                # spies on the map (scripts/core/world/spies.gd)
 
 
 # ------------------------------------------------------------------ setup
@@ -72,6 +78,7 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.garrison_race.resize(n)
 	c.blight.resize(n)
 	c.blight_kind.resize(n)
+	c.roads.resize(n)
 	for p in n:
 		c.buildings.append([])
 		c.upgraded.append([])
@@ -118,6 +125,8 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.heroes.setup()
 	c.research = Research.new(c)
 	c.research.setup()
+	c.caravans = Caravans.new(c)
+	c.spies = Spies.new(c)
 	return c
 
 
@@ -671,6 +680,8 @@ func income(f: int) -> Dictionary:
 			out[k] *= mult
 	if diplomacy != null:
 		out["gold"] += diplomacy.trade_income(f)
+	if caravans != null:
+		out["gold"] += caravans.income(f)
 	var up := upkeep(f)
 	for k: String in up:
 		out[k] -= up[k]
@@ -707,11 +718,21 @@ func is_capital(p: int) -> bool:
 	return owner[p] >= 0 and int(factions[owner[p]]["capital"]) == p
 
 
+## Slots taken in p (a watchtower takes none).
+func used_slots(p: int) -> int:
+	var n := 0
+	for b: String in buildings[p]:
+		if not GameData.building(b).get("no_slot", false):
+			n += 1
+	return n
+
+
 func build_options(p: int) -> Array[String]:
 	var out: Array[String] = []
-	if (buildings[p] as Array).size() >= slots(p):
-		return out
+	var full := used_slots(p) >= slots(p)
 	for b: String in GameData.table("buildings"):
+		if full and not GameData.building(b).get("no_slot", false):
+			continue
 		if not (buildings[p] as Array).has(b) and (not GameData.building(b).get("coastal", false) or is_coastal(p)) \
 				and building_terrain_ok(p, b) and building_tech_ok(owner[p], b):
 			out.append(b)
@@ -1053,7 +1074,39 @@ func step_cost(from: int, to: int, f: int = -1) -> int:
 	var c := int(GameData.terrain(map.terrain[to]).get("move", 1))
 	if f >= 0 and research != null and research.value(f, "forest_paths") > 0.0 and ["forest", "swamp"].has(map.terrain[to]):
 		c = 1
-	return c + (1 if map.is_sea_route(from, to) else 0)
+	c *= MP_UNIT
+	if has_road(from) and has_road(to) and not map.is_sea_route(from, to):
+		return maxi(c / 2, 1)
+	return c + (MP_UNIT if map.is_sea_route(from, to) else 0)
+
+
+# ------------------------------------------------------------------ roads (tech "roads")
+
+func has_road(p: int) -> bool:
+	return p < roads.size() and roads[p] == 2
+
+
+func road_cost(f: int) -> Dictionary:
+	var cost: Dictionary = (GameData.table("campaign")["road"]["cost"] as Dictionary).duplicate()
+	var cut := _tech_cut(f, "build_cost")
+	for k: String in cost:
+		cost[k] = roundi(float(cost[k]) * cut)
+	return cost
+
+
+func can_build_road(f: int, p: int) -> bool:
+	return owner[p] == f and roads[p] == 0 and research != null and research.unlocked(f, "roads") \
+			and not invaders.has(p)
+
+
+## Starts a road in p: it is ready at the start of the next turn.
+func build_road(f: int, p: int) -> bool:
+	var cost := road_cost(f)
+	if not can_build_road(f, p) or not can_afford(f, cost):
+		return false
+	_pay(f, cost)
+	roads[p] = 1
+	return true
 
 
 ## f may attack p: free land, or a province / armies of factions f is at war with.
@@ -1420,9 +1473,20 @@ func begin_end_turn() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	ending_turn = true
 	events.append_array(diplomacy.ai_turn(pending_proposals))
+	var watched := watched_by(0)
+	var seen_before := {}   # enemy armies already in the towers' sight
+	for a in armies:
+		if watched[int(a["province"])] == 1:
+			seen_before[int(a["id"])] = true
 	for fac in factions:
 		if not fac["player"] and fac["alive"] and winner == -1:
 			events.append_array(CampaignAI.play(self, fac["id"]))
+	for a in armies:   # the watchtowers' alarm: an enemy army came into sight
+		var g := int(a["faction"])
+		if g != 0 and diplomacy.at_war(0, g) and watched[int(a["province"])] == 1 and not seen_before.has(int(a["id"])) \
+				and not heroes.hidden(a):
+			events.append({"type": "tower_alert", "faction": g, "province": int(a["province"]),
+					"power": AutoBattle.count(a["units"])})
 	return events
 
 
@@ -1493,6 +1557,10 @@ func finish_end_turn() -> Array[Dictionary]:
 	for p in map.province_count:
 		if devastated[p] > 0:
 			devastated[p] -= 1
+		if roads[p] == 1:
+			roads[p] = 2   # a road begun last turn is ready
+	caravans.tick()
+	spies.tick()
 	_spread_blight()
 	for a in armies.duplicate():
 		if a.has("landing"):
@@ -1631,23 +1699,43 @@ func visible_to(f: int) -> PackedByteArray:
 	if heroes != null:   # scouting heroes see further: rings of provinces around their army
 		for a in armies:
 			var rings := int(heroes.army_value(a, "sight"))
-			if rings <= 0 or not friends.call(a["faction"]):
-				continue
-			var reached := {int(a["province"]): true}
-			var frontier: Array[int] = [int(a["province"])]
-			for depth in rings + 1:
-				var nxt: Array[int] = []
-				for u in frontier:
-					for q in map.neighbors[u]:
-						if not reached.has(q):
-							reached[q] = true
-							nxt.append(q)
-							vis[q] = 1
-				frontier = nxt
+			if rings > 0 and friends.call(a["faction"]):
+				reveal_rings(vis, int(a["province"]), rings + 1)
+	for p in map.province_count:   # watchtowers
+		if friends.call(owner[p]) and (buildings[p] as Array).has("watchtower"):
+			reveal_rings(vis, p, 1 + int(GameData.building("watchtower").get("sight", 0)))
+	if spies != null:
+		spies.reveal(f, vis)
 	for fl in fleets:   # a fleet sees its zone's coasts
 		if friends.call(fl["faction"]):
 			for q in map.sea_coasts[fl["zone"]]:
 				vis[q] = 1
+	return vis
+
+
+## Marks p and `depth` rings of provinces around it as seen.
+func reveal_rings(vis: PackedByteArray, p: int, depth: int) -> void:
+	vis[p] = 1
+	var reached := {p: true}
+	var frontier: Array[int] = [p]
+	for d in depth:
+		var nxt: Array[int] = []
+		for u in frontier:
+			for q in map.neighbors[u]:
+				if not reached.has(q):
+					reached[q] = true
+					nxt.append(q)
+					vis[q] = 1
+		frontier = nxt
+
+
+## Provinces f's watchtowers watch (for alerts): owner f, rings of the tower's sight.
+func watched_by(f: int) -> PackedByteArray:
+	var vis := PackedByteArray()
+	vis.resize(map.province_count)
+	for p in map.province_count:
+		if owner[p] == f and (buildings[p] as Array).has("watchtower"):
+			reveal_rings(vis, p, 1 + int(GameData.building("watchtower").get("sight", 0)))
 	return vis
 
 
@@ -2229,7 +2317,7 @@ func land_attack(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
 # ------------------------------------------------------------------ save / load
 
 func to_dict() -> Dictionary:
-	return {"version": 3, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
+	return {"version": 4, "config": config, "turn": turn, "factions": factions, "owner": Array(owner),
 			"level": Array(level), "buildings": buildings, "upgraded": upgraded, "garrison": Array(garrison), "garrison_base": Array(garrison_base),
 			"garrison_race": Array(garrison_race), "traits": Array(traits),
 			"devastated": Array(devastated), "blight": Array(blight), "blight_kind": Array(blight_kind),
@@ -2237,7 +2325,8 @@ func to_dict() -> Dictionary:
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
-			"pending_harvest": pending_harvest, "heroes": heroes.to_dict(), "research": research.to_dict()}
+			"pending_harvest": pending_harvest, "heroes": heroes.to_dict(), "research": research.to_dict(),
+			"roads": Array(roads), "caravans": caravans.to_dict(), "spies": spies.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -2283,7 +2372,9 @@ static func from_dict(d: Dictionary) -> Campaign:
 		a["id"] = int(a["id"])
 		a["faction"] = int(a["faction"])
 		a["province"] = int(a["province"])
-		a["mp"] = int(a.get("mp", a.get("moves", 1) * MOVE_POINTS))
+		a["mp"] = int(a.get("mp", a.get("moves", 1) * 3))
+		if int(d.get("version", 1)) < 4:
+			a["mp"] = int(a["mp"]) * MP_UNIT   # saves from before roads count plain steps
 		a.erase("moves")
 		var path: Array = []
 		for p in a.get("path", []):
@@ -2329,6 +2420,12 @@ static func from_dict(d: Dictionary) -> Campaign:
 		c.heroes.setup()   # saves from before heroes: every kingdom gets its free hero
 	c.research = Research.new(c)
 	c.research.from_dict(d.get("research", {}))   # saves from before technologies: nothing known
+	c.roads = PackedByteArray(d.get("roads", []))
+	c.roads.resize(c.map.province_count)   # saves from before roads: none
+	c.caravans = Caravans.new(c)
+	c.caravans.from_dict(d.get("caravans", {}))
+	c.spies = Spies.new(c)
+	c.spies.from_dict(d.get("spies", {}))
 	var ph: Dictionary = d.get("pending_harvest", {})
 	if not ph.is_empty():
 		var pool := {}

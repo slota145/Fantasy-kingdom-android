@@ -22,6 +22,7 @@ var sel_fleet: int = -1
 var fleet_target: int = -1  # planned voyage
 var fleet_path := PackedInt32Array()
 var land_target: int = -1   # coast tapped once to land the selected fleet's soldiers
+var sel_spy: int = -1       # the player's selected spy (taps on provinces in reach move it)
 
 var _busy: bool = false
 var _top: HBoxContainer
@@ -90,6 +91,28 @@ func _on_tap(world_pos: Vector2) -> void:
 	var p := view.province_at(world_pos)
 	var hit := view.fleet_at(world_pos)
 	var z := view.zone_at(world_pos)
+	var spy_hit := view.spy_at(world_pos)
+	if spy_hit >= 0 and spy_hit != sel_spy:   # a spy marker: select it
+		sel_spy = spy_hit
+		sel_fleet = -1
+		sel_zone = -1
+		_deselect_army()
+		selected = int(campaign.spies.by_id(spy_hit)["province"])
+		_refresh()
+		return
+	if sel_spy >= 0:
+		var sp := campaign.spies.by_id(sel_spy)
+		if not sp.is_empty() and p >= 0 and p != int(sp["province"]) and campaign.spies.reachable(sp).has(p):
+			campaign.spies.move(sel_spy, p)
+			selected = p
+			GameState.save_campaign()
+			_refresh()
+			return
+		sel_spy = -1
+		if not sp.is_empty() and p == int(sp["province"]):
+			selected = p
+			_refresh()
+			return
 	if hit >= 0:   # a fleet marker (it may hang over the coast)
 		z = campaign.fleet_by_id(hit)["zone"]
 		p = -1
@@ -921,6 +944,13 @@ func _refresh() -> void:
 		elif land_target >= 0:
 			view.set_plan(PackedVector2Array([view.zone_pos(fl["zone"]), view.province_pos(land_target)]),
 					PackedInt32Array([0]), not campaign.is_friendly(0, land_target))
+	var sp := campaign.spies.by_id(sel_spy) if sel_spy >= 0 else {}
+	if sp.is_empty():
+		sel_spy = -1
+	else:
+		for p: int in campaign.spies.reachable(sp):
+			reach.append(p)
+	view.selected_spy = sel_spy
 	view.set_sea(_sea_visibility(), zone_reach, sel_zone, sel_fleet)
 	view.refresh(selected, reach, _visibility(), sel_army)
 	_refresh_top()
@@ -989,6 +1019,14 @@ func _refresh_panel() -> void:
 	if not a.is_empty() and p != a["province"]:
 		_route_panel(a, p)
 		return
+	if sel_spy >= 0 and not c.spies.by_id(sel_spy).is_empty():
+		_spy_panel(c.spies.by_id(sel_spy))
+	elif o != 0:   # your spies standing here
+		for sp in c.spies.in_province(0, p):
+			var sid: int = sp["id"]
+			_add_button(tr("SPY_SELECT"), func() -> void:
+				sel_spy = sid
+				_refresh())
 	if vis[p] == 0:
 		_add_text(tr("PROV_UNKNOWN"), 18, Color(0.75, 0.75, 0.8))
 		return
@@ -1001,7 +1039,7 @@ func _refresh_panel() -> void:
 		var upg := UpgradeIcons.row(Research.army_upgrades(c.research.battle_values(0), army["units"]), 26, 16)
 		if upg != null:
 			_panel_box.add_child(upg)
-		_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), c.heroes.move_points(army)], 16, Color(0.8, 0.85, 0.95))
+		_add_text(tr("PROV_MOVE_STEPS") % [_steps(int(army["mp"])), _steps(c.heroes.move_points(army))], 16, Color(0.8, 0.85, 0.95))
 		var id: int = army["id"]
 		_hero_rows(army)
 		if army["id"] == sel_army and int(army["mp"]) > 0:
@@ -1114,9 +1152,10 @@ func _owned_panel(p: int) -> void:
 		if y.get(k, 0.0) > 0.0:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	_add_text(tr("PROV_YIELD") % (", ".join(parts) if not parts.is_empty() else "—"), 17, Color(0.8, 0.95, 0.75))
-	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
+	_add_text(tr("CITY_SLOTS") % [c.used_slots(p), c.slots(p)], 17)
 	for line in _event_mods_text(p):
 		_add_text(line, 17, Color(1.0, 0.85, 0.5))
+	_stage4_rows(p)
 	if c.heroes.has_tavern(p):
 		var tb := _add_button(tr("TAVERN_OPEN"), func() -> void: _heroes_screen.open_tavern(campaign, p))
 		tb.custom_minimum_size = Vector2(PANEL_W - 40, 60)
@@ -1126,6 +1165,122 @@ func _owned_panel(p: int) -> void:
 		var b := _add_button(tr(CityScreen.TAB_KEYS[t]), func() -> void: _city.open(campaign, p, t))
 		b.custom_minimum_size = Vector2(PANEL_W - 40, 60)
 		b.add_theme_font_size_override("font_size", 22)
+
+
+## Movement points as plain steps ("2", "1.5": a road step costs half).
+static func _steps(mp: int) -> String:
+	return str(mp / Campaign.MP_UNIT) if mp % Campaign.MP_UNIT == 0 else "%.1f" % (float(mp) / Campaign.MP_UNIT)
+
+
+## Roads, caravans and spies of an own province (technology stage 4).
+func _stage4_rows(p: int) -> void:
+	var c := campaign
+	if c.roads[p] == 2:
+		_add_text(tr("ROAD_BUILT"), 16, Color(0.9, 0.8, 0.6))
+	elif c.roads[p] == 1:
+		_add_text(tr("ROAD_BUILDING"), 16, Color(0.9, 0.8, 0.6))
+	elif c.research.unlocked(0, "roads"):
+		var cost := c.road_cost(0)
+		var b := _add_button(tr("ROAD_BUILD") % _cost_text(cost), func() -> void: _act(c.build_road(0, p)))
+		b.disabled = not c.can_build_road(0, p) or not c.can_afford(0, cost)
+	var r := c.caravans.route_from(p)
+	if not r.is_empty():
+		var to := int(r["to"])
+		if c.caravans.blocked(r):
+			_add_text(tr("CARAVAN_BLOCKED") % c.map.names[to], 16, Color(1, 0.65, 0.55))
+		else:
+			_add_text(tr("CARAVAN_ROUTE") % [c.map.names[to], c.caravans.value(0, p, to)], 16, Color(1, 0.88, 0.45))
+		_add_button(tr("CARAVAN_CLOSE"), func() -> void:
+			c.caravans.close(p)
+			_act(true))
+	elif c.caravans.can_send(0, p):
+		_add_button(tr("CARAVAN_SEND") % _cost_text(c.caravans.cost(0)), func() -> void: _caravan_menu(p))
+	elif c.caravans.unlocked(0) and not (c.buildings[p] as Array).has("market"):
+		_add_text(tr("CARAVAN_NEEDS_MARKET"), 15, Color(0.75, 0.75, 0.82))
+	for sp in c.spies.in_province(0, p):
+		var sid: int = sp["id"]
+		_add_button(tr("SPY_SELECT"), func() -> void:
+			sel_spy = sid
+			_refresh())
+	if c.spies.unlocked(0) and (c.is_capital(p) or c.level[p] >= 2):
+		var cost := c.spies.cost(0)
+		var sb := _add_button(tr("SPY_RECRUIT") % [_cost_text(cost), c.spies.of_faction(0).size(), int(c.spies.rules()["max"])],
+				func() -> void: _act(not c.spies.recruit(0, p).is_empty()))
+		sb.disabled = not c.spies.can_recruit(0, p) or not c.can_afford(0, cost)
+
+
+func _caravan_menu(from: int) -> void:
+	var c := campaign
+	var items: Array = []
+	var ts := c.caravans.targets(0, from)
+	ts.sort_custom(func(x: int, y: int) -> bool: return c.caravans.value(0, from, x) > c.caravans.value(0, from, y))
+	for q in ts:
+		var to := q
+		var ally := "" if c.owner[q] == 0 else " (%s)" % _faction_name(c.owner[q])
+		items.append([tr("CARAVAN_TARGET") % [c.map.names[q] + ally, c.caravans.value(0, from, q)], func() -> void:
+			_close_popup()
+			_act(c.caravans.open(0, from, to))])
+	if items.is_empty():
+		_show_popup(tr("CARAVAN_NO_TARGETS"), [["OK", _close_popup]])
+		return
+	_show_list(tr("CARAVAN_PICK"), items)
+
+
+## The selected spy: where it is, what it can do there.
+func _spy_panel(sp: Dictionary) -> void:
+	var c := campaign
+	var sid: int = sp["id"]
+	_add_text(tr("SPY_TITLE"), 20, Color(0.85, 0.75, 1.0))
+	if int(sp["rest"]) > 0:
+		_add_text(tr("SPY_RESTING") % int(sp["rest"]), 16, Color(0.8, 0.8, 0.85))
+	else:
+		_add_text(tr("SPY_MOVES") % int(sp["mp"]), 16, Color(0.8, 0.85, 0.95))
+	if int(sp["mp"]) > 0:
+		_add_text(tr("SPY_HINT"), 15, Color(1, 0.92, 0.5))
+	for act in c.spies.actions(sp):
+		var key: String = act
+		var chance := int(round(c.spies.success_chance(key) * 100.0))
+		var risk := int(round(c.spies.detect_chance(key, int(sp["province"])) * 100.0))
+		_add_button(tr("SPY_ACT_" + key.to_upper()) + " — " + tr("SPY_CHANCES") % [chance, risk], func() -> void:
+			var r := c.spies.act(sid, key)
+			if r.is_empty():
+				return
+			if r["caught"]:
+				sel_spy = -1
+			GameState.save_campaign()
+			_refresh()
+			_show_popup(_spy_text(r), [["OK", _close_popup]]))
+	if c.spies.actions(sp).is_empty() and c.spies.victim(0, int(sp["province"])) < 0 and int(sp["rest"]) == 0:
+		_add_text(tr("SPY_NO_TARGET"), 15, Color(0.75, 0.75, 0.82))
+	_add_button(tr("PROV_CANCEL"), func() -> void:
+		sel_spy = -1
+		_refresh())
+
+
+## A line about a spy's action (yours, or an enemy's against you).
+func _spy_text(r: Dictionary) -> String:
+	var where: String = campaign.map.names[int(r["province"])]
+	var mine := int(r["faction"]) == 0
+	var lines: PackedStringArray = []
+	var what := ""
+	if r["success"]:
+		match String(r["action"]):
+			"sabotage":
+				what = tr("ROAD_NAME") if r["building"] == "road" else tr(GameData.building(String(r["building"]))["name_key"])
+				lines.append((tr("SPY_DONE_SABOTAGE") if mine else tr("SPY_HIT_SABOTAGE")) % [what, where])
+			"steal_gold":
+				lines.append((tr("SPY_DONE_GOLD") if mine else tr("SPY_HIT_GOLD")) % [int(r["gold"]), where])
+			"steal_science":
+				lines.append((tr("SPY_DONE_SCIENCE") if mine else tr("SPY_HIT_SCIENCE")) % [int(r["science"]), where])
+	elif mine:
+		lines.append(tr("SPY_FAILED"))
+	if r["caught"]:
+		lines.append(tr("SPY_CAUGHT_MINE") % where if mine else tr("SPY_CAUGHT_THEIRS") % [_faction_name(int(r["faction"])), where])
+	elif not mine and r["success"]:
+		lines[lines.size() - 1] = lines[lines.size() - 1] + " " + tr("SPY_UNKNOWN_CULPRIT")
+	for k: String in r.get("techs", []):
+		lines.append(tr("REPORT_TECH_DONE") % tr("TECH_" + k.to_upper()))
+	return "\n".join(lines)
 
 
 func _act(ok: bool) -> void:
@@ -1232,6 +1387,13 @@ func _end_turn() -> void:
 	for e in campaign.begin_end_turn():
 		if e["type"] == "war_declared":
 			GameState.turn_report.append(tr("EVENT_WAR_DECLARED") % _faction_name(e["by"]))
+		elif e["type"] == "tower_alert":
+			GameState.turn_report.append(tr("EVENT_TOWER_ALERT") % [_faction_name(e["faction"]), int(e["power"]),
+					campaign.map.names[e["province"]]])
+		elif e["type"] == "spy":
+			var line := _spy_text(e)
+			if line != "":
+				GameState.turn_report.append(line)
 		elif e["type"] == "naval_battle":
 			var line := _naval_report(e)
 			if line != "":

@@ -43,5 +43,16 @@
 	},
 	"blight_turns": 4,
 	"blight_recover_turns": 6,
-	"blight_food": 0.7
+	"blight_food": 0.7,
+	"_stage4": "Technology stage 4 (docs/game-design.md). road: cost of a road in one province (ready next turn). caravan: a trade route from a city with a market to another own/allied city (level >= min_level or a capital): gold per turn = base + per_step * steps + per_level * (sum of both levels) + road_bonus per road on the way, x ally_mult to an ally; max_steps of the route; every market sends one caravan. spy: recruited in a city, max per kingdom, moves = provinces per turn (any terrain), sight = rings seen around it, cooldown = turns of rest after an action; actions: success / detect chances, steal_gold = share of the victim's gold stock (min..max), steal_science = victim's science per turn x turns; tower_detect = extra detection where the target has a watchtower; caught_memory = how much the victim resents it.",
+	"road": {"cost": {"gold": 30, "stone": 25}},
+	"caravan": {"cost": {"gold": 60}, "base": 2.0, "per_step": 1.5, "per_level": 1.0, "road_bonus": 0.5, "ally_mult": 1.25,
+			"max_steps": 10, "min_level": 2},
+	"spy": {"cost": {"gold": 80}, "max": 3, "moves": 2, "sight": 1, "cooldown": 2, "tower_detect": 0.2, "caught_memory": -15,
+		"actions": {
+			"sabotage": {"success": 0.6, "detect": 0.35},
+			"steal_gold": {"success": 0.7, "detect": 0.3, "share": 0.15, "min": 20, "max": 150},
+			"steal_science": {"success": 0.65, "detect": 0.3, "turns": 2}
+		}
+	}
 }

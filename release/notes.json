@@ -1,8 +1,8 @@
 {
- "build": 44,
+ "build": 45,
  "min_apk": 3,
  "notes": {
-  "pl": "Ulepszone jednostki widać w bitwie: połysk zbroi i broni, płonące strzały; ikonki ulepszeń w karcie jednostki, panelu armii i pasku oddziału. Auto-rozstrzyganie liczy technologie wg pojedynków. Nieumarli: wskrzeszeni wrogowie wstają jako nieumarli tej samej roli (chłop → szkielet, rycerz → zombie…).",
-  "en": "Upgraded units show in battle: armour and weapon glint, burning arrows; upgrade icons in the unit card, army panel and squad bar. Auto-resolve weighs technologies by AI duels. Undead: raised enemies rise as undead of the same role (peasant → skeleton, knight → zombie…)."
+  "pl": "Etap 4 technologii: drogi (połowa kosztu ruchu), wieże strażnicze (dalszy widok i alarm), karawany (złoto ze szlaków handlowych), szpiedzy (podgląd, sabotaż, kradzież złota i nauki).",
+  "en": "Technology stage 4: roads (half movement cost), watchtowers (wider sight and alerts), caravans (gold from trade routes), spies (scouting, sabotage, stealing gold and science)."
  }
 }

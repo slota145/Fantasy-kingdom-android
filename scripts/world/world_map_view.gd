@@ -14,6 +14,7 @@ const DECOR_DIR := "res://assets/spritekiln/deco_%s/deco_%s"
 const SMOOTH_SHADER := preload("res://assets/shaders/province_smooth.gdshader")
 const SMOOTH_SUB := 4   # smooth province map texels per cell (4 px each)
 const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
+const SPY := "res://assets/spritekiln/spy_map/spy_map"
 
 var campaign: Campaign
 var _mat: ShaderMaterial
@@ -53,6 +54,9 @@ var _selected_fleet: int = -1
 var _hidden_fleet: int = -1
 var _ship_frames: Dictionary = {}   # ship kind -> [AtlasTexture, pivot]
 var _fleet_hits: Array = []         # [fleet id, marker position] of the fleets drawn (for taps)
+var selected_spy: int = -1          # the player's spy shown with a ring
+var _spy_frame: Array = []          # [AtlasTexture, pivot] of the spy figure
+var _spy_hits: Array = []           # [spy id, marker position] (for taps)
 
 
 func setup(c: Campaign) -> void:
@@ -131,6 +135,7 @@ func setup(c: Campaign) -> void:
 		var sheet: String = GameData.unit(unit).get("sheet", KNIGHT)
 		_marker_frames[race] = _frame(sheet if FileAccess.file_exists(sheet + ".json") else KNIGHT)
 		_hero_frames[race] = _frame(HeroArt.base(race))
+	_spy_frame = _frame(SPY if FileAccess.file_exists(SPY + ".json") else KNIGHT)
 
 
 func world_size() -> Vector2:
@@ -342,6 +347,14 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var i: int = per_province.get(hp, 0)
 		per_province[hp] = i + 1
 		_markers.add_child(_hero_marker(h, province_pos(hp) + Vector2(36 + 26 * i, 24 + 10 * i)))
+	_spy_hits.clear()
+	for sp in c.spies.of_faction(0):   # only the player's own spies: the others are hidden
+		var spp: int = sp["province"]
+		var i: int = per_province.get(spp, 0)
+		per_province[spp] = i + 1
+		var pos := province_pos(spp) + Vector2(-48 - 22 * i, 2 + 8 * i)
+		_markers.add_child(_spy_marker(sp, pos))
+		_spy_hits.append([sp["id"], pos])
 	_fleet_hits.clear()
 	var per_zone := {}
 	for fl in c.fleets:
@@ -357,6 +370,43 @@ func _rebuild_markers(vis: PackedByteArray) -> void:
 		var pos := zone_pos(z) + fleet_offset(i, per_zone[z])
 		_markers.add_child(_fleet_marker(fl, pos))
 		_fleet_hits.append([fl["id"], pos])
+
+
+## The player's spy nearest to world_pos (within reach of a finger), or -1.
+func spy_at(world_pos: Vector2) -> int:
+	for h: Array in _spy_hits:
+		if (h[1] as Vector2 + Vector2(0, -16)).distance_to(world_pos) < 22.0:
+			return h[0]
+	return -1
+
+
+func _spy_marker(sp: Dictionary, pos: Vector2) -> Node2D:
+	var root := Node2D.new()
+	root.position = pos
+	root.z_index = 1
+	if int(sp["id"]) == selected_spy:
+		var ring := Polygon2D.new()
+		ring.polygon = _ellipse(18, 8)
+		ring.color = Color(1.0, 0.95, 0.55, 0.9)
+		root.add_child(ring)
+	var base := Polygon2D.new()
+	base.polygon = _ellipse(12, 5)
+	base.color = Color(0.45, 0.3, 0.6, 0.85)
+	root.add_child(base)
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = _spy_frame[0]
+	s.offset = -_spy_frame[1]
+	s.scale = Vector2(0.9, 0.9)
+	if int(sp["rest"]) > 0:
+		s.modulate = Color(0.7, 0.7, 0.8)
+	root.add_child(s)
+	if int(sp["mp"]) > 0 and int(sp["rest"]) == 0:
+		var dot := Polygon2D.new()   # "can still act" marker
+		dot.polygon = PackedVector2Array([Vector2(-4, -40), Vector2(4, -40), Vector2(0, -34)])
+		dot.color = Color(1.0, 0.92, 0.4)
+		root.add_child(dot)
+	return root
 
 
 static var _trait_icons: Dictionary = {}
@@ -779,6 +829,30 @@ func _mesh_rivers() -> void:
 
 func _draw_routes() -> void:
 	var m := campaign.map
+	var c := campaign
+	var seen := func(p: int) -> bool: return _vis.is_empty() or _vis[p] == 1
+	for p in m.province_count:   # roads: a brown band between two road provinces
+		if c.roads[p] == 0 or not seen.call(p):
+			continue
+		for q in m.neighbors[p]:
+			if q < p or c.roads[q] == 0 or m.is_sea_route(p, q):
+				continue
+			var a := province_pos(p)
+			var b := province_pos(q)
+			var done := c.roads[p] == 2 and c.roads[q] == 2
+			_routes.draw_line(a, b, Color(0.35, 0.22, 0.14, 0.8 if done else 0.3), 12.0)
+			_routes.draw_line(a, b, Color(0.9, 0.76, 0.52, 0.95 if done else 0.35), 7.0)
+	for r in c.caravans.of_faction(0):   # the player's caravans: a gold dotted trail
+		var w := c.caravans.way(0, int(r["from"]), int(r["to"]))
+		var col := Color(0.6, 0.6, 0.6, 0.7) if c.caravans.blocked(r) else Color(1.0, 0.84, 0.3, 0.95)
+		var prev := province_pos(int(r["from"]))
+		for q in w:
+			var nxt := province_pos(q)
+			var n := maxi(int(prev.distance_to(nxt) / 12.0), 1)
+			for i in n:
+				if i % 2 == 0:
+					_routes.draw_line(prev.lerp(nxt, float(i) / n) + Vector2(0, 6), prev.lerp(nxt, float(i + 1) / n) + Vector2(0, 6), col, 4.0)
+			prev = nxt
 	for r in m.sea_routes:
 		var a := province_pos(r.x)
 		var b := province_pos(r.y)

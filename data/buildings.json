@@ -252,5 +252,13 @@
   },
   "tech": "siege_workshop",
   "effect_key": "CITY_EFFECT_SIEGE"
- }
+ },
+	"watchtower": {
+		"name_key": "BUILD_WATCHTOWER",
+		"cost": {"gold": 40, "wood": 30, "stone": 20},
+		"tech": "watchtowers",
+		"sight": 2,
+		"no_slot": true,
+		"effect_key": "CITY_EFFECT_WATCHTOWER"
+	}
 }

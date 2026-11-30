@@ -121,7 +121,7 @@ func test_movement_effects() -> String:
 	var a: Dictionary = c.armies.filter(func(x: Dictionary) -> bool: return x["faction"] == 0)[0]
 	var mp := c.heroes.move_points(a)
 	_learn(c, 0, ["drill", "chainmail", "logistics"])
-	if c.heroes.move_points(a) != mp + 1:
+	if c.heroes.move_points(a) != mp + Campaign.MP_UNIT:
 		return "logistics: +1 movement"
 	var forest := -1
 	for p in c.map.province_count:
@@ -131,7 +131,7 @@ func test_movement_effects() -> String:
 	var q: int = c.map.neighbors[forest][0]
 	var before := c.step_cost(q, forest, 0)
 	_learn(c, 0, ["forest_paths"])
-	if c.step_cost(q, forest, 0) != before - int(GameData.terrain(c.map.terrain[forest]).get("move", 1)) + 1:
+	if c.step_cost(q, forest, 0) != before - (int(GameData.terrain(c.map.terrain[forest]).get("move", 1)) - 1) * Campaign.MP_UNIT:
 		return "forest paths: forest and swamp cost 1"
 	if c.step_cost(q, forest, 1) != before:
 		return "other factions keep the full cost"
