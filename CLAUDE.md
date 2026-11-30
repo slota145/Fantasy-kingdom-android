@@ -17,6 +17,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/units.md` | przy dodawaniu/zmianie jednostek i ras (tabela składów, jak dodać jednostkę) |
 | `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), AI, teren, oblężenia, wydajność |
 | `docs/handoff.md` | **na starcie nowej sesji** — stan projektu, ostatnie zmiany, następne kroki, prompt startowy |
+| `docs/history.md` | szczegóły techniczne dawnych buildów — tylko potrzebna sekcja (grep), nigdy całość |
 | `docs/art-briefs/` | przy zlecaniu grafik agentom SpriteKiln (gotowe briefy: jednostka, rasa, elita, budynek + pułapki) |
 
 ## Struktura repo
@@ -103,7 +104,7 @@ merge `gh api -X PUT .../pulls/N/merge -f merge_method=merge`, potem branch robo
     **Aktualizacje:** zmiana w `project.godot`, `export_presets.cfg` albo `scripts/autoload/updater.gd` wymaga
     nowego APK — wydaj ją z `tools/release.sh --apk` (szczegóły: `docs/updates.md`).
 11. **Długie sesje — oszczędzanie tokenów (polecenie właściciela, 2026-11-28):** po zakończeniu dużego zadania w długiej
-    sesji zaktualizuj `docs/handoff.md` (stan, co zrobione, następne kroki, otwarte decyzje) i napisz właścicielowi
+    sesji zaktualizuj `docs/handoff.md` (krótko: stan, następne kroki, otwarte decyzje; szczegóły buildu → `docs/history.md`) i napisz właścicielowi
     **gotowy prompt do następnej sesji** (krótki, po polsku, wskazujący `docs/handoff.md`), żeby mógł zacząć nową
     sesję zamiast ciągnąć starą. Wszystko, czego potrzebuje następna sesja (briefy agentów, skrypty, decyzje), ma być
     w repo — nie w scratchpadzie, który znika z sesją.
