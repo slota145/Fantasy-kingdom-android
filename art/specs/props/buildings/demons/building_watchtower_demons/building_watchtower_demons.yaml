@@ -1,0 +1,194 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): the watchtower - an obsidian horned pylon with a fire eye on top.
+name: building_watchtower_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.6, 0]}
+shadow: {rx: 22, ry: 8, alpha: 90}
+
+brief:
+  summary: a demon watchtower - a slender square obsidian pylon, turned so a corner faces the camera, rising from a spiked plinth with lava cracks and glowing slits; on top a square lookout deck with crimson eaves and corner spikes; from the deck two pale bone horns curve up around a blazing fire eye (a burning orb with a dark slit pupil) that watches the land; a bone ladder climbs the right face to the deck and the owner's pennant flies from a back spike
+  must_keep: [slender obsidian pylon, lookout deck with spikes, two bone horns, blazing fire eye, bone ladder]
+  simplify: [no masonry, slits and cracks are emissive boxes, the eye is a sphere with a slit pupil]
+  decisions: one direction (s); much slimmer than the demon mage tower so it reads as a lookout, and the fire is an eye (watching) instead of a free orb; obsidian, ashrock, horn and fire ramps copied from the demon mage tower and forge; crimson eaves from the shared cape ramp like the other demon cards; the team ramp only on the small pennant; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+
+bones:
+  tower: {parent: root, scale: 1.0, rot: [0, 0.785, 0]}      # a corner to the camera
+  eye:   {parent: root, pos: [0, 2.95, 0.04]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  horn:     {ramp: horn, finish: soft}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  eye:      {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ffa42a", mix: 0.5, radius: 2}}
+  eye_core: {ramp: fire, emissive: true, band: 4, outline: false}
+  pupil:    {ramp: obsidian, finish: matte, outline: false, line: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- base: a spiked obsidian plinth on scorched ground
+  ground:
+    material: ground
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.03, 0], half: [0.6, 0.03, 0.6]}
+  base:
+    material: obsidian
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.14, 0], half: [0.44, 0.12, 0.44]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [0.44, 0.14, -0.16], half: [0.04, 0.02, 0.14], rot: [0.3, 0, 0]}
+  base_spikes:
+    material: obsidian
+    space: tower
+    prims:
+      - cone: {a: [0.4, 0.24, 0.4], b: [0.52, 0.56, 0.52], r: [0.07, 0.01]}
+      - cone: {a: [-0.4, 0.24, 0.4], b: [-0.52, 0.56, 0.52], r: [0.07, 0.01]}
+      - cone: {a: [0.4, 0.24, -0.4], b: [0.52, 0.56, -0.52], r: [0.07, 0.01]}
+      - cone: {a: [-0.4, 0.24, -0.4], b: [-0.52, 0.56, -0.52], r: [0.07, 0.01]}
+
+  # --- the pylon: a slender tapering shaft with slits and cracks
+  pylon:
+    material: obsidian
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.8, 0], half: [0.27, 0.56, 0.27]}
+      - box: {c: [0, 1.82, 0], half: [0.22, 0.5, 0.22]}
+    paint:
+      - material: lava                       # the door, on the face to the right of the camera corner
+        prims:
+          - extrude: {c: [0, 0, 0.27], depth: 0.1, profile: {polygon: [[0.02, 0.26], [0.2, 0.26], [0.2, 0.48], [0.11, 0.6], [0.02, 0.48]]}}
+      - material: slit
+        prims:
+          - box: {c: [0.27, 0.9, 0], half: [0.08, 0.14, 0.04]}
+          - box: {c: [0.22, 1.9, 0], half: [0.08, 0.12, 0.04]}
+      - material: crack
+        prims:
+          - box: {c: [0.27, 1.32, 0.1], half: [0.06, 0.18, 0.02], rot: [0.4, 0, 0]}
+          - box: {c: [-0.1, 1.5, 0.22], half: [0.016, 0.2, 0.06], rot: [0, 0, 0.4]}
+  roof_bands:                                                  # a crimson eave halfway up
+    material: roof
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 1.36, 0], half: [0.32, 0.05, 0.32]}
+
+  # --- the lookout deck: a wider square slab with crimson eaves and corner spikes
+  deck:
+    material: obsidian
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 2.38, 0], half: [0.42, 0.08, 0.42]}
+      - cone: {a: [0, 2.0, 0], b: [0, 2.32, 0], r: [0.2, 0.38]}
+  deck_eave:
+    material: roof
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 2.27, 0], half: [0.46, 0.04, 0.46]}
+  deck_spikes:
+    material: obsidian
+    space: tower
+    prims:
+      - cone: {a: [0.38, 2.44, 0.38], b: [0.46, 2.7, 0.46], r: [0.055, 0.01]}
+      - cone: {a: [-0.38, 2.44, 0.38], b: [-0.46, 2.7, 0.46], r: [0.055, 0.01]}
+      - cone: {a: [0.38, 2.44, -0.38], b: [0.46, 2.7, -0.46], r: [0.055, 0.01]}
+      - cone: {a: [0.0, 2.44, 0.4], b: [0.0, 2.62, 0.48], r: [0.045, 0.01]}
+      - cone: {a: [0.4, 2.44, 0.0], b: [0.48, 2.62, 0.0], r: [0.045, 0.01]}
+  brazier:
+    material: obsidian
+    space: tower
+    prims:
+      - cone: {a: [0, 2.44, 0], b: [0, 2.62, 0], r: [0.1, 0.18]}
+
+  # --- the horns, from the deck up around the fire eye
+  horns:
+    material: horn
+    space: root
+    prims:
+      - tube: {pts: [[0.26, 2.46, 0.02], [0.78, 2.84, 0.06], [0.36, 3.52, 0.04]], r: [0.11, 0.025]}
+      - tube: {pts: [[-0.26, 2.46, 0.02], [-0.78, 2.84, 0.06], [-0.36, 3.52, 0.04]], r: [0.11, 0.025]}
+
+  # --- the fire eye over the brazier
+  eye:
+    material: eye
+    space: eye
+    prims:
+      - sphere: {c: [0, 0, 0], r: 0.3}
+      - cone: {a: [0, -0.2, 0], b: [0, -0.36, 0], r: [0.12, 0.06]}
+    paint:
+      - material: eye_core
+        prims:
+          - sphere: {c: [0, 0, 0.2], r: 0.18}
+      - material: pupil
+        prims:
+          - box: {c: [0, 0, 0.3], half: [0.035, 0.15, 0.06]}
+  eye_flames:
+    material: eye
+    space: eye
+    prims:
+      - cone: {a: [0, 0.2, 0], b: [0.02, 0.52, 0], r: [0.12, 0.01]}
+      - cone: {a: [0.17, 0.16, 0], b: [0.28, 0.4, 0], r: [0.08, 0.01]}
+      - cone: {a: [-0.17, 0.16, 0], b: [-0.26, 0.42, 0], r: [0.08, 0.01]}
+
+  # --- a bone ladder up the right face
+  ladder:
+    material: horn
+    space: tower
+    min_cover: 1
+    priority: 2
+    prims:
+      - cylinder: {a: [-0.24, 0.26, 0.38], b: [-0.24, 2.3, 0.3], r: 0.028}
+      - cylinder: {a: [-0.06, 0.26, 0.38], b: [-0.06, 2.3, 0.3], r: 0.028}
+      - box: {c: [-0.15, 0.66, 0.37], half: [0.09, 0.02, 0.02]}
+      - box: {c: [-0.15, 0.96, 0.36], half: [0.09, 0.02, 0.02]}
+      - box: {c: [-0.15, 1.26, 0.35], half: [0.09, 0.02, 0.02]}
+      - box: {c: [-0.15, 1.56, 0.33], half: [0.09, 0.02, 0.02]}
+      - box: {c: [-0.15, 1.86, 0.32], half: [0.09, 0.02, 0.02]}
+      - box: {c: [-0.15, 2.14, 0.31], half: [0.09, 0.02, 0.02]}
+
+  # --- the owner's pennant on the back corner spike
+  pole:
+    material: obsidian
+    space: tower
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.38, 2.44, -0.38], b: [-0.38, 3.26, -0.38], r: 0.025}
+  pennant:
+    material: flag
+    space: root
+    prims:
+      - extrude: {c: [0, 0, -0.54], depth: 0.045, profile: {polygon: [[0.0, 3.22], [0.34, 3.12], [0.0, 3.0]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    pylon: {parts: [pylon, roof_bands], min_px: 200}
+    lookout_deck: {parts: [deck, deck_eave, deck_spikes], min_px: 80}
+    horns: {parts: [horns], min_px: 40}
+    fire_eye: {parts: [eye, eye_flames], min_px: 50}
+    ladder: {parts: [ladder], min_px: 20}
+    team_pennant: {parts: [pennant], min_px: 8}

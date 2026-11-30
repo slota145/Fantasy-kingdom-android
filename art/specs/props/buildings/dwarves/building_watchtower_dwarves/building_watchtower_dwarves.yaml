@@ -1,0 +1,172 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the watchtower - a dressed-stone tower with a bronze spyglass and a rune beacon.
+name: building_watchtower_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.42, 0]}
+shadow: {rx: 30, ry: 11, alpha: 80}
+
+brief:
+  summary: a dwarven watchtower - a square tower of pale dressed stone, turned so a corner faces the camera, in two stepped stages on a grey-brown rock foot, with bronze bands, glowing golden rune slits and a heavy bronze door; stone steps climb the left face; on top an overhanging lookout deck on corbels with block merlons, a bronze brazier burning with forge fire and a ring of golden runes (the rune beacon), a big bronze spyglass on a tripod jutting out over the left side, and the owner's pennant at the back corner
+  must_keep: [stepped dressed-stone tower, lookout deck with block merlons, bronze spyglass, rune beacon fire, stone steps]
+  simplify: [no stone texture, runes are gold ticks, steps are plain blocks, the spyglass is two tapered tubes]
+  decisions: one direction (s); taller and slimmer than the other dwarf cards but still blocky and broad-shouldered (the deck overhangs) so it stays dwarven; rock, ashlar, bronze and forge ramps copied from the dwarf forge and walls; the team ramp only on the small pennant; a static prop with a 1-frame idle
+
+bones:
+  tower: {parent: root, scale: 1.0, rot: [0, 0.785, 0]}      # a corner to the camera
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  bronze: {ramp: bronze, finish: metal}
+  rune:   {ramp: gold, emissive: true, band: 4, outline: false, line: false, glow: {color: "#fde27a", mix: 0.3, radius: 1}}
+  fire:   {ramp: forge, emissive: true, band: 2, outline: false, glow: {color: "#ff9a2a", mix: 0.45, radius: 2}}
+  fire_core: {ramp: forge, emissive: true, band: 4, outline: false}
+  lens:   {ramp: steel, finish: glossy}
+  flag:   {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- the rock foot
+  foot:
+    material: rock
+    space: tower
+    blend: {mode: chamfer, k: 0.03}
+    prims:
+      - box: {c: [0, 0.08, 0], half: [0.6, 0.08, 0.6]}
+
+  # --- the tower: two stepped stages of dressed stone
+  tower:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.66, 0], half: [0.42, 0.52, 0.42]}
+      - box: {c: [0, 1.6, 0], half: [0.36, 0.44, 0.36]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [1.16, 1.98], width: 0.05}
+      - material: bronze                     # the heavy door on the right face
+        prims:
+          - extrude: {c: [0, 0, 0.42], depth: 0.1, profile: {polygon: [[-0.02, 0.16], [0.26, 0.16], [0.26, 0.5], [0.12, 0.62], [-0.02, 0.5]]}}
+      - material: rune
+        prims:
+          - box: {c: [0.12, 0.7, 0.42], half: [0.1, 0.022, 0.05]}          # rune lintel over the door
+          - box: {c: [-0.42, 0.62, -0.12], half: [0.05, 0.12, 0.035]}       # rune slits, left face
+          - box: {c: [-0.36, 1.5, 0.0], half: [0.05, 0.13, 0.035]}
+          - box: {c: [0.0, 1.5, 0.36], half: [0.035, 0.13, 0.05]}          # right face
+          - box: {c: [-0.36, 1.82, -0.18], half: [0.05, 0.02, 0.06]}
+          - box: {c: [0.18, 1.82, 0.36], half: [0.06, 0.02, 0.05]}
+
+  # --- stone steps climbing the left face from the front corner backwards
+  steps:
+    material: rock
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.52, 0.22, 0.3], half: [0.1, 0.06, 0.1]}
+      - box: {c: [-0.52, 0.36, 0.14], half: [0.1, 0.06, 0.08]}
+      - box: {c: [-0.52, 0.5, -0.02], half: [0.1, 0.06, 0.08]}
+      - box: {c: [-0.52, 0.64, -0.18], half: [0.1, 0.06, 0.08]}
+      - box: {c: [-0.52, 0.78, -0.34], half: [0.1, 0.06, 0.08]}
+
+  # --- the lookout deck: an overhanging slab on corbels with block merlons
+  deck:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 2.1, 0], half: [0.5, 0.07, 0.5]}
+      - cone: {a: [0, 1.86, 0], b: [0, 2.04, 0], r: [0.36, 0.5]}
+  merlons:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0.42, 2.27, 0.42], half: [0.08, 0.1, 0.08]}
+      - box: {c: [-0.42, 2.27, 0.42], half: [0.08, 0.1, 0.08]}
+      - box: {c: [0.42, 2.27, -0.42], half: [0.08, 0.1, 0.08]}
+      - box: {c: [-0.42, 2.27, -0.42], half: [0.08, 0.1, 0.08]}
+      - box: {c: [0.0, 2.25, 0.44], half: [0.08, 0.08, 0.06]}
+      - box: {c: [-0.44, 2.25, 0.0], half: [0.06, 0.08, 0.08]}
+      - box: {c: [0.0, 2.25, -0.44], half: [0.08, 0.08, 0.06]}
+      - box: {c: [0.44, 2.25, 0.0], half: [0.06, 0.08, 0.08]}
+
+  # --- the rune beacon: a bronze brazier with forge fire and a ring of runes
+  brazier:
+    material: bronze
+    space: tower
+    blend: 0.02
+    prims:
+      - cylinder: {a: [0.06, 2.16, -0.06], b: [0.06, 2.42, -0.06], r: 0.08}
+      - cone: {a: [0.06, 2.42, -0.06], b: [0.06, 2.6, -0.06], r: [0.13, 0.22]}
+    paint:
+      - material: rune
+        stripes: {axis: y, at: [2.52], width: 0.045}
+  flames:
+    material: fire
+    space: tower
+    prims:
+      - sphere: {c: [0.06, 2.62, -0.06], r: 0.19}
+      - cone: {a: [0.06, 2.66, -0.06], b: [0.08, 3.08, -0.06], r: [0.15, 0.01]}
+      - cone: {a: [0.18, 2.64, -0.02], b: [0.28, 2.9, 0.0], r: [0.08, 0.01]}
+      - cone: {a: [-0.06, 2.64, -0.1], b: [-0.14, 2.9, -0.12], r: [0.08, 0.01]}
+    paint:
+      - material: fire_core
+        prims:
+          - sphere: {c: [0.04, 2.66, 0.06], r: 0.12}
+
+  # --- the bronze spyglass on a tripod at the front corner, looking out to the left
+  tripod:
+    material: bronze
+    space: tower
+    prims:
+      - cylinder: {a: [-0.14, 2.17, 0.36], b: [-0.18, 2.46, 0.28], r: 0.022}
+      - cylinder: {a: [-0.26, 2.17, 0.22], b: [-0.18, 2.46, 0.28], r: 0.022}
+      - cylinder: {a: [-0.08, 2.17, 0.18], b: [-0.18, 2.46, 0.28], r: 0.022}
+  spyglass:
+    material: bronze
+    space: tower
+    blend: 0.01
+    prims:
+      - cone: {a: [-0.14, 2.46, 0.34], b: [-0.55, 2.66, 0.14], r: [0.05, 0.065]}
+      - cone: {a: [-0.55, 2.66, 0.14], b: [-1.0, 2.96, -0.08], r: [0.07, 0.095]}
+    paint:
+      - material: lens
+        prims:
+          - sphere: {c: [-1.02, 2.975, -0.09], r: 0.08}
+
+  # --- the owner's pennant at the back corner
+  pole:
+    material: bronze
+    space: tower
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.42, 2.36, -0.42], b: [0.42, 3.04, -0.42], r: 0.025}
+      - sphere: {c: [0.42, 3.06, -0.42], r: 0.04}
+  pennant:
+    material: flag
+    space: root
+    prims:
+      - extrude: {c: [0, 0, -0.594], depth: 0.045, profile: {polygon: [[0.0, 3.02], [0.34, 2.92], [0.0, 2.8]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    tower: {parts: [tower], min_px: 300}
+    lookout_deck: {parts: [deck, merlons], min_px: 100}
+    spyglass: {parts: [spyglass], min_px: 12}
+    rune_beacon: {parts: [flames], min_px: 30}
+    steps: {parts: [steps], min_px: 20}
+    team_pennant: {parts: [pennant], min_px: 8}
