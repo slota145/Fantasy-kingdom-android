@@ -1,0 +1,202 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the watchtower - a tall lashed-log stilt platform with a hide roof, a war horn and a skull.
+name: building_watchtower_orcs
+kind: prop
+view: topdown
+size: 96
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.66, 0]}
+shadow: {rx: 26, ry: 9, alpha: 80}
+
+brief:
+  summary: an orc lookout - four tall splayed log legs lashed with rope and red war-paint bands, X braces between them, a log ladder up the front, a plank platform ringed by sharpened stakes, a peaked hide roof on two poles, a big curved bone war horn hanging from the front, a horned skull on a stake and a fire basket burning at the corner
+  must_keep: [tall log stilts, open lookout platform, hide roof, bone war horn, skull, signal fire, ladder]
+  simplify: [no feathers or beads, the lashings are painted bands]
+  decisions: one direction (s); taller and more open than the orc mage tower (no hut walls) so it reads as a lookout, not a shaman's hut; ramps from castle_orcs and the orc mage tower (log, bone, hidepale, rust); the fire is the forge's ember ramp; no team pennant (the horn and skull carry the race); a static prop with a 1-frame idle
+
+bones:
+  site: {parent: root, scale: 0.95, rot: [0, 0.3, 0]}         # turned a little so the legs do not stack
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  ember: ["#5a1a10", "#b83a18", "#f0702a", "#ffa040", "#ffd870", "#fff6c8"]
+
+materials:
+  log:   {ramp: log, finish: soft}
+  plank: {ramp: log, finish: matte, bands: [1, 3], line: false}
+  hide:  {ramp: hidepale, finish: matte, bands: [1, 4], two_sided: true}
+  paint: {ramp: cape, finish: matte}
+  rope:  {ramp: hidepale, finish: matte, bands: [2, 4]}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  fire:  {ramp: ember, emissive: true, band: 3, glow: {color: "#ffa040", mix: 0.45, radius: 2}}
+  core:  {ramp: ember, emissive: true, band: 5, outline: false, line: false}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- four splayed log legs with X braces
+  legs:
+    material: log
+    space: site
+    prims:
+      - cone: {a: [0.56, 0, 0.5], b: [0.36, 2.2, 0.32], r: [0.075, 0.06]}
+      - cone: {a: [-0.56, 0, 0.5], b: [-0.36, 2.2, 0.32], r: [0.075, 0.06]}
+      - cone: {a: [0.56, 0, -0.5], b: [0.36, 2.2, -0.32], r: [0.075, 0.06]}
+      - cone: {a: [-0.56, 0, -0.5], b: [-0.36, 2.2, -0.32], r: [0.075, 0.06]}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.3], width: 0.08}
+      - material: rope
+        stripes: {axis: y, at: [1.02, 1.82], width: 0.06}
+  braces:
+    material: log
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.52, 0.3, 0.47], b: [0.42, 1.8, 0.37], r: 0.035}
+      - cylinder: {a: [0.52, 0.3, 0.47], b: [-0.42, 1.8, 0.37], r: 0.035}
+      - cylinder: {a: [-0.52, 0.3, -0.47], b: [-0.42, 1.8, 0.37], r: 0.035}
+      - cylinder: {a: [0.52, 0.3, -0.47], b: [0.42, 1.8, 0.37], r: 0.035}
+
+  # --- the platform: planks ringed by sharpened stakes
+  platform:
+    material: log
+    space: site
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 2.24, 0], half: [0.56, 0.06, 0.52]}
+    paint:
+      - material: plank
+        prims:
+          - box: {c: [0, 2.32, 0], half: [0.6, 0.03, 0.6]}
+  stakes:
+    material: log
+    space: site
+    blend: 0.01
+    prims:
+      - cone: {a: [-0.5, 2.24, 0.47], b: [-0.5, 2.66, 0.47], r: [0.05, 0.008]}
+      - cone: {a: [-0.18, 2.24, 0.49], b: [-0.18, 2.58, 0.49], r: [0.05, 0.008]}
+      - cone: {a: [0.5, 2.24, 0.47], b: [0.5, 2.66, 0.47], r: [0.05, 0.008]}
+      - cone: {a: [0.5, 2.24, 0.1], b: [0.5, 2.58, 0.1], r: [0.05, 0.008]}
+      - cone: {a: [-0.5, 2.24, 0.1], b: [-0.5, 2.58, 0.1], r: [0.05, 0.008]}
+      - cone: {a: [0.5, 2.24, -0.47], b: [0.5, 2.66, -0.47], r: [0.05, 0.008]}
+      - cone: {a: [-0.5, 2.24, -0.47], b: [-0.5, 2.66, -0.47], r: [0.05, 0.008]}
+      - cone: {a: [0, 2.24, -0.49], b: [0, 2.58, -0.49], r: [0.05, 0.008]}
+      - cylinder: {a: [-0.5, 2.46, 0.48], b: [0.5, 2.46, 0.48], r: 0.025}       # front rail
+      - cylinder: {a: [0.5, 2.46, 0.48], b: [0.5, 2.46, -0.48], r: 0.025}
+      - cylinder: {a: [-0.5, 2.46, 0.48], b: [-0.5, 2.46, -0.48], r: 0.025}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [2.36], width: 0.05}
+
+  # --- peaked hide roof on two poles, set back so the deck shows
+  roof_poles:
+    material: log
+    space: site
+    prims:
+      - cylinder: {a: [0.3, 2.3, 0.2], b: [0.3, 3.12, 0.2], r: 0.04}
+      - cylinder: {a: [-0.3, 2.3, 0.2], b: [-0.3, 3.12, 0.2], r: 0.04}
+  roof:
+    material: hide
+    space: site
+    prims:
+      - revolve: {c: [0, 3.08, -0.1], profile: {polygon: [[-0.56, 0], [0.56, 0], [0.46, 0.08], [0.16, 0.5], [0, 0.74], [-0.16, 0.5], [-0.46, 0.08]]}}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [3.18, 3.42], width: 0.06}
+      - material: bone                       # bone ribs down the hide
+        prims:
+          - box: {c: [0, 3.4, 0.24], half: [0.035, 0.4, 0.26]}
+          - box: {c: [0.3, 3.4, -0.1], half: [0.26, 0.4, 0.035]}
+          - box: {c: [-0.3, 3.4, -0.1], half: [0.26, 0.4, 0.035]}
+  roof_tips:
+    material: bone
+    space: site
+    prims:
+      - tube: {pts: [[0, 3.74, -0.1], [0.06, 3.9, -0.08], [0.18, 3.98, -0.08]], r: [0.03, 0.008]}
+      - tube: {pts: [[0, 3.74, -0.1], [-0.06, 3.9, -0.08], [-0.18, 3.98, -0.08]], r: [0.03, 0.008]}
+
+  # --- the war horn hanging off the front rail, a skull on a stake, a fire basket
+  horn:
+    material: bone
+    space: site
+    prims:
+      - tube: {pts: [[0.02, 2.4, 0.58], [0.34, 2.24, 0.66], [0.38, 1.96, 0.6]], r: [0.12, 0.03]}
+    paint:
+      - material: rust
+        stripes: {axis: y, at: [2.3], width: 0.05}
+  horn_strap:
+    material: rope
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.02, 2.47, 0.5], b: [0.02, 2.4, 0.56], r: 0.02}
+  skull_stake:
+    material: log
+    space: site
+    prims:
+      - cylinder: {a: [-0.5, 2.6, 0.47], b: [-0.5, 2.8, 0.47], r: 0.03}
+  skull:
+    material: bone
+    space: site
+    blend: 0.03
+    prims:
+      - sphere: {c: [-0.5, 2.88, 0.48], r: 0.12}
+      - box: {c: [-0.5, 2.8, 0.54], half: [0.06, 0.035, 0.05], round: 0.015}
+      - tube: {pts: [[-0.42, 2.94, 0.46], [-0.3, 2.96, 0.48], [-0.28, 3.1, 0.46]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.58, 2.94, 0.46], [-0.7, 2.96, 0.48], [-0.72, 3.1, 0.46]], r: [0.035, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.545, 2.89, 0.59], r: 0.032}
+          - sphere: {c: [-0.455, 2.89, 0.59], r: 0.032}
+  basket:
+    material: rust
+    space: site
+    prims:
+      - cylinder: {a: [0.5, 2.66, 0.47], b: [0.5, 2.72, 0.47], r: 0.03}
+      - revolve: {c: [0.5, 2.68, 0.47], profile: {polygon: [[-0.05, 0], [0.05, 0], [0.14, 0.12], [-0.14, 0.12]]}}
+  fire:
+    material: fire
+    space: site
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.5, 2.88, 0.47], r: 0.15}
+      - cone: {a: [0.5, 2.92, 0.47], b: [0.54, 3.34, 0.47], r: [0.13, 0.01]}
+    paint:
+      - material: core
+        prims:
+          - sphere: {c: [0.5, 2.86, 0.58], r: 0.08}
+
+  # --- log ladder up the front
+  ladder:
+    material: log
+    space: site
+    min_cover: 1
+    floating: true                           # leans on the platform edge
+    prims:
+      - cylinder: {a: [-0.2, 0, 0.8], b: [-0.2, 2.26, 0.5], r: 0.03}
+      - cylinder: {a: [0.06, 0, 0.8], b: [0.06, 2.26, 0.5], r: 0.03}
+      - cylinder: {a: [-0.2, 0.4, 0.74], b: [0.06, 0.4, 0.74], r: 0.022}
+      - cylinder: {a: [-0.2, 0.8, 0.68], b: [0.06, 0.8, 0.68], r: 0.022}
+      - cylinder: {a: [-0.2, 1.2, 0.63], b: [0.06, 1.2, 0.63], r: 0.022}
+      - cylinder: {a: [-0.2, 1.6, 0.57], b: [0.06, 1.6, 0.57], r: 0.022}
+      - cylinder: {a: [-0.2, 2.0, 0.52], b: [0.06, 2.0, 0.52], r: 0.022}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    log_stilts: {parts: [legs, braces], min_px: 80}
+    platform: {parts: [platform, stakes], min_px: 60}
+    hide_roof: {parts: [roof], min_px: 60}
+    war_horn: {parts: [horn], min_px: 12}
+    skull: {parts: [skull], min_px: 12}
+    signal_fire: {parts: [fire], min_px: 10}
+    ladder: {parts: [ladder], min_px: 15}
