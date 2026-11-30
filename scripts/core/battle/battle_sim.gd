@@ -12,6 +12,7 @@ const TICK := 1.0 / 20.0
 const CELL := 32.0
 const RETARGET_EVERY := 8           # ticks between target searches of one unit (staggered by index)
 const SEARCH_RINGS := 6             # how far (in cells) a unit looks for an enemy before marching blind
+const FORMATION_GAP := 2.9         # squad formation spacing in unit radii (2.0 = shoulder to shoulder)
 const MAX_PUSH_CHECKS := 10         # neighbours checked per unit for separation
 const DEATH_FADE := 1.2             # seconds a dead unit stays visible
 
@@ -477,7 +478,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 
 
 func _formation_height(unit_kind: int, n: int) -> float:
-	return maxi(1, int(ceil(sqrt(n * 2.5)))) * k_radius[unit_kind] * 2.3
+	return maxi(1, int(ceil(sqrt(n * 2.5)))) * k_radius[unit_kind] * FORMATION_GAP
 
 
 ## A new squad of `n` units of one kind in formation around `center` (facing the enemy).
@@ -508,7 +509,7 @@ func reform(id: int, center: Vector2) -> void:
 	if units.is_empty():
 		return
 	var r := k_radius[sq_kind[id]]
-	var spacing := r * 2.3
+	var spacing := r * FORMATION_GAP
 	var rows := maxi(1, int(ceil(sqrt(units.size() * 2.5))))   # keep in step with _formation_height
 	var cols := int(ceil(units.size() / float(rows)))
 	var front := 1.0 if sq_team[id] == 0 else -1.0
@@ -890,10 +891,12 @@ func _update_units() -> void:
 			mult *= maxf(1.0 + spd_v[i], 0.1)   # haste / slow
 		var stepv := dir * minf(k_speed[k] * TICK * mult, dist)
 		if ground:
-			# fast path: the ground a little ahead is passable (3 steps ≈ 6 px); else turn aside
+			# fast path: the ground a little ahead (3 steps ≈ 6 px) and the next step are passable; else turn aside
 			var ahead: int = tcells[clampi(int((y[i] + stepv.y * 3.0) * inv_tc), 0, tgh - 1) * tgw \
 					+ clampi(int((x[i] + stepv.x * 3.0) * inv_tc), 0, tgw - 1)]
-			if BattleTerrain.BLOCKS[ahead] == 1 or BattleTerrain.BLOCKS[ground_t] == 1:
+			var next: int = tcells[clampi(int((y[i] + stepv.y) * inv_tc), 0, tgh - 1) * tgw \
+					+ clampi(int((x[i] + stepv.x) * inv_tc), 0, tgw - 1)]   # no cutting a corner into the water
+			if BattleTerrain.BLOCKS[ahead] == 1 or BattleTerrain.BLOCKS[next] == 1 or BattleTerrain.BLOCKS[ground_t] == 1:
 				stepv = _avoid_obstacles(i, stepv)
 		x[i] += stepv.x
 		y[i] += stepv.y
