@@ -1,8 +1,8 @@
 {
- "build": 48,
+ "build": 49,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowy kreator gry w 3 krokach z suwakami (wielkość mapy, liczba AI). 6 scenariuszy: Dobro kontra Zło, Ostatnia twierdza, Król góry, Inwazja z zewnątrz, Wojna domowa, Imperium upadłe. Wybór miejsca startu na mapie. 12 nowych modyfikatorów.",
-  "en": "New 3-step game setup with sliders (map size, AI count). 6 scenarios: Good vs Evil, Last stronghold, King of the hill, Invasion from beyond, Civil war, Fallen empire. Pick your starting province on the map. 12 new modifiers."
+  "pl": "Poprawka: podgląd mapy w kreatorze nie zmienia już rozmiaru przy największej mapie.",
+  "en": "Fix: the map preview in the setup no longer changes size at the biggest map."
  }
 }
