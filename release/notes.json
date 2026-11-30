@@ -1,8 +1,8 @@
 {
- "build": 43,
+ "build": 44,
  "min_apk": 3,
  "notes": {
-  "pl": "Technologie etap 2: Kuźnia (+10% obrażeń wszystkim armiom, ulepszona +1 pancerza), Spichlerz (tańsze wyżywienie armii i ratusz, zapas na głód), Kopalnia (złoto ze wzgórz i gór), Warsztat oblężniczy: katapulty i tarany dla każdej rasy — burzą bramy i robią wyłomy w murach. Nowe grafiki budynków dla 6 ras.",
-  "en": "Tech stage 2: Forge (+10% damage for all armies, upgraded +1 armour), Granary (cheaper army food and town hall, famine reserve), Mine (gold from hills and mountains), Siege workshop: catapults and rams for every race — they smash gates and breach walls. New building art for all 6 races."
+  "pl": "Ulepszone jednostki widać w bitwie: połysk zbroi i broni, płonące strzały; ikonki ulepszeń w karcie jednostki, panelu armii i pasku oddziału. Auto-rozstrzyganie liczy technologie wg pojedynków. Nieumarli: wskrzeszeni wrogowie wstają jako nieumarli tej samej roli (chłop → szkielet, rycerz → zombie…).",
+  "en": "Upgraded units show in battle: armour and weapon glint, burning arrows; upgrade icons in the unit card, army panel and squad bar. Auto-resolve weighs technologies by AI duels. Undead: raised enemies rise as undead of the same role (peasant → skeleton, knight → zombie…)."
  }
 }
