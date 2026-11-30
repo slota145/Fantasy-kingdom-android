@@ -1,6 +1,6 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 41 (2026-11-30).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 42 (2026-11-30).
 
 ## Stan gry (build 39)
 
@@ -168,14 +168,43 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 **Uwagi z telefonu (build 39):** Tawerna, księga w bitwie, balans czarów — OK. Znacznik bohatera za mały →
 build 41: figurka 1,0× ze złotą obwódką (`HERO_GOLD` w `world_map_view.gd`), także na armii z bohaterem.
 
-**Następny krok: technologie + nowe budynki — USTALONE ankietami (2026-11-30)**, decyzje i 4 etapy w
-`docs/game-design.md`, sekcja „Technologie i nowe budynki”. Zacznij od etapu 1 (zasób nauka, `data/techs.json`,
-`research.gd`, Biblioteka/Akademia, ekran drzewka) — najpierw krótka ankieta o listę technologii w gałęziach.
+**Build 40–41 na telefonie: bez uwag** (sloty zapisów, znacznik bohatera).
+
+**Technologie — etap 1 (build 42)** — decyzje i pełna lista: `docs/game-design.md`, „Technologie i nowe budynki”.
+- Dane `data/techs.json`: 4 gałęzie × 5 poziomów × 2 + 2 rasowe na rasę (52), `effects` = liczby sumowane per
+  frakcja, `unlock` (dziś działa tylko `academy`), `soon` = funkcja etapu 2/4 (badalna, „*” w drzewku, nic nie robi),
+  koszty `rules.costs` [12,24,40,60,85], rasowe `race_costs`, wagi AI per rasa `rules.ai`.
+- Logika `scripts/core/world/research.gd` (`Campaign.research`): stan per frakcja {done, current, points},
+  `value(f, field)` (cache), `available/options/choose/add_points` (punkty przechodzą dalej; AI wybiera samo,
+  gracz — w drzewku; nauka bez wyboru czeka w puli), `auto_factor` (auto-bitwy), `battle_values` (→ `BattleSim.set_tech`),
+  `naval_hp`/`boarding` (bitwy morskie, `NavalSim.setup_fleet(..., hp_mult)`). Klasa jednostki: `Research.unit_class`
+  (strzelcy = pociski/promienie, konnica = wymaga stajni, piechota = reszta, maszyny = inne).
+- Nauka = klucz `science` w `province_yield`/`income` (nie jest zasobem w skarbcu): stolica `CAPITAL_YIELD` 2,
+  Biblioteka 4, Akademia (ulepszenie, `upgrade_tech: writing`) +4 — wszystko × mnożnik poziomu prowincji.
+- Efekty podpięte: plony (`yield_*`), koszty budynków/murów/rekrutacji/okrętów/elity/nauki czarów, utrzymanie,
+  ruch armii i flot (`fleet_move_points`), `step_cost(from, to, f)` (Ścieżki leśne), mury (`defense_bonus`),
+  Twierdza (`_spare` w `attack`), bohaterowie (XP, mana, regeneracja, krąg 3 bez poziomu), czary −10% w bitwie,
+  perki ras (łupy, żniwa, ofiara krwi, Brama Otchłani `_abyss_gate`, pustkowie, osłona runiczna, regeneracja).
+- UI: `scripts/ui/research_screen.gd` (siatka gałęzie × poziomy, opis + „Badaj” po prawej), przycisk „Nauka NN% /
+  nazwa” w górnym pasku (`world_map.gd`, pasek ścieśniony: odstęp 8, „Zakończ turę” 150 px), raport tury
+  „Zbadano…” + przycisk „Wybierz”, karta Biblioteki w mieście („Ulepszenie wymaga technologii: Pismo”).
+- AI: Biblioteka i Akademia w stolicy przed rekrutacją, druga Biblioteka, priorytet Pisma/Astrologii.
+  Tempo (symulacja 80 tur): AI 30–40 technologii; gracz z 2–3 akademiami ~50 tur na całe drzewko.
+- Grafiki: `building_library[_<rasa>]` (6; brief: `docs/art-briefs/building-race.md` + opis w briefie agentów).
+- Testy `tests/test_research.gd` (11). Zrzuty: `tools/screenshot.gd ... --campaign --research|--research-bar`.
+- Znane uproszczenia: bonusy technologii nie są widoczne w karcie jednostki (etap 3: shader + ikonki); Admiralicja
+  = +10% HP okrętów (nie „siła”); Krucjata działa na rasy undead/demons (także przyzwanych); AI nie wybiera
+  technologii pod sytuację (tylko wagi rasy).
+
+**Następny krok: etap 2** — Kuźnia, Spichlerz, Kopalnia, Warsztat oblężniczy (+ grafiki 6 ras, agenci SpriteKiln,
+`docs/art-briefs/building-race.md`); budynki dostają `tech` w `buildings.json` (już obsługiwane:
+`Campaign.building_tech_ok`), technologie tracą `soon`. Przed etapem 2: ankieta o działanie budynków
+(liczby Kuźni, Spichlerz = zapas/wzrost?, Kopalnia, machiny oblężnicze w bitwie).
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Zapisy w wielu slotach (build 40)
-> i większy znacznik bohatera (build 41) są gotowe — zapytaj, co wyszło na telefonie. Potem etap 1 technologii
-> (decyzje w docs/game-design.md, sekcja „Technologie i nowe budynki”): zacznij ankietą o listę technologii.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Technologie etap 1 (build 42:
+> nauka, Biblioteka/Akademia, drzewko 52 technologii) są gotowe — zapytaj, co wyszło na telefonie. Potem etap 2
+> technologii (nowe budynki, docs/game-design.md „Technologie i nowe budynki”): zacznij ankietą o działanie budynków.

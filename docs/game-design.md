@@ -271,6 +271,8 @@ zbadane od razu działają.
 - Krasnoludy: Głębokie sztolnie (Kopalnia (e2) od razu dostępna, +25% złota ze wzgórz i gór) · Runiczna kuźnia
   (wszyscy +1 pancerz, runiczna osłona +50%).
 
+**Etap 1 wdrożony (build 42)** — szczegóły techniczne w `docs/handoff.md`.
+
 **Nauka:** stolica +2/turę (pierwsza technologia po ~5 turach), Biblioteka +4 (× poziom prowincji), Akademia +8.
 Całe drzewko ~50 tur przy 2–3 bibliotekach.
 
