@@ -72,6 +72,9 @@ func set_flyers(fly: PackedByteArray) -> void:
 
 ## Trees, rocks, bushes: `first_kind` = index of the first prop sheet (after the unit kinds) in setup().
 func set_props(terrain: BattleTerrain, first_kind: int) -> void:
+	_prop_terrain = terrain
+	_prop_first = first_kind
+	_prop_version = terrain.props_version
 	prop_x = terrain.prop_x.duplicate()
 	prop_y = terrain.prop_y.duplicate()
 	prop_cell.resize(prop_x.size())
@@ -87,6 +90,9 @@ func set_axes(axe: PackedByteArray) -> void:
 	kind_axe = axe
 
 
+var _prop_terrain: BattleTerrain = null   # set_props(): refreshed when a prop changes (a wall breach)
+var _prop_first := 0
+var _prop_version := 0
 var _col_offsets := PackedInt32Array()
 var _k := 0   # the kind setup() is converting (for its column offset)
 
@@ -97,6 +103,8 @@ func _global(s: BattleSheet, cell: int, row_offset: int) -> int:
 
 
 func build(sim: BattleSim) -> void:
+	if _prop_terrain != null and _prop_terrain.props_version != _prop_version:
+		set_props(_prop_terrain, _prop_first)
 	_build_units(sim)
 	_build_arrows(sim)
 

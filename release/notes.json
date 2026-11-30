@@ -1,8 +1,8 @@
 {
- "build": 42,
+ "build": 43,
  "min_apk": 3,
  "notes": {
-  "pl": "Technologie (etap 1): nowy zasób Nauka (stolica, Biblioteka, Akademia), drzewko 52 technologii w 4 gałęziach + 2 rasowe na rasę, przycisk Nauka na pasku, AI też bada.",
-  "en": "Technologies (stage 1): new Science resource (capital, Library, Academy), a tree of 52 technologies in 4 branches + 2 per race, Science button in the top bar, the AI researches too."
+  "pl": "Technologie etap 2: Kuźnia (+10% obrażeń wszystkim armiom, ulepszona +1 pancerza), Spichlerz (tańsze wyżywienie armii i ratusz, zapas na głód), Kopalnia (złoto ze wzgórz i gór), Warsztat oblężniczy: katapulty i tarany dla każdej rasy — burzą bramy i robią wyłomy w murach. Nowe grafiki budynków dla 6 ras.",
+  "en": "Tech stage 2: Forge (+10% damage for all armies, upgraded +1 armour), Granary (cheaper army food and town hall, famine reserve), Mine (gold from hills and mountains), Siege workshop: catapults and rams for every race — they smash gates and breach walls. New building art for all 6 races."
  }
 }

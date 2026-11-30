@@ -1,6 +1,8 @@
 {
 	"_comment": "Campaign rules. week_turns = turns in a week. neutral_races: race of a free province's defenders by terrain (first = most likely), other_race_chance = chance of any other race. growth: new-game options for how fast neutral garrisons grow each week (rate = share of the starting strength added per week, quality = how fast better units come). garrison_tiers: composition by (quality) week; mix = share of the garrison's power per tier (t0 = no building, t1 = barracks, t2 = temple/stables, t3 = province level 2 units, t4 = level 3 units), elite = share of each tier fielded as the upgraded unit. militia = defenders of an owned province per level (power in knights). town_hall: cost of raising the province to level i+2 (index 0 = level 2), gold = gold per turn per level above 1. raid: loot = turns of the province's income, devastation turns and income multiplier, neutral_loss = share of a free province's garrison lost. blight: race -> ground it turns its land into; turns to turn fully, turns for the land to recover, food multiplier for other races while blighted.",
 	"week_turns": 7,
+	"_siege": "siege_full = siege machines (units with siege > 1) in an attacking army that cancel the walls entirely in auto-resolve (fewer: a share).",
+	"siege_full": 20,
 	"neutral_races": {
 		"plains": ["light"],
 		"forest": ["wood_elves"],

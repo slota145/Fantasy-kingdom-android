@@ -1,0 +1,225 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the granary - a log storehouse on stilts under a hide roof, sacks and sheaves of grain.
+name: building_granary_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.8, 0]}
+shadow: null                     # every piece sits on its own
+
+brief:
+  summary: an orc granary - a tall boxy storehouse of stacked logs raised on short log stilts with flat stone caps, under a steep A-frame roof of brown hides patched with pale hide and a red war-paint band, bone tips at the ridge ends, a dark door with a horned skull over it and a log ramp up to it; in front a heap of bulging tied grain sacks on the left and two fat golden sheaves bound with rust bands on the right, a little spilled grain
+  must_keep: [raised log storehouse, hide roof, grain sacks, golden sheaves]
+  simplify: [no rope lashings, the logs are painted stripes, grain is a few gold lumps]
+  decisions: one direction (s); boxy and gabled so it does not read as the round shaman hut on stilts; gold straw is the bright accent (the farm's straw ramp); no team banner (the tech brief allows it only on the forge and the siege workshop); ramps from castle_orcs (log, stake, bone, hidepale, rust) plus rock and soil; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.3}
+  store: {parent: site, pos: [0.05, 0, -0.32], rot: [0, -0.22, 0]}
+  sacks: {parent: site, pos: [-0.72, 0, 0.42]}
+  hay:   {parent: site, pos: [0.72, 0, 0.42]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  hidepale: ["#3a2234", "#7a5048", "#b4865e", "#dcb682", "#f0d8a6", "#fff2d2"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  rock: ["#2a2444", "#4e4a66", "#7c7690", "#a8a2b4", "#d0ccd8"]
+  soil: ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+  straw: ["#4a2a3a", "#8a5a2a", "#c8962e", "#eac24c", "#f8de7a", "#fff4b8"]
+
+materials:
+  soil:  {ramp: soil, finish: matte}
+  rock:  {ramp: rock, finish: matte, edge_highlight: true}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  wood:  {ramp: wood, finish: soft}
+  hide:  {ramp: hidepale, finish: matte, crease: true}
+  hide2: {ramp: leather, finish: matte}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: matte}
+  sack:  {ramp: hidepale, finish: matte, bands: [1, 3], crease: true}
+  straw: {ramp: straw, finish: matte, bands: [1, 4]}
+  grain: {ramp: straw, bands: [3, 5], outline: false, line: false}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  ground:
+    material: soil
+    space: site
+    prims:
+      - ellipsoid: {c: [0, 0, 0.08], r: [1.3, 0.04, 0.88]}
+
+  # --- the storehouse: stilts with stone caps, a log box, an A-frame hide roof
+  stilts:
+    material: log
+    space: store
+    prims:
+      - cylinder: {a: [-0.5, 0, 0.32], b: [-0.5, 0.3, 0.32], r: 0.06}
+      - cylinder: {a: [0.5, 0, 0.32], b: [0.5, 0.3, 0.32], r: 0.06}
+      - cylinder: {a: [-0.5, 0, -0.32], b: [-0.5, 0.3, -0.32], r: 0.06}
+      - cylinder: {a: [0.5, 0, -0.32], b: [0.5, 0.3, -0.32], r: 0.06}
+  stilt_caps:
+    material: rock
+    space: store
+    prims:
+      - cylinder: {a: [-0.5, 0.24, 0.32], b: [-0.5, 0.29, 0.32], r: 0.12}
+      - cylinder: {a: [0.5, 0.24, 0.32], b: [0.5, 0.29, 0.32], r: 0.12}
+      - cylinder: {a: [-0.5, 0.24, -0.32], b: [-0.5, 0.29, -0.32], r: 0.12}
+      - cylinder: {a: [0.5, 0.24, -0.32], b: [0.5, 0.29, -0.32], r: 0.12}
+  walls:
+    material: log
+    space: store
+    prims:
+      - box: {c: [0, 0.68, 0], half: [0.56, 0.38, 0.38], round: 0.02}
+    paint:
+      - material: stake
+        stripes: {axis: y, period: 0.14, width: 0.06}
+  corner_posts:
+    material: log
+    space: store
+    prims:
+      - cylinder: {a: [-0.58, 0.28, 0.4], b: [-0.58, 1.08, 0.4], r: 0.05}
+      - cylinder: {a: [0.58, 0.28, 0.4], b: [0.58, 1.08, 0.4], r: 0.05}
+  door:
+    material: dark
+    space: store
+    prims:
+      - box: {c: [0.0, 0.54, 0.38], half: [0.14, 0.2, 0.02]}
+  roof:
+    material: hide2
+    space: store
+    prims:
+      - extrude: {c: [0, 1.04, 0], rot: [0, 1.5708, 0], depth: 1.4,
+                  profile: {polygon: [[-0.48, 0], [0, 0.56], [0.48, 0], [0.4, 0], [0, 0.46], [-0.4, 0]]}}
+      - extrude: {c: [0, 1.06, 0], rot: [0, 1.5708, 0], depth: 1.3,
+                  profile: {polygon: [[-0.4, 0], [0, 0.46], [0.4, 0]]}}
+    paint:
+      - material: hide
+        prims:
+          - box: {c: [-0.36, 1.3, 0.25], half: [0.16, 0.12, 0.3]}
+          - box: {c: [0.38, 1.18, 0.3], half: [0.14, 0.1, 0.3]}
+      - material: paint
+        stripes: {axis: y, at: [1.2], width: 0.06}
+  roof_tips:
+    material: bone
+    space: store
+    prims:
+      - cone: {a: [-0.68, 1.58, 0], b: [-0.8, 1.71, 0], r: [0.045, 0.01]}
+      - cone: {a: [0.68, 1.58, 0], b: [0.8, 1.71, 0], r: [0.045, 0.01]}
+  ridge:
+    material: log
+    space: store
+    prims:
+      - cylinder: {a: [-0.7, 1.58, 0], b: [0.7, 1.58, 0], r: 0.045}
+  door_skull:
+    material: bone
+    space: store
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0.86, 0.42], r: 0.09}
+      - box: {c: [0, 0.79, 0.46], half: [0.05, 0.03, 0.04], round: 0.012}
+      - tube: {pts: [[0.07, 0.88, 0.42], [0.19, 0.88, 0.44], [0.24, 0.96, 0.43]], r: [0.032, 0.01]}
+      - tube: {pts: [[-0.07, 0.88, 0.42], [-0.19, 0.88, 0.44], [-0.24, 0.96, 0.43]], r: [0.032, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.035, 0.87, 0.5], r: 0.022}
+          - sphere: {c: [0.035, 0.87, 0.5], r: 0.022}
+  ramp_log:
+    material: stake
+    space: store
+    prims:
+      - box: {c: [0, 0.18, 0.62], half: [0.14, 0.025, 0.26], rot: [0.62, 0, 0]}
+    paint:
+      - material: log
+        stripes: {axis: z, period: 0.1, width: 0.035}
+
+  # --- grain sacks: bulging tied bags in a heap
+  sacks:
+    material: sack
+    space: sacks
+    prims:
+      - box: {c: [-0.2, 0.18, 0.0], half: [0.15, 0.18, 0.12], rot: [0, 0.2, 0.12], round: 0.09}
+      - box: {c: [0.14, 0.18, 0.04], half: [0.15, 0.18, 0.12], rot: [0, -0.2, -0.1], round: 0.09}
+      - box: {c: [-0.03, 0.42, -0.14], half: [0.16, 0.11, 0.13], rot: [0, 1.4, 0], round: 0.08}
+      - box: {c: [0.36, 0.15, -0.26], half: [0.13, 0.15, 0.11], round: 0.08}
+  sack_ties:
+    material: sack
+    space: sacks
+    prims:
+      - cone: {a: [-0.22, 0.34, 0.0], b: [-0.24, 0.44, 0.0], r: [0.04, 0.06]}
+      - cone: {a: [0.16, 0.34, 0.04], b: [0.18, 0.44, 0.04], r: [0.04, 0.06]}
+      - cone: {a: [0.36, 0.28, -0.26], b: [0.37, 0.37, -0.26], r: [0.035, 0.055]}
+  sack_paint:
+    material: paint
+    space: sacks
+    prims:
+      - box: {c: [0.15, 0.18, 0.165], half: [0.07, 0.03, 0.01], rot: [0, -0.2, 0.6]}
+  grain_spill:
+    material: straw
+    space: sacks
+    prims:
+      - ellipsoid: {c: [0.1, 0.0, 0.3], r: [0.2, 0.05, 0.1]}
+    paint:
+      - material: grain
+        spots: {scale: 0.04, density: 0.35, seed: 3}
+
+  # --- golden sheaves bound with rust bands
+  sheaves:
+    material: straw
+    space: hay
+    blend: 0.02
+    prims:
+      - cone: {a: [-0.16, 0, 0], b: [-0.16, 0.44, 0], r: [0.17, 0.08]}
+      - cone: {a: [-0.16, 0.42, 0], b: [-0.16, 0.72, 0], r: [0.08, 0.22]}
+      - cone: {a: [0.2, 0, -0.1], b: [0.2, 0.38, -0.1], r: [0.15, 0.07]}
+      - cone: {a: [0.2, 0.36, -0.1], b: [0.2, 0.62, -0.1], r: [0.07, 0.2]}
+    paint:
+      - material: grain
+        spots: {scale: 0.04, density: 0.3, seed: 9}
+  sheaf_bands:
+    material: rust
+    space: hay
+    prims:
+      - cylinder: {a: [-0.16, 0.4, 0], b: [-0.16, 0.46, 0], r: 0.095}
+      - cylinder: {a: [0.2, 0.34, -0.1], b: [0.2, 0.39, -0.1], r: 0.085}
+  sheaf_ears:
+    material: straw
+    space: hay
+    prims:
+      - cone: {a: [-0.24, 0.7, 0.02], b: [-0.32, 0.86, 0.04], r: [0.04, 0.01]}
+      - cone: {a: [-0.1, 0.72, 0.0], b: [-0.06, 0.9, 0.02], r: [0.04, 0.01]}
+      - cone: {a: [0.14, 0.6, -0.08], b: [0.08, 0.76, -0.06], r: [0.04, 0.01]}
+      - cone: {a: [0.27, 0.6, -0.1], b: [0.34, 0.74, -0.08], r: [0.04, 0.01]}
+  basket:
+    material: wood
+    space: hay
+    prims:
+      - revolve: {c: [0.02, 0, 0.3], profile: {polygon: [[-0.13, 0], [0.13, 0], [0.16, 0.16], [-0.16, 0.16]]}}
+    paint:
+      - material: stake
+        stripes: {axis: y, at: [0.08], width: 0.04}
+  basket_grain:
+    material: straw
+    space: hay
+    prims:
+      - ellipsoid: {c: [0.02, 0.16, 0.3], r: [0.14, 0.05, 0.14]}
+    paint:
+      - material: grain
+        spots: {scale: 0.04, density: 0.35, seed: 5}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    log_storehouse: {parts: [walls, stilts, corner_posts], min_px: 150}
+    hide_roof: {parts: [roof], min_px: 200}
+    grain_sacks: {parts: [sacks], min_px: 50}
+    golden_sheaves: {parts: [sheaves, basket_grain], min_px: 40}

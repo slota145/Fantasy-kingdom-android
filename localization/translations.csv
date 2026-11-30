@@ -1145,9 +1145,9 @@ TECH_COINAGE_DESC,+15% gold.,+15% złota.
 TECH_WRITING,Writing,Pismo
 TECH_WRITING_DESC,Libraries can be upgraded to Academies (double science).,Biblioteki można ulepszyć do Akademii (podwójna nauka).
 TECH_GRANARIES,Granaries,Spichlerze
-TECH_GRANARIES_DESC,"Unlocks the Granary (food store, growth).","Odblokowuje Spichlerz (zapas żywności, wzrost)."
+TECH_GRANARIES_DESC,"Unlocks the Granary (food store, cheaper army food and town halls).","Odblokowuje Spichlerz (zapas żywności, tańsze wyżywienie armii i ratusz)."
 TECH_MINING,Mining,Górnictwo
-TECH_MINING_DESC,Unlocks the Mine (gold and gems in hills and mountains).,Odblokowuje Kopalnię (złoto i klejnoty na wzgórzach i w górach).
+TECH_MINING_DESC,Unlocks the Mine (gold from hills and mountains).,Odblokowuje Kopalnię (złoto ze wzgórz i gór).
 TECH_GUILDS,Craft Guilds,Cechy rzemieślnicze
 TECH_GUILDS_DESC,Buildings cost 15% less.,Budynki kosztują o 15% mniej.
 TECH_ROADS,Paved Roads,Brukowane drogi
@@ -1159,7 +1159,7 @@ TECH_TRADE_ROUTES_DESC,Unlocks caravans (trade between your and allied towns).,O
 TECH_DRILL,Drill,Musztra
 TECH_DRILL_DESC,Recruiting costs 10% less gold.,Rekrutacja kosztuje o 10% mniej złota.
 TECH_SMITHING,Smithing,Kowalstwo
-TECH_SMITHING_DESC,Unlocks the Forge (weapons and armour).,Odblokowuje Kuźnię (broń i zbroje).
+TECH_SMITHING_DESC,"Unlocks the Forge: all armies +10% damage, upgraded +1 armour.","Odblokowuje Kuźnię: wszystkie armie +10% obrażeń, ulepszona +1 pancerza."
 TECH_TEMPERED_STEEL,Tempered Steel,Hartowana stal
 TECH_TEMPERED_STEEL_DESC,Infantry deals 10% more damage.,Piechota zadaje o 10% więcej obrażeń.
 TECH_CHAINMAIL,Chainmail,Kolczugi
@@ -1207,7 +1207,7 @@ TECH_THICK_WALLS_DESC,Walls protect better: +45% instead of +30% (auto-resolve).
 TECH_SHIPYARDS,Shipyards,Stocznie
 TECH_SHIPYARDS_DESC,Ships cost 15% less.,Okręty kosztują o 15% mniej.
 TECH_ENGINEERING,Engineering,Inżynieria
-TECH_ENGINEERING_DESC,Unlocks the Siege Workshop (catapults and rams).,Odblokowuje Warsztat oblężniczy (katapulty i tarany).
+TECH_ENGINEERING_DESC,Unlocks the Siege Workshop (catapults and rams that breach walls).,Odblokowuje Warsztat oblężniczy (katapulty i tarany burzące mury).
 TECH_BOARDING,Boarding,Abordaż
 TECH_BOARDING_DESC,Soldiers aboard fight 20% harder in a boarding.,Żołnierze na pokładzie walczą o 20% mocniej w abordażu.
 TECH_ESPIONAGE,Espionage,Wywiad
@@ -1241,3 +1241,22 @@ TECH_DEEP_SHAFTS_DESC,+25% gold from hills and mountains; the Mine will be open 
 TECH_RUNE_FORGE,Rune Forge,Runiczna kuźnia
 TECH_RUNE_FORGE_DESC,All your soldiers +1 armour; the runic shield is 50% stronger.,Wszyscy twoi żołnierze +1 pancerza; runiczna osłona o 50% mocniejsza.
 TECH_SOON_MARK,* = feature in preparation,* = funkcja w przygotowaniu
+BUILD_FORGE,Forge,Kuźnia
+CITY_EFFECT_FORGE,"All your armies +10% damage (one forge is enough); upgraded: +1 armour too.","Wszystkie twoje armie +10% obrażeń (wystarczy jedna kuźnia); ulepszona: także +1 pancerza."
+CITY_UPGRADED_FORGE,Upgraded: armourer's forge,Ulepszona: kuźnia płatnerzy
+BUILD_GRANARY,Granary,Spichlerz
+CITY_EFFECT_GRANARY,"Food; armies here eat 25% less, town hall 25% cheaper; 3 turns of famine without desertion.","Żywność; armie tutaj jedzą 25% mniej, ratusz 25% taniej; 3 tury głodu bez dezercji."
+BUILD_MINE,Mine,Kopalnia
+CITY_EFFECT_MINE,"Gold and stone; hills and mountains only (mountains ×2, gold vein or gems +50%).","Złoto i kamień; tylko wzgórza i góry (góry ×2, żyła złota lub klejnoty +50%)."
+BUILD_SIEGE_WORKSHOP,Siege workshop,Warsztat oblężniczy
+CITY_EFFECT_SIEGE,Recruit catapults and rams here: they breach walls and gates.,Rekrutuj tu katapulty i tarany: burzą mury i bramy.
+UNIT_CATAPULT,Catapult,Katapulta
+UNIT_CATAPULT_PLURAL,Catapults,Katapulty
+UNIT_CATAPULT_DESC,"Hurls boulders far: smashes gates and walls, opening breaches; weak against troops.","Miota głazy daleko: rozbija bramy i mury, robi wyłomy; słaba przeciw wojsku."
+UNIT_RAM,Battering ram,Taran
+UNIT_RAM_PLURAL,Battering rams,Tarany
+UNIT_RAM_DESC,"A roofed ram: very tough, batters gates and walls.","Taran pod daszkiem: bardzo wytrzymały, wali w bramy i mury."
+UNIT_WALL_SECTION,Wall,Mur
+EVENT_FAMINE_HELD,"No food! The granaries hold out: %d turn(s) left before desertion.","Brak żywności! Spichlerze wystarczą jeszcze na %d tur(y), potem dezercja."
+CITY_NEEDS_TERRAIN,Wrong terrain here,Nie na tym terenie
+ABILITY_SIEGE,"×%.0f damage to walls and gates, breaches walls","×%.0f obrażeń murom i bramom, robi wyłomy"

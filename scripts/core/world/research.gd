@@ -122,6 +122,11 @@ func value(f: int, field: String) -> float:
 	return float(_cache[f].get(field, 0.0))
 
 
+## A tech effect plus the same effect of f's kingdom-wide buildings (the forge: dmg_all, armor).
+func total(f: int, field: String) -> float:
+	return value(f, field) + c.kingdom_bonus(f, field)
+
+
 ## Does f know a tech that unlocks `what` (an upgrade or a building)?
 func unlocked(f: int, what: String) -> bool:
 	for k: String in done_list(f):
@@ -223,7 +228,7 @@ func ai_pick(f: int) -> String:
 func battle_values(f: int) -> Dictionary:
 	var out := {}
 	for field in BATTLE_FIELDS:
-		var v := value(f, field)
+		var v := total(f, field)
 		if v != 0.0:
 			out[field] = v
 	return out
@@ -231,20 +236,20 @@ func battle_values(f: int) -> Dictionary:
 
 ## Worth of f's techs for an army in auto-resolve (power ~ sqrt(health × damage), as GameData.unit_power).
 func auto_factor(f: int, units: Dictionary) -> float:
-	if f < 0 or f >= state.size() or done_list(f).is_empty():
+	if f < 0 or f >= state.size() or (done_list(f).is_empty() and total(f, "dmg_all") == 0.0):
 		return 1.0
-	var total := 0.0
+	var sum := 0.0
 	var boosted := 0.0
 	var dmg_class := [value(f, "dmg_infantry"), value(f, "dmg_ranged"), value(f, "dmg_cavalry"), 0.0]
-	var armor := value(f, "armor")
+	var armor := total(f, "armor")
 	for k: String in units:
 		var p := float(units[k]) * GameData.unit_power(k)
 		var cls := unit_class(k)
-		var dmg := 1.0 + value(f, "dmg_all") + float(dmg_class[cls])
+		var dmg := 1.0 + total(f, "dmg_all") + float(dmg_class[cls])
 		var hp := (1.0 + value(f, "hp_cavalry") if cls == CLASS_CAVALRY else 1.0) * (1.0 + 0.08 * armor)
-		total += p
+		sum += p
 		boosted += p * sqrt(dmg * hp)
-	var m := boosted / total if total > 0.0 else 1.0
+	var m := boosted / sum if sum > 0.0 else 1.0
 	return m * (1.0 + value(f, "auto"))
 
 

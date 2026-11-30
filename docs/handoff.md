@@ -1,6 +1,6 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 42 (2026-11-30).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 43 (2026-11-30).
 
 ## Stan gry (build 39)
 
@@ -68,7 +68,7 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
-- Testy: 172 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
+- Testy: 197 w `tests/` + e2e (dotyk w bitwie uruchamia `tools/check.sh` pod xvfb).
 
 ## Jak pracuje właściciel (ważne)
 - Pisze po polsku, odpowiadaj po polsku. Lubi ankiety (`AskUserQuestion`) przy decyzjach — np. po jednym pytaniu na
@@ -196,15 +196,37 @@ build 41: figurka 1,0× ze złotą obwódką (`HERO_GOLD` w `world_map_view.gd`)
   = +10% HP okrętów (nie „siła”); Krucjata działa na rasy undead/demons (także przyzwanych); AI nie wybiera
   technologii pod sytuację (tylko wagi rasy).
 
-**Następny krok: etap 2** — Kuźnia, Spichlerz, Kopalnia, Warsztat oblężniczy (+ grafiki 6 ras, agenci SpriteKiln,
-`docs/art-briefs/building-race.md`); budynki dostają `tech` w `buildings.json` (już obsługiwane:
-`Campaign.building_tech_ok`), technologie tracą `soon`. Przed etapem 2: ankieta o działanie budynków
-(liczby Kuźni, Spichlerz = zapas/wzrost?, Kopalnia, machiny oblężnicze w bitwie).
+**Build 42 na telefonie: bez uwag.**
+
+**Technologie — etap 2: nowe budynki (build 43)** — decyzje z ankiety i liczby: `docs/game-design.md`
+(„Etap 2 — nowe budynki”, „Etap 2 wdrożony”).
+- Dane: `buildings.json` → `forge` (`kingdom` / `kingdom_upgraded` = efekty jak technologie, nie sumują się),
+  `granary` (`food_upkeep_cut`, `level_cost_cut`, `famine_turns`), `mine` (`terrain`, `trait_bonus`/`trait_mult`),
+  `siege_workshop`; pole `tech` = to, co technologia odblokowuje (`unlock`), np. Głębokie sztolnie też dają `mine`.
+  Technologie Kowalstwo/Spichlerze/Górnictwo/Inżynieria/Głębokie sztolnie bez `soon`.
+- `Campaign`: `kingdom_bonus(f, field)` (→ `Research.total()` w `battle_values`/`auto_factor`), `_building_value`,
+  `famine_turns` + `fac["famine"]` (licznik tur głodu, zdarzenie `famine_held`), `building_terrain_ok`,
+  `upgrade_cost` −25% ze Spichlerzem, `upkeep` −25% żywności armii stojących przy Spichlerzu, `roster` +
+  `GameData.common_units()` (race `any`), `defense_bonus(p, against)` + `siege_share` (machiny w auto-bitwie).
+- Bitwa: odcinki muru, wyłomy, Katapulta i Taran — opis w `docs/battle-prototype.md` „Machiny oblężnicze i wyłomy”.
+- AI: Kuźnia (→ ulepszenie), Spichlerz, Warsztat w stolicy wg złota; Kopalnia zamiast kamieniołomu na wzgórzach;
+  `_siege_train` — kilka machin do armii stolicy (do połowy `siege_full`). AI nie celuje machinami w konkretne zamki.
+- UI: karty budynków z opisami, „Nie na tym terenie” (Kopalnia), zdolność „×N obrażeń murom” w karcie jednostki.
+- Grafiki: 24 budynki (`building_<key>[_<rasa>]`), `catapult_battle`, `ram_battle`, prop `wall_breach`; brief
+  `docs/art-briefs/tech-buildings.md`. Uwaga agenta: dachy Światła są terakotowe (brief mówił „niebieskie” — błąd briefu).
+- Testy: `tests/test_tech_buildings.gd` (9), w `test_battle_terrain.gd` 2 nowe (odcinki, wyłom). Zrzuty:
+  `tools/shot_city.gd -- /tmp/c dwarves --tech`, `tools/shot_battle.gd -- /tmp/b 300 --machines`.
+- Do sprawdzenia na telefonie: wyłom słabo widoczny z góry (gruz zasłaniają sąsiednie segmenty — widać obniżenie
+  muru i chmurę pyłu); czytelność 4 nowych kart budynków; machiny wolne (18–22) — czy nie nudzą w bitwie.
+
+**Następny krok: etap 3** — ulepszenia jednostek z technologii widoczne (shader: połysk zbroi, ogień na pociskach +
+ikonki w karcie jednostki, także Kuźnia), balans pojedynkami. Potem etap 4: drogi, zwiad/wieże, karawany, szpiedzy.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Technologie etap 1 (build 42:
-> nauka, Biblioteka/Akademia, drzewko 52 technologii) są gotowe — zapytaj, co wyszło na telefonie. Potem etap 2
-> technologii (nowe budynki, docs/game-design.md „Technologie i nowe budynki”): zacznij ankietą o działanie budynków.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Technologie etap 2 (build 43:
+> Kuźnia, Spichlerz, Kopalnia, Warsztat oblężniczy, katapulty/tarany i wyłomy w murach) są gotowe — zapytaj, co
+> wyszło na telefonie. Potem etap 3 technologii (widoczne ulepszenia jednostek: shader + ikonki, balans) —
+> zacznij krótką ankietą o wygląd efektów.

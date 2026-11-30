@@ -93,6 +93,8 @@ var life_t: PackedFloat32Array = []       # a summoned unit vanishes when this r
 var brand: PackedByteArray = []           # branded: bursts into flames when it falls...
 var brand_team: PackedByteArray = []      # ...hurting the enemies of this team
 var k_machine: PackedByteArray = []       # a war machine (the engineer perk)
+var k_siege: PackedFloat32Array = []      # damage multiplier against structures (1 = none; siege machines > 1)
+var k_wall: PackedByteArray = []          # a wall section: not in the grid, only siege units go for it
 var orig_team: PackedByteArray = []       # its own side (survivors are counted by it)
 var orig_squad: PackedInt32Array = []
 var cooldown: PackedFloat32Array = []
@@ -164,6 +166,8 @@ var k_evil: PackedByteArray = []                # 1 = an undead or demon kind
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 var terrain: BattleTerrain               # null = an open field
 var gate: int = -1                       # the castle gate (a structure unit) in a siege, -1 = none
+var walls: PackedInt32Array = []         # the gate and the wall sections (what siege units shoot at)
+var breaches: int = 0                    # wall sections fallen this battle
 var corpses: PackedInt32Array = []       # units fallen in the last CORPSE_TIME seconds, not raised yet
 var raised: int = 0                      # how many dead were raised this battle
 const CORPSE_TIME := 12.0
@@ -265,6 +269,8 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
 	k_machine.append(1 if d.get("machine", false) else 0)
+	k_siege.append(float(d.get("siege", 1.0)))
+	k_wall.append(1 if d.get("wall_section", false) else 0)
 	k_class.append(Research.unit_class(type_name))
 	k_evil.append(1 if ["undead", "demons"].has(String(d.get("race", ""))) else 0)
 	var perk_key := GameData.race_perk(String(d.get("race", "")), "battle")
@@ -369,7 +375,44 @@ func add_gate(gate_kind: int, of_team: int, at: Vector2, gate_hp: float) -> int:
 	hp[gate] = gate_hp
 	max_hp[gate] = gate_hp
 	facing_left[gate] = 0
+	walls.append(gate)
 	return gate
+
+
+## A siege's whole castle front: the gate in the middle of the wall at `wall_x` and wall sections (structures only
+## siege machines can break) on the terrain's chosen segments. Needs the terrain's wall (BattleTerrain._wall).
+func add_walls(of_team: int, wall_x: float, gate_hp: float) -> void:
+	add_gate(kind_index("gate"), of_team, Vector2(wall_x, terrain.gate_y if terrain != null else height * 0.5), gate_hp)
+	var wk := kind_index("wall_section")
+	if wk < 0 or terrain == null:
+		return
+	for y in terrain.section_ys:
+		var i := add_unit(wk, of_team, wall_x, y)
+		hp[i] = gate_hp * 1.5
+		max_hp[i] = hp[i]
+		facing_left[i] = 0
+		walls.append(i)
+
+
+## Can ground troops get past the wall: the gate is down or a section is breached (or there is no wall).
+func wall_open() -> bool:
+	return not gate_standing() or breaches > 0
+
+
+## The nearest standing enemy structure (gate or wall section) of a siege unit of `of_team`, or -1.
+## `sections_first`: catapults make breaches — the gate only once every section is down.
+func _nearest_wall(of_team: int, from: Vector2, sections_first: bool) -> int:
+	var best := -1
+	var best_d := INF
+	for w in walls:
+		if alive[w] == 1 and team[w] != of_team:
+			var d := Vector2(px[w] - from.x, py[w] - from.y).length_squared()
+			if sections_first and w == gate:
+				d += 1e12
+			if d < best_d:
+				best_d = d
+				best = w
+	return best
 
 
 func gate_standing() -> bool:
@@ -584,7 +627,7 @@ func _rebuild_grid() -> void:
 	var head := cell_head
 	var nxt := cell_next
 	for i in count:
-		if alive[i] == 0:
+		if alive[i] == 0 or k_wall[kind[i]] == 1:
 			continue
 		var c := _cell_of(px[i], py[i])
 		nxt[i] = head[c]
@@ -626,7 +669,7 @@ func _update_units() -> void:
 	var tgh := terrain.gh if has_terrain else 1
 	var inv_tc := 1.0 / BattleTerrain.CELL
 	var rx := terrain.river_x if has_river else PackedFloat32Array()
-	var gate_closed := gate_standing()
+	var gate_closed := gate_standing() and breaches == 0
 	var wall_x: float = terrain.river_x[0] if has_terrain and terrain.wall else -1.0
 	var r_half := terrain.river_half + 8.0 if has_river else 0.0
 	for i in count:
@@ -758,9 +801,14 @@ func _update_units() -> void:
 				j = other   # archers shoot soldiers, not the gate, while they have any in reach
 				tg[i] = j
 		if gate_closed and j >= 0 and j != gate and k_fly[k] == 0 and team[i] != team[gate] \
-				and (x[i] < wall_x) != (x[j] < wall_x) and k_proj[k] == 0:
+				and (x[i] < wall_x) != (x[j] < wall_x) and k_proj[k] == 0 and k_wall[kind[j]] == 0:
 			j = gate   # the wall is in the way: break the gate first
 			tg[i] = j
+		if k_siege[k] > 1.0 and not walls.is_empty():
+			var w := _nearest_wall(team[i], Vector2(x[i], y[i]), k_proj[k] == 1)
+			if w >= 0:
+				j = w   # siege machines go for the walls while any stand
+				tg[i] = j
 		if holding and j >= 0 and k_proj[k] == 0 \
 				and Vector2(x[j] - home_x[i], y[j] - home_y[i]).length() > HOLD_ENGAGE * 1.5 \
 				and Vector2(x[j] - x[i], y[j] - y[i]).length() > k_range[k] + k_radius[k] + k_radius[kind[j]] + 24.0:
@@ -878,6 +926,8 @@ func _out(i: int, j: int) -> float:
 	m += tech_dmg[t * 4 + k_class[kind[i]]]   # technologies
 	if j >= 0 and k_evil[kind[j]] == 1:
 		m += tech_evil[t]
+	if j >= 0 and k_structure[kind[j]] == 1:
+		m *= k_siege[kind[i]]   # siege machines smash walls and gates
 	if spells.has_hero[t] == 0:
 		return maxf(m, 0.1)
 	var pv: Dictionary = spells.perks[t]
@@ -1355,6 +1405,10 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 		if k_structure[kind[i]] == 1:
 			if i == gate and terrain != null:
 				terrain.open_gate()
+				fx_events.append({"spell": &"gate_down", "pos": Vector2(px[i], py[i])})
+			elif k_wall[kind[i]] == 1 and terrain != null:
+				terrain.open_breach(py[i])
+				breaches += 1
 				fx_events.append({"spell": &"gate_down", "pos": Vector2(px[i], py[i])})
 		else:
 			alive_count[team[i]] -= 1

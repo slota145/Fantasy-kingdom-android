@@ -1,0 +1,204 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): the siege workshop - an open dead-wood shed and a bone catapult being built.
+name: building_siege_workshop_undead
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.0, 0.86, 0]}
+shadow: {rx: 42, ry: 13, alpha: 80}
+
+brief:
+  summary: an undead siege workshop - a big open shed of dead-wood posts under a grave-green slate roof with a bone ridge, over a violet-grey necropolis stone back wall with a green lantern; in the yard in front an unfinished catapult of bone on four dead-wood wheels (base frame, A-frame uprights and a long throwing arm of bone ending in a skull-cup, no sling yet); a spare wheel leans on the shed, a pile of huge bones lies on the left; a small team banner flies on the shed's gable
+  must_keep: [open shed, unfinished bone catapult with wheels and arm, spare wheel, bone pile, team banner]
+  simplify: [no stone or slate texture, no ropes on the catapult, no tools, the bones are rods with knobbed ends]
+  decisions: one direction (s); the same layout as the Light siege workshop (open shed behind, catapult in front with its arm raised to the right, stack on the left) so the card reads as the same building across races; the engine is built of pale bone so "bone machine" reads against the dark shed; necro, slate, bone, ghoul, dead and iron ramps copied from the undead set; the banner is the team ramp (the only magenta); a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.25}
+  shed:   {parent: site, pos: [-0.15, 0, -0.5], rot: [0, 0.2, 0]}
+  engine: {parent: site, pos: [0.3, 0, 0.5], rot: [0, -1.25, 0]}
+  pile:   {parent: site, pos: [-0.72, 0, 0.55], rot: [0, 0.35, 0]}
+
+ramps:
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
+  iron:   ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+
+materials:
+  stone:   {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire:   {ramp: slate, finish: matte, crease: true, edge_highlight: true}
+  shingle: {ramp: slate, finish: matte, bands: [1, 3], line: false}
+  bone:    {ramp: bone, finish: soft, edge_highlight: true}
+  dead:    {ramp: dead, finish: soft, crease: true}
+  iron:    {ramp: iron, finish: metal}
+  dark:    {ramp: slit, outline: false, line: false}
+  lamp:    {ramp: ghoul, emissive: true, band: 4, glow: {color: "#7ae258", mix: 0.4, radius: 1}}
+  team:    {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- the open shed: stone back wall, dead-wood posts, slate roof
+  back_wall:
+    material: stone
+    space: shed
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.5, -0.4], half: [0.95, 0.5, 0.08]}
+      - box: {c: [-0.9, 0.5, -0.05], half: [0.06, 0.5, 0.35]}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.9], width: 0.04}
+  shed_floor:
+    material: dark
+    space: shed
+    prims:
+      - box: {c: [0, 0.01, 0], half: [0.9, 0.01, 0.35]}
+  posts:
+    material: dead
+    space: shed
+    prims:
+      - box: {c: [0.92, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0.0, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [-0.92, 0.5, 0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0.92, 0.5, -0.38], half: [0.06, 0.5, 0.06]}
+      - box: {c: [0, 1.0, 0.38], half: [0.98, 0.05, 0.06]}
+      - cylinder: {a: [0.86, 0.72, 0.38], b: [0.62, 0.97, 0.38], r: 0.03}
+      - cylinder: {a: [-0.86, 0.72, 0.38], b: [-0.62, 0.97, 0.38], r: 0.03}
+  lantern:
+    material: lamp
+    space: shed
+    prims:
+      - box: {c: [0.0, 0.72, 0.48], half: [0.06, 0.075, 0.05]}
+  shed_roof:
+    material: spire
+    space: shed
+    prims:
+      - extrude: {c: [0, 1.0, 0], rot: [0, 1.5708, 0], depth: 2.12,
+                  profile: {polygon: [[-0.56, 0], [0, 0.5], [0.56, 0], [0.47, 0], [0, 0.41], [-0.47, 0]]}}
+      - extrude: {c: [0, 1.0, 0], rot: [0, 1.5708, 0], depth: 1.96,
+                  profile: {polygon: [[-0.47, 0], [0, 0.41], [0.47, 0]]}}
+    paint:
+      - material: shingle
+        stripes: {axis: y, period: 0.14, offset: 0.03, width: 0.045}
+  shed_ridge:
+    material: bone
+    space: shed
+    prims:
+      - cylinder: {a: [-1.08, 1.5, 0], b: [1.08, 1.5, 0], r: 0.04}
+  banner_pole:
+    material: dead
+    space: shed
+    min_cover: 1
+    prims:
+      - cylinder: {a: [1.0, 1.0, 0], b: [1.0, 1.82, 0], r: 0.025}
+  banner:
+    material: team
+    space: shed
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[1.02, 1.81], [1.32, 1.72], [1.02, 1.63]]}}
+
+  # --- spare wheel leaning on the left post
+  spare_wheel:
+    material: dead
+    floating: true                           # stands on the ground
+    space: shed
+    prims:
+      - cylinder: {a: [-0.62, 0.22, 0.48], b: [-0.62, 0.22, 0.54], r: 0.22}
+    paint:
+      - material: iron
+        rings: {axis: z, at: [0.2], width: 0.04}
+      - material: bone
+        prims:
+          - sphere: {c: [-0.62, 0.22, 0.55], r: 0.05}
+
+  # --- the unfinished bone catapult
+  base_frame:
+    material: bone
+    space: engine
+    prims:
+      - box: {c: [-0.2, 0.2, 0], half: [0.04, 0.04, 0.42]}
+      - box: {c: [0.2, 0.2, 0], half: [0.04, 0.04, 0.42]}
+      - box: {c: [0, 0.2, 0.36], half: [0.24, 0.035, 0.035]}
+      - box: {c: [0, 0.2, -0.36], half: [0.24, 0.035, 0.035]}
+      - box: {c: [0, 0.2, -0.02], half: [0.24, 0.035, 0.035]}
+  uprights:
+    material: bone
+    space: engine
+    prims:
+      - cylinder: {a: [-0.2, 0.22, 0.2], b: [-0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [-0.2, 0.22, -0.24], b: [-0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [0.2, 0.22, 0.2], b: [0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [0.2, 0.22, -0.24], b: [0.2, 0.66, -0.02], r: 0.035}
+      - cylinder: {a: [-0.24, 0.6, -0.02], b: [0.24, 0.6, -0.02], r: 0.035}
+  arm:
+    material: bone
+    space: engine
+    blend: 0.02
+    prims:
+      - cylinder: {a: [0, 0.2, 0.3], b: [0, 0.98, -0.42], r: 0.045}
+      - sphere: {c: [0, 0.2, 0.3], r: 0.065}
+  skull_cup:
+    material: bone
+    space: engine
+    blend: 0.02
+    prims:
+      - sphere: {c: [0, 1.02, -0.46], r: 0.11}
+      - box: {c: [0, 0.98, -0.55], half: [0.06, 0.04, 0.05]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.045, 1.0, -0.56], r: 0.03}
+          - sphere: {c: [0.045, 1.0, -0.56], r: 0.03}
+  engine_wheels:
+    material: dead
+    space: engine
+    prims:
+      - cylinder: {a: [-0.25, 0.14, 0.26], b: [-0.31, 0.14, 0.26], r: 0.14}
+      - cylinder: {a: [0.25, 0.14, 0.26], b: [0.31, 0.14, 0.26], r: 0.14}
+      - cylinder: {a: [-0.25, 0.14, -0.26], b: [-0.31, 0.14, -0.26], r: 0.14}
+      - cylinder: {a: [0.25, 0.14, -0.26], b: [0.31, 0.14, -0.26], r: 0.14}
+    paint:
+      - material: iron
+        prims:
+          - cylinder: {a: [-0.4, 0.14, 0.26], b: [0.4, 0.14, 0.26], r: 0.04}
+          - cylinder: {a: [-0.4, 0.14, -0.26], b: [0.4, 0.14, -0.26], r: 0.04}
+
+  # --- a pile of huge bones (the timber of the undead)
+  bone_pile:
+    material: bone
+    floating: true                           # lies on the ground
+    space: pile
+    blend: 0.03
+    prims:
+      - cylinder: {a: [-0.36, 0.07, -0.1], b: [0.36, 0.07, -0.1], r: 0.06}
+      - sphere: {c: [-0.4, 0.08, -0.14], r: 0.08}
+      - sphere: {c: [-0.4, 0.08, -0.04], r: 0.08}
+      - sphere: {c: [0.4, 0.08, -0.14], r: 0.08}
+      - sphere: {c: [0.4, 0.08, -0.04], r: 0.08}
+      - cylinder: {a: [-0.34, 0.07, 0.16], b: [0.34, 0.07, 0.16], r: 0.06}
+      - sphere: {c: [-0.38, 0.08, 0.12], r: 0.08}
+      - sphere: {c: [-0.38, 0.08, 0.22], r: 0.08}
+      - sphere: {c: [0.38, 0.08, 0.12], r: 0.08}
+      - sphere: {c: [0.38, 0.08, 0.22], r: 0.08}
+      - cylinder: {a: [-0.3, 0.2, 0.03], b: [0.3, 0.2, 0.03], r: 0.06}
+      - sphere: {c: [-0.34, 0.21, -0.01], r: 0.075}
+      - sphere: {c: [-0.34, 0.21, 0.08], r: 0.075}
+      - sphere: {c: [0.34, 0.21, -0.01], r: 0.075}
+      - sphere: {c: [0.34, 0.21, 0.08], r: 0.075}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    open_shed: {parts: [posts, shed_roof, back_wall], min_px: 300}
+    catapult: {parts: [base_frame, uprights, arm, skull_cup, engine_wheels], min_px: 60}
+    spare_wheel: {parts: [spare_wheel], min_px: 15}
+    bone_pile: {parts: [bone_pile], min_px: 30}
+    team_banner: {parts: [banner], min_px: 6}

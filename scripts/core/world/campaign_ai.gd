@@ -43,6 +43,22 @@ static func play(c: Campaign, f: int) -> Array[Dictionary]:
 	return events
 
 
+## A few siege machines for the capital's army when the kingdom has a workshop there and gold to spare.
+static func _siege_train(c: Campaign, f: int, owned: Array[int]) -> void:
+	if float(c.factions[f]["res"]["gold"]) < 400.0 or c.rng.randf() > 0.25:
+		return
+	for p in owned:
+		if not (c.buildings[p] as Array).has("siege_workshop"):
+			continue
+		var army := c.army_of(f, p)
+		if army.is_empty() or Campaign.siege_share(army["units"]) >= 0.5:
+			return
+		var kind: String = GameData.common_units()[c.rng.randi() % GameData.common_units().size()]
+		if c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH, p)):
+			c.recruit(f, p, kind)
+		return
+
+
 ## Raid instead of conquest: another kingdom's land, now and then (orcs love it — they plunder anyway).
 static func _wants_raid(c: Campaign, f: int, target: int) -> bool:
 	if c.owner[target] < 0 or c.devastated[target] > 0:
@@ -76,6 +92,8 @@ static func _economy(c: Campaign, f: int) -> void:
 		for p in [capital] + owned:
 			var options: Array[String] = []
 			for kind in c.roster(f):
+				if String(GameData.unit(kind).get("race", "")) == "any":
+					continue   # siege machines: below, only a few
 				if c.can_recruit(p, kind) and c.can_afford(f, c.recruit_cost(kind, Campaign.RECRUIT_BATCH, p)):
 					options.append(kind)
 			if options.is_empty():
@@ -86,6 +104,7 @@ static func _economy(c: Campaign, f: int) -> void:
 		if not done:
 			break
 		inc = c.income(f)
+	_siege_train(c, f, owned)
 	# build one thing per turn
 	var options: Array[int] = owned.duplicate()
 	for i in range(options.size() - 1, 0, -1):   # shuffle with the campaign rng (Array.shuffle is not seeded)
@@ -113,6 +132,13 @@ static func _economy(c: Campaign, f: int) -> void:
 		return
 	if gold > 450.0 and c.can_upgrade_building(capital, "mage_tower"):
 		c.upgrade_building(f, capital, "mage_tower")
+	# the forge arms every army; a granary and a siege workshop in the capital once rich
+	for want: Array in [["forge", 300.0], ["granary", 350.0], ["siege_workshop", 450.0]]:
+		if not (c.buildings[capital] as Array).has(want[0]) and float(c.factions[f]["res"]["gold"]) > float(want[1]) \
+				and c.build(f, capital, want[0]):
+			return
+	if gold > 550.0 and c.can_upgrade_building(capital, "forge"):
+		c.upgrade_building(f, capital, "forge")
 	if float(c.factions[f]["res"]["gold"]) > 350.0:   # a second library in a grown province
 		for p in owned:
 			if p != capital and c.level[p] >= 2 and c.build_options(p).has("library") \
@@ -122,6 +148,9 @@ static func _economy(c: Campaign, f: int) -> void:
 				break
 	for p in options:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
+		if want == "quarry" and c.build_options(p).has("mine") \
+				and ((c.buildings[p] as Array).has("quarry") or c.rng.randf() < 0.5):
+			want = "mine"   # gold from the hills once mining is known
 		if c.build_options(p).has(want) and c.build(f, p, want):
 			break
 		if not (c.buildings[p] as Array).has("barracks") and c.rng.randf() < 0.15 and c.build(f, p, "barracks"):
@@ -147,7 +176,7 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 		var enemy := c.owner[q] != -1 and not own_invaded
 		if enemy and c.rng.randf() > aggression:
 			continue
-		var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q))
+		var theirs := AutoBattle.power(c.defenders(q, f), c.owner[q] >= 0) * (1.0 + c.defense_bonus(q, a["units"]))
 		if mine < theirs * needed_edge:
 			continue
 		var score := 1.0 / (1.0 + theirs) + (0.5 if enemy else 0.0) + (2.0 if own_invaded else 0.0) + c.level[q] * 0.1 \

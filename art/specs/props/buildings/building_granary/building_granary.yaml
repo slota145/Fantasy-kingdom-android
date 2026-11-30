@@ -1,0 +1,145 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card: the granary (food stores) of the Kingdom of Light.
+name: building_granary
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.0, 1.28, 0]}
+shadow: {rx: 38, ry: 13, alpha: 80}
+
+brief:
+  summary: a tall royal granary - a half-timbered plaster storehouse raised on a light stone plinth, its gable end facing the viewer under a steep terracotta roof; a loft door high in the gable with a hoist beam and a sack hanging on its rope; burlap grain sacks piled by the steps and a golden stook of wheat sheaves leaning together
+  must_keep: [tall storehouse on a stone plinth, steep terracotta roof, loft door with hoist and hanging sack, grain sacks, wheat sheaves]
+  simplify: [no tile or stone texture, sacks are soft lumps tied at the top, sheaves are bound cones]
+  decisions: one direction (s); unlike the long barracks hall the granary shows its tall gable end to the camera (ridge front to back) so it reads as a tower-like store; turned a little so one long side shows too; no banner (the brief allows it only on the forge and the workshop)
+
+bones:
+  site:   {parent: root, scale: 1.18}
+  store:  {parent: site, pos: [-0.12, 0, -0.3], rot: [0, -0.35, 0]}
+  sacks:  {parent: site, pos: [0.72, 0, 0.38], rot: [0, -0.2, 0]}
+  sheaves: {parent: site, pos: [-0.88, 0, 0.3]}
+
+ramps:
+  straw: ["#3a2030", "#7a4a2a", "#b8822e", "#e0b44a", "#f6d878", "#fff2b8"]
+  burlap: ["#3a2030", "#6a4234", "#9a6a46", "#c4945e", "#e2bc84", "#f6deb0"]
+
+materials:
+  stone:   {ramp: stone, finish: matte, crease: true, edge_highlight: true}
+  plaster: {ramp: plaster, finish: matte, crease: true}
+  roof:    {ramp: roof, finish: matte, bands: [1, 4], edge_highlight: true}
+  roof_row: {ramp: roof, finish: matte, bands: [1, 2], line: false}
+  wood:    {ramp: wood, finish: soft}
+  rope:    {ramp: leather, finish: matte}
+  straw:   {ramp: straw, finish: matte}
+  sack:    {ramp: burlap, finish: matte}
+  slit:    {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- stone plinth with steps up to the door
+  plinth:
+    material: stone
+    space: store
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.14, 0], half: [0.66, 0.14, 0.62]}
+      - box: {c: [0.0, 0.07, 0.7], half: [0.2, 0.07, 0.1]}
+  # --- the tall half-timbered store, gable end towards the camera (ridge along z)
+  walls:
+    material: plaster
+    space: store
+    prims:
+      - box: {c: [0, 0.86, 0], half: [0.6, 0.58, 0.56]}
+      - extrude: {c: [0, 1.44, 0], depth: 1.12,
+                  profile: {polygon: [[-0.6, 0], [0, 0.66], [0.6, 0]]}}
+    paint:
+      - material: wood
+        stripes: {axis: x, period: 0.4, offset: 0.0, width: 0.06}
+      - material: wood
+        stripes: {axis: z, period: 0.37, offset: 0.0, width: 0.06}
+      - material: wood
+        stripes: {axis: y, at: [0.32, 0.9, 1.44], width: 0.05}
+      - material: wood                       # ground door
+        prims:
+          - box: {c: [0, 0.56, 0.58], half: [0.15, 0.26, 0.06]}
+      - material: wood                       # loft door high in the gable
+        prims:
+          - box: {c: [0, 1.62, 0.58], half: [0.12, 0.14, 0.06]}
+      - material: slit                       # vents
+        prims:
+          - box: {c: [0.62, 1.1, -0.2], half: [0.06, 0.08, 0.04]}
+          - box: {c: [0.62, 1.1, 0.2], half: [0.06, 0.08, 0.04]}
+  roof:
+    material: roof
+    space: store
+    prims:
+      - extrude: {c: [0, 1.4, -0.02], depth: 1.32,
+                  profile: {polygon: [[-0.75, 0], [0, 0.82], [0.75, 0], [0.64, 0], [0, 0.72], [-0.64, 0]]}}
+    paint:
+      - material: roof_row
+        stripes: {axis: y, at: [1.6, 1.82], width: 0.035}
+
+  # --- hoist beam over the loft door, a rope and a hanging sack
+  hoist:
+    material: wood
+    space: store
+    prims:
+      - box: {c: [0, 1.98, 0.78], half: [0.04, 0.04, 0.22]}
+  hoist_rope:
+    material: rope
+    space: store
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.96, 0.96], b: [0, 1.5, 0.96], r: 0.018}
+  hoist_sack:
+    material: sack
+    space: store
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 1.36, 0.96], r: [0.11, 0.14, 0.1]}
+      - sphere: {c: [0, 1.5, 0.96], r: 0.04}
+
+  # --- burlap sacks piled in front
+  sacks:
+    material: sack
+    space: sacks
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [-0.2, 0.18, 0], r: [0.15, 0.19, 0.13]}
+      - cone: {a: [-0.2, 0.3, 0], b: [-0.2, 0.42, 0], r: [0.08, 0.06]}
+      - ellipsoid: {c: [0.14, 0.18, 0.06], r: [0.15, 0.19, 0.13], rot: [0, 0.4, 0]}
+      - cone: {a: [0.14, 0.3, 0.06], b: [0.14, 0.42, 0.06], r: [0.08, 0.06]}
+      - ellipsoid: {c: [-0.04, 0.16, 0.34], r: [0.17, 0.12, 0.13], rot: [0, 0.9, 0.0]}
+    paint:
+      - material: rope
+        stripes: {axis: y, at: [0.36], width: 0.05}
+
+  # --- wheat sheaves bound in the middle
+  sheaves:                                   # a stook: sheaves leaning together, ears up
+    material: straw
+    space: sheaves
+    blend: 0.03
+    prims:
+      - cone: {a: [-0.2, 0, 0.05], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0.2, 0, 0.05], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0, 0, 0.22], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0, 0, -0.18], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - ellipsoid: {c: [-0.06, 0.6, 0], r: [0.08, 0.14, 0.08], rot: [0, 0, 0.4]}
+      - ellipsoid: {c: [0.06, 0.6, 0], r: [0.08, 0.14, 0.08], rot: [0, 0, -0.4]}
+      - ellipsoid: {c: [0, 0.62, 0.05], r: [0.08, 0.14, 0.08], rot: [0.3, 0, 0]}
+    paint:
+      - material: rope
+        stripes: {axis: y, at: [0.42], width: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    tall_store: {parts: [plinth, walls], min_px: 300}
+    warm_roof: {materials: [roof], min_px: 200}
+    hoist_and_sack: {parts: [hoist, hoist_rope, hoist_sack], min_px: 12}
+    grain_sacks: {parts: [sacks], min_px: 60}
+    wheat_sheaves: {parts: [sheaves], min_px: 30}

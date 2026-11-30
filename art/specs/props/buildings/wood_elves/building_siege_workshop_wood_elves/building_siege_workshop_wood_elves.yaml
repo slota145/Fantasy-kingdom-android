@@ -1,0 +1,198 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the siege workshop - a pale wood arbour and a great bow ballista.
+name: building_siege_workshop_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.9, 0]}
+shadow: null                     # the glade is the ground
+
+brief:
+  summary: an elven siege workshop - a round grassy glade edged with pale stone; at the back a long open arbour of pale birch posts under a vaulted teal leaf roof with gold bands, the owner's small pennant (team) on its corner post, pale beams and a spare wheel stacked under it; in front a big ballista being finished - a pale birch carriage on two wheels with gold hubs, a great recurved bow of pale wood with gold tips, its string drawn back, a long bolt with a steel leaf head laid in the groove
+  must_keep: [great bow ballista on wheels, open arbour with teal roof, stacked beams and spare wheel]
+  simplify: [no tools on the walls, the string is one thin line, no ropes or winch details]
+  decisions: one direction (s); the machine is a bow ballista rather than a catapult so it reads elven (archers); the bow faces the camera so its curve is the striking shape; arbour, wood, rim from castle_wood_elves (elbark, elwhite, pine roof, gold trim); small team pennant allowed on the workshop by the tech brief; no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.4}
+  ball:  {parent: site, pos: [0, 0.03, 0.04], scale: 1.25}
+
+ramps:   # this asset only (the shared palette is not edited)
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch wood
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold stone rim
+  turf:    ["#1a2a44", "#1e5a4a", "#33884a", "#5aae4a", "#8acc5a"]
+  heart:   ["#3c1a10", "#8a4a22", "#c98a4a", "#ecbe76", "#fbe2a8", "#fff6dc"]   # pale golden heartwood
+
+materials:
+  edge:    {ramp: elwhite, finish: matte, edge_highlight: true}
+  turf:    {ramp: turf, finish: matte}
+  post:    {ramp: elbark, finish: soft}
+  beam:    {ramp: elbark, finish: soft, bands: [1, 4]}
+  cut:     {ramp: heart, bands: [3, 4], outline: false, line: false}
+  roof:    {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  leafrow: {ramp: pine, finish: matte, bands: [1, 3], outline: false}
+  gold:    {ramp: gold, finish: metal}
+  frame:   {ramp: heart, finish: soft, bands: [1, 4]}
+  bow:     {ramp: wood, finish: soft, bands: [2, 5]}
+  wheel:   {ramp: wood, finish: soft}
+  string:  {ramp: elwhite, finish: matte, bands: [2, 4]}
+  steel:   {ramp: steel, finish: metal, edge_highlight: true}
+  fletch:  {ramp: pine, finish: matte, bands: [2, 5]}
+  flag:    {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the glade
+  glade:
+    material: edge
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.08, 0], r: 1.1, round: 0.02}
+    paint:
+      - material: turf
+        prims:
+          - cylinder: {a: [0, 0.06, 0], b: [0, 0.12, 0], r: 1.03}
+
+  # --- the arbour at the back
+  posts:
+    material: post
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.78, 0.08, -0.3], b: [-0.78, 0.86, -0.3], r: 0.045}
+      - cylinder: {a: [0.78, 0.08, -0.3], b: [0.78, 0.86, -0.3], r: 0.045}
+      - cylinder: {a: [-0.78, 0.08, -0.86], b: [-0.78, 0.86, -0.86], r: 0.045}
+      - cylinder: {a: [0.78, 0.08, -0.86], b: [0.78, 0.86, -0.86], r: 0.045}
+      - cylinder: {a: [0, 0.08, -0.86], b: [0, 0.86, -0.86], r: 0.045}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.8], width: 0.04}
+  vault:
+    material: roof
+    space: site
+    prims:
+      - extrude: {c: [0, 0.84, -0.58], rot: [0, 1.5708, 0], depth: 1.8, round: 0.02, profile: {polygon: [[-0.42, 0], [0.42, 0], [0.4, 0.12], [0.3, 0.32], [0.14, 0.52], [0, 0.6], [-0.14, 0.52], [-0.3, 0.32], [-0.4, 0.12]]}}
+    paint:
+      - material: leafrow
+        stripes: {axis: y, at: [1.0, 1.18], width: 0.035}
+      - material: gold
+        stripes: {axis: x, at: [-0.86, 0, 0.86], width: 0.045}
+      - material: gold
+        stripes: {axis: y, at: [0.88], width: 0.04}
+  finial:
+    material: gold
+    space: site
+    min_cover: 2
+    prims:
+      - cone: {a: [0, 1.42, -0.58], b: [0, 1.58, -0.58], r: [0.05, 0.015]}
+  pole:
+    material: post
+    space: site
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.78, 0.86, -0.3], b: [-0.78, 1.5, -0.3], r: 0.03}
+  pennant:
+    material: flag
+    space: site
+    prims:
+      - extrude: {c: [-0.78, 0, -0.28], depth: 0.04, profile: {polygon: [[0.02, 1.48], [0.36, 1.4], [0.02, 1.26]]}}
+
+  # --- beams and a spare wheel under the arbour
+  beams:
+    material: beam
+    space: site
+    prims:
+      - box: {c: [0.32, 0.14, -0.62], half: [0.4, 0.06, 0.06]}
+      - box: {c: [0.32, 0.14, -0.48], half: [0.4, 0.06, 0.06]}
+      - box: {c: [0.32, 0.26, -0.55], half: [0.4, 0.06, 0.06]}
+    paint:
+      - material: cut
+        prims:
+          - box: {c: [0.72, 0.2, -0.55], half: [0.012, 0.14, 0.14]}
+  spare_wheel:
+    material: wheel
+    space: site
+    prims:
+      - cylinder: {a: [-0.45, 0.32, -0.66], b: [-0.42, 0.32, -0.58], r: 0.24}
+    cut:
+      - cylinder: {a: [-0.5, 0.32, -0.62], b: [-0.38, 0.32, -0.62], r: 0.17}
+  spare_spokes:
+    material: wheel
+    space: site
+    prims:
+      - box: {c: [-0.435, 0.32, -0.62], half: [0.02, 0.18, 0.025]}
+      - box: {c: [-0.435, 0.32, -0.62], half: [0.02, 0.025, 0.18]}
+      - sphere: {c: [-0.42, 0.32, -0.62], r: 0.05}
+
+  # --- the ballista: carriage on two wheels, a great recurved bow, a bolt
+  carriage:
+    material: beam
+    space: ball
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.34, 0.28], half: [0.1, 0.06, 0.46], rot: [-0.12, 0, 0]}
+      - box: {c: [0, 0.26, 0.18], half: [0.3, 0.05, 0.08]}
+      - box: {c: [0, 0.2, -0.12], half: [0.06, 0.12, 0.06]}
+  wheels:
+    material: wheel
+    space: ball
+    prims:
+      - cylinder: {a: [-0.36, 0.22, 0.18], b: [-0.29, 0.22, 0.18], r: 0.16}
+      - cylinder: {a: [0.29, 0.22, 0.18], b: [0.36, 0.22, 0.18], r: 0.16}
+    paint:
+      - material: gold
+        rings: {axis: x, at: [0.04], width: 0.05}
+  bow:
+    material: bow
+    space: ball
+    min_cover: 1
+    blend: 0.03
+    prims:
+      - tube: {pts: [[0, 0.44, 0.62], [-0.34, 0.46, 0.56], [-0.58, 0.48, 0.42], [-0.66, 0.5, 0.5]], r: [0.06, 0.03]}
+      - tube: {pts: [[0, 0.44, 0.62], [0.34, 0.46, 0.56], [0.58, 0.48, 0.42], [0.66, 0.5, 0.5]], r: [0.06, 0.03]}
+    paint:
+      - material: gold
+        stripes: {axis: x, at: [0], width: 0.08}
+  bow_tips:
+    material: gold
+    space: ball
+    min_cover: 1
+    prims:
+      - sphere: {c: [-0.66, 0.5, 0.5], r: 0.04}
+      - sphere: {c: [0.66, 0.5, 0.5], r: 0.04}
+  bowstring:
+    material: string
+    space: ball
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.64, 0.5, 0.47], b: [0, 0.44, 0.12], r: 0.016}
+      - cylinder: {a: [0.64, 0.5, 0.47], b: [0, 0.44, 0.12], r: 0.016}
+  bolt:
+    material: frame
+    space: ball
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0.45, 0.04], b: [0, 0.46, 0.84], r: 0.026}
+  bolt_head:
+    material: steel
+    space: ball
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0.47, 0.9], rot: [-1.5708, 0, 0], depth: 0.03, profile: {polygon: [[0, -0.1], [0.06, 0], [0, 0.14], [-0.06, 0]]}}
+  bolt_fletch:
+    material: fletch
+    space: ball
+    min_cover: 1
+    prims:
+      - extrude: {c: [0, 0.47, 0.1], rot: [-1.5708, 0, 0], depth: 0.032, profile: {polygon: [[0, -0.1], [0.07, -0.06], [0.05, 0.08], [0, 0.1], [-0.05, 0.08], [-0.07, -0.06]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    ballista: {parts: [bow, carriage, wheels, bolt], min_px: 120}
+    arbour: {parts: [vault, posts], min_px: 200}
+    stock: {parts: [beams, spare_wheel], min_px: 40}

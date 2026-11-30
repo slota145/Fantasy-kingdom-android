@@ -1,0 +1,194 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): the granary - a tall crypt-ossuary of a storehouse full of grain.
+name: building_granary_undead
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.3, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a crypt granary - a tall ossuary of violet-grey necropolis stone raised on a plinth, its pointed gable end facing the viewer under a steep grave-green slate roof with bone finials; a row of skull niches over a dead-wood door in a bone arch, a loft door high in the gable with a dead-wood hoist beam and a sack on its rope, a green lantern by the door; pale burlap grain sacks piled by the steps and a stook of bleached wheat sheaves
+  must_keep: [tall storehouse on a plinth, steep slate roof, hanging sack on the hoist, grain sacks, wheat sheaves, skull niches]
+  simplify: [no stone or slate texture, skulls are bone balls with two dark eye dots, no grain spilling]
+  decisions: one direction (s); the same layout as the Light granary (store turned, sacks right, sheaves left) so the card reads as the same building across races; the crypt says undead with its pointed gable, bone and skull niches, while straw and burlap stay warm-pale so "food" reads; necro, slate, bone, ghoul, dead and wither ramps copied from the undead set, burlap a duller ramp of its own; no team colour; a static prop with a 1-frame idle
+
+bones:
+  site:    {parent: root, scale: 1.09}
+  store:   {parent: site, pos: [-0.12, 0, -0.3], rot: [0, -0.35, 0]}
+  sacks:   {parent: site, pos: [0.72, 0, 0.42], rot: [0, -0.2, 0]}
+  sheaves: {parent: site, pos: [-0.9, 0, 0.32]}
+
+ramps:
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
+  wither: ["#2e2230", "#5a4a44", "#8a7a5e", "#b4a47a", "#d6ca9c", "#f0e8c4"]   # bleached straw
+  burlap: ["#2e2230", "#544046", "#7e6a62", "#a8927e", "#cab59c", "#e8d8c0"]   # pale grave-cloth burlap
+
+materials:
+  stone:   {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire:   {ramp: slate, finish: matte, crease: true, edge_highlight: true}
+  shingle: {ramp: slate, finish: matte, bands: [1, 3], line: false}
+  bone:    {ramp: bone, finish: soft, edge_highlight: true}
+  dead:    {ramp: dead, finish: soft, crease: true}
+  rope:    {ramp: bone, finish: matte, bands: [1, 3]}
+  straw:   {ramp: wither, finish: matte}
+  sack:    {ramp: burlap, finish: matte}
+  slit:    {ramp: slit, outline: false, line: false}
+  lamp:    {ramp: ghoul, emissive: true, band: 4, glow: {color: "#7ae258", mix: 0.4, radius: 1}}
+
+parts:
+  # --- stone plinth with steps up to the door
+  plinth:
+    material: stone
+    space: store
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.14, 0], half: [0.66, 0.14, 0.62]}
+      - box: {c: [0.0, 0.07, 0.7], half: [0.22, 0.07, 0.1]}
+  # --- the tall crypt store, pointed gable end towards the camera (ridge along z)
+  walls:
+    material: stone
+    space: store
+    prims:
+      - box: {c: [0, 0.86, 0], half: [0.56, 0.58, 0.54]}
+      - extrude: {c: [0, 1.44, 0], depth: 1.08,
+                  profile: {polygon: [[-0.56, 0], [0, 0.78], [0.56, 0]]}}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [1.44], width: 0.045}
+      - material: dead                       # ground door
+        prims:
+          - extrude: {c: [0, 0, 0.56], depth: 0.06, profile: {polygon: [[-0.15, 0.28], [0.15, 0.28], [0.15, 0.68], [0, 0.84], [-0.15, 0.68]]}}
+      - material: rope                       # loft door high in the gable
+        prims:
+          - extrude: {c: [0, 0, 0.56], depth: 0.06, profile: {polygon: [[-0.12, 1.5], [0.12, 1.5], [0.12, 1.72], [0, 1.84], [-0.12, 1.72]]}}
+      - material: slit                       # skull niches across the facade
+        prims:
+          - box: {c: [-0.38, 1.12, 0.56], half: [0.09, 0.09, 0.04]}
+          - box: {c: [0.38, 1.12, 0.56], half: [0.09, 0.09, 0.04]}
+          - box: {c: [-0.38, 0.72, 0.56], half: [0.09, 0.09, 0.04]}
+          - box: {c: [0.38, 0.72, 0.56], half: [0.09, 0.09, 0.04]}
+      - material: slit                       # vents on the side
+        prims:
+          - box: {c: [0.58, 1.1, -0.2], half: [0.04, 0.09, 0.05]}
+          - box: {c: [0.58, 1.1, 0.2], half: [0.04, 0.09, 0.05]}
+  door_arch:
+    material: bone
+    space: store
+    prims:
+      - extrude: {c: [0, 0, 0.57], depth: 0.05,
+                  profile: {polygon: [[-0.21, 0.28], [-0.15, 0.28], [-0.15, 0.68], [0, 0.84], [0.15, 0.68], [0.15, 0.28], [0.21, 0.28], [0.21, 0.71], [0, 0.92], [-0.21, 0.71]]}}
+  skulls:
+    material: bone
+    space: store
+    blend: 0.02
+    prims:
+      - sphere: {c: [-0.38, 1.11, 0.56], r: 0.07}
+      - sphere: {c: [0.38, 1.11, 0.56], r: 0.07}
+      - sphere: {c: [-0.38, 0.71, 0.56], r: 0.07}
+      - sphere: {c: [0.38, 0.71, 0.56], r: 0.07}
+    paint:
+      - material: slit                       # eye sockets
+        prims:
+          - sphere: {c: [-0.405, 1.12, 0.62], r: 0.02}
+          - sphere: {c: [-0.355, 1.12, 0.62], r: 0.02}
+          - sphere: {c: [0.355, 1.12, 0.62], r: 0.02}
+          - sphere: {c: [0.405, 1.12, 0.62], r: 0.02}
+          - sphere: {c: [-0.405, 0.72, 0.62], r: 0.02}
+          - sphere: {c: [-0.355, 0.72, 0.62], r: 0.02}
+          - sphere: {c: [0.355, 0.72, 0.62], r: 0.02}
+          - sphere: {c: [0.405, 0.72, 0.62], r: 0.02}
+  roof:
+    material: spire
+    space: store
+    prims:
+      - extrude: {c: [0, 1.4, -0.02], depth: 1.28,
+                  profile: {polygon: [[-0.72, 0], [0, 0.9], [0.72, 0], [0.61, 0], [0, 0.78], [-0.61, 0]]}}
+    paint:
+      - material: shingle
+        stripes: {axis: y, period: 0.16, offset: 0.04, width: 0.045}
+  finials:
+    material: bone
+    space: store
+    prims:
+      - cone: {a: [0, 2.24, 0.62], b: [0, 2.4, 0.62], r: [0.06, 0.01]}
+      - cone: {a: [0, 2.24, -0.66], b: [0, 2.46, -0.66], r: [0.06, 0.01]}
+      - cylinder: {a: [0, 2.29, -0.66], b: [0, 2.29, 0.62], r: 0.035}
+
+  # --- green lantern by the door
+  lantern:
+    material: lamp
+    space: store
+    prims:
+      - box: {c: [0.3, 0.62, 0.66], half: [0.045, 0.06, 0.045]}
+
+  # --- hoist beam over the loft door, a rope and a hanging sack
+  hoist:
+    material: dead
+    space: store
+    prims:
+      - box: {c: [0, 1.96, 0.8], half: [0.05, 0.05, 0.26]}
+  hoist_rope:
+    material: rope
+    space: store
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.96, 0.98], b: [0, 1.52, 0.98], r: 0.018}
+  hoist_sack:
+    material: sack
+    space: store
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 1.38, 0.98], r: [0.11, 0.14, 0.1]}
+      - sphere: {c: [0, 1.52, 0.98], r: 0.04}
+
+  # --- burlap sacks piled in front
+  sacks:
+    material: sack
+    space: sacks
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [-0.2, 0.18, 0], r: [0.15, 0.19, 0.13]}
+      - cone: {a: [-0.2, 0.3, 0], b: [-0.2, 0.42, 0], r: [0.08, 0.06]}
+      - ellipsoid: {c: [0.14, 0.18, 0.06], r: [0.15, 0.19, 0.13], rot: [0, 0.4, 0]}
+      - cone: {a: [0.14, 0.3, 0.06], b: [0.14, 0.42, 0.06], r: [0.08, 0.06]}
+      - ellipsoid: {c: [-0.04, 0.16, 0.34], r: [0.17, 0.12, 0.13], rot: [0, 0.9, 0.0]}
+    paint:
+      - material: dead
+        stripes: {axis: y, at: [0.36], width: 0.05}
+
+  # --- bleached wheat sheaves bound in the middle
+  sheaves:                                   # a stook: sheaves leaning together, ears up
+    material: straw
+    space: sheaves
+    blend: 0.03
+    prims:
+      - cone: {a: [-0.2, 0, 0.05], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0.2, 0, 0.05], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0, 0, 0.22], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - cone: {a: [0, 0, -0.18], b: [0, 0.5, 0], r: [0.1, 0.06]}
+      - ellipsoid: {c: [-0.1, 0.6, 0], r: [0.07, 0.15, 0.07], rot: [0, 0, 0.7]}
+      - ellipsoid: {c: [0.1, 0.6, 0], r: [0.07, 0.15, 0.07], rot: [0, 0, -0.7]}
+      - ellipsoid: {c: [0, 0.64, 0.02], r: [0.06, 0.15, 0.06], rot: [0.2, 0, 0]}
+    paint:
+      - material: dead
+        stripes: {axis: y, at: [0.42], width: 0.05}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    tall_store: {parts: [plinth, walls], min_px: 300}
+    slate_roof: {parts: [roof], min_px: 200}
+    hoist_and_sack: {parts: [hoist, hoist_rope, hoist_sack], min_px: 12}
+    grain_sacks: {parts: [sacks], min_px: 60}
+    wheat_sheaves: {parts: [sheaves], min_px: 30}
+    skull_niches: {parts: [skulls], min_px: 12}

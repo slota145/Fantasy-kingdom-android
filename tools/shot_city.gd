@@ -1,5 +1,5 @@
 extends SceneTree
-## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city [race]   (writes /tmp/city_<tab>.png)
+## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city [race] [--tech]   (writes /tmp/city_<tab>.png)
 func _initialize() -> void:
 	_run.call_deferred()
 func _shot(path: String) -> void:
@@ -17,6 +17,11 @@ func _run() -> void:
 		c.player()["res"][k] = 900.0
 	var cap: int = c.player()["capital"]
 	c.buildings[cap].append("stables")
+	if OS.get_cmdline_user_args().has("--tech"):   # every technology: the stage 2 buildings, siege machines
+		for k: String in Research.all():
+			c.research.state[0]["done"].append(k)
+		c.research._cache.clear()
+		c.buildings[cap].append("siege_workshop")
 	change_scene_to_file("res://scenes/world/world_map.tscn")
 	await process_frame
 	await process_frame
@@ -26,7 +31,7 @@ func _run() -> void:
 	for t in ["overview", "build", "recruit"]:
 		s._city.open(c, cap, t)
 		await _shot(out + "_" + t + ".png")
-	s._city._unit = "cavalry"
+	s._city._unit = "catapult" if OS.get_cmdline_user_args().has("--tech") else "cavalry"
 	s._city._amount = 5
 	s._city._rebuild()
 	for i in 70:

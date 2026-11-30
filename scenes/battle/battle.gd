@@ -208,7 +208,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		sim.terrain = BattleTerrain.generate(randi(), w, h, field, zones,
 				wall_x, 1.0 if siege_team == 1 else -1.0)
 		if walls > 0:
-			sim.add_gate(sim.kind_index("gate"), siege_team, Vector2(wall_x, h * 0.5), GATE_HP * (0.6 + 0.4 * walls))
+			sim.add_walls(siege_team, wall_x, GATE_HP * (0.6 + 0.4 * walls))
 		if not setup.has("ground"):
 			_ground.material.set_shader_parameter("ground", Color(GameData.terrain(terrain_key).get("color", "#8cc65a")))
 	var gm := _ground.material as ShaderMaterial

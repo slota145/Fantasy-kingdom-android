@@ -69,9 +69,9 @@ func _init(battle: BattleSim, ai_team: int, ai_level: int = 1, defender: bool = 
 	defensive = level > 0 and (mine < theirs * 0.8 or (defender and mine < theirs * 1.3) or _behind_walls())
 
 
-## Our gate stands: we defend a castle (wait behind the walls while it holds).
+## Our gate stands and the wall is whole: we defend a castle (wait behind the walls while it holds).
 func _behind_walls() -> bool:
-	return sim.gate_standing() and sim.team[sim.gate] == team
+	return sim.gate_standing() and sim.team[sim.gate] == team and sim.breaches == 0
 
 
 ## One soldier's fighting value (like the campaign's auto-resolve).

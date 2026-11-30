@@ -308,7 +308,7 @@ func _pre_battle(army_id: int, target: int, raid: bool = false) -> void:
 	raid = raid and not a.has("landing")
 	var def := campaign.defenders(target, 0)
 	var mine := AutoBattle.power(a["units"]) * campaign.heroes.auto_factor(campaign.heroes.of_army(army_id))
-	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target)) \
+	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target, a["units"])) \
 			* campaign.heroes.auto_factor(campaign.heroes.defending_hero(target, 0))
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
@@ -1287,7 +1287,7 @@ func _defense_prompt(d: Dictionary) -> void:
 	camera.position = view.province_pos(target)
 	_refresh()
 	var ours := campaign.defenders(target, a["faction"])
-	var mine := AutoBattle.power(ours, true) * (1.0 + campaign.defense_bonus(target)) \
+	var mine := AutoBattle.power(ours, true) * (1.0 + campaign.defense_bonus(target, a["units"])) \
 			* campaign.heroes.auto_factor(campaign.heroes.defending_hero(target, a["faction"]))
 	var theirs := AutoBattle.power(a["units"]) * campaign.heroes.auto_factor(campaign.heroes.of_army(d["army"]))
 	var ratio := mine / maxf(theirs, 0.001)
@@ -1381,6 +1381,8 @@ func _finish_turn() -> void:
 		match e["type"]:
 			"starving":
 				lines.append(tr("EVENT_STARVING"))
+			"famine_held":
+				lines.append(tr("EVENT_FAMINE_HELD") % int(e["turns"]))
 			"tech_done":
 				lines.append(tr("REPORT_TECH_DONE") % tr("TECH_" + String(e["tech"]).to_upper()))
 				_tech_prompt = campaign.research.current(0) == "" and not campaign.research.options(0).is_empty()

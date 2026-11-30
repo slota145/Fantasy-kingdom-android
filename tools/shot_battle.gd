@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle screenshots: deployment, a split squad, and the clash of the lines.
-## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched] [--spells]
+## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched] [--spells] [--machines]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -28,6 +28,11 @@ func _run() -> void:
 		setup["blight"] = Vector2(1.0, 1.0 if args[args.find("--blight") + 1] == "scorched" else 0.5)
 	if args.has("--siege"):   # the enemy holds a level-2 castle
 		setup["walls"] = 2
+	if args.has("--machines"):   # a siege with catapults and rams in the attacking army
+		setup["walls"] = 2
+		setup["wall_team"] = 1
+		setup["comp0"] = {"knight": total / 4, "archer": total / 6, "catapult": 8, "ram": 6}
+		setup["comp1"] = {"orc_warrior": total / 5, "axe_thrower": total / 6}
 	scene.start_battle(total, 300.0, setup)
 	print("atlas ", scene.view._unit_mat.get_shader_parameter("atlas").get_size())
 	await _shot(out + "_deploy.png")
@@ -35,6 +40,7 @@ func _run() -> void:
 	for id in scene.sim.squad_count:
 		if scene.sim.sq_team[id] == 0 and scene.sim.kind_names[scene.sim.sq_kind[id]] == "knight":
 			first = id
+			break
 	scene._select_squad(first)
 	scene._split_selected()
 	await _shot(out + "_split.png")
@@ -71,4 +77,11 @@ func _run() -> void:
 		await process_frame
 	scene._camera.position = Vector2(scene.sim.width * 0.5, scene.sim.height * 0.5)
 	await _shot(out + "_clash.png", 5)
+	if args.has("--machines"):   # the wall after the machines' work: breaches
+		for i in 600:
+			await process_frame
+		print("breaches ", scene.sim.breaches, " gate ", scene.sim.gate_standing())
+		scene._camera.zoom = Vector2(1.0, 1.0)
+		scene._camera.position = Vector2(scene.sim.terrain.river_x[0], scene.sim.height * 0.5)
+		await _shot(out + "_walls.png", 5)
 	quit()

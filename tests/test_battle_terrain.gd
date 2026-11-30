@@ -223,3 +223,58 @@ func test_forest_heals_its_own() -> String:
 	if sim.hp[inside] < 15.0:
 		return "a dryad in the forest should heal (hp %.1f)" % sim.hp[inside]
 	return "" if absf(sim.hp[outside] - 10.0) < 0.01 else "outside the forest it does not heal (hp %.1f)" % sim.hp[outside]
+
+
+## A siege with the whole castle front (gate + wall sections) and a catapult kind (index 4).
+func _siege_works(gate_hp: float) -> BattleSim:
+	var zones: Array[Rect2] = [Rect2(60, 60, 300, 680), Rect2(820, 60, 300, 680)]
+	var sim := BattleSim.new(3, 1200, 800)
+	sim.add_unit_type("melee", MELEE, _sheet())
+	sim.add_unit_type("ranged", RANGED, _sheet())
+	sim.add_unit_type("gate", {"hp": 1, "damage": 0, "range": 0, "radius": 34, "speed": 0, "cooldown": 99,
+			"structure": true}, _sheet())
+	sim.add_unit_type("wall_section", {"hp": 1, "damage": 0, "range": 0, "radius": 26, "speed": 0, "cooldown": 99,
+			"structure": true, "wall_section": true}, _sheet())
+	sim.add_unit_type("catapult", {"hp": 100, "damage": 20, "range": 300, "radius": 14, "speed": 30, "cooldown": 1.5,
+			"projectile": true, "projectile_speed": 300, "hit_event": "release", "siege": 5.0}, _sheet())
+	sim.terrain = BattleTerrain.generate(1, 1200, 800, {}, zones, 700.0, 1.0)
+	sim.add_walls(1, 700.0, gate_hp)
+	return sim
+
+
+func test_wall_has_sections_only_machines_break() -> String:
+	var sim := _siege_works(1e6)
+	if sim.terrain.section_ys.size() != 2 * BattleTerrain.SECTIONS_PER_SIDE or sim.walls.size() != 5:
+		return "the wall should have %d sections (%d)" % [2 * BattleTerrain.SECTIONS_PER_SIDE, sim.terrain.section_ys.size()]
+	sim.add_squad(0, 0, 8, Vector2(300, 250))
+	sim.order_squad(sim.add_squad(1, 0, 2, Vector2(1000, 400)), BattleSim.ORDER_HOLD)
+	for n in int(30.0 / BattleSim.TICK):
+		sim.step()
+	for w in sim.walls:
+		if w != sim.gate and sim.hp[w] < sim.max_hp[w]:
+			return "soldiers must not damage wall sections"
+	return ""
+
+
+func test_catapults_breach_the_wall() -> String:
+	var sim := _siege_works(300.0)
+	sim.hp[sim.gate] = 1e6   # the gate holds: the way in is a breach
+	sim.max_hp[sim.gate] = 1e6
+	sim.add_squad(0, 4, 3, Vector2(300, 400))
+	var attackers := sim.add_squad(0, 0, 6, Vector2(250, 250))
+	sim.order_squad(sim.add_squad(1, 0, 2, Vector2(1000, 400)), BattleSim.ORDER_HOLD)
+	var breached := -1.0
+	for n in int(150.0 / BattleSim.TICK):
+		sim.step()
+		if breached < 0.0 and sim.breaches > 0:
+			breached = sim.time
+		if sim.is_over():
+			break
+	if breached < 0.0:
+		return "catapults should breach a wall section"
+	var inside := false
+	for i in sim.squad_units(attackers):
+		inside = inside or sim.px[i] > 712.0
+	if not inside and sim.winner != 0:
+		return "the attackers should get in through the breach (winner %d)" % sim.winner
+	return "" if sim.gate_standing() else "the gate should still stand (they went through the breach)"

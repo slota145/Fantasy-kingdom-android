@@ -1,0 +1,219 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battle-variant catapult (siege machine shared by every race). A rig of its own (no humanoid template): a wheeled
+# wooden frame, an A-frame with a padded crossbar, and a throwing arm on a rope torsion skein. Frame 96 at the shared
+# density (0.04): it is physically big, not zoomed; only `se` is rendered, the game flips it and hops it while it moves.
+name: catapult_battle
+kind: character
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]                # battle variant: one 3/4-front direction, flipped by the game
+camera: {pitch: 38, scale: 0.040, center: [0, 0.95, 0.0]}
+snap: [root, frame]
+shadow: {rx: 26, ry: 10, alpha: 120}
+
+brief:
+  summary: "a fairytale siege catapult (a mangonel) - a long wooden chassis on four spoked wheels with iron tyres, an A-frame of posts at each side joined by a padded crossbar, a throwing arm on a thick rope torsion skein with an iron-bound wooden cup holding a grey boulder, a windlass at the back and a small royal-blue swallowtail pennant on a pole at the back corner"
+  must_keep: [wooden wheeled chassis, A-frame with crossbar, throwing arm with cup and boulder, royal-blue pennant]
+  simplify: [no crew, no ratchets or pawls, iron bands as paint, spokes as two crossed bars per wheel]
+  decisions: "shared by all races, no crew (the brief makes crew optional; a machine alone reads at any race); the pennant is the knight's royal blue `cloth` so the game recolours it for the enemy; every other colour avoids saturated blue (iron is a warm violet-grey); battle variant renders only `se`; idle = the machine at rest with the pennant fluttering (the game hops it while it moves); attack = the arm is cranked down a little further, then whips up and slams the padded crossbar, the boulder leaves the cup (`release`), the chassis bucks, the arm rebounds and is winched back down with a fresh boulder in the cup on the last frame"
+
+ramps:   # this asset only; darkest tones violet, never black, never royal blue
+  iron:  ["#2a1a30", "#45384a", "#625862", "#887e82", "#b2aaa6", "#e2dcd2"]
+  rope:  ["#3a2030", "#6a4636", "#9a7450", "#c4a06c", "#e4c890", "#f6e6bc"]
+  darkwood: ["#22101e", "#3e2020", "#5e3428", "#824c32", "#a46a40", "#c48c56"]
+  boulder: ["#2a2036", "#4a4058", "#6e6478", "#968c9c", "#bcb4c0", "#e0dae2"]
+
+materials:
+  wood: {ramp: wood, finish: soft, crease: true}
+  darkwood: {ramp: darkwood, finish: soft, crease: true}
+  iron: {ramp: iron, finish: metal}
+  rope: {ramp: rope, finish: matte}
+  boulder: {ramp: boulder, finish: matte, crease: true}
+  cloth: {ramp: cloth, finish: matte, bands: [1, 3]}   # saturated tones only: the game recolours them for the enemy
+  leather: {ramp: leather, finish: soft}
+
+channels:
+  root: [0, 0, 0]
+  frame_y: 0        # chassis height offset (the buck on release)
+  fpitch: 0         # chassis pitch (+: front down, rear up)
+  arm: -1.25        # throwing arm angle about the axle (rest: lying back; +0.15: against the crossbar)
+  wheel: 0          # wheel turn (radians)
+  flag: 0           # pennant flutter about its pole
+  loaded: 1         # > 0.5: boulder in the cup
+  fly: 0            # > 0.5: the boulder just leaving the cup (release frame)
+
+bones:
+  frame:  {parent: root, pos: "[0, frame_y, 0]", rot: "[fpitch, 0, 0]"}
+  arm:    {parent: frame, pos: [0, 0.56, 0.08], rot: "[arm, 0, 0]"}
+  flagb:  {parent: frame, pos: [-0.42, 1.44, -0.92], rot: "[0, flag, 0]"}
+  wf_L:   {parent: root, pos: [0.56, 0.27, 0.66], rot: "[wheel, 0, 0]"}
+  wb_L:   {parent: root, pos: [0.56, 0.27, -0.66], rot: "[wheel, 0, 0]"}
+
+parts:
+  # ---------------- the chassis ----------------
+  rail_L:                 # long side beam
+    material: darkwood
+    space: frame
+    prims:
+      - box: {c: [0.42, 0.34, 0], half: [0.065, 0.07, 1.0], round: 0.015}
+    paint:
+      - material: iron
+        stripes: {axis: z, at: [-0.9, 0.9], width: 0.06}
+  crossbeams:             # front, middle and back cross beams between the rails
+    material: darkwood
+    space: frame
+    prims:
+      - box: {c: [0, 0.34, 0.9], half: [0.38, 0.06, 0.07], round: 0.012}
+      - box: {c: [0, 0.34, -0.9], half: [0.38, 0.06, 0.07], round: 0.012}
+      - box: {c: [0, 0.3, 0.4], half: [0.38, 0.05, 0.06], round: 0.012}
+  axle_L:
+    material: iron
+    space: root
+    prims:
+      - cylinder: {a: [0.36, 0.27, 0.66], b: [0.6, 0.27, 0.66], r: 0.04}
+      - cylinder: {a: [0.36, 0.27, -0.66], b: [0.6, 0.27, -0.66], r: 0.04}
+  # ---------------- the A-frame ----------------
+  post_L:                 # the back post (through the axle) and the front brace, meeting under the crossbar
+    material: wood
+    space: frame
+    prims:
+      - box: {align: [[0.42, 0.34, -0.12], [0.42, 1.52, 0.46]], c: [0.42, 0.93, 0.17], half: [0.055, 0.055, 0.66], round: 0.012}
+      - box: {align: [[0.42, 0.34, 0.95], [0.42, 1.52, 0.46]], c: [0.42, 0.93, 0.705], half: [0.055, 0.055, 0.64], round: 0.012}
+  crossbar:               # the stop bar across the top, with a leather pad where the arm strikes
+    material: wood
+    space: frame
+    prims:
+      - cylinder: {a: [-0.5, 1.5, 0.46], b: [0.5, 1.5, 0.46], r: 0.07, round: 0.015}
+  pad:
+    material: leather
+    space: frame
+    prims:
+      - cylinder: {a: [-0.14, 1.5, 0.43], b: [0.14, 1.5, 0.43], r: 0.095, round: 0.03}
+  skein:                  # the twisted rope bundle the arm sits in, on an iron axle between the posts
+    material: rope
+    space: frame
+    prims:
+      - cylinder: {a: [-0.36, 0.56, 0.08], b: [0.36, 0.56, 0.08], r: 0.1, round: 0.03}
+    paint:
+      - material: wood
+        stripes: {axis: x, period: 0.12, width: 0.045}
+  axle_arm:
+    material: iron
+    space: frame
+    prims:
+      - cylinder: {a: [-0.5, 0.56, 0.08], b: [0.5, 0.56, 0.08], r: 0.045}
+  windlass:               # the winch drum at the back that pulls the arm down
+    material: darkwood
+    space: frame
+    prims:
+      - cylinder: {a: [-0.36, 0.48, -0.8], b: [0.36, 0.48, -0.8], r: 0.08}
+      - box: {c: [0.44, 0.48, -0.8], half: [0.03, 0.18, 0.03]}
+    paint:
+      - material: rope
+        stripes: {axis: x, at: [-0.12, 0.0, 0.12], width: 0.08}
+  # ---------------- the throwing arm ----------------
+  arm:                    # the beam, along the arm bone's y, iron bands near the cup
+    material: wood
+    space: arm
+    prims:
+      - cone: {a: [0, -0.14, 0], b: [0, 1.06, 0], r: [0.09, 0.065]}
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.62, 0.98], width: 0.05}
+  cup:                    # the iron-rimmed wooden bowl at the end, open along local +z (up at rest, forward when fired)
+    material: wood
+    space: arm
+    prims:
+      - sphere: {c: [0, 1.2, 0.0], r: 0.19, shell: 0.045}
+    cut:
+      - plane: {n: [0, 0, 1], c: [0, 1.2, 0.04]}
+    paint:
+      - material: iron
+        stripes: {axis: z, at: [0.0], width: 0.05}
+  boulder:                # the grey boulder in the cup
+    material: boulder
+    space: arm
+    when: "loaded > 0.5"
+    prims:
+      - ellipsoid: {c: [0, 1.2, 0.1], r: [0.16, 0.15, 0.15], rot: [0.3, 0.4, 0]}
+  boulder_fly:            # on the release frame: the boulder just out of the cup, ahead and above
+    material: boulder
+    space: root
+    floating: true
+    when: "fly > 0.5"
+    prims:
+      - ellipsoid: {c: [0, 2.08, 0.82], r: [0.16, 0.15, 0.15], rot: [0.9, 0.4, 0]}
+  winch_rope:             # the pull rope from the windlass to the cup, taut while the arm is down
+    material: rope
+    space: frame
+    when: "arm < -0.9"
+    prims:
+      - cone: {a: [0, 0.48, -0.8], b: "[0, 0.56 + 1.08*cos(arm), 0.08 + 1.08*sin(arm)]", r: [0.022, 0.022]}
+  # ---------------- wheels ----------------
+  wheel_f_L:              # iron tyre
+    material: iron
+    space: wf_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.22, r: 0.05, rot: [0, 0, 1.5708]}
+  wheel_b_L:
+    material: iron
+    space: wb_L
+    prims:
+      - torus: {c: [0, 0, 0], R: 0.22, r: 0.05, rot: [0, 0, 1.5708]}
+  spokes_f_L:             # wooden disc of spokes: two crossed bars and a hub
+    material: darkwood
+    space: wf_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035]}
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035], rot: [1.5708, 0, 0]}
+      - cylinder: {a: [-0.04, 0, 0], b: [0.06, 0, 0], r: 0.06}
+  spokes_b_L:
+    material: darkwood
+    space: wb_L
+    prims:
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035]}
+      - box: {c: [0, 0, 0], half: [0.025, 0.21, 0.035], rot: [1.5708, 0, 0]}
+      - cylinder: {a: [-0.04, 0, 0], b: [0.06, 0, 0], r: 0.06}
+  # ---------------- the pennant ----------------
+  pennant_pole:
+    material: wood
+    space: frame
+    prims:
+      - cylinder: {a: [-0.42, 0.38, -0.92], b: [-0.42, 1.6, -0.92], r: 0.025}
+  pennant:                # royal blue swallowtail (the knight's cloth: the game recolours it for the enemy)
+    material: cloth
+    space: flagb
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 1.5708, 0], depth: 0.04, round: 0.01,
+                  profile: {polygon: [[0.0, 0.17], [0.58, 0.1], [0.38, -0.01], [0.58, -0.12], [0.0, -0.17]]}}
+
+sockets:
+  release: {bone: root, offset: [0, 2.08, 0.82]}   # where the game spawns the boulder on `release`
+
+animations:
+  idle:              # at rest; only the pennant flutters (the game hops the sprite while it moves)
+    frames: 4
+    ms: 160
+    channels:
+      flag: "0.22*sin(p)"
+  attack:            # crank down -> hold -> whip up -> SLAM the crossbar (`release`) -> buck, rebound -> winch back down
+    loop: false
+    keys:
+      - {ms: 110, set: {arm: -1.32, flag: 0.1}}
+      - {ms: 100, set: {arm: -1.36, fpitch: -0.01, flag: 0.15}}
+      - {ms: 60, set: {arm: -0.55, flag: 0.1}}
+      - {ms: 70, event: release, set: {arm: 0.15, loaded: 0, fly: 1, fpitch: 0.045, frame_y: 0.03, wheel: 0.1, flag: -0.2}}
+      - {ms: 110, set: {arm: -0.08, loaded: 0, fpitch: -0.025, frame_y: 0.0, wheel: 0.05, flag: -0.3}}
+      - {ms: 130, set: {arm: -0.5, loaded: 0, fpitch: 0.01, flag: -0.15}}
+      - {ms: 120, set: {arm: -0.95, loaded: 0, flag: 0.05}}
+      - {ms: 100, set: {arm: -1.25, flag: 0.1}}
+
+timing: {attack: {release: 270ms, total: 800ms}}
+
+review:
+  keep:
+    chassis: {parts: [rail_L, rail_R, crossbeams, wheel_f_L, wheel_b_L, wheel_f_R, wheel_b_R, spokes_f_L, spokes_b_L, spokes_f_R, spokes_b_R], min_px: 150}
+    a_frame: {parts: [post_L, post_R, crossbar, pad], min_px: 60}
+    arm_cup_boulder: {parts: [arm, cup, boulder], min_px: 40}
+    pennant: {materials: [cloth], min_px: 12}

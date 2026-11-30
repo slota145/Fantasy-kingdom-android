@@ -1,0 +1,216 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (wood elves): the granary - a tall oval woven grain basket raised on a great stump.
+name: building_granary_wood_elves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.94, 0]}
+shadow: null                     # the glade is the ground
+
+brief:
+  summary: an elven granary - a round grassy glade edged with pale stone; in the middle a great pale birch stump with flaring roots, and on it a tall egg-shaped woven grain store of golden wicker bound with gold bands, a small round wooden door in front, a teal leaf dome cap with a gold finial on top; a pale birch ladder leans up to the door; in front plump cream grain sacks tied with gold and golden wheat sheaves
+  must_keep: [tall oval woven store on a stump, teal dome cap, grain sacks, wheat sheaves]
+  simplify: [the weave is painted bands, no individual grains, the sheaves are tied cones]
+  decisions: one direction (s); the store is wicker (straw ramp of the elf farm) so it reads as a basket, raised on a stump to keep the grain dry, which is the elven answer to the stone footing of a human granary; stump, rim, dome from castle_wood_elves (elbark, elwhite, pine dome, gold trim); no ground shadow; a static prop with a 1-frame idle
+
+bones:
+  site:  {parent: root, scale: 1.38}
+
+ramps:   # this asset only (the shared palette is not edited)
+  eltree:  ["#1c2248", "#1a5866", "#1f8a70", "#46ac54", "#96cc40", "#dcee6e"]   # golden-green leaves
+  elbark:  ["#2c2448", "#5a5078", "#9088a8", "#c6bec8", "#ebe4e2", "#fffaf2"]   # pale silver-birch bark
+  elwhite: ["#3a2a40", "#8a7888", "#d0c4c0", "#f2ece2", "#fffcf4"]               # white-gold stone rim
+  turf:    ["#1a2a44", "#1e5a4a", "#33884a", "#5aae4a", "#8acc5a"]
+  straw:   ["#3c2418", "#7a5424", "#b88a3a", "#e2bc5e", "#f6dc8e", "#fff4c8"]   # golden wicker and wheat
+  heart:   ["#3c1a10", "#8a4a22", "#c98a4a", "#ecbe76", "#fbe2a8", "#fff6dc"]   # pale golden heartwood
+  scroll:  ["#3a2036", "#8a6a5a", "#d8c09a", "#f2e2bc", "#fff6e0"]              # cream sack cloth
+
+materials:
+  edge:   {ramp: elwhite, finish: matte, edge_highlight: true}
+  turf:   {ramp: turf, finish: matte}
+  bark:   {ramp: elbark, finish: soft}
+  root:   {ramp: elbark, finish: soft, bands: [1, 3]}
+  birchmark: {ramp: elbark, bands: [1, 1], outline: false, line: false}
+  wicker: {ramp: straw, finish: matte, bands: [1, 4]}
+  weave:  {ramp: straw, finish: matte, bands: [1, 3], outline: false}
+  dome:   {ramp: pine, finish: matte, bands: [1, 5], edge_highlight: true}
+  gold:   {ramp: gold, finish: metal}
+  door:   {ramp: heart, finish: soft, bands: [1, 4]}
+  ladder: {ramp: elbark, finish: soft, bands: [2, 5]}
+  sack:   {ramp: scroll, finish: soft}
+  wheat:  {ramp: straw, finish: matte, bands: [1, 4]}
+  ears:   {ramp: straw, finish: matte, bands: [2, 4]}
+  leaves: {ramp: eltree, finish: matte, bands: [1, 5], edge_highlight: true}
+  dark:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the glade
+  glade:
+    material: edge
+    space: site
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.08, 0], r: 1.1, round: 0.02}
+    paint:
+      - material: turf
+        prims:
+          - cylinder: {a: [0, 0.06, 0], b: [0, 0.12, 0], r: 1.03}
+
+  # --- the great stump with flaring roots
+  stump:
+    material: bark
+    space: site
+    blend: 0.06
+    prims:
+      - cone: {a: [0, 0.08, -0.25], b: [0, 0.46, -0.25], r: [0.36, 0.3]}
+    paint:
+      - material: birchmark
+        spots: {scale: 0.1, density: 0.22, seed: 5}
+  roots:
+    material: root
+    space: site
+    blend: 0.05
+    prims:
+      - tube: {pts: [[0.22, 0.3, -0.1], [0.42, 0.12, 0.04], [0.52, 0.1, 0.12]], r: [0.1, 0.04]}
+      - tube: {pts: [[-0.22, 0.3, -0.1], [-0.44, 0.12, 0.02], [-0.56, 0.1, 0.08]], r: [0.1, 0.04]}
+      - tube: {pts: [[0.24, 0.3, -0.4], [0.46, 0.12, -0.5], [0.58, 0.1, -0.56]], r: [0.09, 0.04]}
+      - tube: {pts: [[-0.24, 0.3, -0.4], [-0.46, 0.12, -0.52], [-0.58, 0.1, -0.58]], r: [0.09, 0.04]}
+
+  # --- the woven egg-shaped store with gold bands and a round door
+  store:
+    material: wicker
+    space: site
+    prims:
+      - revolve: {c: [0, 0.44, -0.25], profile: {polygon: [[-0.24, 0], [0.24, 0], [0.4, 0.12], [0.5, 0.34], [0.52, 0.56], [0.48, 0.78], [0.38, 0.96], [0.22, 1.08], [-0.22, 1.08], [-0.38, 0.96], [-0.48, 0.78], [-0.52, 0.56], [-0.5, 0.34], [-0.4, 0.12]]}}
+    paint:
+      - material: weave
+        stripes: {axis: y, period: 0.11, width: 0.035, offset: 0.02}
+      - material: gold
+        stripes: {axis: y, at: [0.62, 1.22], width: 0.04}
+  door:
+    material: door
+    space: site
+    prims:
+      - cylinder: {a: [0, 0.98, 0.18], b: [0, 0.98, 0.3], r: 0.16}
+    paint:
+      - material: gold
+        rings: {axis: z, at: [0.14], width: 0.035}
+  door_knob:
+    material: gold
+    space: site
+    prims:
+      - sphere: {c: [0.07, 0.96, 0.3], r: 0.03}
+  cap:
+    material: dome
+    space: site
+    prims:
+      - revolve: {c: [0, 1.48, -0.25], profile: {polygon: [[-0.36, 0], [0.36, 0], [0.32, 0.08], [0.22, 0.2], [0.1, 0.32], [0, 0.38], [-0.1, 0.32], [-0.22, 0.2], [-0.32, 0.08]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [1.51], width: 0.04}
+  finial:
+    material: gold
+    space: site
+    min_cover: 2
+    prims:
+      - cone: {a: [0, 1.84, -0.25], b: [0, 2.0, -0.25], r: [0.05, 0.015]}
+
+  # --- the ladder up to the door
+  ladder:
+    material: ladder
+    space: site
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.2, 0.1, 0.62], b: [-0.12, 0.88, 0.26], r: 0.025}
+      - cylinder: {a: [0.12, 0.1, 0.62], b: [0.12, 0.88, 0.26], r: 0.025}
+      - cylinder: {a: [-0.19, 0.28, 0.54], b: [0.12, 0.28, 0.54], r: 0.02}
+      - cylinder: {a: [-0.17, 0.48, 0.45], b: [0.12, 0.48, 0.45], r: 0.02}
+      - cylinder: {a: [-0.15, 0.68, 0.36], b: [0.12, 0.68, 0.36], r: 0.02}
+
+  # --- grain sacks and wheat sheaves in front
+  sacks:
+    material: sack
+    space: site
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0.5, 0.24, 0.52], r: [0.17, 0.17, 0.15]}
+      - ellipsoid: {c: [0.78, 0.22, 0.34], r: [0.16, 0.15, 0.14]}
+      - ellipsoid: {c: [0.66, 0.4, 0.44], r: [0.14, 0.14, 0.13]}
+  sack_ties:
+    material: gold
+    space: site
+    blend: 0.02
+    prims:
+      - cone: {a: [0.5, 0.36, 0.52], b: [0.5, 0.46, 0.52], r: [0.05, 0.035]}
+      - cone: {a: [0.78, 0.34, 0.34], b: [0.79, 0.43, 0.34], r: [0.05, 0.035]}
+      - cone: {a: [0.66, 0.52, 0.44], b: [0.67, 0.6, 0.44], r: [0.045, 0.03]}
+  sheaves:
+    material: wheat
+    space: site
+    blend: 0.03
+    prims:
+      - cone: {a: [-0.62, 0.08, 0.42], b: [-0.62, 0.36, 0.42], r: [0.13, 0.07]}
+      - cone: {a: [-0.62, 0.36, 0.42], b: [-0.62, 0.62, 0.42], r: [0.07, 0.15]}
+      - cone: {a: [-0.86, 0.08, 0.16], b: [-0.86, 0.33, 0.16], r: [0.12, 0.065]}
+      - cone: {a: [-0.86, 0.33, 0.16], b: [-0.86, 0.56, 0.16], r: [0.065, 0.14]}
+      - cone: {a: [-0.34, 0.08, 0.68], b: [-0.34, 0.3, 0.68], r: [0.11, 0.06]}
+      - cone: {a: [-0.34, 0.3, 0.68], b: [-0.34, 0.5, 0.68], r: [0.06, 0.13]}
+  sheaf_heads:
+    material: wheat
+    space: site
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [-0.62, 0.64, 0.42], r: [0.15, 0.08, 0.15]}
+      - ellipsoid: {c: [-0.86, 0.58, 0.16], r: [0.14, 0.07, 0.14]}
+      - ellipsoid: {c: [-0.34, 0.52, 0.68], r: [0.13, 0.07, 0.13]}
+    paint:
+      - material: weave
+        spots: {scale: 0.05, density: 0.3, seed: 2}
+  sheaf_ears:
+    material: ears
+    space: site
+    min_cover: 1
+    prims:
+      - cone: {a: [-0.67, 0.64, 0.42], b: [-0.75, 0.78, 0.42], r: [0.035, 0.012]}
+      - cone: {a: [-0.57, 0.64, 0.42], b: [-0.49, 0.78, 0.42], r: [0.035, 0.012]}
+      - cone: {a: [-0.62, 0.64, 0.45], b: [-0.62, 0.78, 0.50], r: [0.035, 0.012]}
+      - cone: {a: [-0.64, 0.64, 0.39], b: [-0.68, 0.78, 0.34], r: [0.035, 0.012]}
+      - cone: {a: [-0.59, 0.64, 0.39], b: [-0.55, 0.78, 0.35], r: [0.035, 0.012]}
+      - cone: {a: [-0.91, 0.58, 0.16], b: [-0.99, 0.72, 0.16], r: [0.035, 0.012]}
+      - cone: {a: [-0.81, 0.58, 0.16], b: [-0.73, 0.72, 0.16], r: [0.035, 0.012]}
+      - cone: {a: [-0.86, 0.58, 0.19], b: [-0.86, 0.72, 0.24], r: [0.035, 0.012]}
+      - cone: {a: [-0.88, 0.58, 0.13], b: [-0.92, 0.72, 0.08], r: [0.035, 0.012]}
+      - cone: {a: [-0.83, 0.58, 0.14], b: [-0.79, 0.72, 0.09], r: [0.035, 0.012]}
+      - cone: {a: [-0.39, 0.52, 0.68], b: [-0.47, 0.66, 0.68], r: [0.035, 0.012]}
+      - cone: {a: [-0.30, 0.52, 0.68], b: [-0.21, 0.66, 0.68], r: [0.035, 0.012]}
+      - cone: {a: [-0.34, 0.52, 0.71], b: [-0.34, 0.66, 0.76], r: [0.035, 0.012]}
+      - cone: {a: [-0.36, 0.52, 0.65], b: [-0.40, 0.66, 0.60], r: [0.035, 0.012]}
+      - cone: {a: [-0.32, 0.52, 0.66], b: [-0.27, 0.66, 0.61], r: [0.035, 0.012]}
+  sheaf_ties:
+    material: gold
+    space: site
+    prims:
+      - torus: {c: [-0.62, 0.36, 0.42], R: 0.075, r: 0.028}
+      - torus: {c: [-0.86, 0.33, 0.16], R: 0.07, r: 0.028}
+      - torus: {c: [-0.34, 0.3, 0.68], R: 0.065, r: 0.026}
+
+  # --- a little leafy bush at the back right
+  bush:
+    material: leaves
+    space: site
+    blend: 0.06
+    prims:
+      - sphere: {c: [0.7, 0.3, -0.5], r: 0.22}
+      - sphere: {c: [0.86, 0.24, -0.28], r: 0.16}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    woven_store: {parts: [store, stump], min_px: 300}
+    dome_cap: {parts: [cap], min_px: 60}
+    sacks: {parts: [sacks], min_px: 40}
+    sheaves: {parts: [sheaves, sheaf_heads], min_px: 40}

@@ -1,0 +1,232 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): the forge - a necropolis smithy with a green-fire hearth, anvil and weapon rack.
+name: building_forge_undead
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.16, 1.12, 0]}
+shadow: {rx: 42, ry: 13, alpha: 80}
+
+brief:
+  summary: an undead smithy - a squat hall of violet-grey necropolis stone under a grave-green slate roof with a bone ridge, its front wall opened by a wide pointed hearth roaring with sickly green fire under a bone lintel; a tall stone chimney with a green glow and pale violet smoke; in front a dark iron anvil on a stone block with a hammer and a glowing green bar; on the right a dead-wood rack with two swords and a round bone shield, the owner's pennant (team) on its post
+  must_keep: [green-fire hearth, anvil, chimney with smoke, swords and shield rack, slate roof]
+  simplify: [no stone texture, coals are one emissive bed, no bellows (the dead do not need breath)]
+  decisions: one direction (s); the layout follows the other forges (hall at the back, anvil in front, rack on the right) so the card reads as the same building across races; the hearth fire is the green ghoul light so it is the brightest thing on the card; necro, slate, bone, ghoul and dead ramps copied from the undead set; a small team pennant on the rack (allowed for the forge); a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.24}
+  hall:   {parent: site, pos: [-0.15, 0, -0.5], rot: [0, 0.12, 0]}
+  anvil:  {parent: site, pos: [0.36, 0, 0.74], rot: [0, -0.2, 0], scale: 1.5}
+  rack:   {parent: site, pos: [1.0, 0, 0.12], rot: [0, -0.35, 0]}
+
+ramps:
+  necro:  ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  slate:  ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
+  bone:   ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:  ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:   ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # bleached dead wood
+  iron:   ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  smoke:  ["#3a3450", "#6a6480", "#9c98ae", "#c8c6d4", "#eceaf2"]
+
+materials:
+  stone:   {ramp: necro, finish: matte, crease: true, edge_highlight: true}
+  spire:   {ramp: slate, finish: matte, crease: true, edge_highlight: true}
+  shingle: {ramp: slate, finish: matte, bands: [1, 3], line: false}
+  bone:    {ramp: bone, finish: soft, edge_highlight: true}
+  dead:    {ramp: dead, finish: soft, crease: true}
+  steel:   {ramp: iron, finish: metal, edge_highlight: true}
+  dark:    {ramp: slit, outline: false, line: false}
+  glow:    {ramp: ghoul, emissive: true, band: 3, outline: false, line: false, glow: {color: "#7ae258", mix: 0.35, radius: 1}}
+  ember:   {ramp: ghoul, emissive: true, band: 4, outline: false, line: false}
+  smoke:   {ramp: smoke, finish: matte, bands: [2, 4], line: false}
+  flag:    {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- the smithy: stone walls on a plinth, long side to the camera, slate roof (ridge along x)
+  hall_body:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.46, 0], half: [0.8, 0.46, 0.42]}
+      - box: {c: [0, 0.05, 0], half: [0.9, 0.09, 0.55]}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [0.86], width: 0.035}
+      - material: glow                       # two lancet slits either side of the hearth
+        prims:
+          - extrude: {c: [0, 0, 0.42], depth: 0.06, profile: {polygon: [[-0.66, 0.36], [-0.56, 0.36], [-0.56, 0.6], [-0.61, 0.68], [-0.66, 0.6]]}}
+          - extrude: {c: [0, 0, 0.42], depth: 0.06, profile: {polygon: [[0.5, 0.36], [0.6, 0.36], [0.6, 0.6], [0.55, 0.68], [0.5, 0.6]]}}
+  hall_roof:
+    material: spire
+    space: hall
+    prims:
+      - extrude: {c: [0, 0.92, 0], rot: [0, 1.5708, 0], depth: 1.76,
+                  profile: {polygon: [[-0.54, -0.04], [0, 0.42], [0.54, -0.04], [0.44, -0.04], [0, 0.33], [-0.44, -0.04]]}}
+      - extrude: {c: [0, 0.92, 0], rot: [0, 1.5708, 0], depth: 1.6,
+                  profile: {polygon: [[-0.44, 0], [0, 0.35], [0.44, 0]]}}
+    paint:
+      - material: shingle
+        stripes: {axis: y, period: 0.14, offset: 0.03, width: 0.045}
+  roof_ridge:
+    material: bone
+    space: hall
+    prims:
+      - cylinder: {a: [-0.9, 1.35, 0], b: [0.9, 1.35, 0], r: 0.04}
+      - cone: {a: [0.9, 1.3, 0], b: [0.9, 1.55, 0], r: [0.05, 0.01]}
+
+  # --- the pointed hearth in the front wall, green fire, bone lintel
+  hearth_frame:
+    material: bone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [-0.05, 0, 0.45], depth: 0.1,
+                  profile: {polygon: [[-0.36, 0], [-0.27, 0], [-0.27, 0.34], [0, 0.6], [0.27, 0.34], [0.27, 0],
+                                      [0.36, 0], [0.36, 0.38], [0, 0.72], [-0.36, 0.38]]}}
+  hearth_fire:
+    material: glow
+    space: hall
+    prims:
+      - extrude: {c: [-0.05, 0, 0.42], depth: 0.06,
+                  profile: {polygon: [[-0.28, 0], [0.28, 0], [0.28, 0.34], [0, 0.61], [-0.28, 0.34]]}}
+    paint:
+      - material: ember
+        prims:
+          - box: {c: [-0.05, 0.1, 0.45], half: [0.26, 0.1, 0.1]}
+  hearth_sill:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.05, 0.05, 0.56], half: [0.46, 0.05, 0.14]}
+  hearth_coals:
+    material: ember
+    space: hall
+    blend: 0.02
+    prims:
+      - sphere: {c: [-0.15, 0.1, 0.55], r: 0.06}
+      - sphere: {c: [0.0, 0.1, 0.58], r: 0.06}
+      - sphere: {c: [0.1, 0.1, 0.54], r: 0.05}
+
+  # --- the chimney with a green glow and pale smoke
+  chimney:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.55, 1.25, 0.0], half: [0.15, 0.5, 0.15]}
+      - box: {c: [-0.55, 1.73, 0.0], half: [0.19, 0.05, 0.19]}
+    paint:
+      - material: bone
+        stripes: {axis: y, at: [1.5], width: 0.04}
+  chimney_glow:
+    material: glow
+    space: hall
+    prims:
+      - box: {c: [-0.55, 1.78, 0.0], half: [0.12, 0.015, 0.12]}
+  smoke:
+    material: smoke
+    space: hall
+    floating: true
+    blend: 0.05
+    prims:
+      - sphere: {c: [-0.52, 1.9, 0.0], r: 0.11}
+      - sphere: {c: [-0.36, 2.0, -0.04], r: 0.12}
+      - sphere: {c: [-0.18, 2.06, -0.08], r: 0.09}
+
+  # --- the anvil on a stone block, a hammer and a green-hot bar on it
+  anvil_block:
+    material: stone
+    space: anvil
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.09, 0], half: [0.13, 0.09, 0.11]}
+  anvil:
+    material: steel
+    space: anvil
+    blend: {mode: chamfer, k: 0.005}
+    prims:
+      - extrude: {c: [0, 0.18, 0], depth: 0.12,
+                  profile: {polygon: [[-0.08, 0], [0.09, 0], [0.05, 0.05], [0.05, 0.09], [0.16, 0.1], [0.16, 0.17], [-0.1, 0.17],
+                                      [-0.24, 0.15], [-0.1, 0.1], [-0.05, 0.09], [-0.05, 0.05]]}}
+  hammer_haft:
+    material: dead
+    space: anvil
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.02, 0.36, 0.04], b: [0.2, 0.36, 0.14], r: 0.016}
+  hammer_head:
+    material: steel
+    space: anvil
+    prims:
+      - box: {c: [0.0, 0.38, 0.03], half: [0.03, 0.03, 0.06], round: 0.005, rot: [0, -0.5, 0]}
+  hot_bar:
+    material: ember
+    space: anvil
+    prims:
+      - box: {c: [-0.04, 0.36, -0.02], half: [0.08, 0.012, 0.018], rot: [0, 0.4, 0]}
+
+  # --- the weapon rack: dead-wood frame, two swords, a round bone shield, the owner's pennant
+  rack_frame:
+    material: dead
+    space: rack
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.28, 0.32, 0], half: [0.035, 0.32, 0.035]}
+      - box: {c: [0.28, 0.32, 0], half: [0.035, 0.32, 0.035]}
+      - box: {c: [0, 0.56, 0], half: [0.32, 0.03, 0.04]}
+      - box: {c: [0, 0.03, 0.08], half: [0.32, 0.03, 0.1]}
+  swords:
+    material: steel
+    space: rack
+    min_cover: 1
+    prims:
+      - extrude: {c: [-0.14, 0.34, 0.04], depth: 0.035, profile: {polygon: [[-0.03, -0.26], [0.03, -0.26], [0.03, 0.16], [0, 0.22], [-0.03, 0.16]]}}
+      - extrude: {c: [0.0, 0.34, 0.04], depth: 0.035, profile: {polygon: [[-0.03, -0.26], [0.03, -0.26], [0.03, 0.16], [0, 0.22], [-0.03, 0.16]]}}
+  sword_hilts:
+    material: bone
+    space: rack
+    prims:
+      - box: {c: [-0.14, 0.05, 0.05], half: [0.07, 0.015, 0.02]}
+      - box: {c: [0.0, 0.05, 0.05], half: [0.07, 0.015, 0.02]}
+  shield:
+    material: bone
+    space: rack
+    prims:
+      - cylinder: {a: [0.16, 0.3, 0.06], b: [0.16, 0.3, 0.1], r: 0.17, round: 0.012}
+    paint:
+      - material: steel
+        rings: {axis: z, at: [0.14], width: 0.035}
+  shield_boss:
+    material: steel
+    space: rack
+    prims:
+      - sphere: {c: [0.16, 0.3, 0.1], r: 0.045}
+  pennant_pole:
+    material: dead
+    space: rack
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.28, 0.6, 0], b: [0.28, 1.05, 0], r: 0.025}
+  pennant:
+    material: flag
+    space: rack
+    prims:
+      - extrude: {c: [0, 0, 0.0], depth: 0.04,
+                  profile: {polygon: [[0.3, 1.04], [0.54, 0.96], [0.3, 0.86]]}}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    hearth: {parts: [hearth_fire, hearth_coals], min_px: 40}
+    anvil: {parts: [anvil], min_px: 25}
+    chimney_smoke: {parts: [chimney, smoke], min_px: 40}
+    weapon_rack: {parts: [swords, shield, rack_frame], min_px: 30}
+    slate_roof: {parts: [hall_roof], min_px: 150}
+    team_pennant: {parts: [pennant], min_px: 8}

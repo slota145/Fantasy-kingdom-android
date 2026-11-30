@@ -1,0 +1,195 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a mine shaft with lava and gold.
+name: building_mine_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.75, 0]}
+shadow: null                     # the ash ground is the ground
+
+brief:
+  summary: a demon mine - a jagged obsidian crag with glowing lava seams, a dark shaft mouth framed by charred posts under a horned bone lintel; iron rails curve out of it to an iron mine cart heaped with bright gold; a small lava pool and spilled gold nuggets by the track, a pickaxe leaning on the rock
+  must_keep: [dark shaft in an obsidian crag, horned timber frame, cart full of gold on rails, lava seams]
+  simplify: [no rock texture, rails are two thin tubes, gold is a heap of spheres]
+  decisions: one direction (s); the crag at the back and the cart in front like the other mines; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, charred wood, hot-iron and cut-obsidian ramps shared with the demon quarry; the gold (palette gold) is the brightest non-glowing thing so it reads as money; no team colour; a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  char:     ["#1a0e26", "#2e1a30", "#4a2434", "#6a363a", "#8e4e44", "#b26a52"]   # charred wood
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  crag:   {parent: site, pos: [0.0, 0, -0.45]}
+  cart:   {parent: site, pos: [-0.5, 0, 0.55], rot: [0, 0.3, 0]}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  horn:     {ramp: horn, finish: soft}
+  char:     {ramp: char, finish: soft}
+  iron:     {ramp: blade, finish: metal, edge_highlight: true}
+  gold:     {ramp: gold, finish: metal, edge_highlight: true}
+  dark:     {ramp: slit, outline: false, line: false}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+
+parts:
+  # --- the ash ground
+  floor:
+    material: ground
+    space: site
+    prims:
+      - extrude: {c: [0, 0.03, 0], rot: [1.5708, 0, 0], depth: 0.06,
+                  profile: {polygon: [[-1.12, -0.2], [-0.9, -0.9], [0.3, -0.92], [1.1, -0.6], [1.14, 0.3], [0.86, 0.86], [-0.3, 0.9], [-1.08, 0.62]]}}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [0.9, 0.06, 0.5], half: [0.015, 0.04, 0.16], rot: [0, 0.5, 0]}
+          - box: {c: [-0.95, 0.06, 0.1], half: [0.14, 0.04, 0.015], rot: [0, 0.4, 0]}
+
+  # --- the crag: jagged obsidian blocks and shards, lava seams
+  crag_rock:
+    material: obsidian
+    space: crag
+    blend: {mode: chamfer, k: 0.05}
+    prims:
+      - box: {c: [0, 0.5, -0.12], half: [0.6, 0.5, 0.36], rot: [0.08, 0.05, 0.03]}
+      - box: {c: [-0.68, 0.4, -0.02], half: [0.38, 0.4, 0.32], rot: [0.1, 0.5, 0.1]}
+      - box: {c: [0.7, 0.34, 0.0], half: [0.36, 0.34, 0.3], rot: [0.05, -0.45, -0.1]}
+      - box: {c: [-0.12, 1.0, -0.2], half: [0.34, 0.2, 0.24], rot: [0.2, 0.35, 0.15]}
+      - cone: {a: [-0.62, 0.7, -0.1], b: [-0.78, 1.36, -0.16], r: [0.2, 0.03]}
+      - cone: {a: [0.5, 0.8, -0.24], b: [0.62, 1.34, -0.28], r: [0.18, 0.03]}
+      - cone: {a: [0.0, 1.1, -0.3], b: [0.08, 1.58, -0.34], r: [0.16, 0.03]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+    paint:
+      - material: lava
+        prims:
+          - box: {c: [-0.72, 0.4, 0.3], half: [0.025, 0.4, 0.3], rot: [0, 0, 0.3]}
+          - box: {c: [0.72, 0.36, 0.3], half: [0.025, 0.36, 0.3], rot: [0, 0, -0.35]}
+      - material: crack
+        prims:
+          - box: {c: [-0.2, 1.02, 0.0], half: [0.02, 0.2, 0.3], rot: [0, 0, 0.6]}
+          - box: {c: [0.42, 0.78, 0.0], half: [0.02, 0.16, 0.3], rot: [0, 0, -0.5]}
+  shaft:
+    material: dark
+    space: crag
+    prims:
+      - extrude: {c: [0, 0, 0.27], depth: 0.04,
+                  profile: {polygon: [[-0.3, 0], [0.3, 0], [0.3, 0.56], [0.18, 0.68], [-0.18, 0.68], [-0.3, 0.56]]}}
+  shaft_glow:                                              # a lava glow deep in the shaft
+    material: crack
+    space: crag
+    prims:
+      - extrude: {c: [0, 0, 0.28], depth: 0.04, profile: {polygon: [[-0.2, 0.0], [0.2, 0.0], [0.1, 0.14], [-0.1, 0.14]]}}
+  frame:
+    material: char
+    space: crag
+    prims:
+      - box: {c: [-0.36, 0.38, 0.34], half: [0.06, 0.38, 0.06]}
+      - box: {c: [0.36, 0.38, 0.34], half: [0.06, 0.38, 0.06]}
+      - box: {c: [0, 0.8, 0.36], half: [0.5, 0.06, 0.07]}
+  lintel_horns:
+    material: horn
+    space: crag
+    prims:
+      - tube: {pts: [[0.44, 0.84, 0.38], [0.7, 0.9, 0.4], [0.66, 1.16, 0.38]], r: [0.065, 0.015]}
+      - tube: {pts: [[-0.44, 0.84, 0.38], [-0.7, 0.9, 0.4], [-0.66, 1.16, 0.38]], r: [0.065, 0.015]}
+  pickaxe_haft:
+    material: char
+    space: crag
+    prims:
+      - cylinder: {a: [0.7, 0.02, 0.5], b: [0.62, 0.46, 0.4], r: 0.035}
+  pickaxe:
+    material: iron
+    space: crag
+    prims:
+      - tube: {pts: [[0.62, 0.44, 0.4], [0.74, 0.54, 0.42], [0.86, 0.46, 0.42]], r: [0.042, 0.015]}
+      - tube: {pts: [[0.62, 0.44, 0.4], [0.5, 0.48, 0.4], [0.42, 0.38, 0.4]], r: [0.042, 0.015]}
+
+  # --- the track: charred sleepers and iron rails from the shaft to the cart
+  sleepers:
+    material: char
+    space: site
+    prims:
+      - box: {c: [0.0, 0.07, -0.08], half: [0.24, 0.025, 0.05]}
+      - box: {c: [-0.03, 0.07, 0.16], half: [0.24, 0.025, 0.05], rot: [0, 0.25, 0]}
+      - box: {c: [-0.2, 0.07, 0.38], half: [0.24, 0.025, 0.05], rot: [0, 0.6, 0]}
+      - box: {c: [-0.45, 0.07, 0.56], half: [0.24, 0.025, 0.05], rot: [0, 0.9, 0]}
+      - box: {c: [-0.75, 0.07, 0.68], half: [0.24, 0.025, 0.05], rot: [0, 1.1, 0]}
+  rails:
+    material: iron
+    space: site
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0.15, 0.1, -0.16], [0.15, 0.1, 0.22], [-0.22, 0.1, 0.62], [-1.0, 0.1, 0.84]], r: 0.022}
+      - tube: {pts: [[-0.15, 0.1, -0.16], [-0.16, 0.1, 0.12], [-0.45, 0.1, 0.38], [-1.02, 0.1, 0.54]], r: 0.022}
+
+  # --- the cart heaped with gold
+  cart_box:
+    material: iron
+    space: cart
+    prims:
+      - extrude: {c: [0, 0.16, 0], depth: 0.32,
+                  profile: {polygon: [[-0.26, 0], [0.26, 0], [0.34, 0.3], [-0.34, 0.3]]}}
+    paint:
+      - material: char
+        stripes: {axis: y, at: [0.3], width: 0.04}
+      - material: crack
+        prims:
+          - box: {c: [0.0, 0.31, 0.17], half: [0.06, 0.06, 0.04]}
+  wheels:
+    material: char
+    space: cart
+    prims:
+      - cylinder: {a: [-0.2, 0.13, 0.15], b: [-0.2, 0.13, 0.2], r: 0.09}
+      - cylinder: {a: [0.2, 0.13, 0.15], b: [0.2, 0.13, 0.2], r: 0.09}
+  ore_gold:
+    material: gold
+    space: cart
+    blend: 0.03
+    prims:
+      - sphere: {c: [0.0, 0.5, 0.02], r: 0.14}
+      - sphere: {c: [-0.18, 0.5, 0.04], r: 0.09}
+      - sphere: {c: [0.19, 0.5, 0.04], r: 0.09}
+      - sphere: {c: [0.08, 0.62, -0.02], r: 0.08}
+      - sphere: {c: [-0.1, 0.6, -0.04], r: 0.07}
+
+  # --- a lava pool and spilled nuggets by the track
+  pool_rim:
+    material: obsidian
+    space: site
+    prims:
+      - cylinder: {a: [0.62, 0.0, 0.52], b: [0.62, 0.1, 0.52], r: 0.24, round: 0.03}
+    cut:
+      - cylinder: {a: [0.62, 0.07, 0.52], b: [0.62, 0.2, 0.52], r: 0.17}
+  pool_lava:
+    material: lava
+    space: site
+    prims:
+      - cylinder: {a: [0.62, 0.02, 0.52], b: [0.62, 0.08, 0.52], r: 0.18}
+  nuggets:
+    material: gold
+    space: site
+    floating: true
+    prims:
+      - sphere: {c: [0.1, 0.08, 0.66], r: 0.06}
+      - sphere: {c: [0.22, 0.07, 0.74], r: 0.05}
+      - sphere: {c: [0.02, 0.07, 0.8], r: 0.045}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    shaft: {parts: [shaft, frame], min_px: 60}
+    horned_frame: {parts: [frame, lintel_horns], min_px: 40}
+    gold_cart: {parts: [cart_box, ore_gold, rails], min_px: 80}
+    lava_seams: {materials: [lava, crack], min_px: 30}

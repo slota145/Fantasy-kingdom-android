@@ -1,0 +1,237 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (demons): a lava forge.
+name: building_forge_demons
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.08, 0.9, 0]}
+shadow: null                     # the ash yard is the ground
+
+brief:
+  summary: a demon forge - an ash yard with an obsidian smithy under a crimson roof with bone horns, a tall obsidian chimney glowing at the mouth and breathing violet smoke, an open lava hearth in front of it, a big hot-iron anvil on an obsidian block in the yard, a rack with two blades and a horned shield; a small team pennant on the chimney
+  must_keep: [lava hearth, hot-iron anvil, chimney with smoke, weapon rack with blades and a horned shield, crimson roof, team pennant]
+  simplify: [no masonry or tile texture, smoke is three soft puffs, the blades are flat plates]
+  decisions: one direction (s); the smithy turned a little so its front and a gable show, like the other forges; obsidian, ashrock, horn and fire ramps from castle_demons/village_demons, crimson roofs, charred wood and hot-iron ramps shared with the other demon cards; the hearth is open lava (not coals) so the demon forge reads at once; the pennant is the team ramp (the only magenta); a static prop with a 1-frame idle
+
+ramps:   # this asset only (the shared palette is not edited); darks violet-red, never black, never magenta
+  obsidian: ["#160a26", "#1e0e28", "#2c1230", "#3e1632", "#5a1c36", "#8a2a3c"]
+  ashrock:  ["#1a0e2c", "#281630", "#3a2036", "#4e2c3e", "#643c46"]
+  horn:     ["#2e1c2a", "#5a3e3e", "#8a6a5a", "#b89a80", "#e0ccaa", "#f8eed6"]
+  fire:     ["#b8301a", "#ff6a1a", "#ffa42a", "#ffd85a", "#fff6b8"]
+  char:     ["#1a0e26", "#2e1a30", "#4a2434", "#6a363a", "#8e4e44", "#b26a52"]   # charred wood
+  blade:    ["#1e1430", "#3a2a48", "#5e4a66", "#8a7890", "#bcaec0", "#f0e8f0"]   # dark hot iron
+  ashsmoke: ["#2a1a3a", "#4a3a5a", "#6e5e7e", "#968aa4", "#bcb2c8"]               # violet smoke
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  shop:   {parent: site, pos: [-0.25, 0, -0.45], rot: [0, 0.3, 0]}
+  anvil:  {parent: site, pos: [0.22, 0, 0.6], rot: [0, -0.25, 0]}
+  rack:   {parent: site, pos: [0.84, 0, 0.16], rot: [0, -0.3, 0], scale: 1.25}
+
+materials:
+  obsidian: {ramp: obsidian, finish: glossy, crease: true, edge_highlight: true}
+  ground:   {ramp: ashrock, finish: matte}
+  roof:     {ramp: cape, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tile:     {ramp: cape, finish: matte, bands: [1, 2], line: false}
+  horn:     {ramp: horn, finish: soft}
+  char:     {ramp: char, finish: soft}
+  iron:     {ramp: blade, finish: metal}
+  smoke:    {ramp: ashsmoke, finish: matte, bands: [1, 3], line: false}
+  crack:    {ramp: fire, emissive: true, band: 1, outline: false}
+  lava:     {ramp: fire, emissive: true, band: 2, outline: false, glow: {color: "#ff7a1a", mix: 0.4, radius: 1}}
+  slit:     {ramp: fire, emissive: true, band: 3, outline: false}
+  flag:     {ramp: team, finish: matte, two_sided: true}
+
+parts:
+  # --- the ash yard
+  yard:
+    material: ground
+    space: site
+    prims:
+      - extrude: {c: [0, 0.03, 0], rot: [1.5708, 0, 0], depth: 0.06,
+                  profile: {polygon: [[-1.1, -0.1], [-0.92, -0.86], [0.2, -0.9], [1.08, -0.66], [1.14, 0.24], [0.9, 0.86], [-0.2, 0.9], [-1.04, 0.7]]}}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.75, 0.06, 0.6], half: [0.16, 0.04, 0.015], rot: [0, 0.5, 0]}
+          - box: {c: [0.92, 0.06, 0.55], half: [0.015, 0.04, 0.14], rot: [0, 0.4, 0]}
+
+  # --- the smithy: obsidian walls, crimson gable roof, horns at the ridge ends
+  shop_body:
+    material: obsidian
+    space: shop
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.36, 0], half: [0.62, 0.36, 0.36]}
+    paint:
+      - material: slit                          # glowing doorway and a window
+        prims:
+          - extrude: {c: [0.3, 0, 0.36], depth: 0.08, profile: {polygon: [[-0.11, 0.02], [0.11, 0.02], [0.11, 0.3], [0, 0.42], [-0.11, 0.3]]}}
+          - box: {c: [-0.2, 0.44, 0.36], half: [0.06, 0.08, 0.04]}
+      - material: crack
+        prims:
+          - box: {c: [-0.45, 0.3, 0.36], half: [0.015, 0.14, 0.05], rot: [0, 0, 0.5]}
+  shop_roof:
+    material: roof
+    space: shop
+    prims:
+      - extrude: {c: [0, 0.7, 0], rot: [0, 1.5708, 0], depth: 1.4,
+                  profile: {polygon: [[-0.48, -0.02], [0, 0.42], [0.48, -0.02], [0.38, -0.02], [0, 0.32], [-0.38, -0.02]]}}
+    paint:
+      - material: tile
+        stripes: {axis: y, period: 0.13, offset: 0.03, width: 0.04}
+  shop_gable:
+    material: obsidian
+    space: shop
+    prims:
+      - extrude: {c: [0.64, 0.7, 0], rot: [0, 1.5708, 0], depth: 0.05, profile: {polygon: [[-0.38, 0], [0.38, 0], [0, 0.32]]}}
+  shop_horns:
+    material: horn
+    space: shop
+    prims:
+      - tube: {pts: [[0.7, 1.08, 0], [0.92, 1.14, 0.02], [0.9, 1.38, 0]], r: [0.06, 0.015]}
+
+  # --- the chimney on the left end, glowing mouth, violet smoke, team pennant
+  chimney:
+    material: obsidian
+    space: shop
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.72, 0.7, -0.02], half: [0.17, 0.7, 0.2]}
+      - box: {c: [-0.72, 1.48, -0.02], half: [0.21, 0.06, 0.24]}
+    cut:
+      - box: {c: [-0.72, 1.56, -0.02], half: [0.12, 0.06, 0.14]}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [-0.6, 0.9, 0.2], half: [0.015, 0.2, 0.05], rot: [0, 0, -0.3]}
+  chimney_glow:
+    material: lava
+    space: shop
+    prims:
+      - box: {c: [-0.72, 1.5, -0.02], half: [0.12, 0.02, 0.14]}
+  smoke:
+    material: smoke
+    space: shop
+    floating: true
+    blend: 0.06
+    prims:
+      - sphere: {c: [-0.74, 1.7, -0.05], r: 0.11}
+      - sphere: {c: [-0.6, 1.86, -0.05], r: 0.13}
+      - sphere: {c: [-0.38, 1.98, -0.05], r: 0.1}
+  pennant_pole:
+    material: char
+    space: shop
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.2, 1.06, 0], b: [0.2, 1.5, 0], r: 0.022}
+  pennant:
+    material: flag
+    space: shop
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.04,
+                  profile: {polygon: [[0.22, 1.5], [0.52, 1.42], [0.22, 1.34]]}}
+
+  # --- the open lava hearth in front of the smithy
+  hearth:
+    material: obsidian
+    space: shop
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.4, 0.17, 0.66], half: [0.3, 0.17, 0.24]}
+    cut:
+      - box: {c: [-0.4, 0.3, 0.66], half: [0.22, 0.08, 0.16]}
+  hearth_lava:
+    material: lava
+    space: shop
+    prims:
+      - box: {c: [-0.4, 0.26, 0.66], half: [0.22, 0.02, 0.16]}
+  hearth_flames:
+    material: slit
+    space: shop
+    prims:
+      - cone: {a: [-0.5, 0.27, 0.66], b: [-0.52, 0.46, 0.66], r: [0.06, 0.01]}
+      - cone: {a: [-0.3, 0.27, 0.7], b: [-0.27, 0.42, 0.7], r: [0.05, 0.01]}
+
+  # --- the anvil on an obsidian block
+  anvil_block:
+    material: obsidian
+    space: anvil
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [0, 0.13, 0], half: [0.2, 0.13, 0.16]}
+  anvil:
+    material: iron
+    space: anvil
+    blend: {mode: chamfer, k: 0.012}
+    prims:
+      - box: {c: [0, 0.32, 0], half: [0.09, 0.07, 0.07]}
+      - box: {c: [0, 0.44, 0], half: [0.22, 0.06, 0.1]}
+      - cone: {a: [0.2, 0.44, 0], b: [0.38, 0.46, 0], r: [0.07, 0.015]}
+    paint:
+      - material: slit                          # a glowing ingot on the face
+        prims:
+          - box: {c: [-0.04, 0.5, 0.0], half: [0.09, 0.03, 0.04]}
+  hammer:
+    material: iron
+    space: anvil
+    prims:
+      - box: {c: [-0.32, 0.06, 0.18], half: [0.08, 0.05, 0.05], rot: [0, 0.3, 0]}
+  hammer_haft:
+    material: char
+    space: anvil
+    prims:
+      - cylinder: {a: [-0.3, 0.06, 0.2], b: [-0.08, 0.04, 0.34], r: 0.025}
+
+  # --- the weapon rack: charred frame, two blades, a horned shield
+  rack_frame:
+    material: char
+    space: rack
+    prims:
+      - cylinder: {a: [-0.28, 0, 0], b: [-0.28, 0.62, 0], r: 0.035}
+      - cylinder: {a: [0.28, 0, 0], b: [0.28, 0.62, 0], r: 0.035}
+      - cylinder: {a: [-0.34, 0.58, 0], b: [0.34, 0.58, 0], r: 0.03}
+  blades:
+    material: iron
+    space: rack
+    prims:
+      - extrude: {c: [-0.16, 0.32, 0.03], depth: 0.04, profile: {polygon: [[-0.055, 0.14], [0.055, 0.14], [0.055, -0.18], [0, -0.3], [-0.055, -0.18]]}}
+      - extrude: {c: [0.08, 0.32, 0.03], depth: 0.04, profile: {polygon: [[-0.055, 0.14], [0.055, 0.14], [0.065, -0.14], [0.0, -0.3], [-0.07, -0.22]]}}
+  guards:
+    material: char
+    space: rack
+    prims:
+      - box: {c: [-0.16, 0.47, 0.04], half: [0.1, 0.025, 0.03]}
+      - cylinder: {a: [-0.16, 0.47, 0.04], b: [-0.16, 0.6, 0.04], r: 0.025}
+      - box: {c: [0.08, 0.47, 0.04], half: [0.1, 0.025, 0.03]}
+      - cylinder: {a: [0.08, 0.47, 0.04], b: [0.08, 0.6, 0.04], r: 0.025}
+  shield:
+    material: obsidian
+    space: rack
+    prims:
+      - cylinder: {a: [0.36, 0.3, 0.06], b: [0.36, 0.3, 0.12], r: 0.17, round: 0.02}
+    paint:
+      - material: iron
+        prims:
+          - sphere: {c: [0.36, 0.3, 0.13], r: 0.06}
+  shield_horns:
+    material: horn
+    space: rack
+    prims:
+      - tube: {pts: [[0.28, 0.4, 0.12], [0.2, 0.52, 0.12], [0.24, 0.62, 0.12]], r: [0.035, 0.01]}
+      - tube: {pts: [[0.44, 0.4, 0.12], [0.52, 0.52, 0.12], [0.48, 0.62, 0.12]], r: [0.035, 0.01]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    lava_hearth: {parts: [hearth, hearth_lava, hearth_flames], min_px: 40}
+    anvil: {parts: [anvil], min_px: 30}
+    chimney_smoke: {parts: [chimney, smoke], min_px: 60}
+    weapon_rack: {parts: [blades, shield, shield_horns, rack_frame], min_px: 40}
+    crimson_roof: {parts: [shop_roof], min_px: 150}
+    team_pennant: {parts: [pennant], min_px: 10}

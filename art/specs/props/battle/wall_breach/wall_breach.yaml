@@ -1,0 +1,86 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# Battlefield prop: the rubble of a destroyed piece of curtain wall. It replaces one wall_segment in the stacked wall
+# (north-south, a copy every 32 px of screen y), so it keeps that piece's footprint, scale, camera and stone exactly:
+# the same 0.88 x 2.079 units on the ground (22 x 32 px), the same plinth profile and the same `stone` materials.
+name: wall_breach
+kind: prop
+view: topdown
+size: 96                         # the same frame as wall_segment, so the two swap in place
+directions: [s]                  # the long axis (model z) runs along the screen's vertical, like wall_segment
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.1, 0]}   # identical to wall_segment: the pivot is the middle of the footprint
+shadow: null                     # like wall_segment: stacked pieces stand on their own footprint
+
+brief:
+  summary: a breached piece of the light grey-lilac curtain wall - broken stumps of the wall at both ends with jagged tops, the sloped plinth still standing low between them, a heap of rubble and loose square blocks filling the gap
+  must_keep: [grey-lilac stone of wall_segment, broken stumps with jagged tops, rubble heap with loose blocks, wall_segment footprint]
+  simplify: [no stone texture, no dust, no cracks, blocks as plain cubes]
+  decisions: "copied from wall_segment: kind, view, size 96, directions [s], camera (pitch 38, scale 0.04, center [0, 1.1, 0]), shadow null, the stone ramp and its materials, the plinth (talus) profile and the length 2.079 with the outline-less `seam` strip on the back end so a copy behind joins without a dark line; everything stays inside the wall's footprint (x within +-0.52, z within +-1.0395) so it swaps 1:1 with a segment; the back stump is the taller one (1.5 against the wall's 2.24, no parapet or merlons left) so in the stacked wall the piece in front hides its lower part and the breach still reads as a clear notch in the parapet line, the front stump is lower (about 1.0) so the gap shows from the camera; the rubble heap uses a darker band of the same stone ramp (the broken inside of the wall), the fallen blocks the wall's own `stone`"
+
+materials:   # the same as wall_segment (+ rubble: the same ramp, darker bands)
+  stone: {ramp: stone, finish: matte, bands: [1, 3], gamma: 2.0, crease: true, edge_highlight: true}
+  rubble: {ramp: stone, finish: matte, bands: [1, 2], gamma: 2.0, crease: true}
+  seam:  {ramp: stone, finish: matte, bands: [1, 3], gamma: 2.0, outline: false, line: false}   # back end: no outline at the joint
+
+parts:
+  plinth:                        # the sloped plinth (talus) along the whole length, broken off low
+    material: stone
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 2.079, profile: {polygon: [[-0.52, 0], [0.52, 0], [0.475, 0.35], [-0.475, 0.35]]}}
+    paint:
+      - material: seam
+        prims:
+          - box: {c: [0, 0.2, -1.0395], half: [0.6, 0.3, 0.06]}
+  stump_back:                    # the taller broken stump at the back end (screen top), well under the parapets so
+    material: stone              # the stacked wall shows a clear notch; the masonry breaks off in steps into the gap
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [0, 0, -0.7395], depth: 0.6, profile: {polygon: [[-0.52, 0], [0.52, 0], [0.41, 0.85], [-0.41, 0.85]]}}
+      - box: {c: [0, 0.75, -0.7395], half: [0.41, 0.75, 0.3]}
+    cut:
+      - box: {c: [0, 2.0, -0.39], half: [0.7, 0.85, 0.3]}               # step 1: nothing above 1.15 past z -0.69
+      - box: {c: [0, 1.85, -0.2], half: [0.7, 1.0, 0.3]}                # step 2: nothing above 0.85 past z -0.5
+      - box: {c: [-0.42, 1.9, -0.9], half: [0.3, 0.55, 0.4], rot: [0, 0, -0.35]}   # the -x side broken lower
+    paint:
+      - material: seam           # the back end strip: no dark line where a copy behind overlaps it
+        prims:
+          - box: {c: [0, 0.9, -1.0395], half: [0.6, 0.92, 0.06]}
+  stump_front:                   # the low stump at the front end (screen bottom), broken off just above the plinth
+    material: stone
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - extrude: {c: [0, 0, 0.8395], depth: 0.4, profile: {polygon: [[-0.52, 0], [0.52, 0], [0.455, 0.5], [-0.455, 0.5]]}}
+      - box: {c: [0, 0.36, 0.8395], half: [0.41, 0.36, 0.2]}
+    cut:
+      - box: {c: [-0.45, 0.95, 0.84], half: [0.3, 0.35, 0.4], rot: [0, 0, 0.3]}   # the -x corner broken lower
+      - box: {c: [0, 0.85, 0.58], half: [0.7, 0.3, 0.12]}                         # a step down at the gap side
+  heap:                          # the rubble heap filling the gap, spilling over the plinth
+    material: rubble
+    blend: 0.08
+    prims:
+      - ellipsoid: {c: [0, 0.38, 0.02], r: [0.44, 0.44, 0.66]}
+      - ellipsoid: {c: [0.1, 0.42, -0.4], r: [0.36, 0.5, 0.3]}
+      - ellipsoid: {c: [-0.12, 0.34, 0.45], r: [0.34, 0.36, 0.26]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+  blocks:                        # loose square blocks from the fallen wall
+    material: stone
+    prims:
+      - box: {c: [0.16, 0.8, -0.05], half: [0.15, 0.12, 0.14], rot: [0.3, 0.6, 0.25], round: 0.015}
+      - box: {c: [-0.2, 0.7, -0.32], half: [0.15, 0.12, 0.14], rot: [-0.2, 0.3, -0.35], round: 0.015}
+      - box: {c: [0.22, 0.66, 0.36], half: [0.13, 0.11, 0.12], rot: [0.1, 0.8, -0.3], round: 0.015}
+      - box: {c: [-0.26, 0.55, 0.22], half: [0.13, 0.1, 0.12], rot: [-0.4, 0.2, 0.5], round: 0.015}
+      - box: {c: [0.36, 0.3, -0.18], half: [0.11, 0.1, 0.1], rot: [0.2, -0.5, 0.2], round: 0.015}
+      - box: {c: [-0.38, 0.24, 0.0], half: [0.1, 0.09, 0.1], rot: [0.6, 0.3, 0.1], round: 0.015}
+      - box: {c: [0.0, 0.92, -0.55], half: [0.13, 0.11, 0.12], rot: [0.5, -0.4, 0.1], round: 0.015}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    stone: {materials: [stone], min_px: 250}
+    stumps: {parts: [stump_back, stump_front], min_px: 120}
+    rubble: {parts: [heap, blocks], min_px: 80}

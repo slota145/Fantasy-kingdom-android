@@ -1,0 +1,219 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (orcs): the mine - a dark hole in a rock mound propped with logs, rails, a rickety cart of gold ore.
+name: building_mine_orcs
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 0.78, 0]}
+shadow: null                     # the rock is the ground
+
+brief:
+  summary: an orc gold mine - a big grey rock mound at the back with a black tunnel mouth propped by a crooked frame of log posts and a lintel, a horned skull nailed over it and a burning torch on a stake beside it; a crooked track of two iron rails on wooden sleepers runs out of the tunnel towards the camera; on it a rickety plank cart with rust bands and wheels, heaped with gold ore; a small pile of gold nuggets and a pickaxe on the right
+  must_keep: [tunnel in the rock, log props, ore cart with gold, rails, skull]
+  simplify: [no cracks, the ore is gold lumps on grey stones, the torch flame is one cone]
+  decisions: one direction (s); the cart sits in front of the tunnel so gold reads first against the dark hole; gold is the accent (palette gold ramp), the torch the only emissive; no team banner; rock and soil from the orc quarry, wood and bone from castle_orcs; a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  hill:   {parent: site, pos: [0.0, 0, -0.5]}
+  cart:   {parent: site, pos: [-0.62, 0, 0.6], rot: [0, 0.3, 0]}
+  pile:   {parent: site, pos: [0.68, 0, 0.5]}
+
+ramps:
+  log:  ["#2a1420", "#5a3024", "#8a5634", "#b67e48", "#daa866", "#f2d08e"]
+  stake: ["#2e1624", "#62382a", "#966238", "#c48c50", "#e6b672", "#fadc9e"]
+  bone: ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  rust: ["#2a1430", "#5a2230", "#8e3828", "#bc5a2c", "#e08646", "#f4b070"]
+  iron: ["#2a2040", "#4e4662", "#7a708a", "#a89cb0", "#d4cad8", "#f6f0f4"]
+  rock: ["#2a2444", "#4e4a66", "#7c7690", "#a8a2b4", "#d0ccd8"]
+  soil: ["#2a1430", "#4e2a34", "#7a4636", "#9c6040", "#bc8052"]
+  flame: ["#7a1e20", "#d8461c", "#f8862a", "#ffc23c", "#fff08a", "#fffbe0"]
+
+materials:
+  soil:  {ramp: soil, finish: matte}
+  rock:  {ramp: rock, finish: matte, crease: true, edge_highlight: true, bands: [1, 4]}
+  log:   {ramp: log, finish: soft}
+  stake: {ramp: stake, finish: soft}
+  wood:  {ramp: wood, finish: soft}
+  paint: {ramp: cape, finish: matte}
+  bone:  {ramp: bone, finish: soft, edge_highlight: true}
+  rust:  {ramp: rust, finish: metal}
+  iron:  {ramp: iron, finish: metal, edge_highlight: true}
+  gold:  {ramp: gold, finish: metal, edge_highlight: true}
+  fire:  {ramp: flame, emissive: true, band: 3, outline: false, glow: {color: "#ffc23c", mix: 0.4, radius: 1}}
+  dark:  {ramp: slit, outline: false, line: false}
+
+parts:
+  ground:
+    material: soil
+    space: site
+    prims:
+      - ellipsoid: {c: [0, 0, 0.12], r: [1.34, 0.04, 0.86]}
+
+  # --- the rock mound with the tunnel mouth
+  hill_rock:
+    material: rock
+    space: hill
+    blend: {mode: chamfer, k: 0.06}
+    prims:
+      - box: {c: [0, 0.5, -0.12], half: [0.62, 0.5, 0.38], rot: [0.1, 0.05, 0.03], round: 0.05}
+      - box: {c: [-0.66, 0.42, -0.02], half: [0.38, 0.4, 0.34], rot: [0.12, 0.5, 0.12], round: 0.05}
+      - box: {c: [0.7, 0.34, 0.0], half: [0.36, 0.34, 0.32], rot: [0.05, -0.45, -0.12], round: 0.05}
+      - box: {c: [-0.15, 1.02, -0.22], half: [0.34, 0.2, 0.26], rot: [0.2, 0.35, 0.18], round: 0.05}
+      - box: {c: [0.42, 0.86, -0.25], half: [0.26, 0.2, 0.22], rot: [0.1, -0.5, -0.25], round: 0.05}
+      - box: {c: [-0.98, 0.18, 0.12], half: [0.2, 0.18, 0.2], rot: [0, 0.7, 0.2], round: 0.04}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+  tunnel:
+    material: dark
+    space: hill
+    prims:
+      - extrude: {c: [0, 0, 0.3], depth: 0.04,
+                  profile: {polygon: [[-0.3, 0], [0.3, 0], [0.3, 0.56], [0.18, 0.68], [-0.18, 0.68], [-0.3, 0.56]]}}
+  props:
+    material: log
+    space: hill
+    prims:
+      - cylinder: {a: [-0.35, 0, 0.36], b: [-0.32, 0.74, 0.36], r: 0.055}
+      - cylinder: {a: [0.35, 0, 0.36], b: [0.33, 0.74, 0.36], r: 0.055}
+      - cylinder: {a: [-0.48, 0.74, 0.38], b: [0.48, 0.79, 0.38], r: 0.06}
+    paint:
+      - material: paint
+        stripes: {axis: y, at: [0.3], width: 0.06}
+  lintel_skull:
+    material: bone
+    space: hill
+    blend: 0.03
+    prims:
+      - sphere: {c: [0, 0.88, 0.45], r: 0.1}
+      - box: {c: [0, 0.8, 0.49], half: [0.055, 0.032, 0.045], round: 0.012}
+      - tube: {pts: [[0.08, 0.92, 0.45], [0.2, 0.94, 0.47], [0.24, 1.06, 0.45]], r: [0.035, 0.01]}
+      - tube: {pts: [[-0.08, 0.92, 0.45], [-0.2, 0.94, 0.47], [-0.24, 1.06, 0.45]], r: [0.035, 0.01]}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.04, 0.89, 0.54], r: 0.025}
+          - sphere: {c: [0.04, 0.89, 0.54], r: 0.025}
+  torch_stake:
+    material: stake
+    space: hill
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0.56, 0, 0.5], b: [0.56, 0.66, 0.5], r: 0.035}
+      - cone: {a: [0.56, 0.64, 0.5], b: [0.56, 0.74, 0.5], r: [0.035, 0.06]}
+  torch_flame:
+    material: fire
+    space: hill
+    prims:
+      - cone: {a: [0.56, 0.72, 0.5], b: [0.56, 0.98, 0.51], r: [0.07, 0.01]}
+
+  # --- the track: two iron rails on sleepers, out of the tunnel to the camera
+  sleepers:
+    material: stake
+    space: site
+    prims:
+      - box: {c: [0.0, 0.015, -0.08], half: [0.24, 0.025, 0.05]}
+      - box: {c: [-0.02, 0.015, 0.16], half: [0.24, 0.025, 0.05], rot: [0, 0.25, 0]}
+      - box: {c: [-0.2, 0.015, 0.38], half: [0.24, 0.025, 0.05], rot: [0, 0.65, 0]}
+      - box: {c: [-0.45, 0.015, 0.54], half: [0.24, 0.025, 0.05], rot: [0, 1.0, 0]}
+      - box: {c: [-0.72, 0.015, 0.63], half: [0.24, 0.025, 0.05], rot: [0, 1.25, 0]}
+      - box: {c: [-0.98, 0.015, 0.68], half: [0.22, 0.025, 0.05], rot: [0, 1.38, 0]}
+  rails:
+    material: iron
+    space: site
+    min_cover: 1
+    prims:
+      - tube: {pts: [[0.15, 0.045, -0.16], [0.15, 0.045, 0.22], [-0.22, 0.045, 0.6], [-1.02, 0.045, 0.82]], r: 0.022}
+      - tube: {pts: [[-0.15, 0.045, -0.16], [-0.16, 0.045, 0.12], [-0.45, 0.045, 0.36], [-1.04, 0.045, 0.52]], r: 0.022}
+
+  # --- the rickety ore cart full of gold
+  cart_box:
+    material: stake
+    space: cart
+    prims:
+      - extrude: {c: [0, 0.12, 0], depth: 0.3,
+                  profile: {polygon: [[-0.26, 0], [0.26, 0], [0.34, 0.3], [-0.34, 0.3]]}}
+    paint:
+      - material: wood
+        stripes: {axis: y, at: [0.27], width: 0.04}
+      - material: rust
+        stripes: {axis: x, at: [-0.1, 0.12], width: 0.04}
+  cart_inside:
+    material: dark
+    space: cart
+    prims:
+      - box: {c: [0, 0.41, 0], half: [0.28, 0.01, 0.13]}
+  wheels:
+    material: iron
+    space: cart
+    prims:
+      - cylinder: {a: [-0.2, 0.09, 0.15], b: [-0.2, 0.09, 0.19], r: 0.09}
+      - cylinder: {a: [0.2, 0.09, 0.15], b: [0.2, 0.09, 0.19], r: 0.09}
+  ore:
+    material: rock
+    space: cart
+    blend: 0.03
+    prims:
+      - sphere: {c: [-0.16, 0.43, 0.0], r: 0.1}
+      - sphere: {c: [0.16, 0.44, -0.02], r: 0.09}
+  ore_gold:
+    material: gold
+    space: cart
+    blend: 0.03
+    prims:
+      - sphere: {c: [0.0, 0.48, 0.02], r: 0.13}
+      - sphere: {c: [-0.18, 0.5, 0.06], r: 0.07}
+      - sphere: {c: [0.2, 0.5, 0.06], r: 0.07}
+      - sphere: {c: [0.07, 0.6, 0.0], r: 0.07}
+  cart_skull:
+    material: bone
+    space: cart
+    prims:
+      - sphere: {c: [-0.26, 0.35, 0.17], r: 0.065}
+    paint:
+      - material: dark
+        prims:
+          - sphere: {c: [-0.28, 0.36, 0.23], r: 0.017}
+          - sphere: {c: [-0.24, 0.36, 0.235], r: 0.017}
+
+  # --- a pile of gold ore and a pickaxe
+  pile_stones:
+    material: rock
+    space: pile
+    blend: 0.03
+    prims:
+      - sphere: {c: [-0.08, 0.06, 0.0], r: 0.14}
+      - sphere: {c: [0.14, 0.05, 0.06], r: 0.12}
+      - sphere: {c: [0.02, 0.05, -0.16], r: 0.12}
+  pile_gold:
+    material: gold
+    space: pile
+    prims:
+      - sphere: {c: [0.04, 0.16, 0.0], r: 0.1}
+      - sphere: {c: [-0.14, 0.14, 0.08], r: 0.07}
+      - sphere: {c: [0.18, 0.12, 0.14], r: 0.06}
+  pick_haft:
+    material: wood
+    space: pile
+    min_cover: 1
+    prims:
+      - cylinder: {a: [-0.3, 0.02, 0.2], b: [-0.02, 0.5, -0.12], r: 0.03}
+  pick_head:
+    material: iron
+    space: pile
+    prims:
+      - tube: {pts: [[-0.16, 0.42, -0.08], [0.0, 0.54, -0.12], [0.16, 0.44, -0.16]], r: [0.03, 0.014]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    tunnel: {parts: [tunnel], min_px: 40}
+    log_props: {parts: [props], min_px: 25}
+    gold_cart: {parts: [cart_box, ore_gold, wheels], min_px: 60}
+    rails: {parts: [rails, sleepers], min_px: 20}
+    skull: {parts: [lintel_skull], min_px: 10}

@@ -8,6 +8,7 @@ extends SceneTree
 ##      HOME_RACE=<race> (that race defends its own province: holy ground, stubborn)
 ##      HERO_A / HERO_B = "book" or "attack:3,defense:2": the first / second race (team 0 / 1) gets a hero with its
 ##      race's book and these perks (unset = none); HERO_MANA=100; SCALE_A / SCALE_B = 1.3 (army size factor).
+##      MACHINES_A = "catapult:10,ram:10": siege machines added to the first army (use with siege: what they are worth)
 ##      A hero's worth: the SCALE_B that evens it out (count winner=0, not "A won", when the levels are equal)
 
 const ARMIES := {
@@ -36,6 +37,8 @@ func _initialize() -> void:
 		var pair := ("light:orcs" if army == "mixed" else army).split(":")
 		var comp_a: Dictionary = _scaled(_army(pair[0]), float(OS.get_environment("SCALE_A")) if OS.get_environment("SCALE_A") != "" else 1.0)
 		var comp_b: Dictionary = _scaled(_army(pair[pair.size() - 1]), float(OS.get_environment("SCALE_B")) if OS.get_environment("SCALE_B") != "" else 1.0)
+		for m in OS.get_environment("MACHINES_A").split(",", false):
+			comp_a[m.get_slice(":", 0)] = int(m.get_slice(":", 1))
 		# the first race is always team 0 (tools/race_matrix.sh counts winner=0); only the AI levels swap sides
 		var heroes: Array = [OS.get_environment("HERO_A"), OS.get_environment("HERO_B")]
 		var r := run(1000 + b / 2, comp_a, comp_b, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
@@ -127,7 +130,7 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 		sim.terrain = BattleTerrain.generate(seed_value * 31, w, h, GameData.terrain(terrain if terrain != "" else "plains")["battle"],
 				zones, wall_x, 1.0 if wall_team == 1 else -1.0)
 		if wall_team >= 0:
-			sim.add_gate(sim.kind_index("gate"), wall_team, Vector2(wall_x, h * 0.5), 2000.0 * (0.6 + 0.4 * walls))
+			sim.add_walls(wall_team, wall_x, 2000.0 * (0.6 + 0.4 * walls))
 	sim.spawn_layout(0, by.call(comp0), zones[0])
 	sim.spawn_layout(1, by.call(comp1), zones[1])
 	var ais := [BattleAI.new(sim, 0, level0, wall_team == 0), BattleAI.new(sim, 1, level1, wall_team == 1)]
