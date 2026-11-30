@@ -68,7 +68,7 @@ SETUP_SIZE_LARGE,Large (%d provinces),Duża (%d prowincji)
 SETUP_SIZE_HUGE,Huge (%d provinces),Ogromna (%d prowincji)
 SETUP_SIZE_GIANT,Giant (%d provinces),Gigantyczna (%d prowincji)
 SETUP_SIZE_COLOSSAL,Colossal (%d provinces),Kolosalna (%d prowincji)
-SETUP_SIZE_EPIC,Epic (%d provinces — long generation),Epicka (%d prowincji — długie generowanie)
+SETUP_SIZE_EPIC,Epic (%d provinces),Epicka (%d prowincji)
 SETUP_TYPE,Map type,Typ mapy
 SETUP_TYPE_CONTINENTS,Continents,Kontynenty
 SETUP_TYPE_PANGAEA,Pangaea (one land),Pangea (jeden ląd)
