@@ -276,6 +276,19 @@ zbadane od razu działają.
 **Nauka:** stolica +2/turę (pierwsza technologia po ~5 turach), Biblioteka +4 (× poziom prowincji), Akademia +8.
 Całe drzewko ~50 tur przy 2–3 bibliotekach.
 
+**Etap 2 — nowe budynki (ankieta 2026-11-30).** Build 42 na telefonie: bez uwag.
+- **Kuźnia** (Kowalstwo): działa na całe królestwo, nie sumuje się — jedna Kuźnia = wszystkie armie +10% obrażeń;
+  ulepszona Kuźnia = dodatkowo +1 pancerz.
+- **Spichlerz** (Spichlerze): zapas + wzrost — prowincja +żywność, armie stojące w niej płacą −25% żywności
+  utrzymania, ulepszenie poziomu tej prowincji −25% kosztu; każdy Spichlerz = 3 tury głodu bez dezercji.
+- **Kopalnia** (Górnictwo; krasnoludy — Głębokie sztolnie — od razu): tylko wzgórza i góry, złoto (góry ×2) + trochę
+  kamienia; cecha prowincji „żyła złota”/„klejnoty” = +50%.
+- **Warsztat oblężniczy** (Inżynieria): rekrutacja **Katapulty** i **Tarana** w prowincji z Warsztatem (zwykłe
+  oddziały: armia, utrzymanie). Katapulta: daleki zasięg, wielkie obrażenia murów i bramy, słaba na wojsko. Taran:
+  bije tylko bramę i mur, bardzo wytrzymały.
+- **Wyłomy:** mur dzieli się na odcinki z HP; zniszczony odcinek = nowe przejście.
+- **Grafika:** machiny wspólne dla ras (2 sprite'y, proporczyk w kolorze drużyny); 4 budynki × 6 ras = 24 grafiki.
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
