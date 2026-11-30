@@ -1,8 +1,8 @@
 {
- "build": 45,
+ "build": 46,
  "min_apk": 3,
  "notes": {
-  "pl": "Etap 4 technologii: drogi (połowa kosztu ruchu), wieże strażnicze (dalszy widok i alarm), karawany (złoto ze szlaków handlowych), szpiedzy (podgląd, sabotaż, kradzież złota i nauki).",
-  "en": "Technology stage 4: roads (half movement cost), watchtowers (wider sight and alerts), caravans (gold from trade routes), spies (scouting, sabotage, stealing gold and science)."
+  "pl": "Interfejs z ikonami: surowce, armia jako kafelki z liczbą, portret bohatera, akcje miasta w kwadratach z ikonami, koszty w ikonkach. Kręte drogi, po których jeżdżą małe wozy (i złote wozy karawan). Wybór rasy przez stuknięcie w zamek.",
+  "en": "Icon UI: resources, army as unit tiles with counts, hero portraits, city actions as icon squares, costs as icons. Winding roads with little wagons (and gold caravan wagons). Pick your race by tapping its castle."
  }
 }
