@@ -1,8 +1,8 @@
 {
- "build": 47,
+ "build": 48,
  "min_apk": 3,
  "notes": {
-  "pl": "Większe mapy: Gigantyczna (250), Kolosalna (400) i Epicka (550 prowincji). Do 15 przeciwników komputerowych. Kolory AI nie powtarzają już koloru gracza. Na dużych mapach można bardziej oddalić kamerę.",
-  "en": "Bigger maps: Giant (250), Colossal (400) and Epic (550 provinces). Up to 15 computer opponents. AI colours no longer repeat the player's colour. The camera zooms out further on big maps."
+  "pl": "Nowy kreator gry w 3 krokach z suwakami (wielkość mapy, liczba AI). 6 scenariuszy: Dobro kontra Zło, Ostatnia twierdza, Król góry, Inwazja z zewnątrz, Wojna domowa, Imperium upadłe. Wybór miejsca startu na mapie. 12 nowych modyfikatorów.",
+  "en": "New 3-step game setup with sliders (map size, AI count). 6 scenarios: Good vs Evil, Last stronghold, King of the hill, Invasion from beyond, Civil war, Fallen empire. Pick your starting province on the map. 12 new modifiers."
  }
 }
