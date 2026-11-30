@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 45 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 46 (2026-11-30).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -52,15 +52,15 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
-- **Build 45** (etap 4 technologii: drogi, wieże strażnicze, karawany, szpiedzy; punkty ruchu liczone ×2 —
-  `Campaign.MP_UNIT`) — do sprawdzenia na telefonie: przyciski w panelu prowincji (droga, karawana, szpieg),
-  wybór i ruch szpiega (stuknięcie figurki), raport tury (alarm wieży, wrogie akcje szpiegów), czytelność dróg i
-  złotej linii karawany. Szczegóły: `docs/history.md` „Build 45”.
-- **Technologie skończone** (etapy 1–4). Balans liczb etapu 4 (koszty, szanse szpiegów, złoto karawan) na oko —
-  do korekty po uwagach.
+- **Build 46** (UI z ikonami — `UiKit`, `assets/ui/icons/`; kręte drogi z wozami; wybór rasy zamkami) — do
+  sprawdzenia na telefonie: czytelność ikon i podpisów pod kwadratami, kafelki armii, portret bohatera, ekran miasta,
+  drogi i wozy (płynność na S25), wybór rasy. Szczegóły: `docs/history.md` „Build 46”.
+- **Dalsze upiększanie UI** (kierunek właściciela: mniej tekstu, więcej ikon): zostały tekstowe — raport tury,
+  okna przed bitwą/po bitwie, wydarzenia, dyplomacja, ekran bohatera/badania, menu główne. `UiKit` gotowy do użycia.
+- Balans etapu 4 (koszty, szanse szpiegów, złoto karawan) na oko — do korekty po uwagach.
 - **Otwarte pytanie:** czy pełna gałąź wojskowa (+45% siły armii, `docs/units.md` „Technologie w bitwie”) nie jest za mocna.
 - Znane braki z wcześniejszych etapów (AI morskie, wpływ rzek na grę, itp.): `docs/history.md`.
-- Otwarte decyzje / następny duży temat do wyboru z właścicielem: warunki zwycięstwa/tryby, licencja (open source?),
+- Otwarte decyzje / duże tematy do wyboru z właścicielem: warunki zwycięstwa/tryby, licencja (open source?),
   dźwięk (PixelLab płatny — tylko za zgodą).
 
 ## Oszczędzanie tokenów (polecenie właściciela 2026-11-30)
@@ -71,6 +71,6 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 45 (etap 4 technologii:
-> drogi, wieże strażnicze, karawany, szpiedzy) jest gotowy — zapytaj, co wyszło na telefonie. Potem zaproponuj
-> krótką ankietą następny duży temat (np. warunki zwycięstwa i tryby gry).
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 46 (UI z ikonami, kręte drogi
+> z wozami, wybór rasy zamkami) jest gotowy — zapytaj, co wyszło na telefonie. Potem kontynuujemy upiększanie UI
+> (raporty, okna bitew, wydarzenia, dyplomacja) albo inny temat z ankiety.

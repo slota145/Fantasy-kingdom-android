@@ -12,6 +12,7 @@ signal changed
 signal closed
 
 const TABS := ["overview", "build", "recruit", "ships"]
+const TAB_ICONS := {"overview": "city", "build": "build", "recruit": "recruit", "ships": "ships"}
 const TAB_KEYS := {"overview": "CITY_TAB_OVERVIEW", "build": "CITY_TAB_BUILD", "recruit": "CITY_TAB_RECRUIT",
 		"ships": "CITY_TAB_SHIPS"}
 
@@ -22,14 +23,14 @@ var tab: String = "overview"
 var _tab_buttons: Dictionary = {}
 var _content: Control
 var _title: Label
-var _res_label: Label
+var _res_box: HBoxContainer
 # recruit tab state
 var _unit: String = ""
 var _amount: int = 1
 var _preview: UnitPreview
 var _slider: HSlider
 var _amount_label: Label
-var _total_label: Label
+var _total_box: HBoxContainer
 var _recruit_button: Button
 var _stats_box: VBoxContainer
 var _ship: String = ""
@@ -72,6 +73,9 @@ func _ready() -> void:
 	top.add_child(gap)
 	for t: String in TABS:
 		var b := _button(tr(TAB_KEYS[t]), _switch.bind(t))
+		b.icon = UiKit.icon(TAB_ICONS[t])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 36)
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(160, 56)
 		_tab_buttons[t] = b
@@ -81,9 +85,9 @@ func _ready() -> void:
 		closed.emit())
 	close.custom_minimum_size = Vector2(64, 56)
 	top.add_child(close)
-	_res_label = _label("", 17)
-	_res_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
-	root.add_child(_res_label)
+	_res_box = HBoxContainer.new()
+	_res_box.add_theme_constant_override("separation", 12)
+	root.add_child(_res_box)
 	_content = MarginContainer.new()
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_content)
@@ -102,11 +106,10 @@ func _rebuild() -> void:
 	for t: String in _tab_buttons:
 		(_tab_buttons[t] as Button).set_pressed_no_signal(t == tab)
 		(_tab_buttons[t] as Button).visible = t != "ships" or campaign.is_coastal(province)
-	var res: Dictionary = campaign.player()["res"]
-	var parts: PackedStringArray = []
-	for k in Campaign.RESOURCES:
-		parts.append("%s %d" % [tr("RES_" + k.to_upper()), int(res[k])])
-	_res_label.text = tr("CITY_TREASURY") % "   ".join(parts)
+	for n in _res_box.get_children():
+		n.queue_free()
+	_res_box.add_child(UiKit.label(tr("ACT_TREASURY"), 17, Color(0.85, 0.85, 0.95)))
+	_res_box.add_child(UiKit.treasury(campaign.player()["res"]))
 	for n in _content.get_children():
 		_content.remove_child(n)
 		n.queue_free()
@@ -161,18 +164,24 @@ func _overview_tab() -> Control:
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_child(tl)
 	var y := c.province_yield(p)
-	var yl: PackedStringArray = []
+	var gain := {}
 	for k in Campaign.RESOURCES + PackedStringArray(["science"]):
 		if y.get(k, 0.0) > 0.0:
-			yl.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
-	info.add_child(_label(tr("PROV_YIELD") % ", ".join(yl), 20, Color(0.8, 0.95, 0.75)))
+			gain[k] = y[k]
+	var yrow := HBoxContainer.new()
+	yrow.add_theme_constant_override("separation", 12)
+	yrow.add_child(UiKit.label(tr("ACT_PER_TURN"), 20, Color(0.8, 0.95, 0.75)))
+	yrow.add_child(UiKit.cost_row(gain, {}, 28, 20, true))
+	info.add_child(yrow)
 	var names: PackedStringArray = []
 	for b: String in c.buildings[p]:
 		names.append(tr(GameData.building(b)["name_key"]))
 	info.add_child(_label(tr("PROV_BUILDINGS") % [c.used_slots(p), c.slots(p), ", ".join(names) if not names.is_empty() else "—"], 20))
 	info.add_child(_label(tr("CITY_TOWN_HALL_LEVEL") % [c.level[p], Campaign.MAX_LEVEL], 18, Color(1, 0.88, 0.5)))
 	var army := c.army_of(0, p)
-	info.add_child(_label(tr("PROV_YOUR_ARMY") % _units_text(army.get("units", {})), 20, Color(0.7, 0.85, 1.0)))
+	if not army.get("units", {}).is_empty():
+		info.add_child(_label(tr("ACT_YOUR_ARMY"), 20, Color(0.7, 0.85, 1.0)))
+		info.add_child(UiKit.units_grid(army["units"], 60))
 	return row
 
 
@@ -231,7 +240,7 @@ func _build_tab() -> Control:
 						Color(1.0, 0.85, 0.45)))
 			elif c.can_upgrade_building(p, b):
 				var ucost: Dictionary = bd["upgrade_cost"]
-				var ub := _button(tr("CITY_UPGRADE_BUILDING") % _cost_text(ucost), func() -> void:
+				var ub := UiKit.text_cost_button(tr("CITY_UPGRADE_BUILDING"), ucost, c.player()["res"], func() -> void:
 					if c.upgrade_building(0, p, b):
 						_after_purchase())
 				ub.disabled = not c.can_afford(0, ucost)
@@ -241,17 +250,17 @@ func _build_tab() -> Control:
 						Color(0.75, 0.8, 1.0)))
 		else:
 			var cost := c.building_cost(0, b, p)
-			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
-			var btn := _button(tr("CITY_BUILD"), func() -> void:
+			var why := ""
+			if bd.get("coastal", false) and not c.is_coastal(p):
+				why = "CITY_NEEDS_COAST"   # a port needs the sea
+			elif not c.building_terrain_ok(p, b):
+				why = "CITY_NEEDS_TERRAIN"   # a mine needs hills or mountains
+			elif not options.has(b):
+				why = "CITY_NO_SLOT"
+			var btn := UiKit.text_cost_button(tr(why) if why != "" else tr("CITY_BUILD"), cost, c.player()["res"], func() -> void:
 				if c.build(0, p, b):
 					_after_purchase())
 			btn.disabled = not options.has(b) or not c.can_afford(0, cost)
-			if bd.get("coastal", false) and not c.is_coastal(p):
-				btn.text = tr("CITY_NEEDS_COAST")   # a port needs the sea
-			elif not c.building_terrain_ok(p, b):
-				btn.text = tr("CITY_NEEDS_TERRAIN")   # a mine needs hills or mountains
-			elif not options.has(b):
-				btn.text = tr("CITY_NO_SLOT")
 			col.add_child(btn)
 		grid.add_child(card)
 	return scroll
@@ -285,8 +294,7 @@ func _town_hall_card(team: Material) -> Control:
 	col.add_child(eff)
 	if c.level[p] < Campaign.MAX_LEVEL:
 		var cost := c.upgrade_cost(p)
-		col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))
-		var up := _button(tr("CITY_TOWN_HALL_UP") % (c.level[p] + 1), func() -> void:
+		var up := UiKit.text_cost_button(tr("CITY_TOWN_HALL_UP") % (c.level[p] + 1), cost, c.player()["res"], func() -> void:
 			if c.upgrade(0, p):
 				_after_purchase())
 		up.disabled = not c.can_afford(0, cost)
@@ -415,8 +423,9 @@ func _recruit_tab() -> Control:
 	amounts.add_child(_slider)
 	_amount_label = _label("", 22)
 	amounts.add_child(_amount_label)
-	_total_label = _label("", 18, Color(0.9, 0.86, 0.7))
-	right.add_child(_total_label)
+	_total_box = HBoxContainer.new()
+	_total_box.add_theme_constant_override("separation", 12)
+	right.add_child(_total_box)
 	_recruit_button = _button("", func() -> void:
 		if c.recruit(0, province, _unit, _amount):
 			_amount = 1
@@ -434,13 +443,11 @@ func _recruit_tab() -> Control:
 		right.add_child(ups)
 		for n in [mini(have, 10), have]:
 			var cost := c.unit_upgrade_cost(base, n, province)
-			var ub := _button(tr("CITY_UPGRADE_UNITS") % [n, tr(GameData.unit(base)["plural_key"]), tr(GameData.unit(_unit)["plural_key"]),
-					_cost_text(cost)], func() -> void:
+			var ub := UiKit.text_cost_button(tr("CITY_UPGRADE_UNITS") % [n, tr(GameData.unit(base)["plural_key"]),
+					tr(GameData.unit(_unit)["plural_key"])], cost, c.player()["res"], func() -> void:
 				if c.upgrade_units(army["id"], base, n):
-					_after_purchase())
+					_after_purchase(), Vector2(300, 84), 16)
 			ub.disabled = not c.can_afford(0, cost)
-			ub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			ub.custom_minimum_size = Vector2(300, 64)
 			ups.add_child(ub)
 			if have <= 10:
 				break
@@ -551,12 +558,10 @@ func _ships_tab() -> Control:
 	right.add_child(buttons)
 	for n in [1, 5]:
 		var cost := c.recruit_cost(_ship, n)
-		var b := _button(tr("CITY_BUILD_SHIPS") % [n, _cost_text(cost)], func() -> void:
+		var b := UiKit.text_cost_button(tr("CITY_BUILD_SHIPS") % n, cost, c.player()["res"], func() -> void:
 			if c.build_ships(0, p, _ship, n):
-				_after_purchase())
+				_after_purchase(), Vector2(330, 80))
 		b.disabled = not c.can_afford(0, cost)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(330, 72)
 		buttons.add_child(b)
 	return row
 
@@ -590,16 +595,27 @@ func _fill_stats() -> void:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(300, 0)
 	_stats_box.add_child(desc)
-	var lines: PackedStringArray = [tr("STAT_HP") % int(u["hp"])]
+	var stats := HFlowContainer.new()   # icon + number per stat; the full text in the tooltip
+	stats.add_theme_constant_override("h_separation", 16)
+	_stats_box.add_child(stats)
+	var stat := func(tex: Texture2D, value: String, tip: String) -> void:
+		var box := HBoxContainer.new()
+		box.tooltip_text = tip
+		box.add_child(UiKit.tex_rect(tex, 30))
+		box.add_child(UiKit.label(value, 20))
+		stats.add_child(box)
+	stat.call(UpgradeIcons.texture("health"), str(int(u["hp"])), tr("STAT_HP") % int(u["hp"]))
 	if float(u.get("heal", 0)) > 0.0:
-		lines.append(tr("STAT_HEAL") % int(u["heal"]))
+		stat.call(UpgradeIcons.texture("heal"), str(int(u["heal"])), tr("STAT_HEAL") % int(u["heal"]))
 	elif String(u.get("raise", "")) != "" or float(u.get("charm_time", 0)) > 0.0 or float(u.get("shield", 0)) > 0.0:
 		pass   # necromancers and succubi do not fight: their ability says what they do
 	else:
-		lines.append(tr("STAT_DAMAGE") % int(u["damage"]))
-	lines.append(tr("STAT_RANGE_RANGED") % int(u["range"]) if float(u["range"]) > 40.0 else tr("STAT_RANGE_MELEE"))
-	lines.append(tr("STAT_SPEED") % int(u["speed"]))
-	lines.append(tr("STAT_ARMOR") % int(u.get("armor", 0)))
+		var ranged := float(u["range"]) > 40.0
+		stat.call(UpgradeIcons.texture("ranged" if ranged else "melee"), str(int(u["damage"])),
+				tr("STAT_DAMAGE") % int(u["damage"]) + "\n" + (tr("STAT_RANGE_RANGED") % int(u["range"]) if ranged else tr("STAT_RANGE_MELEE")))
+	stat.call(UiKit.icon("move"), str(int(u["speed"])), tr("STAT_SPEED") % int(u["speed"]))
+	stat.call(UpgradeIcons.texture("armor"), str(int(u.get("armor", 0))), tr("STAT_ARMOR") % int(u.get("armor", 0)))
+	var lines: PackedStringArray = []
 	var ab: PackedStringArray = []
 	if float(u.get("charge", 1.0)) > 1.0:
 		ab.append(tr("ABILITY_CHARGE") % float(u["charge"]))
@@ -627,10 +643,17 @@ func _fill_stats() -> void:
 		ab.append(tr("ABILITY_POISON") % [float(u["poison"]), float(u["poison_time"])])
 	if not ab.is_empty():
 		lines.append(tr("STAT_ABILITIES") % ", ".join(ab))
-	lines.append(tr("STAT_COST") % _cost_text(u.get("cost", {})))
-	lines.append(tr("STAT_UPKEEP") % _cost_text(u.get("upkeep", {}), true))
 	for l in lines:
-		_stats_box.add_child(_label(l, 17))
+		var ll := _label(l, 16)
+		ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ll.custom_minimum_size = Vector2(300, 0)
+		_stats_box.add_child(ll)
+	for pair in [["STAT_COST", u.get("cost", {}), false], ["STAT_UPKEEP", u.get("upkeep", {}), true]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(_label((tr(pair[0]) % "").strip_edges(), 17, Color(0.85, 0.85, 0.95)))
+		row.add_child(UiKit.cost_row(pair[1], {}, 22, 17, false, pair[2]))
+		_stats_box.add_child(row)
 	var upg := Research.unit_upgrades(campaign.research.battle_values(0), _unit)
 	if not upg.is_empty():
 		_stats_box.add_child(_label(tr("UPG_TITLE"), 17, Color(1.0, 0.9, 0.55)))
@@ -654,8 +677,11 @@ func _set_amount(n: int) -> void:
 		_slider.set_value_no_signal(_amount)
 	if _amount_label:
 		_amount_label.text = "%d" % _amount
-	if _total_label:
-		_total_label.text = tr("CITY_TOTAL") % _cost_text(campaign.recruit_cost(_unit, _amount, province))
+	if _total_box:
+		for old in _total_box.get_children():
+			old.queue_free()
+		_total_box.add_child(_label(tr("CITY_TOTAL"), 18, Color(0.9, 0.86, 0.7)))
+		_total_box.add_child(UiKit.cost_row(campaign.recruit_cost(_unit, _amount, province), campaign.player()["res"], 26, 19))
 	if _recruit_button:
 		_recruit_button.text = tr("CITY_RECRUIT_N") % [_amount, tr(GameData.unit(_unit)["plural_key"])]
 		_recruit_button.disabled = max_n < 1 or not campaign.can_afford(0, campaign.recruit_cost(_unit, _amount, province))

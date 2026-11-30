@@ -47,7 +47,7 @@ localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commi
 assets/        to, co trafia do gry: spritekiln/ (eksport SpriteKiln), ui/, fonts/, audio/
 art/specs/     źródła SpriteKiln (YAML) — .gdignore, Godot ich nie importuje, do buildu nie trafiają
 tests/         testy headless (run_tests.gd + test_*.gd)
-tools/         check.sh, release.sh, screenshot.gd / shot_battle.gd / shot_city.gd / shot_naval.gd (zrzuty), bench_sim.gd,
+tools/         check.sh, release.sh, make_ui_icons.py (ikony UI), screenshot.gd / shot_battle.gd / shot_city.gd / shot_naval.gd (zrzuty), bench_sim.gd,
                battle_ai_duel.gd / naval_duel.gd (pojedynki AI — balans), elite_mult.py (statystyki elity), scan_team_blue.py
 docs/          dokumentacja i ściągawki
 addons/        pluginy Godota (np. addons/spritekiln/ — kopiuje się przy pierwszym eksporcie)

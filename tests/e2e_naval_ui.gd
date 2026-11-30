@@ -19,7 +19,10 @@ func _check(cond: bool, what: String) -> void:
 ## The first Button under `n` whose text starts with `prefix` (and, if `near` is set, that shares a parent
 ## with a Label saying `near`).
 func _find_button(n: Node, prefix: String, near: String = "") -> Button:
-	if n is Button and (n as Button).text.begins_with(prefix) and not (n as Button).disabled:
+	var caption := (n as Button).text if n is Button else ""
+	if n is Button and caption == "":
+		caption = String(n.get_meta("caption", ""))   # icon buttons (UiKit) keep their caption in a label
+	if n is Button and caption.begins_with(prefix) and not (n as Button).disabled:
 		if near == "" or n.get_parent().get_children().any(func(x: Node) -> bool: return x is Label and (x as Label).text == near):
 			return n
 	for ch in n.get_children():
@@ -56,7 +59,7 @@ func _run() -> void:
 	_check((c.buildings[coast] as Array).has("port"), "port built")
 	scene._city.open(c, coast, "ships")
 	var transport: String = c.ship_roster(0)[0]
-	b = _find_button(scene._city, (tr("CITY_BUILD_SHIPS") % [5, "§"]).split("§")[0])
+	b = _find_button(scene._city, tr("CITY_BUILD_SHIPS") % 5)
 	_check(b != null, "build ships button")
 	if b:
 		b.pressed.emit()

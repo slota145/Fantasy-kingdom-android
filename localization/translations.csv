@@ -213,7 +213,7 @@ CITY_EFFECT_DEFENSE,Defenders get +%d%% health,Obrońcy mają +%d%% zdrowia
 CITY_EFFECT_UNLOCKS,Allows recruiting: %s,Pozwala rekrutować: %s
 CITY_LOCKED,locked,zablokowane
 CITY_RECRUIT_NEEDS,To recruit these the city needs: %s,"Żeby ich rekrutować, miasto potrzebuje: %s"
-CITY_TOTAL,Total cost: %s,Łączny koszt: %s
+CITY_TOTAL,Total cost:,Łączny koszt:
 CITY_RECRUIT_N,Recruit %d × %s,Rekrutuj %d × %s
 STAT_HP,Health: %d,Zdrowie: %d
 STAT_DAMAGE,Damage: %d,Obrażenia: %d
@@ -578,10 +578,10 @@ UNIT_GARGOYLE_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona 
 UNIT_ABYSS_LORD_ELITE,Abyss archlord,Arcywładca otchłani
 UNIT_ABYSS_LORD_ELITE_PLURAL,Abyss archlords,Arcywładcy otchłani
 UNIT_ABYSS_LORD_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
-CITY_UPGRADE_BUILDING,Upgrade (%s),Ulepsz (%s)
+CITY_UPGRADE_BUILDING,Upgrade,Ulepsz
 CITY_UPGRADED,Upgraded: elite units,Ulepszone: jednostki elitarne
 REQ_UPGRADED,upgraded %s,ulepszone: %s
-CITY_UPGRADE_UNITS,Upgrade %d × %s → %s (%s),Ulepsz %d × %s → %s (%s)
+CITY_UPGRADE_UNITS,Upgrade %d × %s → %s,Ulepsz %d × %s → %s
 CITY_UPGRADE_HINT,Upgrade the units of your army here for the difference in price.,Ulepsz jednostki armii stojącej tutaj za różnicę w cenie.
 UNIT_ELITE_TAG,elite,elita
 UNIT_MINER_ELITE,Veteran miner,Weteran górnik
@@ -738,7 +738,7 @@ CITY_UPGRADED_PORT,Upgraded: heavy ships,Ulepszony: ciężkie okręty
 CITY_HARBOUR,Your ships in the harbour: %s,Twoje okręty w porcie: %s
 CITY_SHIPS_INFO,New ships join your fleet in the harbour and can sail next turn.,Nowe okręty dołączają do floty w porcie i mogą wypłynąć w następnej turze.
 CITY_SHIP_NEEDS,Cannot be built here yet. Needed: %s,Nie można go tu jeszcze zbudować. Potrzeba: %s
-CITY_BUILD_SHIPS,Build %d (%s),Zbuduj %d (%s)
+CITY_BUILD_SHIPS,Build %d,Zbuduj %d
 STAT_CAPACITY,Carries: %d soldiers,Ładowność: %d żołnierzy
 REQ_COAST,a coast,wybrzeże
 REQ_BLOCKADE,an end to the enemy blockade of the harbour,koniec wrogiej blokady portu
@@ -1304,3 +1304,31 @@ SPY_HIT_GOLD,A thief took %d gold in %s.,Złodziej zabrał %d złota w %s.
 SPY_HIT_SCIENCE,%d science points were stolen in %s.,Wykradziono %d punktów nauki w %s.
 SPY_UNKNOWN_CULPRIT,(The culprit got away.),(Sprawca uciekł.)
 EVENT_TOWER_ALERT,Watchtower: an army of %s (%d) spotted in %s!,Wieża strażnicza: armia %s (%d) w zasięgu — %s!
+ACT_SELECT,Select,Wybierz
+ACT_SPLIT,Split,Podziel
+ACT_MERGE,Merge,Połącz
+ACT_EMBARK,Embark,Na okręty
+ACT_SACRIFICE,Sacrifice,Ofiara
+ACT_STOP_MARCH,Stop march,Odwołaj marsz
+ACT_TAVERN,Tavern,Karczma
+ACT_ROAD,Road,Droga
+ACT_CARAVAN,Caravan,Karawana
+ACT_CARAVAN_END,End route,Zamknij szlak
+ACT_SPY,Spy %d/%d,Szpieg %d/%d
+ACT_SPY_HERE,Your spy,Twój szpieg
+ACT_DIPLOMACY,Diplomacy,Dyplomacja
+ACT_NEXT_ARMY,Next army,Następna
+ACT_YOUR_ARMY,Your army,Twoja armia
+ACT_ARMY_N,Army %d,Armia %d
+ACT_ENEMY_ARMY,Army of %s,Armia %s
+ACT_DEFENDERS,Defenders,Obrońcy
+ACT_INVADERS,Invaders,Najeźdźcy
+ACT_PER_TURN,Per turn,Na turę
+ACT_TREASURY,Treasury,Skarbiec
+PROV_INVADED_HINT,"No income until you beat them — attack them from a neighbouring province.","Brak dochodu, dopóki ich nie pokonasz — zaatakuj z sąsiedniej prowincji."
+ACT_YOUR_FLEET,Your fleet,Twoja flota
+ACT_FLEET_N,Fleet %d,Flota %d
+ACT_CARGO,Aboard %d / %d,Na pokładzie %d / %d
+ACT_LAND,Land,Desant
+ACT_FLEET_OF,"Fleet of %s (strength %d)","Flota (%s), siła %d"
+ACT_ABOARD,Soldiers aboard,Żołnierze na pokładzie
