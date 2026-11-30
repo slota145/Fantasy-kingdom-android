@@ -777,7 +777,7 @@ PERK_PLUNDER_DESC,Every won battle brings gold for the enemies killed; taking a 
 PERK_FRENZY,Frenzy,Szał
 PERK_FRENZY_DESC,A badly wounded orc (below a quarter of its health) deals 12% more damage.,Ciężko ranny ork (poniżej ćwierci zdrowia) zadaje o 12% więcej obrażeń.
 PERK_SOUL_HARVEST,Soul Harvest,Żniwa dusz
-PERK_SOUL_HARVEST_DESC,"After a won battle you can raise a quarter of the fallen enemies of every kind into your army for mana; the better the unit, the far dearer its soul.","Po wygranej bitwie możesz za manę wskrzesić do armii ćwierć poległych wrogów każdego rodzaju; im lepsza jednostka, tym znacznie droższa jej dusza."
+PERK_SOUL_HARVEST_DESC,"After a won battle you can raise a quarter of the fallen enemies for mana — they rise as undead of the same role (peasant → skeleton, knight → zombie, cavalry → death knight…); the stronger the undead, the far dearer its soul.","Po wygranej bitwie możesz za manę wskrzesić ćwierć poległych wrogów — wstają jako nieumarli tej samej roli (chłop → szkielet, rycerz → zombie, konnica → rycerz śmierci…); im silniejszy nieumarły, tym znacznie droższa dusza."
 PERK_UNFEELING,Unfeeling,Nieczuli
 PERK_UNFEELING_DESC,The undead cannot be poisoned or charmed.,Nieumarłych nie da się otruć ani oczarować.
 PERK_FOREST_GROWS,The Forest Grows,Puszcza rośnie

@@ -421,16 +421,38 @@ func harvest_cost(kind: String, f: int = -1) -> int:
 	return maxi(1, roundi(pow(gold, float(perk["tier_exp"])) * float(perk["mana_per_gold"]) * cut))
 
 
-## After a battle won by an undead faction: a share of every fallen enemy kind can be raised for mana.
+## Soul harvest (undead): the undead unit a fallen `kind` rises as (data: perks.json soul_harvest.raise_as,
+## by role; an elite rises as the elite of that unit). Undead stay what they were; "" = cannot be raised.
+static func raised_as(kind: String) -> String:
+	var u := GameData.unit(kind)
+	if u.is_empty() or u.get("structure", false):
+		return ""
+	if str(u.get("race", "")) == "undead":
+		return kind
+	var elite := kind.ends_with("_elite")
+	var base := kind.trim_suffix("_elite") if elite else kind
+	var into := str(GameData.perk("soul_harvest").get("raise_as", {}).get(base, ""))
+	if into == "":
+		return ""
+	if elite:
+		var up := str(GameData.unit(into).get("upgrade", ""))
+		return up if up != "" else into
+	return into
+
+
+## After a battle won by an undead faction: a share of every fallen enemy kind can be raised for mana — as the
+## undead unit of its role (raised_as).
 ## The AI buys at once (the strongest souls first, up to half its mana); the player gets pending_harvest.
 func _offer_harvest(f: int, killed: Dictionary, army_id: int) -> bool:
 	if not has_perk(f, "soul_harvest") or army_id < 0:
 		return false
 	var pool := {}
+	var share := float(GameData.perk("soul_harvest")["share"]) + research.value(f, "harvest_share")
 	for k: String in killed:
-		var n := int(floor(int(killed[k]) * (float(GameData.perk("soul_harvest")["share"]) + research.value(f, "harvest_share"))))
-		if n > 0 and not GameData.unit(k).get("structure", false):
-			pool[k] = n
+		var into := raised_as(k)
+		var n := int(floor(int(killed[k]) * share))
+		if n > 0 and into != "":
+			pool[into] = int(pool.get(into, 0)) + n
 	if pool.is_empty():
 		return false
 	pending_harvest = {"faction": f, "army": army_id, "pool": pool}
