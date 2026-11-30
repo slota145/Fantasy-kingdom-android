@@ -7,6 +7,8 @@ extends Control
 
 
 func _ready() -> void:
+	$Background.visible = false
+	UiTheme.add_backdrop(self, 0.45)
 	_pl.pressed.connect(_choose.bind("pl"))
 	_en.pressed.connect(_choose.bind("en"))
 	var suggested := Settings.locale if Settings.has_locale() else Settings.suggested_locale()

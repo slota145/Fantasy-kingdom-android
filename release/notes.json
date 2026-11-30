@@ -1,8 +1,8 @@
 {
- "build": 51,
+ "build": 52,
  "min_apk": 3,
  "notes": {
-  "pl": "Poprawka: animowane flagi w menu nie zostawiają już czarnych pasków.",
-  "en": "Fix: the animated flags in the menu no longer leave dark stripes."
+  "pl": "Nowy wygląd całego UI: drewno ze złotem (ramki, przyciski, kafle, paski) i pikselowy font z polskimi literami. Ekrany nowej gry, wczytywania i aktualizacji mają animowane tło z menu.",
+  "en": "New look for the whole UI: wood and gold (frames, buttons, tiles, bars) and a pixel font with Polish letters. New game, load and update screens show the animated menu backdrop."
  }
 }

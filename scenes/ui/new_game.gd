@@ -65,10 +65,7 @@ var _preview_dirty := 0.0   # seconds until a new preview starts (debounce); < 0
 
 
 func _ready() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(0.168627, 0.129412, 0.25098)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	UiTheme.add_backdrop(self, 0.72)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:

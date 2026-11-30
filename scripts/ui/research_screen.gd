@@ -30,14 +30,14 @@ func open(c: Campaign) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.06, 0.14, 1.0)
+	var bg := Panel.new()   # the whole screen in the big wood-and-gold frame
+	bg.add_theme_stylebox_override("panel", UiTheme.panel())
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+		margin.add_theme_constant_override("margin_" + side, 30)
 	add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
@@ -141,8 +141,8 @@ func _tech_button(k: String) -> Button:
 		col = Color(0.2, 0.3, 0.6)
 	var st := _style(col)
 	if k == selected:
-		st.border_color = Color(1.0, 0.9, 0.5)
-		st.set_border_width_all(3)
+		st = UiTheme.tile("selected")
+		st.set_content_margin_all(6)
 	for s in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(s, st)
 	b.add_theme_color_override("font_color", Color.WHITE if r.known(0, k) or r.available(0, k) or r.current(0) == k
@@ -215,9 +215,5 @@ func _button(text: String, cb: Callable) -> Button:
 	return b
 
 
-func _style(c: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = c
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(6)
-	return s
+func _style(c: Color) -> StyleBox:
+	return UiTheme.frame_for(c, 6)

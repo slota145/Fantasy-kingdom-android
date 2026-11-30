@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 50 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 52 (2026-11-30).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -52,6 +52,11 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
+- **Build 52**: całe UI w stylu drewno + złoto (PixelLab, `UiTheme`) i pikselowy font Jersey 15 (`docs/history.md`
+  „Build 52”) — do oceny na telefonie: czytelność fontu, ramki na różnych proporcjach ekranu.
+- **Dźwięk (decyzja 2026-11-30):** najpierw UI, dźwięk później. PixelLab `create_music`/`create_sound_effect`
+  wymagają planu **Tier 2** (właściciel ma Tier 1) — zapytaj, czy podniósł plan. Styl muzyki wybrany: **bajkowa
+  orkiestra** (smyczki, flety, harfa, dzwonki; w bitwie bębny i rogi). Brak jeszcze systemu audio (szyny, głośność).
 - **Build 50**: animowane menu główne z grafik PixelLab (`docs/history.md` „Build 50”) — do oceny na telefonie.
 - **Build 48**: kreator nowej gry w 3 krokach (suwaki), 6 scenariuszy, wybór miejsca startu, 12 nowych
   modyfikatorów — do sprawdzenia na telefonie: wygoda suwaków i kafli, każdy scenariusz (zwłaszcza balans: Ostatnia

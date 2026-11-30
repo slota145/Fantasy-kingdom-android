@@ -768,9 +768,7 @@ func _build_hud() -> void:
 	_mana_bar.max_value = BattleSim.MANA_MAX   # campaign battles: set to the kingdom's mana in _refresh_hud
 	_mana_bar.show_percentage = false
 	_mana_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var mana_fill := StyleBoxFlat.new()
-	mana_fill.bg_color = Color(0.35, 0.55, 1.0)
-	_mana_bar.add_theme_stylebox_override("fill", mana_fill)
+	_mana_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill("blue"))
 	top.add_child(_mana_bar)
 	_terrain_label = _label(20)
 	_terrain_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -819,6 +817,7 @@ func _build_hud() -> void:
 	bottom.add_child(_spell_bar)
 	_auto_button = _button("", func() -> void: _set_auto(not _auto0))
 	_auto_button.toggle_mode = true
+	UiTheme.style_button(_auto_button, false, Color.WHITE, true)
 	_auto_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_auto_button.custom_minimum_size = Vector2(170, 72)
 	bottom.add_child(_auto_button)
@@ -879,11 +878,7 @@ func _select_spell(spell: StringName) -> void:
 
 func _build_book() -> void:
 	_book_panel = PanelContainer.new()
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.1, 0.08, 0.18, 0.96)
-	bg.set_corner_radius_all(12)
-	bg.set_content_margin_all(18)
-	_book_panel.add_theme_stylebox_override("panel", bg)
+	_book_panel.add_theme_stylebox_override("panel", UiTheme.panel())
 	_book_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_book_panel.offset_left = 60
 	_book_panel.offset_right = -60
@@ -945,6 +940,7 @@ func _fill_book() -> void:
 		b.add_theme_font_size_override("font_size", 18)
 		b.add_theme_color_override("font_color", HeroArt.spell_color(s).lightened(0.3) if on else Color(0.9, 0.9, 0.95))
 		b.toggle_mode = true
+		UiTheme.style_button(b, false, Color.WHITE, true)
 		b.button_pressed = on
 		b.pressed.connect(func() -> void:
 			if _bar.has(s):
@@ -983,12 +979,7 @@ func _rebuild_spell_bar() -> void:
 		b.text = "%s\n%d" % [HeroArt.spell_name(s), int(round(sim.spells.cost(0, StringName(s))))]
 		b.custom_minimum_size = Vector2(132, 72)
 		b.add_theme_font_size_override("font_size", 16)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = HeroArt.spell_color(s).darkened(0.55)
-		sb.border_color = HeroArt.spell_color(s)
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(8)
-		b.add_theme_stylebox_override("normal", sb)
+		UiTheme.style_button(b, false, UiTheme.tint_for(HeroArt.spell_color(s)), true)   # plank tinted with the spell's colour
 		b.toggle_mode = true
 		b.gui_input.connect(_bar_input.bind(s, b))
 		_spell_buttons[s] = b
@@ -1132,11 +1123,7 @@ func _bench_process(delta: float) -> void:
 
 func _build_bench_panel() -> void:
 	_bench_panel = PanelContainer.new()
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.09, 0.07, 0.16, 0.85)
-	bg.set_corner_radius_all(10)
-	bg.set_content_margin_all(16)
-	_bench_panel.add_theme_stylebox_override("panel", bg)
+	_bench_panel.add_theme_stylebox_override("panel", UiTheme.frame())
 	_bench_panel.visible = benchmark
 	_hud.add_child(_bench_panel)
 	var vb := VBoxContainer.new()

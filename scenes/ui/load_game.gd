@@ -10,10 +10,7 @@ var _confirm: String = ""   # id of the slot whose Delete was tapped once
 
 
 func _ready() -> void:
-	var bg := ColorRect.new()
-	bg.color = BG
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	UiTheme.add_backdrop(self, 0.7)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:
@@ -67,13 +64,7 @@ func _row(meta: Dictionary) -> Control:
 	var race: String = str(meta.get("race", "light"))
 	var rdata: Dictionary = GameData.table("races").get(race, {})
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.08, 0.17, 0.9)
-	style.border_color = Color.html(str(rdata.get("color", "#3f6fe0")))
-	style.border_width_left = 8
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiTheme.frame())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
