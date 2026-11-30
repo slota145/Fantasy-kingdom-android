@@ -174,6 +174,7 @@ func _rebuild_info() -> void:
 	elif r.available(0, selected):
 		var b := _button(tr("TECH_RESEARCH"), func() -> void:
 			if campaign.research.choose(0, selected):
+				Sound.play(&"coins")
 				GameState.save_campaign()
 				changed.emit()
 				_rebuild())

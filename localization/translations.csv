@@ -1410,3 +1410,6 @@ The computer kingdoms will take their places away from you.","Zacząć w %s (%s)
 Królestwa komputera zajmą miejsca z dala od ciebie."
 PICK_YES,"Yes, here","Tak, tutaj"
 PICK_BAD,You cannot begin here: choose a province on a bigger land.,Tu nie można zacząć: wybierz prowincję na większym lądzie.
+MENU_SOUND,Sound,Dźwięk
+SET_MUSIC,Music,Muzyka
+SET_SFX,Effects,Efekty

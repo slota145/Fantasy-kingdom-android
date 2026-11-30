@@ -259,6 +259,7 @@ func _build_tab() -> Control:
 				why = "CITY_NO_SLOT"
 			var btn := UiKit.text_cost_button(tr(why) if why != "" else tr("CITY_BUILD"), cost, c.player()["res"], func() -> void:
 				if c.build(0, p, b):
+					Sound.play(&"build")
 					_after_purchase())
 			btn.disabled = not options.has(b) or not c.can_afford(0, cost)
 			col.add_child(btn)
@@ -422,6 +423,7 @@ func _recruit_tab() -> Control:
 	right.add_child(_total_box)
 	_recruit_button = _button("", func() -> void:
 		if c.recruit(0, province, _unit, _amount):
+			Sound.play(&"recruit")
 			_amount = 1
 			_after_purchase())
 	_recruit_button.custom_minimum_size = Vector2(360, 64)
@@ -554,6 +556,7 @@ func _ships_tab() -> Control:
 		var cost := c.recruit_cost(_ship, n)
 		var b := UiKit.text_cost_button(tr("CITY_BUILD_SHIPS") % n, cost, c.player()["res"], func() -> void:
 			if c.build_ships(0, p, _ship, n):
+				Sound.play(&"build")
 				_after_purchase(), Vector2(330, 80))
 		b.disabled = not c.can_afford(0, cost)
 		buttons.add_child(b)

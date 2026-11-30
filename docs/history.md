@@ -318,3 +318,14 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   `assets/fonts/Jersey15-OFL.txt`), przeskalowany 1,3× przez `unitsPerEm` 1350→1040 (fontTools), nazwa „Jersey 15 FK”
   — rozmiary czcionek w kodzie zostały bez zmian. Odrzucone: Pixelify Sans („B” wygląda jak „G”), VT323, Silkscreen
   (bez polskich liter).
+
+## Build 53 — dźwięk i muzyka (PixelLab)
+- System audio: `Sound` (węzeł pod autoloadem `Settings`, bez zmian w `project.godot`), `AudioMix` (logika, testy
+  `tests/test_audio.gd`), katalog `data/audio.json`, suwaki `SoundSettings`. Opis: `docs/audio.md`.
+- Muzyka (bajkowa orkiestra, pętle PixelLab `make_music_loop`): menu, mapa kampanii, bitwa, bitwa morska; fanfara
+  zwycięstwa i lament porażki po bitwie. Przenikanie 1,2 s przy zmianie sceny.
+- 25 efektów: kliknięcia UI, monety, budowa, rekrutacja, marsz, dzwon końca tury, wydarzenie, odkrycie technologii,
+  róg bitewny, szczęk broni (3 warianty), salwa strzał, katapulta, głaz w mur, brama, czary (ogień, światło),
+  taran i zatonięcie okrętu, pętle: wrzawa bitwy, fale morza.
+- `tools/import_audio.sh` + `tools/audio_sources.tsv` (pobieranie z biblioteki PixelLab, OGG, normalizacja głośności).
+- Rozmiar: ~11 MB (muzyka ~2,3 MB na utwór, Vorbis q3).

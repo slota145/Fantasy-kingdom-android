@@ -1,0 +1,33 @@
+# id	kind	url (PixelLab library, generated 2026-11-30)	notes
+# kind: sfx = one-shot (mono), amb = seamless ambience loop (stereo), sting = music trimmed to a short sting
+ui_click	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/91ba63ed-f72f-4bee-9f35-5955347b06f3/fk-ui-click.wav	soft wooden button click
+ui_open	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/6b476877-3561-458d-98c3-94af05573ea9/fk-ui-open.wav	parchment scroll unrolling
+ui_error	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/df93ce3d-504c-4860-9c6e-c33076b8b30f/fk-ui-error.wav	dull wooden thunk
+coins	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/5d52ec76-b34d-419d-941c-7fd0a367db77/fk-coins.wav	gold coins into a purse
+build	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/58b5efc8-2ea2-480c-a1fd-c6f9243da4c1/fk-build.wav	hammer and saw
+recruit	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/b96ffd26-2899-4b3b-94de-92afef7c0ff1/fk-recruit.wav	armour rattle, sword drawn
+army_move	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/dfd3b653-9822-480e-b7c1-65cdc6c40852/fk-army-move.wav	marching boots
+end_turn	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/d53c5fd3-4ea5-430e-aa4d-9dd5b6cabe9d/fk-end-turn.wav	single bell toll
+event	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/0199bff4-428d-41f2-a61c-c4cf99df3781/fk-event.wav	magical chime + harp
+research_done	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/5ef28698-f230-49dc-a9c5-b4134ad50b47/fk-research-done.wav	discovery jingle
+battle_horn	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/792b642e-ac6f-488b-a5d5-7a8b5321076c/fk-battle-horn.wav	war horn
+clash_a	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/564bddc8-ad64-49f9-b198-6715a1285d54/fk-clash-a.wav	sword on shield
+clash_b	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/3cbe86a9-90f6-4a70-9f36-44719240a9af/fk-clash-b.wav	axe on wooden shield
+clash_c	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/5526046e-4c9d-47ea-b8bf-37919968e909/fk-clash-c.wav	flurry of swords
+arrow_volley	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/19265509-46c6-4181-a672-b71191370585/fk-arrow-volley.wav	bows + whoosh
+siege_launch	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/a50c795a-6563-456c-a9df-17f7ecc41945/fk-siege-launch.wav	catapult release
+boulder_impact	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/46f9859d-5f71-4090-86c0-2cae28aff600/fk-boulder-impact.wav	boulder into stone wall
+gate_break	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/56f737f8-73f0-464f-85a3-715c6ecf011a/fk-gate-break.wav	gate splintering
+spell_cast	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/1dfaa3ab-c544-4386-8def-8cbadd9c0061/fk-spell-cast.wav	arcane whoosh
+fire_burst	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/9c18dd92-ba15-41eb-9da8-dd4288147ebd/fk-fire-burst.wav	fireball
+holy_heal	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/d5b92092-70f9-4851-a1f1-04650e09b5d8/fk-holy-heal.wav	choir shimmer
+ship_ram	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/a823319e-d7bf-455f-9da4-047a73548f4f/fk-ship-ram.wav	hull crash
+ship_sink	sfx	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/6b9cb047-6571-438d-af1f-94ad0949a91e/fk-ship-sink.wav	sinking ship
+battle_clamor	amb	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/c7ae3615-46c9-4c9f-a621-fc52aa7ba8a9/fk-battle-clamor.wav	battle roar (loop)
+sea_waves	amb	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/c41a87f3-b2d6-45df-ad94-9f40c9334b1e/fk-sea-waves.wav	waves on a hull (loop)
+victory	sting	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/c690423e-d9e3-4fed-8d9d-ecc97820e158/fk-victory-fanfare.mp3	victory fanfare (first 14 s)
+menu	music	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/ee38eca7-ef31-40ea-8fb4-364e69e336e5/fk-menu-theme-loop.mp3	menu theme loop (take 1; other song take 1945788f-…)	51.920	183.054
+map	music	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/ca6d777e-6876-4c25-a039-fa2b8e0e6495/fk-campaign-map-theme-loop.mp3	campaign map loop (take 1; other 2ee2ef62-…)	80.759	206.788
+battle	music	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/c812ba12-4a83-4882-9638-93e42c9046b4/fk-battle-theme-loop.mp3	battle loop (take 1; other bf29dea6-…)	55.101	156.140
+naval	music	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/90785c02-4d86-4a02-8a56-212c1f410b6b/fk-naval-battle-theme-loop.mp3	naval battle loop (take 1)	58.630	173.316
+defeat	sting	https://backblaze.pixellab.ai/file/pixellab-characters/audio/0c12cf4e-835c-4af3-a6b6-56994b1301d9/79e6fb50-0c90-4a5a-9406-06a2394f310d/fk-defeat-lament.mp3	defeat lament (15 s)

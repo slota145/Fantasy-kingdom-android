@@ -1,0 +1,46 @@
+{
+	"_doc": "Sounds of the game (Sound / AudioMix). Sources and how to regenerate: tools/audio_sources.tsv + tools/import_audio.sh, docs/audio.md. volume_db = trim, cooldown = min seconds between plays, pitch = random pitch +-",
+	"scene_music": {
+		"res://scenes/ui/language_select.tscn": "menu",
+		"res://scenes/ui/main_menu.tscn": "menu",
+		"res://scenes/ui/new_game.tscn": "menu",
+		"res://scenes/ui/load_game.tscn": "menu",
+		"res://scenes/ui/updates.tscn": "menu",
+		"res://scenes/world/world_map.tscn": "map",
+		"res://scenes/battle/battle.tscn": "battle",
+		"res://scenes/battle/naval_battle.tscn": "naval"
+	},
+	"music": {
+		"menu": {"file": "res://assets/audio/music/menu.ogg", "loop_start": 51.92, "volume_db": -2.0},
+		"map": {"file": "res://assets/audio/music/map.ogg", "loop_start": 80.759, "volume_db": -3.0},
+		"battle": {"file": "res://assets/audio/music/battle.ogg", "loop_start": 55.101, "volume_db": -4.0},
+		"naval": {"file": "res://assets/audio/music/naval.ogg", "loop_start": 58.63, "volume_db": -4.0},
+		"victory": {"file": "res://assets/audio/music/victory.ogg", "loop": false, "volume_db": 0.0},
+		"defeat": {"file": "res://assets/audio/music/defeat.ogg", "loop": false, "volume_db": 0.0}
+	},
+	"sfx": {
+		"ui_click": {"file": "res://assets/audio/sfx/ui_click.ogg", "volume_db": -8.0, "cooldown": 0.05, "pitch": 0.06},
+		"ui_open": {"file": "res://assets/audio/sfx/ui_open.ogg", "volume_db": -8.0, "cooldown": 0.15},
+		"ui_error": {"file": "res://assets/audio/sfx/ui_error.ogg", "volume_db": -6.0, "cooldown": 0.2},
+		"coins": {"file": "res://assets/audio/sfx/coins.ogg", "volume_db": -5.0, "cooldown": 0.2, "pitch": 0.05},
+		"build": {"file": "res://assets/audio/sfx/build.ogg", "volume_db": -5.0, "cooldown": 0.3},
+		"recruit": {"file": "res://assets/audio/sfx/recruit.ogg", "volume_db": -5.0, "cooldown": 0.3},
+		"army_move": {"file": "res://assets/audio/sfx/army_move.ogg", "volume_db": -6.0, "cooldown": 0.4, "pitch": 0.05},
+		"end_turn": {"file": "res://assets/audio/sfx/end_turn.ogg", "volume_db": -6.0, "cooldown": 0.5},
+		"event": {"file": "res://assets/audio/sfx/event.ogg", "volume_db": -5.0, "cooldown": 0.5},
+		"research_done": {"file": "res://assets/audio/sfx/research_done.ogg", "volume_db": -4.0, "cooldown": 0.5},
+		"battle_horn": {"file": "res://assets/audio/sfx/battle_horn.ogg", "volume_db": -3.0, "cooldown": 1.0},
+		"clash": {"files": ["res://assets/audio/sfx/clash_a.ogg", "res://assets/audio/sfx/clash_b.ogg", "res://assets/audio/sfx/clash_c.ogg"], "volume_db": -6.0, "cooldown": 0.16, "pitch": 0.12},
+		"arrow_volley": {"file": "res://assets/audio/sfx/arrow_volley.ogg", "volume_db": -6.0, "cooldown": 0.5, "pitch": 0.1},
+		"siege_launch": {"file": "res://assets/audio/sfx/siege_launch.ogg", "volume_db": -5.0, "cooldown": 0.4, "pitch": 0.08},
+		"boulder_impact": {"file": "res://assets/audio/sfx/boulder_impact.ogg", "volume_db": -4.0, "cooldown": 0.3, "pitch": 0.1},
+		"gate_break": {"file": "res://assets/audio/sfx/gate_break.ogg", "volume_db": -2.0, "cooldown": 0.8},
+		"spell_cast": {"file": "res://assets/audio/sfx/spell_cast.ogg", "volume_db": -4.0, "cooldown": 0.25, "pitch": 0.08},
+		"fire_burst": {"file": "res://assets/audio/sfx/fire_burst.ogg", "volume_db": -5.0, "cooldown": 0.25, "pitch": 0.1},
+		"holy_heal": {"file": "res://assets/audio/sfx/holy_heal.ogg", "volume_db": -6.0, "cooldown": 0.4},
+		"ship_ram": {"file": "res://assets/audio/sfx/ship_ram.ogg", "volume_db": -4.0, "cooldown": 0.3, "pitch": 0.08},
+		"ship_sink": {"file": "res://assets/audio/sfx/ship_sink.ogg", "volume_db": -4.0, "cooldown": 0.8},
+		"battle_clamor": {"file": "res://assets/audio/sfx/battle_clamor.ogg", "volume_db": -8.0},
+		"sea_waves": {"file": "res://assets/audio/sfx/sea_waves.ogg", "volume_db": -10.0}
+	}
+}

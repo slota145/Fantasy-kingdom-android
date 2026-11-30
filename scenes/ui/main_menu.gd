@@ -16,6 +16,7 @@ func _ready() -> void:
 	%NavalButton.pressed.connect(func() -> void:
 		GameState.battle_mode = &"play"
 		get_tree().change_scene_to_file(Scenes.NAVAL_BATTLE))
+	%SoundButton.pressed.connect(func() -> void: SoundSettings.open(self))
 	%UpdatesButton.pressed.connect(func() -> void: get_tree().change_scene_to_file(Scenes.UPDATES))
 	UpdateService.state_changed.connect(_on_update_state)
 	if UpdateService.state == UpdateService.State.IDLE:
