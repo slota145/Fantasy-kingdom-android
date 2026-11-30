@@ -1,8 +1,8 @@
 {
- "build": 39,
+ "build": 40,
  "min_apk": 3,
  "notes": {
-  "pl": "Bohaterowie i księga czarów: Tawerna (wynajem bohaterów), bohater prowadzi armię, zdobywa doświadczenie i co poziom wybiera 1 z 3 perków (także perki rasy), ma własną manę i księgę (6 wspólnych + 4 czary rasy, nauka w Wieży magów). W bitwie: portret bohatera otwiera księgę (pauza), czary na pasku, przeciągnij czar na pole. Armia bez bohatera nie czaruje. Przeliczony balans ras.",
-  "en": "Heroes and the spellbook: the tavern (hire heroes), a hero leads an army, gains experience and picks 1 of 3 perks per level (race perks too), has its own mana and spellbook (6 common + 4 race spells, learned at the mage tower). In battle: the hero's portrait opens the book (pause), spells on a bar, drag a spell onto the field. An army without a hero casts nothing. Races rebalanced."
+  "pl": "Wiele zapisów: każda kampania ma własny autozapis, w grze Menu → Zapisz kopię, w menu głównym Wczytaj grę (lista, usuwanie). Stary zapis przenosi się sam.",
+  "en": "Multiple saves: every campaign has its own autosave, in game Menu → Save a copy, main menu Load game (list, delete). The old save moves over automatically."
  }
 }
