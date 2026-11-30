@@ -227,3 +227,11 @@ func test_unit_upgrades_list_what_applies() -> String:
 		if not ResourceLoader.exists("res://assets/ui/upgrades/%s.png" % e["icon"]):
 			return "missing icon " + String(e["icon"])
 	return ""
+
+
+## AI duels (docs/units.md): the whole military branch (TECH_A=all) evens out about ×1.45 of the light army.
+func test_auto_factor_matches_duels() -> String:
+	var c := _game()
+	_learn(c, 0, ["tempered_steel", "chainmail", "fire_arrows", "heavy_cavalry", "enchanted_blades"])
+	var m := c.research.auto_factor(0, {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6})
+	return "" if m > 1.35 and m < 1.6 else "full military techs should be worth about ×1.45 in auto-resolve, are ×%.2f" % m

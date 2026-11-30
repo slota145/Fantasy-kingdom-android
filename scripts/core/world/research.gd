@@ -278,6 +278,12 @@ static func army_upgrades(values: Dictionary, units: Dictionary) -> Array[Dictio
 	return out
 
 
+## Auto-resolve worth of upgrades, measured by AI duels (docs/units.md, "Technologie w bitwie"): in real battles
+## +15% damage evens out an army ×1.22 and +1 armour ×1.22 — far more than sqrt(damage × health) says.
+const AUTO_QUALITY_EXP := 1.35
+const AUTO_ARMOR := 0.2
+
+
 ## Worth of f's techs for an army in auto-resolve (power ~ sqrt(health × damage), as GameData.unit_power).
 func auto_factor(f: int, units: Dictionary) -> float:
 	if f < 0 or f >= state.size() or (done_list(f).is_empty() and total(f, "dmg_all") == 0.0):
@@ -290,9 +296,9 @@ func auto_factor(f: int, units: Dictionary) -> float:
 		var p := float(units[k]) * GameData.unit_power(k)
 		var cls := unit_class(k)
 		var dmg := 1.0 + total(f, "dmg_all") + float(dmg_class[cls])
-		var hp := (1.0 + value(f, "hp_cavalry") if cls == CLASS_CAVALRY else 1.0) * (1.0 + 0.08 * armor)
+		var hp := 1.0 + value(f, "hp_cavalry") if cls == CLASS_CAVALRY else 1.0
 		sum += p
-		boosted += p * sqrt(dmg * hp)
+		boosted += p * pow(dmg * hp, AUTO_QUALITY_EXP) * (1.0 + AUTO_ARMOR * armor)
 	var m := boosted / sum if sum > 0.0 else 1.0
 	return m * (1.0 + value(f, "auto"))
 
