@@ -21,3 +21,10 @@ spritekiln style preview art/specs/characters/knight/knight.yaml -o docs/style-e
 spritekiln pose art/specs/characters/<wariant>/<wariant>.yaml --dirs s,se,e,ne,n --no-crop --scale 4
 spritekiln render art/specs/characters/knight/knight.yaml --anims idle,walk,attack
 ```
+
+## PixelLab — jednostki Światła (2026-11-30, eksperyment)
+`pixellab-light/compare.png`: obecne (SpriteKiln) i PixelLab (`create_image_pro_flash`, 5–6 gen./obrazek, wzorzec stylu
+= `knight.png`, seed 7), jednostki podstawowe i ulepszone. Decyzja właściciela: ulepszone = ta sama wielkość co
+podstawowe, ale wyraźnie inny wygląd (rycerz → pełna płyta + miecz dwuręczny, anioł → serafin z 6 skrzydłami);
+większe są tylko najlepsze jednostki ras (anioł/serafin: 128 px zamiast 96). Same nieruchome obrazki, przodem
+do widza (gra potrzebuje kierunku SE) i z niższej kamery niż nasze 38°. Pojedyncze PNG w `pixellab-light/`.
