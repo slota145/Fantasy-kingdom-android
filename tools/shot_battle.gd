@@ -38,6 +38,14 @@ func _run() -> void:
 		setup["tech1"] = {"armor": 1.0}
 		setup["comp0"] = {"knight": total / 4, "archer": total / 6, "cavalry": total / 20}
 		setup["comp1"] = {"orc_warrior": total / 5, "axe_thrower": total / 6}
+	for t in 2:   # an army of your own: --comp0 knight:60,knight_elite:60 (blue) / --comp1 ... (red)
+		var flag := "--comp%d" % t
+		if args.has(flag):
+			var comp := {}
+			for part in String(args[args.find(flag) + 1]).split(","):
+				var kv := part.split(":")
+				comp[kv[0]] = int(kv[1])
+			setup["comp%d" % t] = comp
 	scene.start_battle(total, 300.0, setup)
 	print("atlas ", scene.view._unit_mat.get_shader_parameter("atlas").get_size())
 	await _shot(out + "_deploy.png")

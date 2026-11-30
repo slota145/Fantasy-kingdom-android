@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 53 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 54 (2026-11-30).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -54,6 +54,10 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 ## Stan bieżący i następne kroki
 - **Build 52**: całe UI w stylu drewno + złoto (PixelLab, `UiTheme`) i pikselowy font Jersey 15 (`docs/history.md`
   „Build 52”) — do oceny na telefonie: czytelność fontu, ramki na różnych proporcjach ekranu.
+- **Build 54 (TEST grafiki):** zwykły Rycerz z PixelLab w bitwie (Paladyni w starym stylu dla porównania) —
+  `docs/style-exploration/README.md` (sekcje PixelLab). Decyzja właściciela czeka: przejść na PixelLab (wszystkie
+  rasy?) czy wrócić (`knight.sheet` w `data/units.json`). Ustalone na przyszłość: ulepszone jednostki = ta sama
+  wielkość, ale wyraźnie inny wygląd; większe tylko najlepsze jednostki ras (anioł/serafin 6 skrzydeł, 128 px).
 - **Build 53**: dźwięk i muzyka z PixelLab (Tier 2) — `docs/audio.md`. Do oceny na telefonie: głośności (trim
   `volume_db` w `data/audio.json`), wrzawa bitwy, klikanie przycisków, pętle muzyki (czy szew niesłyszalny), suwaki
   „Dźwięk” w menu. Muzyka: take 1 z dwóch — ID drugich wersji w `tools/audio_sources.tsv`.
