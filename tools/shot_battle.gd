@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle screenshots: deployment, a split squad, and the clash of the lines.
-## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched] [--spells] [--machines]
+## xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_battle.gd" -- /tmp/battle [units] [--auto] [--terrain forest] [--siege] [--blight wasteland|scorched] [--spells] [--machines] [--tech]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -33,9 +33,26 @@ func _run() -> void:
 		setup["wall_team"] = 1
 		setup["comp0"] = {"knight": total / 4, "archer": total / 6, "catapult": 8, "ram": 6}
 		setup["comp1"] = {"orc_warrior": total / 5, "axe_thrower": total / 6}
+	if args.has("--tech"):   # blue: every upgrade at the top tier (armour glint, gold weapons, burning arrows)
+		setup["tech0"] = {"armor": 3.0, "dmg_all": 0.1, "dmg_infantry": 0.2, "dmg_ranged": 0.3, "dmg_cavalry": 0.2}
+		setup["tech1"] = {"armor": 1.0}
+		setup["comp0"] = {"knight": total / 4, "archer": total / 6, "cavalry": total / 20}
+		setup["comp1"] = {"orc_warrior": total / 5, "axe_thrower": total / 6}
 	scene.start_battle(total, 300.0, setup)
 	print("atlas ", scene.view._unit_mat.get_shader_parameter("atlas").get_size())
 	await _shot(out + "_deploy.png")
+	if args.has("--tech"):   # close-ups of the glint sweeping over the blue army
+		var cam: Camera2D = scene._camera
+		var blue := Vector2.ZERO
+		var nb := 0
+		for i in scene.sim.count:
+			if scene.sim.team[i] == 0:
+				blue += Vector2(scene.sim.px[i], scene.sim.py[i])
+				nb += 1
+		cam.zoom = Vector2(3.0, 3.0)
+		cam.position = blue / maxf(nb, 1)
+		for f in 4:
+			await _shot(out + "_tech%d.png" % f, 12)
 	var first := -1
 	for id in scene.sim.squad_count:
 		if scene.sim.sq_team[id] == 0 and scene.sim.kind_names[scene.sim.sq_kind[id]] == "knight":
@@ -51,6 +68,15 @@ func _run() -> void:
 	for i in 250:
 		await process_frame
 	await _shot(out + "_overview.png", 5)
+	if args.has("--tech") and scene.sim.proj_count > 0:   # a close-up of burning arrows in flight
+		var arrows := Vector2.ZERO
+		for i in scene.sim.proj_count:
+			arrows += Vector2(scene.sim.pr_ex[i], scene.sim.pr_ey[i])
+		scene._speed = 0.25
+		scene._camera.zoom = Vector2(3.0, 3.0)
+		scene._camera.position = arrows / scene.sim.proj_count
+		await _shot(out + "_arrows.png", 3)
+		scene._speed = 4.0
 	if args.has("--spells"):   # the hero's spells: the drag marker, the open spellbook, and cast effects
 		scene._camera.zoom = Vector2(1.0, 1.0)
 		scene._camera.position = Vector2(scene.sim.width * 0.5, scene.sim.height * 0.5)

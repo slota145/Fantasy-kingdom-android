@@ -14,6 +14,8 @@ uniform vec4 team1_outline : source_color = vec4(1.0, 0.3, 0.3, 0.7);
 uniform vec2 prop_blight = vec2(0.0);   // x > 0: props wither (y < 0.75, undead wasteland) or char (demons' scorched earth)
 
 varying vec4 v_data;
+varying vec2 v_local;   // 0..1 inside the frame (for the upgrade glint)
+varying vec2 v_upg;     // technology tiers 0..3: x = armour, y = damage
 
 void vertex() {
 	vec4 cu = INSTANCE_CUSTOM;
@@ -21,6 +23,8 @@ void vertex() {
 	bool flip = mod(flags, 2.0) > 0.5;
 	float moving = mod(floor(flags / 2.0 + 0.01), 2.0);
 	float flying = mod(floor(flags / 4.0 + 0.01), 2.0);
+	v_upg = vec2(mod(floor(flags / 8.0 + 0.01), 4.0), mod(floor(flags / 32.0 + 0.01), 4.0));
+	v_local = UV;
 	v_data = COLOR;
 	// hop: the sprite bounces while walking (no walk cycle in battle); feet stay put at rest
 	float hop = moving * abs(sin(TIME * hop_speed + COLOR.g * 6.2831)) * (1.0 - flying);
@@ -78,6 +82,21 @@ void fragment() {
 	if (v_data.g < 0.0 && prop_blight.x > 0.5) {   // trees and bushes on the undead's / demons' land
 		float lum = dot(rgb, vec3(0.3, 0.59, 0.11));
 		rgb = prop_blight.y < 0.75 ? vec3(lum) * vec3(0.5, 0.48, 0.56) : vec3(lum) * vec3(0.48, 0.33, 0.3);
+	}
+	if (v_upg.x + v_upg.y > 0.5 && v_data.g >= 0.0 && t.a > 0.5) {
+		// technology / Forge upgrades: a glint sweeping over metal (bright, barely saturated pixels) every few seconds;
+		// cool white = armour, gold = sharper weapons; stronger with each tier
+		vec3 hsv = rgb2hsv(t.rgb);
+		if (hsv.y < 0.35 && hsv.z > 0.5) {
+			vec2 px_n = cell_uv / texel;   // frame size in pixels
+			vec2 q = floor(v_local * px_n) / px_n;
+			float d = q.x * 0.8 + q.y * 0.6;
+			float pos = fract(TIME * 0.32 + v_data.g) * 3.2 - 0.8;
+			float band = 1.0 - smoothstep(0.03, 0.09, abs(d - pos));
+			float k = 0.18 + 0.12 * max(v_upg.x, v_upg.y);
+			vec3 glint = mix(vec3(0.92, 0.97, 1.0), vec3(1.0, 0.86, 0.45), v_upg.y / max(v_upg.x + v_upg.y, 1.0));
+			rgb = mix(rgb, glint, band * k * smoothstep(0.5, 0.8, hsv.z) * 2.2);
+		}
 	}
 	vec4 outc = vec4(rgb, t.a);
 	// a thin team-coloured outline around soldiers (props and the gate have no team: COLOR.g < 0 marks them)
