@@ -1,6 +1,6 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 43 (2026-11-30).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 44 (2026-11-30).
 
 ## Stan gry (build 39)
 
@@ -219,14 +219,37 @@ build 41: figurka 1,0× ze złotą obwódką (`HERO_GOLD` w `world_map_view.gd`)
 - Do sprawdzenia na telefonie: wyłom słabo widoczny z góry (gruz zasłaniają sąsiednie segmenty — widać obniżenie
   muru i chmurę pyłu); czytelność 4 nowych kart budynków; machiny wolne (18–22) — czy nie nudzą w bitwie.
 
-**Następny krok: etap 3** — ulepszenia jednostek z technologii widoczne (shader: połysk zbroi, ogień na pociskach +
-ikonki w karcie jednostki, także Kuźnia), balans pojedynkami. Potem etap 4: drogi, zwiad/wieże, karawany, szpiedzy.
+**Build 43 na telefonie: bez uwag.**
+
+**Technologie — etap 3: widoczne ulepszenia (build 44)** — decyzje z ankiety: `docs/game-design.md` („Etap 3”).
+- Shader `battle_unit.gdshader`: flagi instancji `8 × stopień pancerza + 32 × stopień obrażeń` (0–3, z
+  `BattleRenderData.upgrade_tiers(sim)` ← `sim.tech_armor`/`tech_dmg`) → błysk przesuwający się po metalu (jasne,
+  mało nasycone piksele; biały = pancerz, złoty = obrażenia). `battle_arrow.gdshader`: `custom.w` = stopień obrażeń
+  strzelców → płomień na grocie strzały / ostrzu topora.
+- Ikonki: `tools/make_upgrade_icons.py` → `assets/ui/upgrades/` (8; generator używa `render()` z
+  `make_trait_icons.py`). Logika `Research.unit_upgrades(values, kind)` / `army_upgrades(values, units)` (values =
+  `battle_values(f)` albo `sim.tech[t]`), widżet `scripts/ui/upgrade_icons.gd` (`row`, `list`). Wpięte: karta
+  jednostki (`city_screen._fill_stats`), panel armii (`world_map.gd`), pasek oddziału (`battle.gd`).
+- Balans: `TECH_A`/`TECH_B` w `tools/battle_ai_duel.gd` (`all` = cała gałąź wojskowa); wyniki w `docs/units.md`
+  („Technologie w bitwie”) — ulepszenia warte dużo więcej niż zakładało auto-rozstrzyganie → `Research.auto_factor`
+  przekalibrowany (`AUTO_QUALITY_EXP` 1,35, `AUTO_ARMOR` 0,2). Liczb technologii nie zmieniano.
+- Zrzuty: `tools/shot_battle.gd -- /tmp/b 300 --tech` (`_tech0..3` zbliżenia połysku, `_arrows` płonące strzały),
+  `tools/shot_city.gd -- /tmp/c light --tech` (karta elity z ulepszeniami, panel armii).
+- Do sprawdzenia na telefonie: czy połysk jest widoczny, ale nie męczy (prędkość `TIME * 0.32`, siła `0.18 + 0.12 ×
+  stopień`); czytelność ikonek 26–30 px.
+
+**Żniwa dusz — przemiana (build 44):** wskrzeszony wróg wstaje jako nieumarły tej samej roli (`Campaign.raised_as`,
+tabela `data/perks.json` → `soul_harvest.raise_as`; elita → elita; cena many wg nieumarłego). Test
+`test_soul_harvest_raises_by_role` pilnuje, żeby każda jednostka ras miała formę — **nowa jednostka = nowy wpis w `raise_as`**.
+
+**Następny krok: etap 4** — drogi, zwiad/wieże, karawany, szpiedzy (`docs/game-design.md`, „Technologie i nowe
+budynki”). Otwarte pytanie do właściciela: czy pełna gałąź wojskowa (+45% siły armii) nie jest za mocna.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Technologie etap 2 (build 43:
-> Kuźnia, Spichlerz, Kopalnia, Warsztat oblężniczy, katapulty/tarany i wyłomy w murach) są gotowe — zapytaj, co
-> wyszło na telefonie. Potem etap 3 technologii (widoczne ulepszenia jednostek: shader + ikonki, balans) —
-> zacznij krótką ankietą o wygląd efektów.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 44 (etap 3 technologii:
+> połysk ulepszonych jednostek, płonące strzały, ikonki ulepszeń; przemiana wskrzeszonych u nieumarłych) jest
+> gotowy — zapytaj, co wyszło na telefonie. Potem etap 4 technologii (drogi, zwiad/wieże, karawany, szpiedzy) —
+> zacznij krótką ankietą.

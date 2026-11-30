@@ -235,6 +235,22 @@ Wynik jest bardzo czuły (prawo kwadratów: +70 hp elfów zmieniało 36% na 79%)
 Pary są „kamień-papier-nożyce” (Światło bije orków, przegrywa z elfami i nieumarłymi). Nie mierzone jeszcze:
 transporty z wojskiem (abordaż) i trudny poziom AI.
 
+## Technologie w bitwie (etap 3, 2026-11-30)
+
+Pojedynki `tools/battle_ai_duel.gd -- 1 1 12 light:light` z `TECH_A=...` (technologie tylko drużyny A) i `SCALE_B`
+(armia B powiększona) — wynik = próg `SCALE_B`, przy którym A przestaje wygrywać (liczba wygranych winner=0):
+
+| Technologie A | ×1,1 | ×1,15 | ×1,2 | ×1,3 | ×1,35 | ×1,42 | ×1,5 | próg |
+|---|---|---|---|---|---|---|---|---|
+| pancerz +1 (`armor:1`) | | 12/12 | | 0/12 | | | | ~×1,22 |
+| obrażenia +15% (`dmg_all:0.15`) | 12/12 | | 10/12 | | | | | ~×1,22+ |
+| cała gałąź wojskowa (`all`) | 20/20 | | 20/20 | | 16/16 | 10/12 | 0/10 | ~×1,45 |
+
+Wniosek: w prawdziwej bitwie ulepszenia są warte dużo więcej niż sqrt(obrażenia × zdrowie) (stary wzór
+auto-rozstrzygania dawał ×1,04 / ×1,07 / ×1,12). `Research.auto_factor` liczy teraz (obrażenia × zdrowie)^1,35 ×
+(1 + 0,2 × pancerz) → cała gałąź ≈ ×1,5 (test `test_auto_factor_matches_duels`). Liczby technologii bez zmian —
+do decyzji właściciela, czy pełna gałąź wojskowa (+45% armii, więcej niż bohater 10. poziomu ~+30%) nie jest za silna.
+
 ## Jak dodać jednostkę
 
 1. Spec bitewny (agent `character-modeler`, brief jak w `docs/units.md` → reguły w CLAUDE.md), `spritekiln export`.

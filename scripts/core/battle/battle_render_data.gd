@@ -6,7 +6,8 @@ extends RefCounted
 ## shaders, so the CPU touches the buffers only once per tick.
 ##
 ## Unit instance (16 floats): transform 2D (8) | color: team, hop phase, hit flash, alpha |
-## custom: prev_x - x, prev_y - y, atlas cell, flags (1 = flip, 2 = moving, 4 = flying)
+## custom: prev_x - x, prev_y - y, atlas cell, flags (1 = flip, 2 = moving, 4 = flying,
+## 8 × armour upgrade tier 0..3, 32 × damage upgrade tier 0..3 — technologies and the Forge: the shader's glint)
 ## All frames sit in equal atlas cells with every unit's ground point (pivot) at the same spot, so 64 px and
 ## 96 px units share one quad; flyers are sorted after (above) ground units and loop their idle (wing flaps).
 
@@ -102,11 +103,27 @@ func _global(s: BattleSheet, cell: int, row_offset: int) -> int:
 	return (cell / s.columns + row_offset) * columns + cell % s.columns + col
 
 
+## Upgrade tiers from technologies (0..3) for the shader: armour per team, damage per team * 4 + class.
+static func upgrade_tiers(sim: BattleSim) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(10)
+	for t in 2:
+		out[8 + t] = clampi(roundi(sim.tech_armor[t]), 0, 3)
+		for c in 4:
+			var d := sim.tech_dmg[t * 4 + c] + (sim.tech_v(t, "hp_cavalry") if c == Research.CLASS_CAVALRY else 0.0)
+			out[t * 4 + c] = clampi(ceili(d * 10.0 - 0.01), 0, 3)
+	return out
+
+
 func build(sim: BattleSim) -> void:
+	_tiers = upgrade_tiers(sim)
 	if _prop_terrain != null and _prop_terrain.props_version != _prop_version:
 		set_props(_prop_terrain, _prop_first)
 	_build_units(sim)
 	_build_arrows(sim)
+
+
+var _tiers := PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
 
 func _build_units(sim: BattleSim) -> void:
@@ -207,7 +224,9 @@ func _build_units(sim: BattleSim) -> void:
 		b[p + 12] = ox[i] - px[i]
 		b[p + 13] = oy[i] - py[i]
 		b[p + 14] = float(cell)
-		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i] + (4 if fly else 0))
+		var tm := sim.team[i]
+		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i] + (4 if fly else 0)
+				+ 8 * _tiers[8 + tm] + 32 * _tiers[tm * 4 + sim.k_class[k]])
 	unit_buffer = b
 	unit_visible = visible
 
@@ -270,7 +289,7 @@ func _build_arrows(sim: BattleSim) -> void:
 		b[p + 12] = prv.x - cur.x
 		b[p + 13] = prv.y - cur.y
 		b[p + 14] = float(look)
-		b[p + 15] = 0.0
+		b[p + 15] = float(_tiers[sim.pr_team[i] * 4 + Research.CLASS_RANGED]) if sim.pr_team.size() > i else 0.0   # fire arrows
 		# its shadow: where it is above the ground (no arc), smaller and fainter the higher it flies
 		var u := clampf(sim.pr_t[i] / sim.pr_dur[i], 0.0, 1.0)
 		var ground := Vector2(sim.pr_sx[i], sim.pr_sy[i] + 20.0).lerp(Vector2(sim.pr_ex[i], sim.pr_ey[i]), u)

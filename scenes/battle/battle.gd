@@ -676,6 +676,9 @@ func _update_squad_bar() -> void:
 			n.queue_free()
 	var kind := sim.kind_names[sim.sq_kind[_sel_squad]]
 	_squad_label.text = "%s: %d" % [tr(GameData.unit(kind).get("plural_key", kind)), sim.squad_units(_sel_squad).size()]
+	var upg := UpgradeIcons.row(Research.unit_upgrades(sim.tech[sim.sq_team[_sel_squad]], kind), 30, 18)
+	if upg != null:
+		_squad_bar.add_child(upg)
 	if deploying:
 		_squad_bar.add_child(_button("SQUAD_SPLIT", _split_selected))
 		_squad_bar.add_child(_button("SQUAD_MERGE", _merge_selected))

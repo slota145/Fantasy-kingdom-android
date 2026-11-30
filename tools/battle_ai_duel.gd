@@ -9,6 +9,8 @@ extends SceneTree
 ##      HERO_A / HERO_B = "book" or "attack:3,defense:2": the first / second race (team 0 / 1) gets a hero with its
 ##      race's book and these perks (unset = none); HERO_MANA=100; SCALE_A / SCALE_B = 1.3 (army size factor).
 ##      MACHINES_A = "catapult:10,ram:10": siege machines added to the first army (use with siege: what they are worth)
+##      TECH_A / TECH_B = "armor:1,dmg_all:0.1" (or "all" = every military technology): the first / second race's
+##      technologies (BattleSim.set_tech) — a tech's worth = the SCALE_B that evens it out
 ##      A hero's worth: the SCALE_B that evens it out (count winner=0, not "A won", when the levels are equal)
 
 const ARMIES := {
@@ -52,6 +54,16 @@ func _initialize() -> void:
 	print("A (level %d) vs B (level %d): A won %d/%d, A kept %.0f%% of its army when winning, avg %.0f s" %
 			[la, lb, wins, battles, 100.0 * left_sum / maxi(wins, 1), secs / battles])
 	quit()
+
+
+## "armor:1,dmg_all:0.1" -> {armor: 1.0, dmg_all: 0.1}; "all" = every common military technology.
+static func tech_env(text: String) -> Dictionary:
+	if text == "all":
+		text = "armor:1,dmg_all:0.05,dmg_infantry:0.1,dmg_ranged:0.15,dmg_cavalry:0.15,hp_cavalry:0.1"
+	var out := {}
+	for pair in text.split(",", false):
+		out[pair.get_slice(":", 0)] = float(pair.get_slice(":", 1))
+	return out
 
 
 static func _scaled(units: Dictionary, f: float) -> Dictionary:
@@ -131,6 +143,8 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 				zones, wall_x, 1.0 if wall_team == 1 else -1.0)
 		if wall_team >= 0:
 			sim.add_walls(wall_team, wall_x, 2000.0 * (0.6 + 0.4 * walls))
+	for t in 2:   # technologies (env TECH_A / TECH_B)
+		sim.set_tech(t, tech_env(OS.get_environment("TECH_A" if t == 0 else "TECH_B")))
 	sim.spawn_layout(0, by.call(comp0), zones[0])
 	sim.spawn_layout(1, by.call(comp1), zones[1])
 	var ais := [BattleAI.new(sim, 0, level0, wall_team == 0), BattleAI.new(sim, 1, level1, wall_team == 1)]

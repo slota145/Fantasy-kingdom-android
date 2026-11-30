@@ -221,18 +221,41 @@ func test_soul_harvest_costs_more_for_better_units_and_raises_them() -> String:
 	if not c._offer_harvest(0, {"knight": 40, "peasant": 40}, army["id"]):
 		return "no harvest offered to the undead player"
 	c.player()["res"]["mana"] = 1000.0
-	var n: int = c.pending_harvest["pool"]["knight"]
-	if not c.harvest("knight", n) or int(army["units"].get("knight", 0)) != n:
-		return "harvest did not raise %d knights: %s" % [n, army["units"]]
-	if c.harvest("knight", 1):
+	if c.pending_harvest["pool"].has("knight") or c.pending_harvest["pool"].has("peasant"):
+		return "fallen enemies should rise as undead: %s" % c.pending_harvest["pool"]
+	var n: int = c.pending_harvest["pool"]["zombie"]
+	var had := int(army["units"].get("zombie", 0))
+	if not c.harvest("zombie", n) or int(army["units"].get("zombie", 0)) != had + n:
+		return "harvest did not raise %d zombies: %s" % [n, army["units"]]
+	if c.harvest("zombie", 1):
 		return "raised more than the pool"
 	var ai := c.factions[1]
 	ai["race"] = "undead"
 	ai["res"]["mana"] = 200.0
 	var ai_army := c.army_of(1, ai["capital"])
+	var bones := int(ai_army["units"].get("skeleton", 0))
 	c._offer_harvest(1, {"peasant": 40}, ai_army["id"])
-	if int(ai_army["units"].get("peasant", 0)) == 0 or not c.pending_harvest.is_empty():
+	if int(ai_army["units"].get("skeleton", 0)) <= bones or not c.pending_harvest.is_empty():
 		return "the undead AI did not buy its harvest"
+	return ""
+
+
+func test_soul_harvest_raises_by_role() -> String:
+	var want := {"peasant": "skeleton", "knight": "zombie", "archer": "skeleton_archer", "cavalry": "death_knight",
+		"priest": "necromancer", "troll": "lich", "angel": "bone_dragon", "knight_elite": "zombie_elite",
+		"lich": "lich", "catapult": "", "gate": ""}
+	for k: String in want:
+		if Campaign.raised_as(k) != want[k]:
+			return "%s rises as '%s', expected '%s'" % [k, Campaign.raised_as(k), want[k]]
+	for k: String in GameData.table("units"):
+		if k.begins_with("_"):
+			continue
+		var u := GameData.unit(k)
+		if k.ends_with("_ship") or u.get("structure", false) or str(u.get("race", "")) in ["undead", "any", "none"]:
+			continue
+		var into := Campaign.raised_as(k)
+		if into == "" or str(GameData.unit(into).get("race", "")) != "undead":
+			return "%s has no undead form (raise_as)" % k
 	return ""
 
 

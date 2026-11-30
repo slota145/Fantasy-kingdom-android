@@ -199,3 +199,39 @@ func test_ai_researches_over_a_campaign() -> String:
 		if c.factions[f]["alive"] and c.research.done_list(f).is_empty():
 			return "AI %d learned nothing in 30 turns" % f
 	return ""
+
+
+func test_unit_upgrades_list_what_applies() -> String:
+	var c := _game()
+	if not Research.unit_upgrades(c.research.battle_values(0), "knight").is_empty():
+		return "a fresh kingdom should have no upgrades"
+	_learn(c, 0, ["tempered_steel", "chainmail", "fire_arrows", "heavy_cavalry", "holy_vows"])
+	var v := c.research.battle_values(0)
+	var icons := func(kind: String) -> Array:
+		return Research.unit_upgrades(v, kind).map(func(e: Dictionary) -> String: return e["icon"])
+	if icons.call("knight") != ["melee", "armor"]:
+		return "knight: %s" % [icons.call("knight")]
+	if icons.call("archer") != ["ranged", "armor"]:
+		return "archer: %s" % [icons.call("archer")]
+	if icons.call("cavalry") != ["cavalry", "armor", "health"]:
+		return "cavalry: %s" % [icons.call("cavalry")]
+	if not icons.call("priest").has("heal"):
+		return "priest: %s" % [icons.call("priest")]
+	var dmg: Dictionary = Research.unit_upgrades(v, "archer")[0]
+	if int(dmg["value"]) != 15 or TranslationServer.translate(String(dmg["key"])) == String(dmg["key"]):
+		return "archer damage entry: %s" % dmg
+	var army := Research.army_upgrades(v, {"knight": 10, "archer": 5})
+	if army.size() != 3:
+		return "army upgrades should merge the shields: %s" % [army]
+	for e in army:
+		if not ResourceLoader.exists("res://assets/ui/upgrades/%s.png" % e["icon"]):
+			return "missing icon " + String(e["icon"])
+	return ""
+
+
+## AI duels (docs/units.md): the whole military branch (TECH_A=all) evens out about ×1.45 of the light army.
+func test_auto_factor_matches_duels() -> String:
+	var c := _game()
+	_learn(c, 0, ["tempered_steel", "chainmail", "fire_arrows", "heavy_cavalry", "enchanted_blades"])
+	var m := c.research.auto_factor(0, {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6})
+	return "" if m > 1.35 and m < 1.6 else "full military techs should be worth about ×1.45 in auto-resolve, are ×%.2f" % m
