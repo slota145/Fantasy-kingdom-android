@@ -1,0 +1,205 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the mine - a great carved gate into the mountain, rails and a bronze cart of gold.
+name: building_mine_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0, 1.0, 0]}
+shadow: {rx: 44, ry: 13, alpha: 75}
+
+brief:
+  summary: a dwarven mine - a big grey-brown rock mountain with a green turf crown; cut into its face a great angular dwarven gate of pale dressed stone, two square pillars under a stepped lintel with glowing golden runes, the dark adit inside held up by timber props; rails on timber sleepers run out of the gate towards the camera, a bronze mine cart heaped with gold ore on them; a lantern on a post and a small pile of gold nuggets beside the track
+  must_keep: [great stone gate into the rock, timber props in the dark adit, rails, bronze cart heaped with gold]
+  simplify: [no rock texture, the ore is a few blended gold nuggets, runes are gold ticks]
+  decisions: one direction (s); the gate is angular (stepped lintel, square pillars) and not round, so it does not read like the stables' arch; the rails run towards the camera so the track and the cart read in depth; gold is the accent (gold from the mountains); rock, ashlar, bronze and forge ramps from the dwarf set; no team colour; a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.33}
+  hill:   {parent: site, pos: [0.0, 0, -0.55], rot: [0, 0.08, 0]}
+  track:  {parent: site, pos: [0.04, 0, -0.1], rot: [0, 0.5, 0]}
+  cart:   {parent: track, pos: [0, 0, 0.66], scale: 1.6}
+  lamp:   {parent: site, pos: [-0.66, 0, 0.12]}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  forge:  ["#7a1e20", "#d8501e", "#ff9a2a", "#ffd45a", "#fff2b0"]
+
+materials:
+  rock:   {ramp: rock, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  moss:   {ramp: pine, finish: matte, bands: [2, 4]}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  rune:   {ramp: gold, emissive: true, band: 4, outline: false, line: false}
+  glow:   {ramp: forge, emissive: true, band: 3, outline: false, line: false, glow: {color: "#ff9a2a", mix: 0.3, radius: 1}}
+  dark:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the mountain with a turf crown
+  mountain:
+    material: rock
+    space: hill
+    blend: {mode: chamfer, k: 0.05}
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.7,
+                  profile: {polygon: [[-1.2, 0], [1.2, 0], [1.12, 0.6], [0.85, 1.15], [0.45, 1.55], [0.1, 1.72], [-0.3, 1.6], [-0.7, 1.32], [-1.02, 0.9], [-1.18, 0.45]]}}
+      - extrude: {c: [0.55, 0, -0.3], rot: [0, -0.3, 0], depth: 0.5,
+                  profile: {polygon: [[-0.6, 0], [0.7, 0], [0.55, 0.8], [0.25, 1.36], [-0.3, 1.1]]}}
+      - extrude: {c: [-0.75, 0, 0.25], rot: [0, 0.4, 0], depth: 0.4,
+                  profile: {polygon: [[-0.4, 0], [0.4, 0], [0.3, 0.42], [-0.05, 0.56], [-0.36, 0.3]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.85, -0.2], half: [1.4, 0.55, 0.9]}
+        edge: true
+      - material: moss
+        spots: {scale: 0.12, density: 0.1, seed: 11}
+      - material: dark                          # the adit, dark inside the gate
+        prims:
+          - box: {c: [0.06, 0.36, 0.36], half: [0.3, 0.36, 0.12]}
+
+  # --- the gate: two square pillars, a stepped lintel with glowing runes, a threshold
+  gate:
+    material: stone
+    space: hill
+    blend: {mode: chamfer, k: 0.012}
+    prims:
+      - box: {c: [-0.36, 0.38, 0.4], half: [0.1, 0.38, 0.1]}
+      - box: {c: [0.48, 0.38, 0.4], half: [0.1, 0.38, 0.1]}
+      - box: {c: [0.06, 0.82, 0.41], half: [0.54, 0.08, 0.11]}
+      - box: {c: [0.06, 0.96, 0.4], half: [0.38, 0.07, 0.1]}
+      - box: {c: [0.06, 1.08, 0.39], half: [0.2, 0.06, 0.09]}
+      - box: {c: [-0.36, 0.04, 0.42], half: [0.14, 0.04, 0.14]}
+      - box: {c: [0.48, 0.04, 0.42], half: [0.14, 0.04, 0.14]}
+    paint:
+      - material: rune
+        prims:
+          - box: {c: [-0.22, 0.82, 0.52], half: [0.03, 0.04, 0.04]}
+          - box: {c: [-0.06, 0.82, 0.52], half: [0.03, 0.04, 0.04]}
+          - box: {c: [0.18, 0.82, 0.52], half: [0.03, 0.04, 0.04]}
+          - box: {c: [0.34, 0.82, 0.52], half: [0.03, 0.04, 0.04]}
+      - material: gold
+        prims:
+          - box: {c: [0.06, 0.96, 0.52], half: [0.06, 0.05, 0.04]}
+      - material: bronze
+        stripes: {axis: y, at: [0.58], width: 0.04}
+
+  # --- timber props inside the adit
+  props:
+    material: wood
+    space: hill
+    blend: {mode: chamfer, k: 0.005}
+    prims:
+      - box: {c: [-0.19, 0.33, 0.38], half: [0.045, 0.33, 0.045]}
+      - box: {c: [0.31, 0.33, 0.38], half: [0.045, 0.33, 0.045]}
+      - box: {c: [0.06, 0.66, 0.38], half: [0.3, 0.045, 0.05]}
+  adit_lamp:
+    material: glow
+    space: hill
+    prims:
+      - sphere: {c: [0.06, 0.56, 0.37], r: 0.045}
+
+  # --- the track: wooden sleepers and two bronze rails running out to the camera
+  sleepers:
+    material: wood
+    space: track
+    blend: {mode: chamfer, k: 0.005}
+    prims:
+      - box: {c: [0, 0.015, -0.2], half: [0.2, 0.015, 0.04]}
+      - box: {c: [0, 0.015, 0.05], half: [0.2, 0.015, 0.04]}
+      - box: {c: [0, 0.015, 0.3], half: [0.2, 0.015, 0.04]}
+      - box: {c: [0, 0.015, 0.55], half: [0.2, 0.015, 0.04]}
+      - box: {c: [0, 0.015, 0.8], half: [0.2, 0.015, 0.04]}
+      - box: {c: [0, 0.015, 1.05], half: [0.2, 0.015, 0.04]}
+  rails:
+    material: bronze
+    space: track
+    min_cover: 1
+    prims:
+      - box: {c: [-0.12, 0.04, 0.38], half: [0.025, 0.02, 0.78]}
+      - box: {c: [0.12, 0.04, 0.38], half: [0.025, 0.02, 0.78]}
+
+  # --- the bronze cart heaped with gold
+  cart_body:
+    material: bronze
+    space: cart
+    blend: {mode: chamfer, k: 0.008}
+    prims:
+      - extrude: {c: [0, 0, 0], rot: [0, 1.5708, 0], depth: 0.22,
+                  profile: {polygon: [[-0.14, 0.08], [0.14, 0.08], [0.18, 0.28], [-0.18, 0.28]]}}
+    paint:
+      - material: gold
+        stripes: {axis: y, at: [0.265], width: 0.035}
+  cart_gold:
+    material: gold
+    space: cart
+    blend: 0.01
+    prims:
+      - sphere: {c: [-0.07, 0.29, -0.08], r: 0.06}
+      - sphere: {c: [0.07, 0.29, 0.06], r: 0.06}
+      - sphere: {c: [-0.06, 0.3, 0.08], r: 0.055}
+      - sphere: {c: [0.06, 0.31, -0.07], r: 0.055}
+      - sphere: {c: [0.0, 0.34, 0.0], r: 0.065}
+  cart_wheels:
+    material: dark
+    space: cart
+    prims:
+      - cylinder: {a: [-0.13, 0.06, -0.1], b: [-0.1, 0.06, -0.1], r: 0.06}
+      - cylinder: {a: [-0.13, 0.06, 0.1], b: [-0.1, 0.06, 0.1], r: 0.06}
+      - cylinder: {a: [0.1, 0.06, -0.1], b: [0.13, 0.06, -0.1], r: 0.06}
+      - cylinder: {a: [0.1, 0.06, 0.1], b: [0.13, 0.06, 0.1], r: 0.06}
+
+  # --- a lantern on a post, a pile of gold nuggets
+  lamp_post:
+    material: wood
+    space: lamp
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 0.7, 0], r: 0.035}
+      - cylinder: {a: [0, 0.66, 0], b: [0.16, 0.66, 0], r: 0.025}
+  lamp_cage:
+    material: bronze
+    space: lamp
+    prims:
+      - box: {c: [0.16, 0.54, 0], half: [0.06, 0.07, 0.06], round: 0.01}
+      - cone: {a: [0.16, 0.61, 0], b: [0.16, 0.66, 0], r: [0.07, 0.02]}
+  lamp_light:
+    material: glow
+    space: lamp
+    prims:
+      - box: {c: [0.16, 0.54, 0.0], half: [0.045, 0.05, 0.07]}
+  ore_pile:
+    material: gold
+    space: site
+    floating: true                             # lies on the ground by the track
+    blend: 0.02
+    prims:
+      - sphere: {c: [-0.86, 0.07, 0.6], r: 0.075}
+      - sphere: {c: [-0.72, 0.07, 0.66], r: 0.07}
+      - sphere: {c: [-0.8, 0.15, 0.6], r: 0.06}
+      - sphere: {c: [-0.62, 0.06, 0.74], r: 0.06}
+  ore_rocks:
+    material: rock
+    space: site
+    floating: true
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [-1.0, 0.07, 0.5], half: [0.1, 0.07, 0.08], rot: [0, 0.4, 0]}
+      - box: {c: [-0.58, 0.05, 0.56], half: [0.07, 0.05, 0.06], rot: [0, -0.3, 0]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    gate: {parts: [gate], min_px: 80}
+    timber_props: {parts: [props], min_px: 10}
+    rails: {parts: [rails, sleepers], min_px: 25}
+    gold_cart: {parts: [cart_body, cart_gold], min_px: 40}

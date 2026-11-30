@@ -1,0 +1,210 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the siege workshop - a stone hall with a bronze catapult being built in front.
+name: building_siege_workshop_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [-0.08, 0.98, 0]}
+shadow: {rx: 44, ry: 13, alpha: 75}
+
+brief:
+  summary: a dwarven siege workshop - a broad hall of dressed grey stone with a green turf roof, its gable to the camera opened by a wide dark timber-framed doorway, the owner's pennant (team) on the gable top; in front a big catapult in timber and bronze on four bronze-rimmed wheels, its throwing arm resting on the bronze crossbar with a stone in its cup; a spare wheel leaning on the hall and a stack of squared beams on the ground
+  must_keep: [catapult with throwing arm and wheels, stone hall with turf roof, spare wheel and beams, team pennant]
+  simplify: [no wood grain, wheel spokes are a cross, the catapult has no ropes]
+  decisions: one direction (s); the catapult is turned side-on so its arm and wheels read, and it is the biggest thing on the card (= machines); bronze fittings are the race's metal; ramps copied from the dwarf set (rock, ashlar, bronze); a small team pennant (allowed for the workshop); a static prop with a 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.3}
+  hall:   {parent: site, pos: [-0.4, 0, -0.6], rot: [0, 0.22, 0], scale: 1.1}
+  cat:    {parent: site, pos: [0.5, 0, 0.3], rot: [0, -0.12, 0], scale: 1.45}
+  beams:  {parent: site, pos: [-0.7, 0, 0.5], rot: [0, 0.25, 0]}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  plank:  ["#3a1e20", "#7a4a34", "#b47c4e", "#dcaa6c", "#f2d296", "#fff0c8"]   # fresh pale timber (the sawmill's)
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  moss:   {ramp: pine, finish: matte, bands: [2, 4]}
+  earth:  {ramp: leather, finish: matte}
+  wood:   {ramp: wood, finish: soft}
+  frame:  {ramp: wood, finish: soft, bands: [0, 3], crease: true}
+  plank:  {ramp: plank, finish: soft, crease: true}
+  bronze: {ramp: bronze, finish: metal}
+  gold:   {ramp: gold, finish: metal}
+  ball:   {ramp: rock, finish: matte, bands: [1, 5]}
+  dark:   {ramp: slit, outline: false, line: false}
+  flag:   {ramp: team, finish: matte, two_sided: true}   # owner colour key: the game repaints this magenta
+
+parts:
+  # --- the hall: stone walls on a rock plinth, gable to the camera (ridge along z)
+  hall_body:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.4, 0], half: [0.62, 0.4, 0.5]}
+      - extrude: {c: [0, 0.8, 0], depth: 1.0, profile: {polygon: [[-0.62, 0], [0.62, 0], [0, 0.42]]}}
+    paint:
+      - material: rock
+        prims:
+          - box: {c: [0, 0.05, 0], half: [0.72, 0.09, 0.62]}
+        edge: true
+      - material: bronze
+        stripes: {axis: y, at: [0.78], width: 0.035}
+      - material: dark                         # the wide open doorway
+        prims:
+          - box: {c: [0, 0.3, 0.55], half: [0.36, 0.3, 0.1]}
+  hall_roof:
+    material: earth
+    space: hall
+    prims:
+      - extrude: {c: [0, 0.8, -0.06], depth: 1.06,
+                  profile: {polygon: [[-0.72, -0.08], [0, 0.5], [0.72, -0.08], [0.62, -0.08], [0, 0.42], [-0.62, -0.08]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.45, -0.1], half: [1, 0.6, 1]}
+        edge: true
+      - material: moss
+        spots: {scale: 0.1, density: 0.12, seed: 9}
+  door_frame:
+    material: wood
+    space: hall
+    blend: {mode: chamfer, k: 0.008}
+    prims:
+      - box: {c: [-0.39, 0.32, 0.52], half: [0.045, 0.32, 0.04]}
+      - box: {c: [0.39, 0.32, 0.52], half: [0.045, 0.32, 0.04]}
+      - box: {c: [0, 0.64, 0.52], half: [0.44, 0.045, 0.045]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.2, 0.46], width: 0.035}
+  gear:                                       # a bronze cog over the door, the workshop's sign
+    material: bronze
+    space: hall
+    prims:
+      - cylinder: {a: [0, 0.88, 0.5], b: [0, 0.88, 0.55], r: 0.12}
+      - box: {c: [0, 0.88, 0.525], half: [0.16, 0.035, 0.025]}
+      - box: {c: [0, 0.88, 0.525], half: [0.035, 0.16, 0.025]}
+      - box: {c: [0, 0.88, 0.525], half: [0.16, 0.035, 0.025], rot: [0, 0, 0.785]}
+      - box: {c: [0, 0.88, 0.525], half: [0.035, 0.16, 0.025], rot: [0, 0, 0.785]}
+    paint:
+      - material: gold
+        prims:
+          - sphere: {c: [0, 0.88, 0.56], r: 0.045}
+  pennant_pole:
+    material: bronze
+    space: hall
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.26, 0.47], b: [0, 1.74, 0.47], r: 0.025}
+  pennant:
+    material: flag
+    space: hall
+    prims:
+      - extrude: {c: [0, 0, 0.47], depth: 0.04, profile: {polygon: [[0.02, 1.72], [0.34, 1.64], [0.02, 1.54]]}}
+
+  # --- a spare wheel leaning by the door
+  spare_wheel:
+    material: wood
+    space: hall
+    prims:
+      - cylinder: {a: [-0.5, 0.23, 0.58], b: [-0.5, 0.23, 0.64], r: 0.21}
+    paint:
+      - material: bronze
+        rings: {axis: z, at: [0.18], width: 0.04}
+      - material: dark
+        prims:
+          - box: {c: [-0.5, 0.23, 0.64], half: [0.16, 0.025, 0.04]}
+          - box: {c: [-0.5, 0.23, 0.64], half: [0.025, 0.16, 0.04]}
+
+  # --- the catapult: side rails, four wheels, two uprights with a crossbar, the arm with a stone
+  cat_frame:
+    material: frame
+    space: cat
+    blend: {mode: chamfer, k: 0.006}
+    prims:
+      - box: {c: [0, 0.17, 0.16], half: [0.42, 0.04, 0.035]}
+      - box: {c: [0, 0.17, -0.16], half: [0.42, 0.04, 0.035]}
+      - box: {c: [0.36, 0.17, 0], half: [0.035, 0.035, 0.16]}
+      - box: {c: [-0.36, 0.17, 0], half: [0.035, 0.035, 0.16]}
+      - box: {c: [0.08, 0.42, 0.16], half: [0.035, 0.25, 0.035], rot: [0, 0, 0.15]}
+      - box: {c: [0.08, 0.42, -0.16], half: [0.035, 0.25, 0.035], rot: [0, 0, 0.15]}
+      - cylinder: {a: [0.22, 0.2, 0.16], b: [0.06, 0.6, 0.16], r: 0.025}
+      - cylinder: {a: [0.22, 0.2, -0.16], b: [0.06, 0.6, -0.16], r: 0.025}
+    paint:
+      - material: bronze
+        stripes: {axis: x, at: [-0.3, 0.3], width: 0.04}
+  cat_crossbar:
+    material: bronze
+    space: cat
+    prims:
+      - cylinder: {a: [0.04, 0.64, -0.2], b: [0.04, 0.64, 0.2], r: 0.04}
+      - cylinder: {a: [-0.22, 0.22, -0.2], b: [-0.22, 0.22, 0.2], r: 0.045}
+  cat_arm:
+    material: plank
+    space: cat
+    blend: {mode: chamfer, k: 0.006}
+    prims:
+      - box: {c: [-0.06, 0.5, 0], half: [0.4, 0.04, 0.045], rot: [0, 0, 1.15]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.36, 0.6], width: 0.035}
+  cat_cup:
+    material: bronze
+    space: cat
+    prims:
+      - ellipsoid: {c: [0.1, 0.88, 0], r: [0.11, 0.05, 0.11], rot: [0, 0, 0.4]}
+  cat_stone:
+    material: ball
+    space: cat
+    prims:
+      - sphere: {c: [0.08, 0.95, 0], r: 0.08}
+  cat_wheels:
+    material: wood
+    space: cat
+    prims:
+      - cylinder: {a: [-0.26, 0.13, 0.2], b: [-0.26, 0.13, 0.25], r: 0.13}
+      - cylinder: {a: [0.26, 0.13, 0.2], b: [0.26, 0.13, 0.25], r: 0.13}
+      - cylinder: {a: [-0.26, 0.13, -0.2], b: [-0.26, 0.13, -0.25], r: 0.13}
+      - cylinder: {a: [0.26, 0.13, -0.2], b: [0.26, 0.13, -0.25], r: 0.13}
+    paint:
+      - material: bronze
+        rings: {axis: z, at: [0.115], width: 0.035}
+      - material: bronze
+        prims:
+          - sphere: {c: [-0.26, 0.13, 0.25], r: 0.035}
+          - sphere: {c: [0.26, 0.13, 0.25], r: 0.035}
+
+  # --- a stack of squared beams
+  beam_stack:
+    material: plank
+    floating: true                           # lies on the ground
+    space: beams
+    blend: {mode: chamfer, k: 0.006}
+    prims:
+      - box: {c: [0, 0.05, -0.08], half: [0.32, 0.05, 0.05]}
+      - box: {c: [0, 0.05, 0.05], half: [0.32, 0.05, 0.05]}
+      - box: {c: [0, 0.15, -0.015], half: [0.3, 0.05, 0.05]}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [0.32, 0.1, 0], half: [0.02, 0.2, 0.2]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    catapult: {parts: [cat_frame, cat_arm, cat_cup, cat_wheels], min_px: 80}
+    stone_hall: {parts: [hall_body], min_px: 250}
+    turf_roof: {materials: [turf], min_px: 100}
+    spare_parts: {parts: [spare_wheel, beam_stack], min_px: 20}
+    team_pennant: {parts: [pennant], min_px: 10}

@@ -1,0 +1,214 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the granary - a tall stone grain store built into the rock, turf roof, sacks and sheaves.
+name: building_granary_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [-0.08, 1.05, 0]}
+shadow: {rx: 40, ry: 13, alpha: 75}
+
+brief:
+  summary: a dwarven granary - a tall, narrow store of dressed grey stone on a high rock plinth, built against a grey-brown rock outcrop, its gable to the camera under a steep green turf roof; a timber loft door high in the gable with a hoist beam above it and a grain sack hanging on a rope; a bronze-bound door at the top of a few stone steps; in front a heap of tan burlap grain sacks and golden wheat sheaves
+  must_keep: [tall stone store on a plinth, turf roof, hoist with a hanging sack, grain sacks, wheat sheaves]
+  simplify: [no stone or straw texture, sacks are tied blobs, sheaves are bound cones of gold]
+  decisions: one direction (s); the store is taller than the other dwarf halls so the card reads as a storehouse, not a house; the gold of the wheat and the cream sacks are the accent (food), no forge glow; rock, ashlar and bronze ramps from the dwarf set, hay from the stables; no team colour; a static prop with a 1-frame idle
+
+bones:
+  site:    {parent: root, scale: 1.3}
+  rock:    {parent: site, pos: [-0.55, 0, -0.55], rot: [0, 0.2, 0]}
+  store:   {parent: site, pos: [0.05, 0, -0.2], rot: [0, -0.25, 0]}
+  goods:   {parent: site, pos: [0, 0, 0.55]}
+  sheaf:   {parent: site, pos: [0.0, 0, 0.55], scale: 1.25}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  hay:    ["#3c2216", "#7a5220", "#b8862e", "#e0b84a", "#f6dc7a", "#fff4b8"]
+  sack:   ["#3a2036", "#6e4a48", "#a07a5e", "#c8a47a", "#e6cc9c", "#f8ead0"]   # tan burlap
+
+materials:
+  stone:  {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  rock:   {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:   {ramp: leaf, finish: matte, bands: [1, 4]}
+  moss:   {ramp: pine, finish: matte, bands: [2, 4]}
+  earth:  {ramp: leather, finish: matte}
+  wood:   {ramp: wood, finish: soft}
+  bronze: {ramp: bronze, finish: metal}
+  rope:   {ramp: leather, finish: matte, line: false}
+  hay:    {ramp: hay, finish: matte, bands: [1, 5], crease: true}
+  sack:   {ramp: sack, finish: matte, bands: [1, 4], crease: true}
+  straw:  {ramp: hay, finish: matte, bands: [1, 3]}
+  ears:   {ramp: hay, finish: matte, bands: [2, 5], crease: true}
+  dark:   {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the rock outcrop behind, turf on its top
+  outcrop:
+    material: rock
+    space: rock
+    blend: {mode: chamfer, k: 0.04}
+    prims:
+      - extrude: {c: [0, 0, 0], depth: 0.6,
+                  profile: {polygon: [[-0.7, 0], [0.8, 0], [0.74, 0.5], [0.5, 0.9], [0.1, 1.1], [-0.3, 1.0], [-0.6, 0.7], [-0.72, 0.36]]}}
+      - extrude: {c: [-0.2, 0, 0.3], rot: [0, 0.3, 0], depth: 0.3,
+                  profile: {polygon: [[-0.5, 0], [0.4, 0], [0.3, 0.4], [-0.1, 0.56], [-0.44, 0.34]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 1.35, 0], half: [1.2, 0.42, 0.8]}
+        edge: true
+
+  # --- the store: a rock plinth, tall ashlar walls, gable to the camera (ridge along z)
+  plinth:
+    material: rock
+    space: store
+    blend: {mode: chamfer, k: 0.02}
+    prims:
+      - box: {c: [0, 0.14, 0], half: [0.56, 0.14, 0.52]}
+  store_body:
+    material: stone
+    space: store
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.82, 0], half: [0.46, 0.56, 0.44]}
+      - extrude: {c: [0, 1.38, 0], depth: 0.88, profile: {polygon: [[-0.46, 0], [0.46, 0], [0, 0.5]]}}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [0.36], width: 0.035}
+      - material: dark                        # small vent slits along the side
+        prims:
+          - box: {c: [0.48, 0.9, -0.15], half: [0.04, 0.1, 0.03]}
+          - box: {c: [0.48, 0.9, 0.15], half: [0.04, 0.1, 0.03]}
+  store_roof:
+    material: earth
+    space: store
+    prims:
+      - extrude: {c: [0, 1.38, -0.02], depth: 0.98,
+                  profile: {polygon: [[-0.58, -0.08], [0, 0.6], [0.58, -0.08], [0.48, -0.08], [0, 0.5], [-0.48, -0.08]]}}
+    paint:
+      - material: turf
+        prims:
+          - box: {c: [0, 2.0, -0.1], half: [1, 0.6, 1]}
+        edge: true
+      - material: moss
+        spots: {scale: 0.1, density: 0.12, seed: 3}
+
+  # --- the loft door high in the gable, a hoist beam over it, a sack on a rope
+  loft_door:
+    material: wood
+    space: store
+    prims:
+      - box: {c: [0, 1.4, 0.45], half: [0.13, 0.14, 0.02]}
+    paint:
+      - material: bronze
+        stripes: {axis: y, at: [1.32, 1.48], width: 0.035}
+  hoist_beam:
+    material: wood
+    space: store
+    blend: {mode: chamfer, k: 0.005}
+    prims:
+      - box: {c: [0, 1.6, 0.52], half: [0.04, 0.04, 0.2]}
+  hoist_pulley:
+    material: bronze
+    space: store
+    prims:
+      - cylinder: {a: [-0.05, 1.56, 0.64], b: [0.05, 1.56, 0.64], r: 0.05}
+  hoist_rope:
+    material: rope
+    space: store
+    min_cover: 1
+    prims:
+      - cylinder: {a: [0, 1.54, 0.64], b: [0, 1.24, 0.6], r: 0.016}
+  hoist_sack:
+    material: sack
+    space: store
+    blend: 0.03
+    prims:
+      - ellipsoid: {c: [0, 1.1, 0.6], r: [0.1, 0.13, 0.09]}
+      - sphere: {c: [0, 1.24, 0.6], r: 0.04}
+
+  # --- the door at the top of the steps
+  door:
+    material: bronze
+    space: store
+    prims:
+      - box: {c: [0, 0.5, 0.45], half: [0.15, 0.22, 0.02]}
+    paint:
+      - material: wood
+        prims:
+          - box: {c: [0, 0.5, 0.5], half: [0.11, 0.18, 0.06]}
+      - material: bronze
+        stripes: {axis: y, at: [0.42, 0.58], width: 0.035}
+  steps:
+    material: stone
+    space: store
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.2, 0.6], half: [0.2, 0.08, 0.1]}
+      - box: {c: [0, 0.08, 0.7], half: [0.22, 0.08, 0.1]}
+
+  # --- the goods in front: a heap of sacks and two sheaves
+  sacks:
+    material: sack
+    space: goods
+    blend: 0.02
+    prims:
+      - ellipsoid: {c: [-0.62, 0.16, 0.0], r: [0.15, 0.17, 0.13], rot: [0, 0.3, 0.12]}
+      - ellipsoid: {c: [-0.3, 0.16, 0.1], r: [0.15, 0.17, 0.13], rot: [0, -0.2, -0.1]}
+      - ellipsoid: {c: [-0.48, 0.13, 0.34], r: [0.2, 0.11, 0.14], rot: [0, 0.2, 0]}
+    paint:
+      - material: hay                          # a golden wheat mark on the sacks
+        prims:
+          - sphere: {c: [-0.3, 0.18, 0.24], r: 0.05}
+          - sphere: {c: [-0.62, 0.18, 0.14], r: 0.05}
+  sack_necks:
+    material: sack
+    space: goods
+    blend: 0.01
+    prims:
+      - cone: {a: [-0.62, 0.3, 0.0], b: [-0.64, 0.4, 0.0], r: [0.05, 0.06]}
+      - cone: {a: [-0.3, 0.3, 0.1], b: [-0.28, 0.4, 0.1], r: [0.05, 0.06]}
+    paint:
+      - material: rope
+        stripes: {axis: y, at: [0.34], width: 0.035}
+  sheaves:
+    material: hay
+    floating: true                           # stands on the ground in front
+    blend: 0.03
+    space: sheaf
+    prims:
+      - cone: {a: [0.34, 0.0, 0.1], b: [0.34, 0.3, 0.1], r: [0.14, 0.09]}
+      - cone: {a: [0.66, 0.0, -0.12], b: [0.66, 0.28, -0.12], r: [0.13, 0.085]}
+    paint:
+      - material: straw
+        stripes: {axis: x, period: 0.08, width: 0.032}
+      - material: rope
+        stripes: {axis: y, at: [0.22, 0.2], width: 0.045}
+  sheaf_ears:
+    material: ears
+    space: sheaf
+    blend: 0.04
+    prims:
+      - sphere: {c: [0.28, 0.38, 0.12], r: 0.09}
+      - sphere: {c: [0.4, 0.4, 0.08], r: 0.09}
+      - sphere: {c: [0.34, 0.46, 0.06], r: 0.08}
+      - sphere: {c: [0.34, 0.36, 0.2], r: 0.08}
+      - sphere: {c: [0.6, 0.36, -0.1], r: 0.085}
+      - sphere: {c: [0.72, 0.38, -0.14], r: 0.085}
+      - sphere: {c: [0.66, 0.44, -0.16], r: 0.075}
+      - sphere: {c: [0.66, 0.34, -0.02], r: 0.075}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    store: {parts: [store_body, plinth], min_px: 250}
+    turf_roof: {materials: [turf], min_px: 120}
+    hoist_sack: {parts: [hoist_beam, hoist_sack], min_px: 15}
+    grain_sacks: {parts: [sacks], min_px: 40}
+    sheaves: {parts: [sheaves, sheaf_ears], min_px: 30}
