@@ -56,7 +56,7 @@ func cost(t: int, spell: StringName) -> float:
 	var d := data(spell)
 	if d.is_empty():
 		return INF
-	var c := float(d["mana"]) * (1.0 - value(t, "spell_cost"))
+	var c := float(d["mana"]) * (1.0 - value(t, "spell_cost")) * (1.0 - sim.tech_v(t, "spell_cost"))
 	if d.get("healing", false):
 		c *= 1.0 - value(t, "heal_cost")
 	if d.get("fire", false):

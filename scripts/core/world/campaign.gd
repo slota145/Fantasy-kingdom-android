@@ -8,7 +8,7 @@ const MAX_LEVEL := 4
 const AI_COLORS: PackedStringArray = ["#d8443c", "#2f9b4f", "#e08a1e", "#8a52c8", "#1fa3a8", "#d6b21c", "#d4508f"]
 const RECRUIT_BATCH := 10
 const MOVE_POINTS := 3
-const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1}   # the court and its lands
+const CAPITAL_YIELD := {"gold": 12, "food": 4, "wood": 2, "stone": 2, "mana": 1, "science": 2}   # the court and its lands
 const FLEET_MOVE_POINTS := 3   # sea zones a fleet sails per turn
 const BOARDING_SHARE := 0.25   # soldiers aboard add this share of their power to a fleet in a naval battle
 const SHIP_ROLES: PackedStringArray = ["transport", "warship", "flagship"]
@@ -49,6 +49,7 @@ var diplomacy: Diplomacy
 var pending_proposals: Array[Dictionary] = []   # between begin_end_turn() and finish_end_turn() (survives save/load)
 var random_events: CampaignEvents               # random events and their timed effects
 var heroes: Heroes                              # heroes leading armies (scripts/core/world/heroes.gd)
+var research: Research                          # technologies (scripts/core/world/research.gd)
 ## Soul harvest (undead race perk) after a won battle: {faction, army, pool: {kind: n}} until used or the next battle.
 var pending_harvest: Dictionary = {}
 
@@ -115,6 +116,8 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.random_events = CampaignEvents.new(c)
 	c.heroes = Heroes.new(c)
 	c.heroes.setup()
+	c.research = Research.new(c)
+	c.research.setup()
 	return c
 
 
@@ -381,9 +384,20 @@ func _plunder(f: int, killed: Dictionary, loser: int, took_province: bool, hero_
 		var take := float(factions[loser]["res"]["gold"]) * float(perk["treasury_share"])
 		factions[loser]["res"]["gold"] = float(factions[loser]["res"]["gold"]) - take
 		gold += take
-	gold *= 1.0 + hero_loot   # a warlord hero (orcs)
+	gold *= 1.0 + hero_loot + (research.value(f, "plunder") if research != null else 0.0)   # a warlord hero, bloody loot
 	factions[f]["res"]["gold"] = float(factions[f]["res"]["gold"]) + gold
 	return int(round(gold))
+
+
+## Gives back a share of the fallen: after + (before − after) × share, per kind.
+static func _spare(before: Dictionary, after: Dictionary, share: float) -> Dictionary:
+	var out := after.duplicate()
+	for k: String in before:
+		var lost := int(before[k]) - int(after.get(k, 0))
+		var back := int(round(lost * share))
+		if back > 0:
+			out[k] = int(out.get(k, 0)) + back
+	return out
 
 
 static func _killed(before: Dictionary, after: Dictionary) -> Dictionary:
@@ -397,10 +411,14 @@ static func _killed(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## Soul harvest (undead): the mana price of raising one fallen enemy of this kind — the dearer the unit, the
 ## much dearer its soul (gold cost ^ tier_exp).
-func harvest_cost(kind: String) -> int:
+## f: the raising faction (-1 = the one of pending_harvest; the eternal army makes souls cheaper).
+func harvest_cost(kind: String, f: int = -1) -> int:
 	var perk := GameData.perk("soul_harvest")
 	var gold := maxf(float(GameData.unit(kind).get("cost", {}).get("gold", 1)), 1.0)
-	return maxi(1, roundi(pow(gold, float(perk["tier_exp"])) * float(perk["mana_per_gold"])))
+	if f < 0:
+		f = int(pending_harvest.get("faction", -1))
+	var cut := _tech_cut(f, "harvest_cost") if f >= 0 else 1.0
+	return maxi(1, roundi(pow(gold, float(perk["tier_exp"])) * float(perk["mana_per_gold"]) * cut))
 
 
 ## After a battle won by an undead faction: a share of every fallen enemy kind can be raised for mana.
@@ -410,7 +428,7 @@ func _offer_harvest(f: int, killed: Dictionary, army_id: int) -> bool:
 		return false
 	var pool := {}
 	for k: String in killed:
-		var n := int(floor(int(killed[k]) * float(GameData.perk("soul_harvest")["share"])))
+		var n := int(floor(int(killed[k]) * (float(GameData.perk("soul_harvest")["share"]) + research.value(f, "harvest_share"))))
 		if n > 0 and not GameData.unit(k).get("structure", false):
 			pool[k] = n
 	if pool.is_empty():
@@ -422,9 +440,9 @@ func _offer_harvest(f: int, killed: Dictionary, army_id: int) -> bool:
 	var kinds := pool.keys()
 	kinds.sort_custom(func(a: String, b: String) -> bool: return GameData.unit_power(a) > GameData.unit_power(b))
 	for k: String in kinds:
-		var n := mini(int(pool[k]), int(budget / harvest_cost(k)))
+		var n := mini(int(pool[k]), int(budget / harvest_cost(k, f)))
 		if n > 0:
-			budget -= n * harvest_cost(k)
+			budget -= n * harvest_cost(k, f)
 			harvest(k, n)
 	pending_harvest = {}
 	return false
@@ -448,9 +466,11 @@ func harvest(kind: String, n: int) -> bool:
 
 
 ## Blood sacrifice (demons): what giving up n soldiers of `kind` yields ({gold: x} or {mana: x}).
-func sacrifice_value(kind: String, n: int, into: String) -> Dictionary:
+## f: the sacrificing faction (blood pacts: a better price).
+func sacrifice_value(kind: String, n: int, into: String, f: int = 0) -> Dictionary:
 	var gold := float(GameData.unit(kind).get("cost", {}).get("gold", 0)) * n
-	return {into: roundi(gold * float(GameData.perk("blood_sacrifice").get(into, 0.0)))}
+	var share := float(GameData.perk("blood_sacrifice").get(into, 0.0)) + (research.value(f, "sacrifice_" + into) if research != null else 0.0)
+	return {into: roundi(gold * share)}
 
 
 ## Sacrifices n soldiers of `kind` from a demon army for gold or mana ("gold" / "mana").
@@ -459,7 +479,7 @@ func sacrifice(army_id: int, kind: String, n: int, into: String) -> bool:
 	if a.is_empty() or not has_perk(a["faction"], "blood_sacrifice") or n <= 0 or int(a["units"].get(kind, 0)) < n \
 			or not ["gold", "mana"].has(into):
 		return false
-	var gain := sacrifice_value(kind, n, into)
+	var gain := sacrifice_value(kind, n, into, a["faction"])
 	a["units"][kind] = int(a["units"][kind]) - n
 	if int(a["units"][kind]) == 0:
 		a["units"].erase(kind)
@@ -495,7 +515,15 @@ func province_yield(p: int) -> Dictionary:
 		var mult := 2.0 if (bd.get("terrain_bonus", []) as Array).has(t) else 1.0
 		for k: String in bd.get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(bd["yield"][k]) * mult
+		if (upgraded[p] as Array).has(b):   # an academy (an upgraded library)
+			for k: String in bd.get("upgraded_yield", {}):
+				out[k] = out.get(k, 0.0) + float(bd["upgraded_yield"][k]) * mult
 	var o := owner[p]
+	var tech := research != null and o >= 0
+	if tech and (buildings[p] as Array).has("temple"):   # holy vows (light)
+		out["mana"] = out.get("mana", 0.0) + research.value(o, "temple_mana")
+	if tech and blight[p] > 0.0 and blight_kind[p] == blight_of(o):   # foul land (undead)
+		out["mana"] = out.get("mana", 0.0) + research.value(o, "blight_mana") * blight[p]
 	if has_woods(p):   # elven woods (race perk): the forest's yield on top of the land's own
 		for k: String in GameData.terrain("forest").get("yield", {}):
 			out[k] = out.get(k, 0.0) + float(GameData.terrain("forest")["yield"][k])
@@ -507,6 +535,8 @@ func province_yield(p: int) -> Dictionary:
 	if o >= 0 and has_perk(o, "mines") and (GameData.perk("mines").get("terrain", []) as Array).has(t):
 		for k: String in ["stone", "gold"]:   # dwarven mines (race perk)
 			out[k] = out.get(k, 0.0) * float(GameData.perk("mines").get("mult", 1.0))
+	if tech and (t == "hills" or t == "mountains") and out.has("gold"):   # deep shafts (dwarves)
+		out["gold"] *= 1.0 + research.value(o, "hill_gold")
 	if o >= 0 and factions[o]["capital"] == p:
 		for k: String in CAPITAL_YIELD:
 			out[k] = out.get(k, 0.0) + float(CAPITAL_YIELD[k])
@@ -525,6 +555,10 @@ func province_yield(p: int) -> Dictionary:
 			out[k] *= random_events.province_mult(p, k)
 		if k == "mana" and has_modifier("magic_storm"):
 			out[k] *= 2.0
+		if tech:
+			out[k] *= 1.0 + research.value(o, "yield_" + k) + (research.value(o, "yield_all") if k != "science" else 0.0)
+	if tech and research.value(o, "mana_per_province") > 0.0:   # source of power
+		out["mana"] = out.get("mana", 0.0) + research.value(o, "mana_per_province")
 	return out
 
 
@@ -535,13 +569,13 @@ func upkeep(f: int) -> Dictionary:
 	for a in armies:
 		if a["faction"] == f:
 			groups.append(a["units"])
-			mults.append(1.0 - (heroes.army_value(a, "upkeep") if heroes != null else 0.0))
+			mults.append((1.0 - (heroes.army_value(a, "upkeep") if heroes != null else 0.0)) * _tech_cut(f, "upkeep"))
 	for fl in fleets:
 		if fl["faction"] == f:
 			groups.append(fl["ships"])
 			groups.append(fl["cargo"])
-			mults.append(1.0)
-			mults.append(1.0)
+			mults.append(_tech_cut(f, "upkeep"))
+			mults.append(_tech_cut(f, "upkeep"))
 	for i in groups.size():
 		var units: Dictionary = groups[i]
 		for kind: String in units:
@@ -556,6 +590,7 @@ func income(f: int) -> Dictionary:
 	var out := {}
 	for k in RESOURCES:
 		out[k] = 0.0
+	out["science"] = 0.0   # research points: not a stock (Research.add_points)
 	for p in map.province_count:
 		if owner[p] == f:
 			var y := province_yield(p)
@@ -576,6 +611,11 @@ func income(f: int) -> Dictionary:
 	for k: String in up:
 		out[k] -= up[k]
 	return out
+
+
+## 1 − a cost-cutting tech effect of f (guilds, drill, quartermaster...): multiply a price by it.
+func _tech_cut(f: int, field: String) -> float:
+	return 1.0 - research.value(f, field) if research != null else 1.0
 
 
 func can_afford(f: int, cost: Dictionary) -> bool:
@@ -608,9 +648,16 @@ func build_options(p: int) -> Array[String]:
 	if (buildings[p] as Array).size() >= slots(p):
 		return out
 	for b: String in GameData.table("buildings"):
-		if not (buildings[p] as Array).has(b) and (not GameData.building(b).get("coastal", false) or is_coastal(p)):
+		if not (buildings[p] as Array).has(b) and (not GameData.building(b).get("coastal", false) or is_coastal(p)) \
+				and building_tech_ok(owner[p], b):
 			out.append(b)
 	return out
+
+
+## A building a technology opens (buildings.json -> tech): f must know it.
+func building_tech_ok(f: int, b: String) -> bool:
+	var need := String(GameData.building(b).get("tech", ""))
+	return need == "" or (research != null and research.unlocked(f, need))
 
 
 ## Does province p touch a sea zone (can it have a port)?
@@ -632,6 +679,10 @@ func building_cost(f: int, b: String, p: int = -1) -> Dictionary:
 	if builder > 0.0:
 		for k: String in cost:
 			cost[k] = roundi(float(cost[k]) * (1.0 - builder))
+	var cut := _tech_cut(f, "build_cost") * (_tech_cut(f, "walls_cost") if b == "walls" else 1.0)
+	if cut != 1.0:
+		for k: String in cost:
+			cost[k] = roundi(float(cost[k]) * cut)
 	return cost
 
 
@@ -660,8 +711,11 @@ func upgrade(f: int, p: int) -> bool:
 	return true
 
 
-## Price of `count` soldiers of `kind`, raised in province p (-1 = anywhere: no local discount).
-func recruit_cost(kind: String, count: int, p: int = -1) -> Dictionary:
+## Price of `count` soldiers (or ships) of `kind`, raised in province p (-1 = anywhere: no local discount) by
+## faction f (-1 = p's owner; its technologies).
+func recruit_cost(kind: String, count: int, p: int = -1, f: int = -1) -> Dictionary:
+	if f < 0 and p >= 0:
+		f = owner[p]
 	var out := {}
 	var c: Dictionary = GameData.unit(kind).get("cost", {})
 	var mult := 1.0
@@ -672,8 +726,9 @@ func recruit_cost(kind: String, count: int, p: int = -1) -> Dictionary:
 	mult *= week_mult("recruit")
 	if p >= 0 and heroes != null:
 		mult *= 1.0 - heroes.local(p, owner[p], "recruit_cost")   # a recruiter hero stands here
+	mult *= _tech_cut(f, "recruit_cost") * (_tech_cut(f, "ship_cost") if GameData.unit(kind).get("naval", false) else 1.0)
 	for k: String in c:
-		out[k] = float(c[k]) * count * mult
+		out[k] = float(c[k]) * count * mult * (_tech_cut(f, "recruit_gold") if k == "gold" else 1.0)
 	return out
 
 
@@ -692,7 +747,13 @@ func roster(f: int) -> Array[String]:
 
 func can_upgrade_building(p: int, b: String) -> bool:
 	return (buildings[p] as Array).has(b) and not (upgraded[p] as Array).has(b) \
-			and not GameData.building(b).get("upgrade_cost", {}).is_empty()
+			and not GameData.building(b).get("upgrade_cost", {}).is_empty() and upgrade_tech_ok(owner[p], b)
+
+
+## An upgrade a technology opens (buildings.json -> upgrade_tech: the library's academy needs Writing).
+func upgrade_tech_ok(f: int, b: String) -> bool:
+	var need := String(GameData.building(b).get("upgrade_tech", ""))
+	return need == "" or (research != null and research.known(f, need))
 
 
 func upgrade_building(f: int, p: int, b: String) -> bool:
@@ -717,6 +778,8 @@ func unit_upgrade_cost(kind: String, n: int, p: int = -1) -> Dictionary:
 	var a: Dictionary = GameData.unit(kind).get("cost", {})
 	var b: Dictionary = GameData.unit(elite).get("cost", {})
 	var mult := 1.0 - float(trait_data(p).get("upgrade_discount", 0.0))   # a master forge
+	if p >= 0:
+		mult *= _tech_cut(owner[p], "elite_cost")   # the guard
 	for k: String in b:
 		var diff := (float(b[k]) - float(a.get(k, 0))) * n * mult
 		if diff > 0.0:
@@ -891,12 +954,17 @@ static func unit_tier(kind: String) -> int:
 
 func defense_bonus(p: int) -> float:
 	var d := float(GameData.building("walls").get("defense", 0.3)) if (buildings[p] as Array).has("walls") else 0.0
+	if d > 0.0 and owner[p] >= 0 and research != null:
+		d += research.value(owner[p], "walls_defense")   # thick walls
 	return d + float(trait_data(p).get("defense", 0.0))   # a natural fortress
 
 
 ## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
-func step_cost(from: int, to: int) -> int:
+## f: the marching faction (forest paths of the elves: forest and swamp cost 1).
+func step_cost(from: int, to: int, f: int = -1) -> int:
 	var c := int(GameData.terrain(map.terrain[to]).get("move", 1))
+	if f >= 0 and research != null and research.value(f, "forest_paths") > 0.0 and ["forest", "swamp"].has(map.terrain[to]):
+		c = 1
 	return c + (1 if map.is_sea_route(from, to) else 0)
 
 
@@ -935,7 +1003,7 @@ func find_path(f: int, from: int, to: int) -> PackedInt32Array:
 		for v in map.neighbors[u]:
 			if not is_friendly(f, v) and not can_attack(f, v):
 				continue   # at peace with its owner: no way through or into it
-			var d: int = dist[u] + step_cost(u, v)
+			var d: int = dist[u] + step_cost(u, v, f)
 			if not dist.has(v) or d < dist[v]:
 				dist[v] = d
 				prev[v] = u
@@ -965,7 +1033,7 @@ func reachable(army: Dictionary) -> Dictionary:
 		for v in map.neighbors[u]:
 			if not is_friendly(f, v) and not can_attack(f, v):
 				continue
-			var d: int = dist[u] + step_cost(u, v)
+			var d: int = dist[u] + step_cost(u, v, f)
 			if d <= mp and (not dist.has(v) or d < dist[v]):
 				dist[v] = d
 				open.append(v)
@@ -980,7 +1048,7 @@ func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
 	var turn := 0
 	var from: int = army["province"]
 	for p in path:
-		var cost := step_cost(from, p)
+		var cost := step_cost(from, p, army["faction"])
 		if cost > left:
 			turn += 1
 			left = heroes.move_points(army) if heroes != null else MOVE_POINTS
@@ -992,7 +1060,7 @@ func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
 
 func can_move(army: Dictionary, target: int) -> bool:
 	return not army.is_empty() and map.are_neighbors(army["province"], target) \
-			and int(army["mp"]) >= step_cost(army["province"], target) \
+			and int(army["mp"]) >= step_cost(army["province"], target, army["faction"]) \
 			and (is_friendly(army["faction"], target) or can_attack(army["faction"], target))
 
 
@@ -1014,7 +1082,7 @@ func advance(army_id: int) -> Dictionary:
 	var battle := -1
 	while not a.is_empty() and not (a["path"] as Array).is_empty():
 		var nxt: int = a["path"][0]
-		var cost := step_cost(a["province"], nxt)
+		var cost := step_cost(a["province"], nxt, a["faction"])
 		if int(a["mp"]) < cost:
 			break
 		if not is_friendly(a["faction"], nxt):
@@ -1033,7 +1101,7 @@ func move_army(army_id: int, target: int) -> Dictionary:
 	if not can_move(a, target):
 		return {}
 	if is_friendly(a["faction"], target):
-		a["mp"] = int(a["mp"]) - step_cost(a["province"], target)
+		a["mp"] = int(a["mp"]) - step_cost(a["province"], target, a["faction"])
 		a["path"] = []
 		_enter(a, target)
 		return {"type": "move", "province": target}
@@ -1065,7 +1133,11 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 	var att_hero := heroes.of_army(army_id)
 	var def_hero := heroes.defending_hero(target, f)
 	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng,
-			def_faction >= 0, heroes.auto_factor(att_hero), heroes.auto_factor(def_hero))
+			def_faction >= 0, heroes.auto_factor(att_hero) * research.auto_factor(f, a["units"]),
+			heroes.auto_factor(def_hero) * research.auto_factor(def_faction, def_units))
+	if outcome.is_empty() and not r["attacker_won"] and def_faction >= 0 and (buildings[target] as Array).has("walls") \
+			and owner[target] == def_faction and research.value(def_faction, "fortress") > 0.0:
+		r["defender_left"] = _spare(def_units, r["defender_left"], research.value(def_faction, "fortress"))   # the fortress
 	a["mp"] = 0
 	a["path"] = []
 	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,
@@ -1313,7 +1385,12 @@ func finish_end_turn() -> Array[Dictionary]:
 		var inc := income(fac["id"])
 		var res: Dictionary = fac["res"]
 		for k: String in inc:
-			res[k] = maxf(float(res.get(k, 0)) + inc[k], 0.0)
+			if k != "science":
+				res[k] = maxf(float(res.get(k, 0)) + inc[k], 0.0)
+		for key in research.add_points(fac["id"], float(inc.get("science", 0.0))):
+			if fac["player"]:
+				events.append({"type": "tech_done", "tech": key})
+		_abyss_gate(fac["id"])
 		if float(res["food"]) <= 0.0 and inc["food"] < 0.0:
 			_desert(fac["id"])
 			if fac["player"]:
@@ -1329,7 +1406,7 @@ func finish_end_turn() -> Array[Dictionary]:
 	for a in armies:
 		a["mp"] = heroes.move_points(a)
 	for fl in fleets:
-		fl["mp"] = FLEET_MOVE_POINTS
+		fl["mp"] = fleet_move_points(fl["faction"])
 	turn += 1
 	if day() == 1:
 		_weekly_growth()
@@ -1358,6 +1435,18 @@ func finish_end_turn() -> Array[Dictionary]:
 	elif not factions[0]["alive"]:
 		events.append({"type": "defeat"})
 	return events
+
+
+## The abyss gate (demons' tech): every few turns a free band of warriors steps out in the capital.
+func _abyss_gate(f: int) -> void:
+	var rule: Dictionary = Research.rules()["abyss_gate"]
+	var cap := int(factions[f]["capital"])
+	if research.value(f, "abyss_gate") <= 0.0 or (turn + 1) % int(rule["every"]) != 0 or owner[cap] != f:
+		return
+	var a := army_of(f, cap)
+	if a.is_empty():
+		a = _add_army(f, cap, {})
+	a["units"][String(rule["unit"])] = int(a["units"].get(String(rule["unit"]), 0)) + int(rule["count"])
 
 
 ## The player's unanswered events get an answer (end_turn for tests and the AI-only flow): the first choice
@@ -1532,7 +1621,7 @@ func can_build_ship(p: int, kind: String) -> bool:
 
 ## Builds `count` ships in p's port; they join f's fleet in the harbour zone (a new fleet sails next turn).
 func build_ships(f: int, p: int, kind: String, count: int = 1) -> bool:
-	var cost := recruit_cost(kind, count)
+	var cost := recruit_cost(kind, count, p, f)
 	if count <= 0 or owner[p] != f or not can_build_ship(p, kind) or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
@@ -1546,8 +1635,13 @@ func build_ships(f: int, p: int, kind: String, count: int = 1) -> bool:
 	return true
 
 
+## Sea zones a fleet of f sails per turn (cartography adds one).
+func fleet_move_points(f: int) -> int:
+	return FLEET_MOVE_POINTS + (int(research.value(f, "fleet_move")) if research != null else 0)
+
+
 func _add_fleet(f: int, zone: int, ships: Dictionary, cargo: Dictionary = {}) -> Dictionary:
-	var fl := {"id": next_fleet_id, "faction": f, "zone": zone, "ships": ships.duplicate(), "mp": FLEET_MOVE_POINTS,
+	var fl := {"id": next_fleet_id, "faction": f, "zone": zone, "ships": ships.duplicate(), "mp": fleet_move_points(f),
 			"path": [], "cargo": cargo.duplicate()}
 	next_fleet_id += 1
 	fleets.append(fl)
@@ -1658,7 +1752,7 @@ func fleet_path_turns(fl: Dictionary, path: PackedInt32Array) -> PackedInt32Arra
 	for z in path:
 		if left < 1:
 			t += 1
-			left = FLEET_MOVE_POINTS
+			left = fleet_move_points(fl["faction"])
 		left -= 1
 		out.append(t)
 	return out
@@ -1800,7 +1894,7 @@ func naval_battle(fleet_id: int, zone: int, outcome: Dictionary = {}) -> Diction
 		_add_units(their_ships, e["ships"])
 		_add_units(their_cargo, e["cargo"])
 	if outcome.is_empty():
-		outcome = simulate_naval(fl["ships"], their_ships, fl["cargo"], their_cargo, zone)
+		outcome = simulate_naval(fl["ships"], their_ships, fl["cargo"], their_cargo, zone, f, foe)
 	var won := bool(outcome["attacker_won"])
 	var my_ships := AutoBattle.count(fl["ships"])
 	var their_count := AutoBattle.count(their_ships)
@@ -1838,8 +1932,9 @@ func naval_battle(fleet_id: int, zone: int, outcome: Dictionary = {}) -> Diction
 
 
 ## Runs a naval battle without drawing it: both fleets led by the naval AI. Returns an outcome for naval_battle.
+## att_f / def_f: the sides' factions (their naval technologies; -1 = none).
 func simulate_naval(attacker: Dictionary, defender: Dictionary, attacker_cargo: Dictionary, defender_cargo: Dictionary,
-		zone: int) -> Dictionary:
+		zone: int, att_f: int = -1, def_f: int = -1) -> Dictionary:
 	var kind := naval_terrain(zone)
 	var size := NavalSim.field_size(AutoBattle.count(attacker) + AutoBattle.count(defender), kind)
 	var sim := NavalSim.new(rng.randi(), size.x, size.y, kind)
@@ -1850,7 +1945,9 @@ func simulate_naval(attacker: Dictionary, defender: Dictionary, attacker_cargo: 
 		for k: String in given:
 			if sim.kind_index(k) >= 0 and int(given[k]) > 0:
 				ships[sim.kind_index(k)] = int(given[k])
-		sim.setup_fleet(t, ships, AutoBattle.power(attacker_cargo if t == 0 else defender_cargo))
+		var side := att_f if t == 0 else def_f
+		sim.setup_fleet(t, ships, AutoBattle.power(attacker_cargo if t == 0 else defender_cargo) * research.boarding(side),
+				research.naval_hp(side))
 	sim.run_to_end([NavalAI.new(0, 1), NavalAI.new(1, 1)])
 	return {"attacker_won": sim.winner == 0, "attacker_left": sim.ships_left(0), "defender_left": sim.ships_left(1),
 			"attacker_cargo": sim.cargo_left(0), "defender_cargo": sim.cargo_left(1)}
@@ -2046,7 +2143,7 @@ func to_dict() -> Dictionary:
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
-			"pending_harvest": pending_harvest, "heroes": heroes.to_dict()}
+			"pending_harvest": pending_harvest, "heroes": heroes.to_dict(), "research": research.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -2136,6 +2233,8 @@ static func from_dict(d: Dictionary) -> Campaign:
 		c.heroes.from_dict(d["heroes"])
 	else:
 		c.heroes.setup()   # saves from before heroes: every kingdom gets its free hero
+	c.research = Research.new(c)
+	c.research.from_dict(d.get("research", {}))   # saves from before technologies: nothing known
 	var ph: Dictionary = d.get("pending_harvest", {})
 	if not ph.is_empty():
 		var pool := {}

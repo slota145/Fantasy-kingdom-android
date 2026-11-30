@@ -374,7 +374,7 @@ func max_level() -> int:
 func gain_xp(h: Dictionary, amount: float) -> void:
 	if amount <= 0.0:
 		return
-	amount *= float(rules()["xp_per_knight"]) * (1.0 + value(h, "xp"))
+	amount *= float(rules()["xp_per_knight"]) * (1.0 + value(h, "xp") + _tech(h, "hero_xp"))
 	h["xp"] = float(h["xp"]) + amount
 	while int(h["level"]) + int(h["pending"]) < max_level() and float(h["xp"]) >= xp_for(int(h["level"]) + int(h["pending"]) + 1):
 		h["pending"] = int(h["pending"]) + 1
@@ -486,11 +486,16 @@ func army_value(a: Dictionary, field: String) -> float:
 func mana_max(h: Dictionary) -> float:
 	var r := rules()
 	var m := float(r["mana_base"]) + float(r["mana_per_level"]) * (int(h["level"]) - 1)
-	return m * (1.0 + value(h, "mana_max"))
+	return m * (1.0 + value(h, "mana_max") + _tech(h, "hero_mana_max"))
+
+
+## A technology effect of the hero's kingdom (Research.value).
+func _tech(h: Dictionary, field: String) -> float:
+	return c.research.value(int(h["faction"]), field) if c.research != null and not h.is_empty() else 0.0
 
 
 func mana_regen(h: Dictionary) -> float:
-	return float(rules()["mana_regen"]) * (1.0 + value(h, "mana_regen"))
+	return float(rules()["mana_regen"]) * (1.0 + value(h, "mana_regen") + _tech(h, "hero_mana_regen"))
 
 
 ## The spell circle province p teaches (0 = none): data/heroes.json -> circles.
@@ -503,7 +508,8 @@ func circle_in(p: int) -> int:
 			continue
 		if need.has("upgraded") and not c.is_upgraded(p, need["upgraded"]):
 			continue
-		if c.level[p] < int(need.get("level", 1)):
+		var archmagic := c.research != null and c.owner[p] >= 0 and c.research.value(c.owner[p], "circle3") > 0.0
+		if c.level[p] < int(need.get("level", 1)) and not archmagic:
 			continue
 		best_circle = maxi(best_circle, int(k))
 	return best_circle
@@ -540,16 +546,22 @@ func learnable(h: Dictionary, anywhere: bool = false) -> Array[String]:
 	return out
 
 
-func learn_cost(spell: String) -> Dictionary:
-	return spell_data(spell).get("learn", {})
+## f: the learning kingdom (scrolls make spells cheaper to learn; -1 = full price).
+func learn_cost(spell: String, f: int = -1) -> Dictionary:
+	var cost: Dictionary = (spell_data(spell).get("learn", {}) as Dictionary).duplicate()
+	var cut := c.research.value(f, "learn_cost") if c.research != null else 0.0
+	if cut > 0.0:
+		for k: String in cost:
+			cost[k] = roundi(float(cost[k]) * (1.0 - cut))
+	return cost
 
 
 func learn(hero_id: int, spell: String) -> bool:
 	var h := by_id(hero_id)
 	if h.is_empty() or not learnable(h, not c.factions[h["faction"]]["player"]).has(spell) \
-			or not c.can_afford(h["faction"], learn_cost(spell)):
+			or not c.can_afford(h["faction"], learn_cost(spell, h["faction"])):
 		return false
-	c._pay(h["faction"], learn_cost(spell))
+	c._pay(h["faction"], learn_cost(spell, h["faction"]))
 	h["spells"].append(spell)
 	return true
 
@@ -578,6 +590,11 @@ func tick(new_week: bool) -> void:
 ## An elven warden's army starting the turn in a forest gets more (forest_move).
 func move_points(a: Dictionary) -> int:
 	var mp := Campaign.MOVE_POINTS + int(army_value(a, "move"))
+	if c.research != null:   # logistics; the great horde (an army led by a hero)
+		var f := int(a["faction"])
+		mp += int(c.research.value(f, "move"))
+		if not of_army(int(a.get("id", -1))).is_empty():
+			mp += int(c.research.value(f, "hero_army_move"))
 	if c.map.terrain[int(a["province"])] == "forest":
 		mp += int(army_value(a, "forest_move"))
 	return mp
@@ -608,7 +625,7 @@ func ai_turn(f: int) -> void:
 			if best_army >= 0:
 				assign(h["id"], best_army)
 		for s in learnable(h, true):
-			if float(res.get("mana", 0)) > float(learn_cost(s).get("mana", 0)) + 10.0:
+			if float(res.get("mana", 0)) > float(learn_cost(s, f).get("mana", 0)) + 10.0:
 				learn(h["id"], s)
 
 

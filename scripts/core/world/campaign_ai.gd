@@ -108,6 +108,12 @@ static func _economy(c: Campaign, f: int) -> void:
 		return
 	if gold > 450.0 and c.can_upgrade_building(capital, "mage_tower"):
 		c.upgrade_building(f, capital, "mage_tower")
+	# a library in the capital (science for technologies), an academy once Writing is known
+	if not (c.buildings[capital] as Array).has("library") and float(c.factions[f]["res"]["gold"]) > 180.0 \
+			and c.build(f, capital, "library"):
+		return
+	if float(c.factions[f]["res"]["gold"]) > 420.0 and c.can_upgrade_building(capital, "library"):
+		c.upgrade_building(f, capital, "library")
 	for p in options:
 		var want: String = "farm" if inc["food"] < 3.0 else BUILD_PREFERENCE.get(c.map.terrain[p], "farm")
 		if c.build_options(p).has(want) and c.build(f, p, want):

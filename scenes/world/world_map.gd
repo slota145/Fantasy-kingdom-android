@@ -781,7 +781,7 @@ func _zone_panel(z: int) -> void:
 		_add_text(label, 19, Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
 		_add_text(tr("FLEET_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f), _units_text(f["cargo"])], 16,
 				Color(0.85, 0.9, 0.8))
-		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), Campaign.FLEET_MOVE_POINTS], 16, Color(0.8, 0.85, 0.95))
+		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), campaign.fleet_move_points(0)], 16, Color(0.8, 0.85, 0.95))
 		if is_sel and int(f["mp"]) > 0:
 			_add_text(tr("FLEET_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
 		elif not is_sel:
@@ -1095,7 +1095,7 @@ func _owned_panel(p: int) -> void:
 	var c := campaign
 	var y := c.province_yield(p)
 	var parts: PackedStringArray = []
-	for k in Campaign.RESOURCES:
+	for k in Campaign.RESOURCES + PackedStringArray(["science"]):
 		if y.get(k, 0.0) > 0.0:
 			parts.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	_add_text(tr("PROV_YIELD") % (", ".join(parts) if not parts.is_empty() else "—"), 17, Color(0.8, 0.95, 0.75))

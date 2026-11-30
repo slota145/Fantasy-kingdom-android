@@ -162,7 +162,7 @@ func _overview_tab() -> Control:
 		info.add_child(tl)
 	var y := c.province_yield(p)
 	var yl: PackedStringArray = []
-	for k in Campaign.RESOURCES:
+	for k in Campaign.RESOURCES + PackedStringArray(["science"]):
 		if y.get(k, 0.0) > 0.0:
 			yl.append("+%d %s" % [int(round(y[k])), tr("RES_" + k.to_upper())])
 	info.add_child(_label(tr("PROV_YIELD") % ", ".join(yl), 20, Color(0.8, 0.95, 0.75)))
@@ -236,6 +236,9 @@ func _build_tab() -> Control:
 						_after_purchase())
 				ub.disabled = not c.can_afford(0, ucost)
 				col.add_child(ub)
+			elif not bd.get("upgrade_cost", {}).is_empty() and not c.upgrade_tech_ok(0, b):   # e.g. the academy needs Writing
+				col.add_child(_label(tr("CITY_UPGRADE_NEEDS_TECH") % tr("TECH_" + String(bd["upgrade_tech"]).to_upper()), 16,
+						Color(0.75, 0.8, 1.0)))
 		else:
 			var cost := c.building_cost(0, b, p)
 			col.add_child(_label(_cost_text(cost), 16, Color(0.9, 0.86, 0.7)))

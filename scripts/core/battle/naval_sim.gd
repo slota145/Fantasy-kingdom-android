@@ -216,7 +216,8 @@ func add_ship(ship_kind: int, ship_team: int, x: float, y: float, head: float) -
 
 ## Places a fleet on its side of the field: warships in front, transports behind, facing the enemy.
 ## ships = {kind_index: n}; `cargo_power` = the power of every soldier aboard, spread by capacity.
-func setup_fleet(fleet_team: int, ships: Dictionary, cargo_power: float = 0.0) -> PackedInt32Array:
+## hp_mult: the ships' health (technologies: strong hulls, admiralty).
+func setup_fleet(fleet_team: int, ships: Dictionary, cargo_power: float = 0.0, hp_mult: float = 1.0) -> PackedInt32Array:
 	var front: Array[int] = []
 	var back: Array[int] = []
 	var kinds := ships.keys()
@@ -247,6 +248,7 @@ func setup_fleet(fleet_team: int, ships: Dictionary, cargo_power: float = 0.0) -
 	var cap := 0.0
 	for i in ids:
 		cap += k_capacity[kind[i]]
+		hp[i] *= hp_mult
 	for i in ids:
 		cargo_share[i] = k_capacity[kind[i]] / maxf(cap, 0.001)
 		strength[i] += cargo_power * cargo_share[i]
