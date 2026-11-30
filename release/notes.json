@@ -1,8 +1,8 @@
 {
- "build": 40,
+ "build": 41,
  "min_apk": 3,
  "notes": {
-  "pl": "Wiele zapisów: każda kampania ma własny autozapis, w grze Menu → Zapisz kopię, w menu głównym Wczytaj grę (lista, usuwanie). Stary zapis przenosi się sam.",
-  "en": "Multiple saves: every campaign has its own autosave, in game Menu → Save a copy, main menu Load game (list, delete). The old save moves over automatically."
+  "pl": "Większy znacznik bohatera na mapie (złota obwódka), także przy armii z bohaterem.",
+  "en": "Bigger hero marker on the map (gold rim), also on armies led by a hero."
  }
 }
