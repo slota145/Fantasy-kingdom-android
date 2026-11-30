@@ -1,0 +1,646 @@
+{
+ "frames": {
+  "idle_se_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "idle_se_1": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "idle_se_2": {
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "idle_se_3": {
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "idle_se_4": {
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "idle_se_5": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 160
+  },
+  "cast_se_0": {
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 100
+  },
+  "cast_se_1": {
+   "frame": {
+    "x": 96,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 150
+  },
+  "cast_se_2": {
+   "frame": {
+    "x": 192,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 130
+  },
+  "cast_se_3": {
+   "frame": {
+    "x": 288,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 60
+  },
+  "cast_se_4": {
+   "frame": {
+    "x": 384,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 110
+  },
+  "cast_se_5": {
+   "frame": {
+    "x": 480,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 120
+  },
+  "cast_se_6": {
+   "frame": {
+    "x": 576,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 120
+  },
+  "cast_se_7": {
+   "frame": {
+    "x": 672,
+    "y": 96,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 110
+  }
+ },
+ "meta": {
+  "app": "spritekiln",
+  "version": "0.4.0",
+  "image": "hero_orcs.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 768,
+   "h": 192
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "idle_se",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "cast_se",
+    "from": 6,
+    "to": 13,
+    "direction": "forward"
+   }
+  ]
+ },
+ "spritekiln": {
+  "format": 1,
+  "generator": "spritekiln 0.4.0",
+  "name": "hero_orcs",
+  "frame_size": 96,
+  "pivot": {
+   "x": 46.75,
+   "y": 75.58
+  },
+  "directions": [
+   "se"
+  ],
+  "direction_yaw": {
+   "se": 45
+  },
+  "view": "topdown",
+  "camera": {
+   "projection": "orthographic",
+   "pitch_deg": 38.0,
+   "world_units_per_px": 0.04,
+   "px_per_unit": 25.0,
+   "ground_k": 0.6157,
+   "height_k": 0.788,
+   "center": [
+    0.05,
+    1.4,
+    0.0
+   ]
+  },
+  "normal_map": "hero_orcs_normal.png",
+  "emissive_map": "hero_orcs_emissive.png",
+  "animations": {
+   "idle": {
+    "loop": true,
+    "directions": {
+     "se": {
+      "row": 0,
+      "frames": [
+       "idle_se_0",
+       "idle_se_1",
+       "idle_se_2",
+       "idle_se_3",
+       "idle_se_4",
+       "idle_se_5"
+      ],
+      "durations": [
+       160,
+       160,
+       160,
+       160,
+       160,
+       160
+      ],
+      "events": {},
+      "sockets": {
+       "axe_hit": [
+        [
+         -14.71,
+         -20.12,
+         25.71
+        ],
+        [
+         -14.3,
+         -20.72,
+         26.08
+        ],
+        [
+         -13.96,
+         -20.68,
+         26.37
+        ],
+        [
+         -14.03,
+         -20.05,
+         26.31
+        ],
+        [
+         -14.44,
+         -19.46,
+         25.95
+        ],
+        [
+         -14.78,
+         -19.49,
+         25.65
+        ]
+       ],
+       "totem_orb": [
+        [
+         14.62,
+         -47.8,
+         -9.61
+        ],
+        [
+         15.04,
+         -48.5,
+         -9.21
+        ],
+        [
+         15.47,
+         -48.49,
+         -8.79
+        ],
+        [
+         15.48,
+         -47.81,
+         -8.78
+        ],
+        [
+         15.07,
+         -47.12,
+         -9.19
+        ],
+        [
+         14.64,
+         -47.12,
+         -9.6
+        ]
+       ],
+       "cast": [
+        [
+         14.77,
+         -49.83,
+         -10.09
+        ],
+        [
+         15.23,
+         -50.5,
+         -9.65
+        ],
+        [
+         15.69,
+         -50.48,
+         -9.2
+        ],
+        [
+         15.71,
+         -49.79,
+         -9.19
+        ],
+        [
+         15.26,
+         -49.13,
+         -9.63
+        ],
+        [
+         14.79,
+         -49.14,
+         -10.08
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "cast": {
+    "loop": false,
+    "directions": {
+     "se": {
+      "row": 1,
+      "frames": [
+       "cast_se_0",
+       "cast_se_1",
+       "cast_se_2",
+       "cast_se_3",
+       "cast_se_4",
+       "cast_se_5",
+       "cast_se_6",
+       "cast_se_7"
+      ],
+      "durations": [
+       100,
+       150,
+       130,
+       60,
+       110,
+       120,
+       120,
+       110
+      ],
+      "events": {
+       "4": [
+        "cast"
+       ]
+      },
+      "sockets": {
+       "axe_hit": [
+        [
+         -14.26,
+         -19.36,
+         26.12
+        ],
+        [
+         -14.88,
+         -21.27,
+         25.5
+        ],
+        [
+         -15.0,
+         -21.59,
+         25.38
+        ],
+        [
+         -14.06,
+         -18.87,
+         26.32
+        ],
+        [
+         -13.91,
+         -18.05,
+         26.47
+        ],
+        [
+         -13.96,
+         -18.32,
+         26.42
+        ],
+        [
+         -14.21,
+         -19.48,
+         26.17
+        ],
+        [
+         -14.37,
+         -20.09,
+         26.01
+        ]
+       ],
+       "totem_orb": [
+        [
+         13.61,
+         -48.4,
+         -7.78
+        ],
+        [
+         8.45,
+         -60.65,
+         -11.43
+        ],
+        [
+         7.02,
+         -63.57,
+         -13.55
+        ],
+        [
+         17.07,
+         -43.92,
+         -1.49
+        ],
+        [
+         16.56,
+         -38.9,
+         -1.27
+        ],
+        [
+         16.55,
+         -39.24,
+         -1.28
+        ],
+        [
+         16.29,
+         -44.18,
+         -5.16
+        ],
+        [
+         14.36,
+         -46.94,
+         -7.78
+        ]
+       ],
+       "cast": [
+        [
+         13.73,
+         -50.43,
+         -8.29
+        ],
+        [
+         8.45,
+         -62.74,
+         -12.06
+        ],
+        [
+         6.98,
+         -65.67,
+         -14.2
+        ],
+        [
+         17.37,
+         -45.76,
+         -1.63
+        ],
+        [
+         16.84,
+         -40.72,
+         -1.37
+        ],
+        [
+         16.84,
+         -41.05,
+         -1.37
+        ],
+        [
+         16.6,
+         -46.11,
+         -5.48
+        ],
+        [
+         14.56,
+         -48.93,
+         -8.21
+        ]
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sockets": [
+   "axe_hit",
+   "totem_orb",
+   "cast"
+  ]
+ }
+}

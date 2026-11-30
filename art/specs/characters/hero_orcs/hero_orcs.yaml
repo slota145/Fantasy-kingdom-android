@@ -1,0 +1,319 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# HERO of the orc horde: the warchief-shaman. Shown on the campaign map (idle frame 0, scaled 0.75), as a UI
+# portrait (the upper part of idle frame 0, 3x) and in the battle HUD (`cast`). Only `se` is rendered.
+# Bigger than the orc warrior (longer legs, wider pelvis-bone scale), same camera.scale as every asset.
+name: hero_orcs
+extends: humanoid
+palette: fairytale              # project palette art/specs/palettes/fairytale.yaml
+size: 96
+directions: [se]
+camera: {center: [0.05, 1.4, 0]}
+shadow: {rx: 16, ry: 5.5, alpha: 120}
+
+brief:
+  summary: the orc warchief-shaman - a huge green orc, a grey wolf-pelt mantle with a shaggy collar over bare shoulders, a bone-and-feather war headdress (a bone circlet with three tusk spikes and a fan of red and white feathers), red war paint on the face and arms, a rust leather kilt, a huge iron cleaver-axe in the right hand and a bone totem staff topped by a horned skull with red glowing eyes in the left; in `cast` he lifts the totem, roars and slams it down, a red glow bursting from the skull and a red shockwave ring on the ground
+  head: a heavy square orc head, small pointed ears, bald under the headdress; the bone circlet sits above the brow, three tusk spikes rise from it and red and white feathers fan up behind; two bone tusks from the lower jaw; red war-paint stripes down the cheeks; glowing red eyes only (minimal face), no nose
+  must_keep: [green skin, feather headdress, wolf-pelt mantle, cleaver-axe, skull totem with red glow]
+  simplify: [no teeth beyond the two tusks, no stitching or rivets, the pelt as a fur cape with a thick collar (no wolf head), the cleaver as one plate on a haft]
+  decisions: "no royal blue anywhere (only the Kingdom of Light's hero recolours): the horde's own ramps (orc_skin, rust, iron, bone, eye from orc_warrior_battle; fur from shaman_battle) plus a red `rage` glow; the totem is in the left hand so it shows in front in se (the game flips the sprite); the axe and the totem keep their own orientation (world-aligned bones) so each gesture is one channel; the roar is the head thrown back"
+
+remove: [animations.walk, animations.attack, use.sword, use.hair]
+
+ramps:   # this asset only (the shared palette is not edited): bright, shadows going violet, never black or blue
+  orc_skin: ["#2c1640", "#24503a", "#3e8a3a", "#62b848", "#98dc6a", "#d0f4a4"]
+  rust:     ["#2a1428", "#5e2420", "#9b4425", "#cf7038", "#eca060", "#fcd49a"]
+  iron:     ["#261630", "#3a3248", "#5c5668", "#847c8e", "#aca6b6", "#e0dce8"]
+  bone:     ["#3a2036", "#7a5a5a", "#b49c84", "#dccaa6", "#f4ead0", "#fffaee"]
+  pants:    ["#241428", "#3a2234", "#5a3a42", "#7a564c", "#9c7660"]
+  fur:      ["#1e1224", "#352433", "#4e3a44", "#6a5258", "#8a7272", "#ad9890"]
+  eye:      ["#3a0f2a", "#a81e34", "#ff3a2a", "#ff9a7a"]
+  rage:     ["#3a0f2a", "#8a1428", "#d82a2a", "#ff5a3a", "#ffa070", "#ffe0c0"]
+  orc_ink:  ["#26102a", "#3a1838"]
+
+materials:
+  skin: {ramp: orc_skin, gamma: 0.75, finish: soft}
+  cloth: {ramp: rust, finish: matte}
+  harness: {ramp: rust, finish: soft}
+  kilt: {ramp: leather, finish: matte}
+  leather: {ramp: leather, finish: soft}
+  pants: {ramp: pants, finish: matte}
+  paint: {ramp: cape, finish: matte}
+  steel: {ramp: iron, finish: metal, crease: true, edge_highlight: true}
+  wood: {ramp: bone, finish: soft, bands: [2, 5]}    # the totem's shaft is a long bone
+  bone: {ramp: bone, finish: soft}
+  fur: {ramp: fur, finish: matte}
+  tusk: {ramp: bone, finish: soft}
+  cape: {ramp: fur, finish: matte}                   # the cape kit's cloak and collar: the wolf pelt
+  gold: {ramp: bone, finish: soft}                   # the cape kit's clasp: a bone toggle
+  feather: {ramp: cape, finish: matte}               # the knight's red
+  ink: {ramp: orc_ink, emissive: true, band: 0, outline: false}
+  socket: {ramp: orc_ink, emissive: true, band: 1, outline: false, line: false}
+  eye: {ramp: eye, emissive: true, band: 2, outline: false}
+  magic: {ramp: rage, emissive: true, band: 3, glow: {color: "#ff5a3a", mix: 0.5, radius: 1}}
+  rage: {ramp: rage, emissive: true, band: 2, glow: {color: "#ff7040", mix: 0.6, radius: 1}}
+  rage_ring: {ramp: rage, emissive: true, band: 2, glow: {color: "#ff5a3a", mix: 0.5, radius: 1}}
+
+channels:           # defaults = the idle stance (cast keys fall back to them)
+  axe_pitch: -0.05   # the axe's lean from upright (world-aligned); + forward
+  axe_roll: -1.0     # turn of the cleaver about the haft: 0 faces the front, -1.57 out to his right
+  axe_splay: 0.3     # lean out of the body, to his right
+  totem_pitch: -0.08 # the totem's lean (world-aligned); + tips the skull forward
+  totem_splay: -0.2  # sideways (- tips the skull out to his left)
+  glow: 0            # > 0: the red glow around the totem's skull (0..1.5)
+  ring: 0            # > 0: the red shockwave ring on the ground round the totem's foot (its radius)
+  lean: 0.08
+  head_pitch: -0.1
+  hand_L: [0.48, 0.18, 0.2]
+  hand_R: [0.52, 0.16, 0.08]
+  foot_L: [0.19, 0, 0.04]
+  foot_R: [0.19, 0, -0.02]
+
+bones:
+  torso_rot: {parent: root, pos: "[0, 0.96 + bob, 0]", rot: "[lean, twist, roll]"}
+  pelvis:    {parent: torso_rot, scale: "[1.45/sqrt(squash), squash, 1.2/sqrt(squash)]"}
+  head:      {parent: headbase, rot: "[head_pitch, head_yaw, 0]", scale: 1.32}
+  # the weapons hang from the fists but keep their own orientation
+  axe:       {parent: root, at: wrist_R, rot: "[axe_pitch, twist*0.5, axe_splay]"}
+  totem:     {parent: root, at: wrist_L, rot: "[totem_pitch, twist*0.5, totem_splay]"}
+  shock:     {parent: root, pos: [0.42, 0, 0.34]}   # on the ground where the totem lands
+
+ik:
+  arm_L: {lengths: [0.33, 0.31]}
+  leg_L: {lengths: [0.46, 0.44]}
+
+use:
+  - {kit: head, as: head, at: head, with: {width: 1.15, jaw: 1, chin: 0.2, nose: 0, ears: 1.6}}
+  - {kit: cape, as: cape, at: pelvis, with: {length: 0.6, width: 0.44, flare: 0.22, drape: 0.14, thick: 0.06, collar: true, clasp: true}}
+  - {kit: axe, as: axe, at: wrist_R, with: {length: 1.0, reach: 0.42, head: 0.5, roll: axe_roll, cheat: 0}}
+  - {kit: staff, as: totem, at: wrist_L, with: {length: 1.05, butt: 0.85, thick: 0.075, orb: 0, cheat: 0, tilt: 0, splay: 0}}
+
+parts:
+  # ---------------- the head ----------------
+  head:
+    paint:
+      - material: paint           # red war-paint stripes down the cheeks
+        prims:
+          - box: {c: [0.075, 0.06, 0.12], half: [0.02, 0.06, 0.1]}
+          - box: {c: [-0.075, 0.06, 0.12], half: [0.02, 0.06, 0.1]}
+  neck:
+    material: skin
+    prims:
+      - cone: {a: [0, 0.52, 0.0], b: [0, 0.68, 0.03], r: [0.1, 0.09]}
+  eye_L:
+    material: eye
+    prims:
+      - extrude: {c: [0.075, 0.135, 0.105], rot: [0, 0.6, 0], depth: 0.06, profile: {rect: [0.024, 0.036], round: 0.008}}
+  tusk_L:           # a bone tusk rising from the lower jaw past the lip
+    material: tusk
+    space: head
+    min_cover: 1
+    prims:
+      - cone: {a: [0.055, 0.04, 0.09], b: [0.085, 0.17, 0.14], r: [0.038, 0.014]}
+  circlet:          # a bone band round the top of the head, above the brow
+    material: bone
+    space: head
+    prims:
+      - revolve: {c: [0, 0.25, -0.02], rot: [-0.25, 0, 0], profile: {polygon: [[0.14, 0], [0.18, 0], [0.18, 0.055], [0.14, 0.055]]}}
+  spikes:           # three tusk spikes rising from the circlet, the middle one tallest
+    material: bone
+    space: head
+    blend: 0.01
+    prims:
+      - cone: {a: [0, 0.32, 0.07], b: [0, 0.5, 0.08], r: [0.042, 0.01]}
+      - cone: {a: [0.13, 0.29, 0.03], b: [0.19, 0.43, 0.03], r: [0.038, 0.01]}
+      - cone: {a: [-0.13, 0.29, 0.03], b: [-0.19, 0.43, 0.03], r: [0.038, 0.01]}
+  feather_L:        # red feathers fanning up and out behind the spikes, white-tipped
+    material: feather
+    space: head
+    prims:
+      - tube: {pts: [[0.06, 0.28, -0.1], [0.12, 0.46, -0.16], [0.16, 0.62, -0.2]], r: [0.04, 0.02]}
+      - tube: {pts: [[0.13, 0.26, -0.06], [0.26, 0.38, -0.1], [0.36, 0.5, -0.12]], r: [0.04, 0.02]}
+    paint:
+      - material: bone
+        prims:
+          - sphere: {c: [0.16, 0.62, -0.2], r: 0.06}
+          - sphere: {c: [0.36, 0.5, -0.12], r: 0.06}
+  feather_white:    # a tall white feather in the middle, red-tipped
+    material: bone
+    space: head
+    prims:
+      - tube: {pts: [[0, 0.3, -0.12], [0, 0.5, -0.18], [0, 0.7, -0.2]], r: [0.042, 0.02]}
+    paint:
+      - material: feather
+        prims:
+          - sphere: {c: [0, 0.7, -0.2], r: 0.06}
+
+  # ---------------- the body ----------------
+  torso:            # a barrel chest under the pelt; a rust strap across it
+    material: skin
+    blend: 0.07
+    prims:
+      - ellipsoid: {c: [0, 0.05, 0.01], r: [0.19, 0.14, 0.15]}
+      - ellipsoid: {c: [0, 0.26, 0.02], r: [0.19, 0.17, 0.15]}
+      - ellipsoid: {c: [0, 0.45, 0.02], r: [0.26, 0.17, 0.17]}
+      - ellipsoid: {c: [0, 0.58, -0.04], r: [0.17, 0.08, 0.1]}
+    paint:
+      - material: harness
+        prims:
+          - box: {c: [0, 0.32, 0], half: [0.04, 0.4, 0.3], rot: [0, 0, 0.75]}
+      - material: paint           # a red hand-print stripe across the chest
+        prims:
+          - box: {c: [0, 0.4, 0.2], half: [0.2, 0.025, 0.1], rot: [0, 0, -0.75]}
+  coat:             # the kilt: rust leather, open at the front
+    material: kilt
+    prims:
+      - cone: {a: [0, 0.08, -0.01], b: [0, -0.28, -0.03], r: [0.19, 0.22]}
+    cut:
+      - cone: {a: [0, -0.08, 0.2], b: [0, -0.38, 0.26], r: [0.05, 0.12]}
+  belt:
+    material: leather
+    prims:
+      - cylinder: {a: [0, 0.08, 0.01], b: [0, 0.16, 0.01], r: 0.21}
+  buckle:           # a bone skull-disc on the belt
+    material: bone
+    space: pelvis
+    prims:
+      - cylinder: {a: [0, 0.12, 0.2], b: [0, 0.12, 0.25], r: 0.06}
+  arm_L:            # thick muscular arms, a red war-paint band on the upper arm
+    material: skin
+    blend: 0.04
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.12}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.11, 0.08]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.085, 0.07]}
+    paint:
+      - material: paint
+        prims:
+          - sphere: {c: {between: ["@shoulder_L", "@elbow_L"], t: 0.6}, r: 0.085}
+  bracer_L:         # a leather wrap on the forearm
+    material: harness
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.45}, b: {between: ["@elbow_L", "@wrist_L"], t: 0.95}, r: [0.088, 0.078]}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.075}
+  leg_L:
+    material: pants
+    blend: 0.04
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.13, 0.1]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.1, 0.075]}
+  boot_L:
+    material: fur
+    prims:
+      - cone: {a: [0, 0.12, 0], b: [0, -0.02, 0.0], r: [0.09, 0.085]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.085, 0.05, 0.12]}
+
+  # ---------------- the cleaver-axe ----------------
+  axe_head:         # a broad iron cleaver plate on the haft
+    material: steel
+    prims:
+      - cylinder: {a: [0, 0.84, 0], b: [0, 1.0, 0], r: 0.045}
+      - extrude: {c: [0, 0.93, 0], rot: [0, -1.5708, 0], depth: 0.05, round: 0.01,
+                  profile: {polygon: [[-0.03, 0.1], [0.36, 0.14], [0.42, 0.1], [0.44, -0.36], [0.36, -0.42], [0.2, -0.36], [0.1, -0.2], [-0.03, -0.16]]}}
+  axe_haft: {material: leather}
+
+  # ---------------- the totem ----------------
+  totem_claw:       # a big horned beast skull instead of the kit's claw
+    material: bone
+    space: totem_top
+    blend: 0.03
+    priority: 2
+    prims:
+      - ellipsoid: {c: [0, 0.12, 0], r: [0.14, 0.13, 0.14]}
+      - ellipsoid: {c: [0, 0.07, 0.13], r: [0.085, 0.07, 0.1]}
+    paint:
+      - material: socket
+        prims:
+          - sphere: {c: [0.065, 0.14, 0.12], r: 0.042}
+          - sphere: {c: [-0.065, 0.14, 0.12], r: 0.042}
+  totem_horn_L:     # curling horns on the totem skull
+    material: bone
+    space: totem_top
+    prims:
+      - tube: {pts: [[0.1, 0.18, -0.01], [0.3, 0.3, -0.04], [0.3, 0.08, -0.1]], r: [0.045, 0.014]}
+  totem_eye_L:      # red glowing eyes in the totem skull
+    material: magic
+    space: totem_top
+    prims:
+      - sphere: {c: [0.065, 0.14, 0.14], r: 0.028}
+  totem_feathers:   # feathers tied under the skull
+    material: feather
+    space: totem_top
+    prims:
+      - tube: {pts: [[0.05, -0.08, 0.02], [0.1, -0.2, 0.04], [0.11, -0.3, 0.03]], r: [0.03, 0.012]}
+      - tube: {pts: [[-0.05, -0.08, 0.02], [-0.09, -0.2, 0.04], [-0.1, -0.28, 0.03]], r: [0.03, 0.012]}
+  totem_collar: {material: harness}
+
+  # ---------------- the cast ----------------
+  rage_flash:       # the red glow: a halo behind the totem's skull and red sparks flying out of it
+    material: rage
+    space: totem_top
+    when: "glow > 0"
+    floating: true
+    prims:
+      - sphere: {c: [0, 0.14, -0.2], r: "0.1 + 0.12*glow"}
+  rage_sparks:
+    material: magic
+    space: totem_top
+    when: "glow > 0.5"
+    floating: true
+    prims:
+      - cone: {a: [0.16, 0.22, 0], b: "[0.16 + 0.18*glow, 0.22 + 0.14*glow, 0]", r: [0.035, 0.012]}
+      - cone: {a: [-0.16, 0.22, 0], b: "[-0.16 - 0.18*glow, 0.22 + 0.14*glow, 0]", r: [0.035, 0.012]}
+      - cone: {a: [0, 0.3, 0], b: "[0, 0.3 + 0.22*glow, 0]", r: [0.035, 0.012]}
+      - cone: {a: [0.18, 0.06, 0], b: "[0.18 + 0.2*glow, 0.04, 0]", r: [0.035, 0.012]}
+      - cone: {a: [-0.18, 0.06, 0], b: "[-0.18 - 0.2*glow, 0.04, 0]", r: [0.035, 0.012]}
+  rage_ring:        # the shockwave on the ground round the totem's foot
+    material: rage_ring
+    space: shock
+    when: "ring > 0"
+    floating: true
+    prims:
+      - torus: {c: [0, 0.02, 0], R: "0.15 + 0.4*ring", r: 0.035}
+
+sockets:
+  cast: {bone: totem_top, offset: [0, 0.12, 0]}   # the totem's skull: where the game starts the spell on `cast`
+
+animations:
+  idle:             # heavy breathing, the totem swaying a little, the pelt stirring
+    frames: 6
+    ms: 160
+    channels:
+      bob: "0.03*sin(p)"
+      squash: "1 + 0.018*sin(p)"
+      head_pitch: "-0.1 - 0.04*sin(p - 0.5)"
+      hand_L: "[0.48, 0.18 + 0.02*sin(p - 0.6), 0.2]"
+      hand_R: "[0.52, 0.16 + 0.02*sin(p - 0.6), 0.08]"
+      axe_pitch: "-0.05 + 0.025*sin(p - 0.9)"
+      totem_pitch: "-0.08 + 0.025*sin(p - 1.1)"
+      coat: "0.12*sin(p - 1.0)"
+      cape_sway: "0.06 + 0.06*sin(p - 1.4)"
+  cast:             # lift the totem, roar (head back) -> slam it down: `cast` (red glow, shockwave) -> recover
+    loop: false
+    keys:
+      - {ms: 100, set: {hand_L: [0.4, 0.3, 0.22], totem_pitch: -0.12, lean: 0.12, squash: 0.96, bob: -0.03, head_pitch: 0.0}}
+      - {ms: 150, set: {hand_L: [0.36, 0.72, 0.16], totem_pitch: -0.2, totem_splay: -0.2, lean: -0.1, squash: 1.04, bob: 0.03,
+                        head_pitch: -0.45, glow: 0.2, cape_sway: 0.2, coat: -0.2}}
+      - {ms: 130, set: {hand_L: [0.38, 0.8, 0.12], totem_pitch: -0.22, totem_splay: -0.2, lean: -0.14, squash: 1.05, bob: 0.04,
+                        head_pitch: -0.5, glow: 0.45, cape_sway: 0.3, coat: -0.3}}
+      - {ms: 60, set: {hand_L: [0.38, 0.3, 0.3], totem_pitch: 0.05, totem_splay: -0.14, lean: 0.2, squash: 0.97, bob: -0.04,
+                       head_pitch: -0.2, glow: 0.6, cape_sway: 0.4, coat: 0.3}}
+      - {ms: 110, event: cast, set: {hand_L: [0.38, 0.1, 0.32], totem_pitch: 0.06, totem_splay: -0.12, lean: 0.26, squash: 0.93, bob: -0.07,
+                                     head_pitch: -0.3, glow: 1.2, ring: 0.3, cape_sway: 0.5, coat: 0.5, foot_L: [0.22, 0, 0.12]}}
+      - {ms: 120, set: {hand_L: [0.38, 0.1, 0.32], totem_pitch: 0.06, totem_splay: -0.12, lean: 0.24, squash: 0.95, bob: -0.06,
+                        head_pitch: -0.4, glow: 0.9, ring: 0.75, cape_sway: 0.35, coat: 0.3, foot_L: [0.22, 0, 0.12]}}
+      - {ms: 120, set: {hand_L: [0.4, 0.16, 0.26], totem_pitch: 0.0, lean: 0.14, squash: 0.98, bob: -0.02,
+                        head_pitch: -0.2, glow: 0.35, ring: 1.1, cape_sway: 0.15, foot_L: [0.2, 0, 0.08]}}
+      - {ms: 110, set: {hand_L: [0.42, 0.18, 0.21], totem_pitch: -0.07, head_pitch: -0.12, cape_sway: 0.08}}
+
+timing: {cast: {cast: 440ms, total: 900ms}}
+
+review:
+  keep:
+    green_skin: {materials: [skin], min_px: 150}
+    feather_headdress: {parts: [feather_L, feather_R, feather_white, spikes], min_px: 12}
+    wolf_pelt: {parts: [cape, cape_collar], min_px: 40}
+    cleaver_axe: {parts: [axe_head, axe_haft], min_px: 30}
+    skull_totem: {parts: [totem_claw, totem_eye_L, totem_eye_R, totem_shaft], min_px: 20}

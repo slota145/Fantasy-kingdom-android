@@ -2,7 +2,10 @@ extends Node2D
 ## Battle prototype: a BattleSim stepped on a worker thread, drawn by BattleView, with spells cast by
 ## tapping, camera drag/pinch, and a benchmark mode that raises the unit count until the frame rate drops.
 ## GameState.battle_mode: &"play" (test battle), &"benchmark", or &"campaign" (GameState.pending_battle from
-## the map: the armies' real units, the kingdom's mana for spells; the outcome goes back to the map).
+## the map: the armies' real units, their heroes' spells and mana; the outcome goes back to the map).
+## Spells: only a side with a hero casts. The hero's portrait opens the spellbook (the battle pauses), its
+## spells go onto the bar, and a spell is dragged from the bar onto the field (its reach is shown) or tapped,
+## then the field tapped.
 
 const UNITS_JSON := "res://data/units.json"
 const BENCH_SIZES: PackedInt32Array = [200, 400, 800, 1200, 1600, 2000, 2400, 3200, 4000, 5000]
@@ -25,7 +28,8 @@ const TEST_ARMY_DEMONS := {"imp": 0.3, "fire_hurler": 0.2, "horned_warrior": 0.2
 const TEST_ARMY_DWARVES := {"miner": 0.28, "rifleman": 0.2, "ironshield": 0.26, "ram_rider": 0.1, "runesmith": 0.05,
 		"gyrocopter": 0.06, "steam_tank": 0.05}
 const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD, TEST_ARMY_ELVES, TEST_ARMY_DEMONS, TEST_ARMY_DWARVES]
-const SPELL_KEYS := {&"fireball": "SPELL_FIREBALL", &"heal": "SPELL_HEAL", &"lightning": "SPELL_LIGHTNING"}
+const BAR_SLOTS := 4          # spells on the bar (picked in the spellbook)
+const DRAG_START := 18.0       # px a finger moves off a bar slot before it drags the spell
 
 var sim: BattleSim
 var data: BattleRenderData
@@ -84,7 +88,18 @@ var terrain_key: String = ""   # the province's terrain ("" = an open field: the
 var siege_team: int = -1       # the team behind the castle wall, -1 = no siege
 const GATE_HP := 2000.0        # the gate at city level N has GATE_HP x (0.6 + 0.4 x N)
 const TEST_SIEGE_CHANCE := 0.3
-var _spell_buttons: Dictionary = {}
+var _spell_buttons: Dictionary = {}   # spell -> its bar button
+var _bar: Array[String] = []          # spells on the bar
+var _spell_bar: HBoxContainer
+var _book_button: Button
+var _book_panel: PanelContainer
+var _book_box: VBoxContainer
+var _book_open: bool = false
+var _hero_race: String = ""           # the player's hero ("" = none: no spells)
+var _drag_spell: String = ""          # a spell being dragged from the bar
+var _drag_screen := Vector2.ZERO
+var _drag_from := Vector2.ZERO
+var _drag_moved: bool = false
 var _speed_button: Button
 var _size_button: Button
 var _result_panel: PanelContainer
@@ -167,10 +182,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 		comp1 = _by_index(setup["comp1"])
 		sim.hp_mult[0] = float(setup.get("hp_mult0", 1.0))
 		sim.hp_mult[1] = float(setup.get("hp_mult1", 1.0))
-		sim.mana[0] = float(setup.get("mana0", 0.0))
-		sim.mana[1] = float(setup.get("mana1", 0.0))
 		sim.mana_regen = float(setup.get("regen", 0.0))
-		sim.mana_max = maxf(maxf(sim.mana[0], sim.mana[1]), 1.0)
 	_ground.material.set_shader_parameter("ground", setup.get("ground", Color(0.45, 0.68, 0.36)))
 	zones = [Rect2(w * 0.08, h * 0.06, w * 0.3, h * 0.88), Rect2(w * 0.62, h * 0.06, w * 0.3, h * 0.88)]
 	if benchmark:   # the benchmark wants the armies to clash fast
@@ -212,6 +224,7 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 			_terrain_label.text += "  ·  " + tr("BATTLE_SIEGE_DEFEND" if siege_team == 0 else "BATTLE_SIEGE")
 	sim.spawn_layout(0, comp0, zones[0])
 	sim.spawn_layout(1, comp1, zones[1])
+	_setup_heroes(setup, a, b)
 	# the benchmark keeps the simple charge (comparable numbers); campaign battles follow the game's difficulty
 	_enemy_ai = BattleAI.new(sim, 1, 0 if benchmark else int(setup.get("ai_level", 1)), bool(setup.get("ai_defends", false)))
 	_player_ai = null
@@ -277,6 +290,48 @@ func _by_index(units: Dictionary) -> Dictionary:
 	return out
 
 
+## Heroes: from the campaign (setup "hero0" / "hero1" = {race, spells, mana, mana_max, perks}, missing = none),
+## or in a test battle a hero of each army's race with its whole book (the mana comes back over time).
+func _setup_heroes(setup: Dictionary, a: int, b: int) -> void:
+	var races := ["light", "orcs", "undead", "wood_elves", "demons", "dwarves"]
+	_hero_race = ""
+	for t in 2:
+		var h: Dictionary = setup.get("hero%d" % t, {})
+		if not setup.has("comp0") and not benchmark:   # a test battle: both sides get a hero
+			var race: String = races[a if t == 0 else b]
+			var book: Array = []
+			for s: String in GameData.table("spells")["spells"]:
+				var school := String(BattleSpells.data(s)["school"])
+				if school == "common" or school == race:
+					book.append(s)
+			h = {"race": race, "spells": book, "mana": BattleSim.MANA_MAX, "mana_max": BattleSim.MANA_MAX, "perks": {}}
+		if h.is_empty():
+			continue
+		sim.spells.set_hero(t, h["spells"], float(h["mana"]), float(h["mana_max"]), h.get("perks", {}))
+		if t == 0:
+			_hero_race = String(h["race"])
+	_bar.clear()
+	var start: Array[String] = []   # to start with: the race's own spells first (the strongest), then the common
+	for s in sim.spells.known[0]:
+		start.append(s)
+	start.sort_custom(func(x: String, y: String) -> bool:
+		var cx := int(BattleSpells.data(x)["circle"]) + (0 if BattleSpells.data(x)["school"] == "common" else 10)
+		var cy := int(BattleSpells.data(y)["circle"]) + (0 if BattleSpells.data(y)["school"] == "common" else 10)
+		return cx > cy)
+	for s in start:
+		if _bar.size() < BAR_SLOTS - 1:   # one slot left free for a pick from the book
+			_bar.append(s)
+	_rebuild_spell_bar()
+
+
+static func hero_setup(c: Campaign, hero_id: int) -> Dictionary:
+	var h := c.heroes.by_id(hero_id)
+	if h.is_empty():
+		return {}
+	return {"race": h["race"], "spells": (h["spells"] as Array).duplicate(), "mana": float(h["mana"]),
+			"mana_max": c.heroes.mana_max(h), "perks": (h["perks"] as Dictionary).duplicate()}
+
+
 ## A battle sent from the campaign map (GameState.pending_battle).
 func _start_campaign_battle() -> void:
 	var pb: Dictionary = GameState.pending_battle
@@ -292,8 +347,8 @@ func _start_campaign_battle() -> void:
 		# walls stand on the battlefield (a wall and a gate) instead of the auto-resolve's health bonus
 		"walls": c.level[pb["province"]] if float(pb.get("defense", 0.0)) > 0.0 else 0,
 		"wall_team": 0 if defends else 1,
-		"mana0": float(c.player()["res"]["mana"]),
-		"mana1": float(c.factions[enemy_f]["res"]["mana"]) if enemy_f >= 0 else 0.0,
+		"hero0": hero_setup(c, int(pb.get("hero0", -1))),
+		"hero1": hero_setup(c, int(pb.get("hero1", -1))),
 		"regen": 0.0,
 		"ground": Color(GameData.terrain(c.map.terrain[pb["province"]]).get("color", "#8cc65a")),
 		"terrain": c.map.terrain[pb["province"]],
@@ -344,7 +399,7 @@ func _fit_camera(whole_field: bool) -> void:
 func _process(delta: float) -> void:
 	if sim == null:
 		return
-	if deploying:
+	if deploying or _book_open:   # deployment and the open spellbook: the battle waits
 		view.set_interp(1.0)
 		_overlay.queue_redraw()
 		return
@@ -643,6 +698,8 @@ func _update_squad_bar() -> void:
 func _draw_overlay() -> void:
 	if sim == null or benchmark:
 		return
+	if _drag_spell != "" and _drag_moved:
+		_draw_spell_marker(_drag_spell, get_canvas_transform().affine_inverse() * _drag_screen)
 	var font := ThemeDB.fallback_font
 	if deploying:
 		_overlay.draw_rect(zones[0], Color(0.4, 0.6, 1.0, 0.12))
@@ -745,12 +802,14 @@ func _build_hud() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_theme_constant_override("separation", 16)
 	column.add_child(bottom)
-	for spell: StringName in SPELL_KEYS:
-		var b := _button(SPELL_KEYS[spell], _select_spell.bind(spell))
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(180, 72)
-		_spell_buttons[spell] = b
-		bottom.add_child(b)
+	_book_button = _button("BATTLE_BOOK", _toggle_book)
+	_book_button.custom_minimum_size = Vector2(150, 72)
+	_book_button.expand_icon = true
+	_book_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bottom.add_child(_book_button)
+	_spell_bar = HBoxContainer.new()
+	_spell_bar.add_theme_constant_override("separation", 8)
+	bottom.add_child(_spell_bar)
 	_auto_button = _button("", func() -> void: _set_auto(not _auto0))
 	_auto_button.toggle_mode = true
 	_auto_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -766,6 +825,8 @@ func _build_hud() -> void:
 	_speed_button.visible = true
 	bottom.add_child(_size_button)
 	bottom.visible = not benchmark
+
+	_build_book()
 
 	_result_panel = PanelContainer.new()
 	_result_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -803,8 +864,181 @@ func _button(key: String, on_press: Callable) -> Button:
 
 func _select_spell(spell: StringName) -> void:
 	_selected_spell = &"" if _selected_spell == spell else spell
-	for s: StringName in _spell_buttons:
-		(_spell_buttons[s] as Button).set_pressed_no_signal(s == _selected_spell)
+	for s: String in _spell_buttons:
+		(_spell_buttons[s] as Button).set_pressed_no_signal(StringName(s) == _selected_spell)
+
+
+# ------------------------------------------------------------------ the hero's spellbook and the spell bar
+
+func _build_book() -> void:
+	_book_panel = PanelContainer.new()
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.1, 0.08, 0.18, 0.96)
+	bg.set_corner_radius_all(12)
+	bg.set_content_margin_all(18)
+	_book_panel.add_theme_stylebox_override("panel", bg)
+	_book_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_book_panel.offset_left = 60
+	_book_panel.offset_right = -60
+	_book_panel.offset_top = 40
+	_book_panel.offset_bottom = -40
+	_book_panel.visible = false
+	_hud.add_child(_book_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	_book_panel.add_child(col)
+	var title := _label(28)
+	title.text = "BATTLE_BOOK_TITLE"
+	col.add_child(title)
+	var hint := _label(18)
+	hint.text = "BATTLE_BOOK_HINT"
+	hint.add_theme_color_override("font_color", Color(0.8, 0.82, 0.95))
+	col.add_child(hint)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	_book_box = VBoxContainer.new()
+	_book_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_book_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(_book_box)
+	var resume := _button("BATTLE_BOOK_RESUME", _toggle_book)
+	resume.custom_minimum_size = Vector2(300, 68)
+	col.add_child(resume)
+
+
+## Opening the book pauses the battle; its spells go onto the bar (or off it) with a tap.
+func _toggle_book() -> void:
+	if _hero_race == "":
+		return
+	_book_open = not _book_open
+	_book_panel.visible = _book_open
+	if _book_open:
+		_fill_book()
+
+
+func _fill_book() -> void:
+	for n in _book_box.get_children():
+		n.queue_free()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	_book_box.add_child(grid)
+	for s in sim.spells.known[0]:
+		var on := _bar.has(s)
+		var d := BattleSpells.data(s)
+		var b := Button.new()
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.text = "%s  ·  %s\n%s" % [HeroArt.spell_name(s), tr("HERO_SPELL_COST") % int(round(sim.spells.cost(0, StringName(s)))),
+				HeroArt.spell_desc(s)] + ("\n✓ " + tr("BATTLE_BOOK_ON_BAR") if on else "")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(540, 96)
+		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_color_override("font_color", HeroArt.spell_color(s).lightened(0.3) if on else Color(0.9, 0.9, 0.95))
+		b.toggle_mode = true
+		b.button_pressed = on
+		b.pressed.connect(func() -> void:
+			if _bar.has(s):
+				_bar.erase(s)
+			elif _bar.size() < BAR_SLOTS:
+				_bar.append(s)
+			else:
+				_bar[BAR_SLOTS - 1] = s
+			_rebuild_spell_bar()
+			_fill_book.call_deferred())
+		grid.add_child(b)
+		if int(d.get("circle", 1)) < 0:
+			b.disabled = true
+
+
+func _rebuild_spell_bar() -> void:
+	if _spell_bar == null:
+		return
+	for n in _spell_bar.get_children():
+		n.queue_free()
+	_spell_buttons.clear()
+	_selected_spell = &""
+	_book_button.visible = _hero_race != ""
+	if _hero_race != "":
+		_book_button.icon = HeroArt.portrait(_hero_race)
+	_mana_bar.visible = _hero_race != "" and not benchmark
+	if _hero_race == "":
+		var none := _label(20)
+		none.text = "BATTLE_NO_HERO"
+		none.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
+		_spell_bar.add_child(none)
+		return
+	for s in _bar:
+		var b := Button.new()
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.text = "%s\n%d" % [HeroArt.spell_name(s), int(round(sim.spells.cost(0, StringName(s))))]
+		b.custom_minimum_size = Vector2(132, 72)
+		b.add_theme_font_size_override("font_size", 16)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = HeroArt.spell_color(s).darkened(0.55)
+		sb.border_color = HeroArt.spell_color(s)
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(8)
+		b.add_theme_stylebox_override("normal", sb)
+		b.toggle_mode = true
+		b.gui_input.connect(_bar_input.bind(s, b))
+		_spell_buttons[s] = b
+		_spell_bar.add_child(b)
+
+
+## A bar slot: drag it onto the field (a circle shows the spell's reach) — or tap it, then tap the field.
+func _bar_input(event: InputEvent, s: String, b: Button) -> void:
+	if b.disabled:
+		return
+	var pressed_ev := (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed) \
+			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed)
+	var released_ev := (event is InputEventScreenTouch and not (event as InputEventScreenTouch).pressed) \
+			or (event is InputEventMouseButton and not (event as InputEventMouseButton).pressed)
+	var moved_ev := event is InputEventScreenDrag or event is InputEventMouseMotion
+	var pos := _drag_screen   # the event's point on the screen (gui events are local to the button)
+	if event is InputEventMouse:
+		pos = b.get_global_transform_with_canvas() * (event as InputEventMouse).position
+	elif event is InputEventScreenTouch:
+		pos = b.get_global_transform_with_canvas() * (event as InputEventScreenTouch).position
+	elif event is InputEventScreenDrag:
+		pos = b.get_global_transform_with_canvas() * (event as InputEventScreenDrag).position
+	if pressed_ev:
+		_drag_spell = s
+		_drag_from = pos
+		_drag_screen = pos
+		_drag_moved = false
+	elif moved_ev and _drag_spell == s:
+		_drag_screen = pos
+		if pos.distance_to(_drag_from) > DRAG_START:
+			_drag_moved = true
+		_overlay.queue_redraw()
+	elif released_ev and _drag_spell == s:
+		_drag_spell = ""
+		if _drag_moved and pos.y < b.get_global_rect().position.y - 10.0:
+			var world := get_canvas_transform().affine_inverse() * pos
+			if not deploying and not sim.is_over():
+				_queue_cast(StringName(s), world)
+			_select_spell(&"")
+		elif not _drag_moved:
+			_select_spell.call_deferred(StringName(s))   # tap: armed, the next tap on the field casts it
+		_overlay.queue_redraw()
+
+
+## The reach of a spell at a screen point (the drag marker), in world units.
+func _draw_spell_marker(s: String, world: Vector2) -> void:
+	var d := BattleSpells.data(s)
+	var col := HeroArt.spell_color(s)
+	if String(d["kind"]) == "wall":
+		var half := float(d["length"]) * 0.5
+		_overlay.draw_line(world - Vector2(0, half), world + Vector2(0, half), Color(col.r, col.g, col.b, 0.8), 10.0)
+		return
+	var r := float(d.get("radius", 60.0))
+	if String(d["kind"]) == "summon":
+		r = 50.0
+	_overlay.draw_circle(world, r, Color(col.r, col.g, col.b, 0.18))
+	_overlay.draw_arc(world, r, 0, TAU, 48, Color(col.r, col.g, col.b, 0.9), 3.0)
 
 
 func _cycle_speed() -> void:
@@ -820,13 +1054,13 @@ func _cycle_size() -> void:
 func _refresh_hud() -> void:
 	_allies_label.text = tr("BATTLE_ALLIES") % sim.alive_count[0]
 	_enemies_label.text = tr("BATTLE_ENEMIES") % sim.alive_count[1]
-	_mana_bar.max_value = sim.mana_max if campaign_mode else BattleSim.MANA_MAX
+	_mana_bar.max_value = sim.mana_cap[0]
 	_mana_bar.value = sim.mana[0]
 	_perf_label.text = "%d FPS · sim %.1f ms" % [Engine.get_frames_per_second(), _work_ms]
 	_speed_button.text = tr("BATTLE_SPEED") % ("%dx" % int(_speed))
 	_size_button.text = tr("BATTLE_SIZE") % PLAY_SIZES[_play_size_index]
-	for s: StringName in _spell_buttons:
-		(_spell_buttons[s] as Button).disabled = sim.mana[0] < BattleSim.SPELLS[s]["cost"]
+	for s: String in _spell_buttons:
+		(_spell_buttons[s] as Button).disabled = not sim.spells.can_cast(0, StringName(s))
 
 
 func _show_result() -> void:

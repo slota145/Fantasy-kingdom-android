@@ -144,6 +144,79 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
   księga czarów. Czary: wybór w księdze zatrzymuje grę, czar trafia na pasek czarów, skąd przeciąga się go na
   pole bitwy z oznaczeniem zasięgu; ładne efekty czarów.
 
+## Bohaterowie i księga czarów (decyzje właściciela z ankiet, 2026-11-29)
+
+- **Liczba:** limit bohaterów rośnie — start 1, +1 za Tawernę (gdziekolwiek w królestwie), +1 za Ratusz stolicy
+  poz. 3 i jeszcze +1 za poz. 4 (maks. 4; stolica startuje na poz. 2). Armia bez
+  bohatera działa jak dziś, ale **nie rzuca czarów** w bitwie.
+- **Rekrutacja:** nowy budynek **Tawerna** — co tydzień 2–3 kandydatów do wynajęcia za złoto. Pierwszy bohater
+  na start gry za darmo.
+- **Jeden typ bohatera na rasę** (6 postaci); kim zostanie (wojownik / mag / dowódca), decydują wybory perków.
+- **Awans:** co poziom wybór 1 z 3 losowanych perków (atak, obrona, magia, mana, ruch, ekonomia, perki rasy);
+  maks. ok. poziom 10. Doświadczenie z bitew (i najazdów).
+- **Porażka:** bohater ucieka ranny do stolicy na 2–3 tury, zachowuje poziom i księgę.
+- **Na polu bitwy:** nie walczy — dowodzi z tyłu (portret w rogu, rzuca czary, daje bonusy perków).
+- **Mana:** własna pula bohatera (rośnie z poziomem i perkami), odnawia się co turę na mapie, nie w bitwie.
+  Mana królestwa przestaje zasilać czary bitewne (do nowego użycia — np. nauka czarów / czary mapy).
+- **Czary:** 6 wspólnych (kula ognia, leczenie, błyskawica, spowolnienie, przyspieszenie, tarcza) + 4 w szkole
+  każdej rasy = 30 czarów w 3 kręgach. Kręgi odblokowuje **Wieża magów** poz. 1–3 (pełni rolę Gildii); bohater
+  uczy się czarów, stojąc w prowincji z Wieżą. Bohater ma księgę swojej rasy.
+- **Rzucanie (wcześniejsza decyzja):** otwarcie księgi pauzuje bitwę → wybrany czar trafia na pasek → przeciągnięcie
+  na pole z oznaczeniem zasięgu; ładne efekty.
+- **Ekwipunek:** nie teraz — artefakty w osobnym, późniejszym etapie (np. z ruin i skarbów).
+- **Grafiki (SpriteKiln):** figurka bohatera na mapie (zamiast sztandaru armii) + portret do UI i bitwy, po 1 na rasę.
+- **AI** też ma bohaterów: wynajmuje, awansuje, uczy się i rzuca czary.
+
+**Perki bohatera (ankieta 2026-11-29):**
+- Pula awansu = 4 grupy: **Wojna** (atak, pancerz, szarża konnicy, zasięg strzelców, morale), **Magia** (mana,
+  moc czarów, tańsze czary, odnowa many, czar na start bitwy), **Dowództwo** (ruch armii +1, niższe utrzymanie,
+  więcej doświadczenia, wywiad we mgle), **Władanie** (gdy stoi w prowincji: złoto/plony, tańsza rekrutacja,
+  szybsza budowa, opinia sąsiadów).
+- Perki mają **do 3 stopni** (ponowny wybór wzmacnia, np. +10% → +20% → +30%).
+- **2 perki rasy** bohatera w puli każdej rasy (losowane jak inne). Propozycja (do zatwierdzenia), stopnie I / II / III:
+
+| Rasa | Perk | Grupa | Działanie |
+|---|---|---|---|
+| Światło | Paladyn | Wojna | +10 / 20 / 30% obrażeń armii przeciw nieumarłym i demonom; od I stopnia armia odporna na strach i urok |
+| Światło | Pobożny | Magia | czary leczące i Wskrzeszenie −15 / 25 / 35% many, leczenie +10 / 20 / 30% |
+| Orkowie | Herszt | Władanie | łupy z najazdów i zdobytych prowincji +25 / 50 / 75%; od III stopnia spustoszenie trwa +1 turę |
+| Orkowie | Krwiożerczy | Wojna | perk Szał włącza się wcześniej (próg HP +10 / 20 / 30 pkt. proc.); Żądza krwi trwa +25 / 50 / 75% |
+| Nieumarli | Pan grobów | Magia | wskrzeszanie (nekromanci, Powstanie zmarłych) +20 / 40 / 60% szybciej i więcej; Żniwa dusz +10 / 20 / 30% |
+| Nieumarli | Lisz | Magia | każdy poległy (wróg lub swój) w bitwie daje bohaterowi 1 / 2 / 3 many — jedyna odnowa many w bitwie |
+| Elfy | Strażnik puszczy | Dowództwo | I: armia w lesie niewidoczna dla wrogów na mapie; II: +1 ruch, gdy armia zaczyna turę w lesie (las i tak kosztuje 1); III: bitwa w lesie — +20% obrażeń przez pierwsze 20 s (zasadzka) |
+| Elfy | Mistrz łuku | Wojna | strzelcy +10 / 20 / 30% zasięgu i +5 / 10 / 15% obrażeń |
+| Demony | Pan ognia | Magia | podpalenia (perk Piekielny ogień, Ogniste piętno) +25 / 50 / 75% obrażeń; czary ogniste −10 / 20 / 30% many |
+| Demony | Kusiciel | Wojna | szansa i czas uroku (sukkubusy) +25 / 50 / 75%; od III stopnia Krwawy pakt nie kosztuje HP |
+| Krasnoludy | Mistrz run | Magia | osłona runiczna kowala run i czary Run trwają +30 / 60 / 90% dłużej; od III stopnia +1 pancerz osłony |
+| Krasnoludy | Inżynier | Wojna | machiny (rusznice, żyrokopter, czołg parowy) +10 / 20 / 30% HP i obrażeń; brama w oblężeniu pada 2× szybciej od II stopnia |
+
+- Siła bohatera na 10. poziomie: **wyraźnie odczuwalna — ok. +30–40% siły armii** (perki + czary); duża armia
+  nadal wygrywa z małą. Mierzyć pojedynkami AI.
+
+**Księga czarów (ankieta 2026-11-29)** — kręgi szkoły rasy 1 / 2 / 1 (krąg 3 = najsilniejszy):
+
+| Szkoła | Krąg 1 | Krąg 2 | Krąg 3 |
+|---|---|---|---|
+| Wspólne (wszyscy) | Leczenie, Przyspieszenie | Kula ognia, Spowolnienie | Błyskawica (łańcuch), Tarcza (−obrażenia od pocisków) |
+| Światło — Święta wiara | Błogosławieństwo (+obrażenia) | Święty krąg (strefa leczenia), Osąd (słup światła, ×2 vs nieumarli/demony) | Wskrzeszenie poległych |
+| Orkowie — Szamani krwi | Żądza krwi (+szybkość i obrażenia, −pancerz) | Ryk wodza (strach), Totem wściekłości (strefa szału) | Trzęsienie ziemi |
+| Nieumarli — Nekromancja | Wyssanie życia | Powstanie zmarłych, Zaraza (przenosi się) | Taniec śmierci (polegli wstają na chwilę) |
+| Elfy — Mowa natury | Splątanie (korzenie) | Ostrza liści, Gaj (las na polu bitwy) | Gniew prastarych (przyzwanie entu) |
+| Demony — Piekielny ogień | Ogniste piętno (wybuch przy śmierci) | Krwawy pakt, Szczelina piekieł (ściana ognia) | Deszcz siarki |
+| Krasnoludy — Runy | Runa żelaza (+pancerz) | Runa gromu (pułapka), Kamienna ściana | Runa przodków (duch przodka) |
+
+Kolejność czarów w kręgach 1–2 szkoły rasy (który jest pierwszy) — propozycja agenta, do korekty po testach.
+
+**Etapy wdrożenia:**
+Wszystkie 4 etapy zrobione (build 39, 2026-11-30); szczegóły techniczne w `docs/handoff.md`.
+1. ✅ Logika bohatera (`scripts/core/world/heroes.gd`, `data/heroes.json`): Tawerna, wynajem, limit, przypisanie do
+   armii, doświadczenie, poziomy, perki 1 z 3, mana, ucieczka po porażce, zapis; AI. Testy.
+2. Czary: `data/spells.json` (30 czarów), `BattleSim` czyta księgę bohatera i jego manę; nowe efekty (spowolnienie,
+   przyspieszenie, tarcza + szkoły ras); Wieża magów 1–3 i nauka. Auto-rozstrzyganie liczy bohatera. Testy, balans.
+3. UI: Tawerna, karta bohatera (perki, księga), okno awansu, w bitwie portret + księga z pauzą + pasek + przeciąganie
+   z zasięgiem, efekty czarów.
+4. Grafiki: 6 figurek na mapę + 6 portretów (agenci SpriteKiln, brief w `docs/art-briefs/`).
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
@@ -208,7 +281,7 @@ Kolejność rozwoju ustalona przez właściciela: 1) żywsza kampania (ta sekcja
 
 ## [DO USTALENIA]
 
-1. ~~Bohaterowie~~ — zmiana 2026-11-29: będą (etap 2 „Żywszej kampanii”, szczegóły do ustalenia ankietą).
+1. ~~Bohaterowie~~ — ustalone ankietami 2026-11-29 (sekcja „Bohaterowie i księga czarów”).
 2. Tryby: kampania fabularna, sandbox na losowej mapie, multiplayer (hot-seat / asynchroniczny)?
 3. Warunki zwycięstwa.
 4. Licencja (jeśli open source): kod i grafiki osobno.

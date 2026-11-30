@@ -3,7 +3,8 @@ extends RefCounted
 ## A commander for one team of a BattleSim: gives its squads orders every few ticks and casts its spells.
 ## Runs on the battle's worker thread right before sim.step(), so it is deterministic like the sim itself.
 ##
-## Level 0 (easy): everybody charges, a fireball now and then at a random enemy.
+## Level 0 (easy): everybody charges, an attack spell now and then at a random enemy.
+## Spells only with a hero (sim.spells): its book, its mana; the strongest circle first.
 ## Level 1 (normal) and 2 (hard: casts twice as often, heals with spare mana):
 ## - melee squads march in one line and charge when close; a weaker army (or a defender) waits on its ground;
 ## - archers keep shooting range behind the line and step back from melee closing in;
@@ -319,53 +320,112 @@ func _apply() -> void:
 # ------------------------------------------------------------------ spells
 
 func _cast_spells() -> void:
-	var mana := sim.mana[team]
+	var sp := sim.spells
+	if sp.has_hero[team] == 0 or sp.known[team].is_empty():
+		return   # no hero: no spells
 	if level == 0 or not tactics["spells"]:
-		if mana >= BattleSim.SPELLS[&"fireball"]["cost"]:
-			for tries in 8:
-				var i := sim.rng.randi_range(0, sim.count - 1)
-				if sim.alive[i] == 1 and sim.team[i] != team:
-					sim.cast(&"fireball", Vector2(sim.px[i], sim.py[i]), team)
-					return
+		for s in sp.known[team]:   # easy: an attack spell now and then at a random enemy
+			if _offensive(s) and sp.can_cast(team, StringName(s)):
+				for tries in 8:
+					var i := sim.rng.randi_range(0, sim.count - 1)
+					if sim.alive[i] == 1 and sim.team[i] != team:
+						sim.cast(StringName(s), Vector2(sim.px[i], sim.py[i]), team)
+						return
 		return
 	sim._rebuild_grid()
-	if mana >= BattleSim.SPELLS[&"fireball"]["cost"]:
-		var spot := _best_spot(&"fireball")
-		if spot[1] >= SPELL_MIN_HITS:
-			sim.cast(&"fireball", spot[0], team)
+	# the strongest circle first; each spell needs its own kind of good spot
+	var order: Array[String] = []
+	for s in sp.known[team]:
+		order.append(s)
+	order.sort_custom(func(a: String, b: String) -> bool:   # the race's own school first, the strongest circle first
+		var ca := int(BattleSpells.data(a)["circle"]) + (0 if BattleSpells.data(a)["school"] == "common" else 10)
+		var cb := int(BattleSpells.data(b)["circle"]) + (0 if BattleSpells.data(b)["school"] == "common" else 10)
+		return ca > cb)
+	for s in order:
+		var spell := StringName(s)
+		if not sp.can_cast(team, spell):
+			continue
+		var kind := String(BattleSpells.data(spell)["kind"])
+		if (kind == "heal" or kind == "zone" and BattleSpells.data(spell).has("heal_per_s")) and level < 2 \
+				and sim.mana[team] < HEAL_SPARE_MANA:
+			continue   # normal: healing only with mana to spare
+		var spot := _best_spot(spell)
+		if spot[1] >= _needed(kind):
+			sim.cast(spell, spot[0], team)
 			return
-	if mana >= BattleSim.SPELLS[&"lightning"]["cost"]:
-		var spot := _best_spot(&"lightning")
-		if spot[1] >= SPELL_MIN_HITS:
-			sim.cast(&"lightning", spot[0], team)
-			return
-	if level == 2 and mana >= HEAL_SPARE_MANA:
-		var spot := _best_spot(&"heal")
-		if spot[1] >= HEAL_MIN:
-			sim.cast(&"heal", spot[0], team)
+
+
+static func _offensive(s: String) -> bool:
+	return ["damage", "chain", "fear", "drain", "dot", "root", "brand", "zone_damage", "trap", "wall", "debuff"].has(
+			String(BattleSpells.data(s)["kind"]))
+
+
+## The score a spell's spot needs before the AI casts it (see _best_spot).
+static func _needed(kind: String) -> float:
+	match kind:
+		"heal", "zone":
+			return HEAL_MIN
+		"revive", "raise":
+			return 4.0
+		"raise_all":
+			return 10.0
+		"buff", "forest", "summon":
+			return 8.0
+	return SPELL_MIN_HITS
 
 
 ## The best place for a spell among a sample of positions: [point, score].
-## fireball / lightning: enemies in reach (spells never hurt friends); heal: missing health of friends.
+## Attack spells: enemies in reach (spells never hurt friends); healing: missing health of friends; buffs and
+## summons: friends near the enemy; raising and reviving: fresh corpses.
 func _best_spot(spell: StringName) -> Array:
-	var r: float = BattleSim.SPELLS[spell]["radius"] * (0.6 if spell == &"lightning" else 1.0)
-	var heal := spell == &"heal"
+	var d := BattleSpells.data(spell)
+	var kind := String(d["kind"])
+	var r := float(d.get("radius", 80.0)) * (0.6 if kind == "chain" else 1.0)
+	if kind == "wall":
+		r = float(d.get("length", 200.0)) * 0.4
+	elif kind == "summon":
+		r = 140.0
+	elif kind == "raise_all":
+		r = 300.0
+	var on_enemy := _offensive(spell)
+	var healing := kind == "heal" or (kind == "zone" and d.has("heal_per_s"))
+	var corpses := kind == "revive" or kind == "raise" or kind == "raise_all"
 	var best := [Vector2.ZERO, -INF]
+	if corpses:
+		for tries in mini(sim.corpses.size(), 12):
+			var c: int = sim.corpses[sim.rng.randi_range(0, sim.corpses.size() - 1)]
+			var at := Vector2(sim.px[c], sim.py[c])
+			var score := 0.0
+			for o in sim.corpses:
+				if (kind != "revive" or sim.team[o] == team) and Vector2(sim.px[o], sim.py[o]).distance_to(at) <= r:
+					score += 1.0
+			if score > best[1]:
+				best = [at, score]
+		return best
 	var samples := 0
 	var tries := 0
 	while samples < 24 and tries < 200:
 		tries += 1
 		var i := sim.rng.randi_range(0, sim.count - 1)
-		if sim.alive[i] == 0 or (sim.team[i] == team) != heal:
+		if sim.alive[i] == 0 or (sim.team[i] == team) == on_enemy:
 			continue
 		samples += 1
 		var at := Vector2(sim.px[i], sim.py[i])
 		var score := 0.0
+		var foes := 0
 		for j in sim._units_in_radius(at, r):
-			if heal and sim.team[j] == team:
+			if sim.k_structure[sim.kind[j]] == 1:
+				continue
+			if healing and sim.team[j] == team:
 				score += sim.max_hp[j] - sim.hp[j]
-			elif not heal and sim.team[j] != team:
+			elif on_enemy and sim.team[j] != team:
 				score += 1.0
+			elif not on_enemy and not healing and sim.team[j] == team:
+				score += 1.0
+			if sim.team[j] != team:
+				foes += 1
+		if not on_enemy and not healing and foes == 0:
+			score *= 0.3   # buffs and summons belong where the fighting is
 		if score > best[1]:
 			best = [at, score]
 	return best

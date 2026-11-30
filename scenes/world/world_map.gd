@@ -33,6 +33,7 @@ var _popup: PanelContainer
 var _popup_label: Label
 var _popup_buttons: HBoxContainer
 var _city: CityScreen
+var _heroes_screen: HeroScreen
 var _diplo: DiplomacyScreen
 var _split_panel: PanelContainer
 var _split_box: VBoxContainer
@@ -81,7 +82,7 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_tap(world_pos: Vector2) -> void:
-	if _popup.visible or _busy or _city.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
+	if _popup.visible or _busy or _city.visible or _heroes_screen.visible or _split_panel.visible or _diplo.visible or _event_panel.visible:
 		return
 	var p := view.province_at(world_pos)
 	var hit := view.fleet_at(world_pos)
@@ -303,8 +304,9 @@ func _pre_battle(army_id: int, target: int, raid: bool = false) -> void:
 	var a := campaign.army_by_id(army_id)
 	raid = raid and not a.has("landing")
 	var def := campaign.defenders(target, 0)
-	var mine := AutoBattle.power(a["units"])
-	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target))
+	var mine := AutoBattle.power(a["units"]) * campaign.heroes.auto_factor(campaign.heroes.of_army(army_id))
+	var theirs := AutoBattle.power(def, campaign.owner[target] >= 0) * (1.0 + campaign.defense_bonus(target)) \
+			* campaign.heroes.auto_factor(campaign.heroes.defending_hero(target, 0))
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
 	var lines: PackedStringArray = [tr("PREBATTLE_RAID_TITLE" if raid else "PREBATTLE_TITLE") % campaign.map.names[target],
@@ -317,7 +319,7 @@ func _pre_battle(army_id: int, target: int, raid: bool = false) -> void:
 	if raid:
 		lines.append(tr("PREBATTLE_RAID_LOOT") % _res_text(campaign.raid_loot(target)))
 	lines.append(tr(odds))
-	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
+	lines.append(_hero_line(campaign.heroes.of_army(army_id)))
 	var buttons: Array = [
 		[tr("PREBATTLE_FIGHT"), func() -> void: _fight(army_id, target, raid)],
 		[tr("PREBATTLE_AUTO"), func() -> void: _auto_battle(army_id, target, raid)]]
@@ -346,7 +348,9 @@ func _fight(army_id: int, target: int, raid: bool = false) -> void:
 	var a := campaign.army_by_id(army_id)
 	GameState.pending_battle = {"army": army_id, "province": target, "attacker": a["units"].duplicate(),
 			"defender": campaign.defenders(target, 0), "defense": campaign.defense_bonus(target),
-			"defender_faction": campaign.defender_faction(target, 0), "raid": raid}
+			"defender_faction": campaign.defender_faction(target, 0), "raid": raid,
+			"hero0": int(campaign.heroes.of_army(army_id).get("id", -1)),
+			"hero1": int(campaign.heroes.defending_hero(target, 0).get("id", -1))}
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"campaign"
 	GameState.save_campaign()
@@ -373,10 +377,10 @@ func _return_from_battle() -> void:
 	if pb.get("type", "") == "naval":
 		_return_from_naval(pb, out)
 		return
-	campaign.player()["res"]["mana"] = float(out["mana0"])
-	var enemy_f: int = pb["attacker_faction"] if pb.get("player_defends", false) else pb["defender_faction"]
-	if enemy_f >= 0:
-		campaign.factions[enemy_f]["res"]["mana"] = float(out["mana1"])
+	for t in 2:   # the heroes' mana after their spells
+		var h := campaign.heroes.by_id(int(pb.get("hero%d" % t, -1)))
+		if not h.is_empty():
+			h["mana"] = clampf(float(out["mana%d" % t]), 0.0, campaign.heroes.mana_max(h))
 	var r := campaign.attack(pb["army"], pb["province"], out, bool(pb.get("raid", false)))
 	selected = pb["province"]
 	if pb.get("player_defends", false):
@@ -982,8 +986,9 @@ func _refresh_panel() -> void:
 		var label := tr("PROV_YOUR_ARMY") % _units_text(army["units"]) if mine.size() == 1 \
 				else tr("PROV_ARMY_N") % [i + 1, _units_text(army["units"])]
 		_add_text(label, 19, Color(1.0, 0.95, 0.6) if army["id"] == sel_army else Color(0.7, 0.85, 1.0))
-		_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), Campaign.MOVE_POINTS], 16, Color(0.8, 0.85, 0.95))
+		_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), c.heroes.move_points(army)], 16, Color(0.8, 0.85, 0.95))
 		var id: int = army["id"]
+		_hero_rows(army)
 		if army["id"] == sel_army and int(army["mp"]) > 0:
 			_add_text(tr("PROV_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
 		elif int(army["mp"]) > 0:
@@ -1005,6 +1010,13 @@ func _refresh_panel() -> void:
 			_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
 				c.army_by_id(id)["path"] = []
 				_refresh())
+	for h in c.heroes.of_faction(0):   # heroes standing here without an army
+		if h["army"] < 0 and h["fleet"] < 0 and int(h["province"]) == p:
+			var hid: int = h["id"]
+			_add_text(tr("HERO_IDLE_HERE") % HeroArt.name_of(h) + ("  ·  " + tr("HERO_WOUNDED") % int(h["wounded"]) if int(h["wounded"]) > 0 else ""),
+					17, Color(1.0, 0.9, 0.6))
+			_add_button(tr("HERO_BUTTON") + " — " + HeroArt.name_of(h), func() -> void:
+				_heroes_screen.open_hero(campaign, hid, sel_army if sel_army >= 0 else (mine[0]["id"] if not mine.is_empty() else -1)))
 	if mine.size() > 1:
 		_add_button(tr("PROV_MERGE_ALL"), func() -> void:
 			var into: int = sel_army if mine.any(func(x: Dictionary) -> bool: return x["id"] == sel_army) else mine[0]["id"]
@@ -1051,6 +1063,28 @@ func _route_panel(a: Dictionary, p: int) -> void:
 		_refresh())
 
 
+## The hero leading the army (or a button to put an idle hero there at its head).
+func _hero_rows(army: Dictionary) -> void:
+	var hs := campaign.heroes
+	var h := hs.of_army(army["id"])
+	var aid: int = army["id"]
+	if h.is_empty():
+		return
+	var hid: int = h["id"]
+	var line := tr("HERO_OF_ARMY") % [HeroArt.name_of(h), int(h["level"]), int(h["mana"])]
+	_add_text(line, 17, Color(1.0, 0.9, 0.6))
+	if not (h["offer"] as Array).is_empty():
+		_add_text(tr("HERO_LEVELS_WAITING") % HeroArt.name_of(h), 16, Color(1.0, 0.75, 0.4))
+	_add_button(tr("HERO_BUTTON") + " — " + HeroArt.name_of(h), func() -> void: _heroes_screen.open_hero(campaign, hid, aid))
+
+
+## "Hero: Name (level 3), mana 40" for a battle prompt, or "no hero — no spells".
+func _hero_line(h: Dictionary) -> String:
+	if h.is_empty():
+		return tr("HERO_NONE")
+	return tr("HERO_OF_ARMY") % [HeroArt.name_of(h), int(h["level"]), int(h["mana"])]
+
+
 ## "Name: what it does" of a province trait.
 static func trait_text(key: String) -> String:
 	return "%s — %s" % [TranslationServer.translate("TRAIT_" + key.to_upper()),
@@ -1068,6 +1102,9 @@ func _owned_panel(p: int) -> void:
 	_add_text(tr("CITY_SLOTS") % [(c.buildings[p] as Array).size(), c.slots(p)], 17)
 	for line in _event_mods_text(p):
 		_add_text(line, 17, Color(1.0, 0.85, 0.5))
+	if c.heroes.has_tavern(p):
+		var tb := _add_button(tr("TAVERN_OPEN"), func() -> void: _heroes_screen.open_tavern(campaign, p))
+		tb.custom_minimum_size = Vector2(PANEL_W - 40, 60)
 	for t: String in CityScreen.TABS:
 		if t == "ships" and not c.is_coastal(p):
 			continue
@@ -1238,8 +1275,9 @@ func _defense_prompt(d: Dictionary) -> void:
 	camera.position = view.province_pos(target)
 	_refresh()
 	var ours := campaign.defenders(target, a["faction"])
-	var mine := AutoBattle.power(ours, true) * (1.0 + campaign.defense_bonus(target))
-	var theirs := AutoBattle.power(a["units"])
+	var mine := AutoBattle.power(ours, true) * (1.0 + campaign.defense_bonus(target)) \
+			* campaign.heroes.auto_factor(campaign.heroes.defending_hero(target, a["faction"]))
+	var theirs := AutoBattle.power(a["units"]) * campaign.heroes.auto_factor(campaign.heroes.of_army(d["army"]))
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
 	var lines: PackedStringArray = [tr("DEFENSE_TITLE") % [_faction_name(a["faction"]), campaign.map.names[target]],
@@ -1251,7 +1289,7 @@ func _defense_prompt(d: Dictionary) -> void:
 	if campaign.defense_bonus(target) > 0.0:
 		lines.append(tr("DEFENSE_WALLS"))
 	lines.append(tr(odds))
-	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
+	lines.append(_hero_line(campaign.heroes.defending_hero(target, a["faction"])))
 	_show_popup("\n".join(lines), [
 		[tr("DEFENSE_FIGHT"), func() -> void: _defend_fight(d)],
 		[tr("PREBATTLE_AUTO"), func() -> void: _defend_auto(d)],
@@ -1274,7 +1312,9 @@ func _defend_fight(d: Dictionary) -> void:
 	GameState.pending_battle = {"army": d["army"], "province": d["province"], "attacker": a["units"].duplicate(),
 			"defender": campaign.defenders(d["province"], a["faction"]), "defense": campaign.defense_bonus(d["province"]),
 			"defender_faction": campaign.owner[d["province"]], "attacker_faction": a["faction"], "player_defends": true,
-			"raid": bool(d.get("raid", false))}
+			"raid": bool(d.get("raid", false)),
+			"hero0": int(campaign.heroes.defending_hero(d["province"], a["faction"]).get("id", -1)),
+			"hero1": int(campaign.heroes.of_army(d["army"]).get("id", -1))}
 	GameState.battle_outcome = {}
 	GameState.battle_mode = &"campaign"
 	GameState.save_campaign()
@@ -1306,7 +1346,7 @@ func _show_defense_result(r: Dictionary) -> void:
 	text += "\n" + tr("BATTLE_LOSSES") % [r["defender_lost"], r["attacker_lost"]]
 	if r.has("escaped_to"):
 		text += "\n" + tr("DEFENSE_ESCAPED") % campaign.map.names[r["escaped_to"]]
-	text += _plunder_text(r, false)
+	text += _plunder_text(r, false) + _hero_report(r)
 	_show_popup(text, [["OK", func() -> void:
 		_harvest_then(func() -> void:
 			_popup.visible = false
@@ -1319,6 +1359,9 @@ func _finish_turn() -> void:
 	_refresh()
 	var lines: PackedStringArray = [tr("TURN_BEGINS") % campaign.turn]
 	lines.append_array(GameState.turn_report)
+	for h in campaign.heroes.of_faction(0):   # a level waiting for a perk choice
+		if not (h["offer"] as Array).is_empty():
+			lines.append(tr("HERO_LEVELS_WAITING") % HeroArt.name_of(h))
 	GameState.turn_report = PackedStringArray()
 	var game_over := ""
 	var waiting: Array[Dictionary] = []
@@ -1504,7 +1547,8 @@ func _event_mods_text(p: int) -> PackedStringArray:
 func _show_battle(r: Dictionary) -> void:
 	var where: String = campaign.map.names[r["province"]]
 	var head := tr("BATTLE_WON_AT") % where if r["won"] else tr("BATTLE_LOST_AT") % where
-	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]] + _plunder_text(r, true)
+	var text := head + "\n" + tr("BATTLE_LOSSES") % [r["attacker_lost"], r["defender_lost"]] + _plunder_text(r, true) \
+			+ _hero_report(r)
 	if r.has("loot"):
 		text += "\n" + tr("RAID_LOOT_GOT") % [where, _res_text(r["loot"])]
 	if campaign.winner == 0:
@@ -1512,6 +1556,22 @@ func _show_battle(r: Dictionary) -> void:
 		_show_popup(text + "\n\n" + tr("GAME_VICTORY"), [[tr("MENU_BACK"), _to_menu]])
 	else:
 		_show_popup(text, [["OK", func() -> void: _harvest_then(_close_popup)]])
+
+
+## What the player's heroes got out of a battle: experience, or a flight home.
+func _hero_report(r: Dictionary) -> String:
+	var out := ""
+	for pre in ["hero", "defender_hero"]:
+		var h := campaign.heroes.by_id(int(r.get(pre, -1)))
+		if h.is_empty() or h["faction"] != 0:
+			continue
+		if int(r.get(pre + "_xp", 0)) > 0:
+			out += "\n" + tr("HERO_XP_GAINED") % [HeroArt.name_of(h), int(r[pre + "_xp"])]
+		if r.get(pre + "_fled", false):
+			out += "\n" + tr("HERO_FLED") % HeroArt.name_of(h)
+		if not (h["offer"] as Array).is_empty():
+			out += "\n" + tr("HERO_LEVELS_WAITING") % HeroArt.name_of(h)
+	return out
 
 
 ## Plunder (orc race perk) taken by the player in this battle, as a line for the result ("" if none).
@@ -1737,6 +1797,9 @@ func _build_hud() -> void:
 	hud.add_child(_diplo)
 	_diplo.changed.connect(_refresh)
 	_city.changed.connect(_refresh)
+	_heroes_screen = HeroScreen.new()
+	hud.add_child(_heroes_screen)
+	_heroes_screen.changed.connect(_refresh)
 
 
 func _build_event_panel(hud: CanvasLayer) -> void:

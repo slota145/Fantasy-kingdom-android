@@ -1,5 +1,5 @@
 {
- "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port).",
+ "_comment": "Province buildings. A province has level + 1 slots. yield is added per turn (times the province level multiplier); terrain_bonus doubles the yield on those terrains. upgrade_cost = an upgraded building (barracks, stables, temple) lets the province raise and upgrade elite units. coastal = only in a province by the sea (a sea zone); ships = builds ships (port). heroes = a tavern: hire heroes here (data/heroes.json). effect_key / upgraded_key: extra text for the city screen. mage_tower teaches spell circles to heroes standing in its province (1 built, 2 upgraded, 3 upgraded at province level 3).",
  "farm": {
   "name_key": "BUILD_FARM",
   "cost": {
@@ -66,7 +66,14 @@
   "terrain_bonus": [
    "swamp",
    "snow"
-  ]
+  ],
+  "upgrade_cost": {
+   "gold": 200,
+   "stone": 60,
+   "mana": 20
+  },
+  "effect_key": "CITY_EFFECT_SPELLS",
+  "upgraded_key": "CITY_UPGRADED_TOWER"
  },
  "barracks": {
   "name_key": "BUILD_BARRACKS",
@@ -119,6 +126,18 @@
    "stone": 100,
    "mana": 10
   }
+ },
+ "tavern": {
+  "name_key": "BUILD_TAVERN",
+  "cost": {
+   "gold": 90,
+   "wood": 40
+  },
+  "yield": {
+   "gold": 2
+  },
+  "heroes": true,
+  "effect_key": "CITY_EFFECT_TAVERN"
  },
  "port": {
   "name_key": "BUILD_PORT",

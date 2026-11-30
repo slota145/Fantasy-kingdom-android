@@ -31,6 +31,8 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	for k in sim.kind_names.size():
 		if used[k] == 1 and sim.k_raise[k] >= 0:
 			used[sim.k_raise[k]] = 1
+	for k in sim.spells.summon_kinds():   # what the heroes' spells may bring onto the field
+		used[k] = 1
 	for k in range(sim.kind_names.size(), sheets.size()):
 		used[k] = 1
 	var ref := Vector2.ZERO
@@ -177,6 +179,10 @@ func add_effects(events: Array[Dictionary]) -> void:
 	for e in events:
 		var fx := e.duplicate()
 		fx["age"] = 0.0
+		if e["spell"] == &"hero_spell":   # a hero's spell: lasting ones (zones, walls) live as long as they work
+			fx["life"] = maxf(float(e.get("time", 0.0)), 0.9 if e.get("fx", "") != "rain" else 1.3)
+			_fx.append(fx)
+			continue
 		fx["life"] = 0.8 if e["spell"] == &"raise" or e["spell"] == &"charm" or e["spell"] == &"runes" \
 				else 0.9 if e["spell"] == &"smoke" else 0.35 if e["spell"] == &"impact" else (0.45 if e["spell"] == &"beam" else (1.4 if e["spell"] == &"gate_down" else 0.6))
 		_fx.append(fx)
@@ -260,6 +266,8 @@ func _draw() -> void:
 					draw_circle(p + Vector2(cos(a) * d, sin(a) * d * 0.6 - 20.0 * k), 14.0 * (1.0 - k * 0.5),
 							Color(0.78, 0.7, 0.58, 0.6 * (1.0 - k)))
 				draw_circle(p, 30.0 * (1.0 - k), Color(0.55, 0.4, 0.28, 0.5 * (1.0 - k)))
+			&"hero_spell":
+				_draw_hero_spell(fx, k)
 			&"fireball":
 				var r: float = fx["radius"] * (0.4 + 0.6 * k)
 				draw_circle(fx["pos"], r, Color(1.0, 0.55, 0.15, 0.55 * (1.0 - k)))
@@ -276,3 +284,94 @@ func _draw() -> void:
 					var col := Color(0.75, 0.85, 1.0, 1.0 - k)
 					draw_polyline(PackedVector2Array([a, mid, b]), col, 3.0)
 					draw_polyline(PackedVector2Array([a, mid, b]), Color(1, 1, 1, 1.0 - k), 1.0)
+
+
+## The look of a hero's spell (data/spells.json "fx" and "color"); k = 0..1 over its life.
+func _draw_hero_spell(fx: Dictionary, k: float) -> void:
+	var p: Vector2 = fx["pos"]
+	var r: float = maxf(float(fx.get("radius", 60.0)), 20.0)
+	var c: Color = fx["color"]
+	var fade := 1.0 - k
+	var age: float = fx["age"]
+	match String(fx["fx"]):
+		"burst":   # a blast: a bright core, a ring rushing out
+			draw_circle(p, r * (0.4 + 0.6 * k), Color(c.r, c.g, c.b, 0.5 * fade))
+			draw_circle(p, r * 0.5 * (1.0 - 0.5 * k), Color(1, 1, 0.85, 0.6 * fade))
+			draw_arc(p, r * (0.6 + 0.5 * k), 0, TAU, 40, Color(c.r, c.g, c.b, fade), 4.0)
+		"ring":   # healing / raising: a ring that settles, motes rising
+			draw_arc(p, r * (0.6 + 0.4 * k), 0, TAU, 48, Color(c.r, c.g, c.b, fade), 4.0)
+			draw_circle(p, r, Color(c.r, c.g, c.b, 0.16 * fade))
+			for n in 10:
+				var a := float(n) * TAU / 10.0
+				var q := p + Vector2(cos(a), sin(a) * 0.55) * r * 0.7 - Vector2(0, 40.0 * k)
+				draw_circle(q, 3.0 * fade + 1.0, Color(c.r, c.g, c.b, fade))
+		"aura":   # a blessing on the troops: sparkles rising inside the circle
+			draw_circle(p, r, Color(c.r, c.g, c.b, 0.12 * fade))
+			draw_arc(p, r, 0, TAU, 48, Color(c.r, c.g, c.b, 0.8 * fade), 2.0)
+			for n in 14:
+				var a := float(n) * 2.4
+				var q := p + Vector2(cos(a), sin(a) * 0.55) * r * fmod(float(n) * 0.37, 1.0) - Vector2(0, 50.0 * k + n % 3 * 6.0)
+				draw_line(q - Vector2(0, 4), q + Vector2(0, 4), Color(c.r, c.g, c.b, fade), 2.0)
+				draw_line(q - Vector2(4, 0), q + Vector2(4, 0), Color(c.r, c.g, c.b, fade), 2.0)
+		"chain":
+			var pts: Array = fx.get("points", [])
+			for i in range(1, pts.size()):
+				var a: Vector2 = pts[i - 1] - Vector2(0, 18)
+				var b: Vector2 = pts[i] - Vector2(0, 18)
+				var mid := (a + b) * 0.5 + Vector2(randf_range(-10, 10), randf_range(-10, 10))
+				draw_polyline(PackedVector2Array([a, mid, b]), Color(c.r, c.g, c.b, fade), 3.0)
+				draw_polyline(PackedVector2Array([a, mid, b]), Color(1, 1, 1, fade), 1.0)
+		"pillar":   # a column of light from the sky
+			var w := r * (1.0 - 0.6 * k)
+			draw_rect(Rect2(p.x - w * 0.5, p.y - 400.0, w, 400.0), Color(c.r, c.g, c.b, 0.45 * fade))
+			draw_rect(Rect2(p.x - w * 0.2, p.y - 400.0, w * 0.4, 400.0), Color(1, 1, 1, 0.6 * fade))
+			draw_circle(p, r, Color(c.r, c.g, c.b, 0.35 * fade))
+		"shock":   # a war cry: rings of sound
+			for n in 3:
+				var rr := r * (0.3 + 0.7 * fmod(k + float(n) / 3.0, 1.0))
+				draw_arc(p, rr, 0, TAU, 40, Color(c.r, c.g, c.b, fade), 3.0)
+		"quake":   # cracks running out, dust
+			for n in 8:
+				var a := float(n) * TAU / 8.0 + 0.3
+				var e := p + Vector2(cos(a), sin(a) * 0.6) * r * minf(k * 2.0, 1.0)
+				draw_line(p, (p + e) * 0.5 + Vector2(6, -4), Color(0.3, 0.2, 0.15, fade), 3.0)
+				draw_line((p + e) * 0.5 + Vector2(6, -4), e, Color(0.3, 0.2, 0.15, fade), 3.0)
+			draw_circle(p, r * (0.5 + 0.5 * k), Color(c.r, c.g, c.b, 0.3 * fade))
+		"cloud":   # a sickly cloud
+			for n in 7:
+				var a := float(n) * 0.9
+				draw_circle(p + Vector2(cos(a), sin(a) * 0.6) * r * 0.5 * (0.5 + k), r * 0.4,
+						Color(c.r, c.g, c.b, 0.28 * fade))
+		"roots":   # roots out of the ground
+			for n in 12:
+				var a := float(n) * 0.52
+				var q := p + Vector2(cos(a), sin(a) * 0.6) * r * fmod(float(n) * 0.43, 1.0)
+				var h := 14.0 * minf(k * 4.0, 1.0)
+				draw_line(q, q + Vector2(-4, -h), Color(c.r, c.g, c.b, fade), 3.0)
+				draw_line(q, q + Vector2(5, -h * 0.8), Color(c.r * 0.7, c.g * 0.7, c.b * 0.5, fade), 3.0)
+		"zone":   # a lasting circle: it pulses while it works
+			var pulse := 0.5 + 0.5 * sin(age * 4.0)
+			var end_fade := clampf((fx["life"] - age) / 0.6, 0.0, 1.0)
+			draw_circle(p, r, Color(c.r, c.g, c.b, (0.1 + 0.08 * pulse) * end_fade))
+			draw_arc(p, r, 0, TAU, 48, Color(c.r, c.g, c.b, 0.8 * end_fade), 3.0)
+			for n in 6:
+				var a := age * 0.8 + float(n) * TAU / 6.0
+				draw_circle(p + Vector2(cos(a), sin(a) * 0.55) * r * 0.8, 3.0, Color(c.r, c.g, c.b, end_fade))
+		"wall":   # a line of fire or stone for as long as it stands
+			var a: Vector2 = fx.get("a", p - Vector2(0, r))
+			var b: Vector2 = fx.get("b", p + Vector2(0, r))
+			var end_fade := clampf((fx["life"] - age) / 0.6, 0.0, 1.0)
+			draw_line(a, b, Color(c.r, c.g, c.b, 0.55 * end_fade), 26.0)
+			draw_line(a, b, Color(1, 1, 0.9, 0.35 * end_fade * (0.6 + 0.4 * sin(age * 9.0))), 8.0)
+		"rain":   # burning stones falling all over the area
+			for n in 18:
+				var a := float(n) * 2.3
+				var q := p + Vector2(cos(a), sin(a) * 0.6) * r * fmod(float(n) * 0.29, 1.0)
+				var t := clampf(k * 1.6 - fmod(float(n) * 0.13, 0.6), 0.0, 1.0)
+				if t > 0.0 and t < 1.0:
+					draw_line(q - Vector2(30, 120) * (1.0 - t), q - Vector2(22, 90) * (1.0 - t), Color(c.r, c.g, c.b, 1.0), 4.0)
+				elif t >= 1.0:
+					draw_circle(q, 8.0 * fade, Color(c.r, c.g, c.b, 0.6 * fade))
+			draw_circle(p, r, Color(c.r, c.g, c.b, 0.12 * fade))
+		_:
+			draw_circle(p, r * (0.4 + 0.6 * k), Color(c.r, c.g, c.b, 0.4 * fade))

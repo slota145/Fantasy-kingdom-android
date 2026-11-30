@@ -66,20 +66,24 @@ func test_fireball_hits_only_enemies_in_radius() -> String:
 	var near_enemy := sim.add_unit(0, 1, 600, 350)
 	var far_enemy := sim.add_unit(0, 1, 900, 350)
 	var friend := sim.add_unit(0, 0, 610, 350)
-	sim.mana[0] = 100.0
+	sim.spells.set_hero(0, ["fireball"], 100.0, 100.0)
 	if not sim.cast(&"fireball", Vector2(600, 350), 0):
 		return "cast failed"
 	if sim.hp[near_enemy] >= 100.0:
 		return "enemy in radius not damaged"
 	if sim.hp[far_enemy] < 100.0 or sim.hp[friend] < 100.0:
 		return "fireball hit a unit it should not"
-	return "" if sim.mana[0] == 70.0 else "mana not spent"
+	return "" if sim.mana[0] == 100.0 - float(BattleSpells.data(&"fireball")["mana"]) else "mana not spent"
 
 
 func test_cast_needs_mana() -> String:
 	var sim := _sim()
 	sim.add_unit(0, 1, 600, 350)
-	sim.mana[0] = 10.0
+	if sim.cast(&"fireball", Vector2(600, 350), 0):
+		return "no hero: no spells"
+	sim.spells.set_hero(0, ["lightning"], 10.0, 100.0)
+	if sim.cast(&"fireball", Vector2(600, 350), 0):
+		return "a spell the hero does not know"
 	return "" if not sim.cast(&"lightning", Vector2(600, 350), 0) else "cast without mana"
 
 
@@ -214,7 +218,7 @@ func test_ai_fireball_finds_the_crowd() -> String:
 	for i in 12:   # and scattered loners
 		sim.add_unit(0, 0, 100.0 + i * 70.0, 60.0)
 	sim.add_squad(1, 0, 4, Vector2(200, 600))
-	sim.mana[1] = 30.0
+	sim.spells.set_hero(1, ["fireball"], 30.0, 30.0)
 	sim.mana_regen = 0.0
 	var ai := BattleAI.new(sim, 1, 1)
 	while sim.ticks < BattleAI.SPELL_EVERY[1]:

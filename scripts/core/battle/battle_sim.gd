@@ -78,6 +78,21 @@ var on_fire: PackedByteArray = []         # the damage over time is fire (for th
 var charm_t: PackedFloat32Array = []      # seconds a charmed unit still fights for the other side
 var shield_t: PackedFloat32Array = []     # seconds of runic shield left...
 var shield_armor: PackedFloat32Array = [] # ...and how much armour it adds
+# spell effects on a unit (BattleSpells): seconds left (_t) and the change (_v)
+var spd_t: PackedFloat32Array = []        # speed (haste +, slow −)
+var spd_v: PackedFloat32Array = []
+var dmg_t: PackedFloat32Array = []        # damage dealt (share)
+var dmg_v: PackedFloat32Array = []
+var arm_t: PackedFloat32Array = []        # armour
+var arm_v: PackedFloat32Array = []
+var msl_t: PackedFloat32Array = []        # damage taken from missiles (share)
+var msl_v: PackedFloat32Array = []
+var stun_t: PackedFloat32Array = []       # cannot move or fight (fear, earthquake)
+var root_t: PackedFloat32Array = []       # cannot move (roots)
+var life_t: PackedFloat32Array = []       # a summoned unit vanishes when this runs out (0 = for good)
+var brand: PackedByteArray = []           # branded: bursts into flames when it falls...
+var brand_team: PackedByteArray = []      # ...hurting the enemies of this team
+var k_machine: PackedByteArray = []       # a war machine (the engineer perk)
 var orig_team: PackedByteArray = []       # its own side (survivors are counted by it)
 var orig_squad: PackedInt32Array = []
 var cooldown: PackedFloat32Array = []
@@ -132,8 +147,13 @@ var ticks: int = 0
 var alive_count: PackedInt32Array = [0, 0]
 var mana: PackedFloat32Array = [60.0, 60.0]
 var winner: int = -1
-var mana_max: float = MANA_MAX         # campaign battles: the kingdom's mana, no regeneration
+var mana_cap: PackedFloat32Array = [MANA_MAX, MANA_MAX]   # each hero's mana pool (campaign: no regeneration)
 var mana_regen: float = MANA_REGEN
+var spells: BattleSpells                # the heroes' spells and battle perks (a team without a hero casts nothing)
+var hero_armor: PackedFloat32Array = [0.0, 0.0]      # per team, from its hero's perks (cached by BattleSpells)
+var hero_range: PackedFloat32Array = [0.0, 0.0]
+var hero_frenzy: PackedFloat32Array = [0.0, 0.0]
+var hero_death_mana: PackedFloat32Array = [0.0, 0.0]
 var hp_mult: PackedFloat32Array = [1.0, 1.0]   # per team (walls: defenders +30 %)
 var fx_events: Array[Dictionary] = []   # spells cast this tick, for the view (cleared by the view)
 var terrain: BattleTerrain               # null = an open field
@@ -170,15 +190,11 @@ var _p_stubborn_hp := 1.0
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
-const SPELLS := {
-	&"fireball": {"cost": 30.0, "radius": 70.0, "damage": 70.0},
-	&"heal": {"cost": 25.0, "radius": 90.0, "amount": 45.0},
-	&"lightning": {"cost": 35.0, "radius": 130.0, "damage": 55.0, "chain": 6, "jump": 110.0},
-}
 
 
 func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0) -> void:
 	rng.seed = seed_value
+	spells = BattleSpells.new(self)
 	width = field_w
 	height = field_h
 	grid_w = int(ceil(width / CELL))
@@ -242,6 +258,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_time.append(float(d.get("shield_time", 0)))
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
+	k_machine.append(1 if d.get("machine", false) else 0)
 	var perk_key := GameData.race_perk(String(d.get("race", "")), "battle")
 	var perk: int = 0 if perks_off or (perks_only != "" and perks_only != perk_key) else int(PERK_CODES.get(perk_key, PERK_NONE))
 	k_perk.append(perk)
@@ -269,6 +286,8 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	var full := k_hp[unit_kind] * hp_mult[unit_team]
 	if k_perk[unit_kind] == PERK_STUBBORN and unit_team == home_team:
 		full *= _p_stubborn_hp
+	if k_machine[unit_kind] == 1:
+		full *= 1.0 + spells.value(unit_team, "machines")   # an engineer hero
 	hp.append(full)
 	max_hp.append(full)
 	cooldown.append(rng.randf() * k_cd[unit_kind])
@@ -297,6 +316,19 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	charm_t.append(0.0)
 	shield_t.append(0.0)
 	shield_armor.append(0.0)
+	spd_t.append(0.0)
+	spd_v.append(0.0)
+	dmg_t.append(0.0)
+	dmg_v.append(0.0)
+	arm_t.append(0.0)
+	arm_v.append(0.0)
+	msl_t.append(0.0)
+	msl_v.append(0.0)
+	stun_t.append(0.0)
+	root_t.append(0.0)
+	life_t.append(0.0)
+	brand.append(0)
+	brand_team.append(0)
 	orig_team.append(unit_team)
 	orig_squad.append(-1)
 	cell_next.append(-1)
@@ -495,41 +527,10 @@ func is_over() -> bool:
 	return winner != -1
 
 
-## Queues nothing: spells resolve at once (deterministic as long as casts come between ticks).
+## A hero's spell (data/spells.json, BattleSpells): resolves at once (deterministic as long as casts come
+## between ticks). False if the team has no hero, does not know it or lacks the mana.
 func cast(spell: StringName, at: Vector2, caster_team: int = 0) -> bool:
-	var s: Dictionary = SPELLS[spell]
-	if mana[caster_team] < s["cost"] or is_over():
-		return false
-	mana[caster_team] -= s["cost"]
-	_rebuild_grid()
-	match spell:
-		&"fireball":
-			for i in _units_in_radius(at, s["radius"]):
-				if team[i] != caster_team:
-					_damage(i, s["damage"] * (_p_fire_taken if k_perk[kind[i]] == PERK_HELLFIRE else 1.0))
-			fx_events.append({"spell": spell, "pos": at, "radius": s["radius"]})
-		&"heal":
-			for i in _units_in_radius(at, s["radius"]):
-				if team[i] == caster_team:
-					hp[i] = minf(hp[i] + s["amount"], max_hp[i])
-			fx_events.append({"spell": spell, "pos": at, "radius": s["radius"]})
-		&"lightning":
-			var points: Array[Vector2] = [at]
-			var from := at
-			var hit := {}
-			var reach: float = s["radius"]
-			for n in int(s["chain"]):
-				var j := _nearest_enemy_of(caster_team, from, reach, hit)
-				if j < 0:
-					break
-				hit[j] = true
-				_damage(j, s["damage"])
-				from = Vector2(px[j], py[j])
-				points.append(from)
-				reach = s["jump"]
-			fx_events.append({"spell": spell, "pos": at, "points": points})
-	_update_winner()
-	return true
+	return spells.cast(caster_team, spell, at)
 
 
 func step() -> void:
@@ -538,7 +539,9 @@ func step() -> void:
 	time += TICK
 	ticks += 1
 	for t in 2:
-		mana[t] = minf(mana[t] + mana_regen * TICK, maxf(mana_max, mana[t]))
+		if spells.has_hero[t] == 1:
+			mana[t] = minf(mana[t] + mana_regen * TICK, maxf(mana_cap[t], mana[t]))
+	spells.tick(TICK)
 	prev_x = px.duplicate()
 	prev_y = py.duplicate()
 	_rebuild_grid()
@@ -626,6 +629,26 @@ func _update_units() -> void:
 			charm_t[i] -= TICK
 			if charm_t[i] <= 0.0:
 				_uncharm(i)
+		if spd_t[i] > 0.0:
+			spd_t[i] -= TICK
+		if dmg_t[i] > 0.0:
+			dmg_t[i] -= TICK
+		if arm_t[i] > 0.0:
+			arm_t[i] -= TICK
+		if msl_t[i] > 0.0:
+			msl_t[i] -= TICK
+		if root_t[i] > 0.0:
+			root_t[i] -= TICK
+		if life_t[i] > 0.0:
+			life_t[i] -= TICK
+			if life_t[i] <= 0.0:
+				_vanish(i)   # a summoned soldier's time is up
+				continue
+		if stun_t[i] > 0.0:   # frightened / knocked down: no moving, no fighting
+			stun_t[i] -= TICK
+			mv[i] = 0
+			st[i] = STATE_MOVE
+			continue
 		cd[i] -= TICK
 		if k_shield[k] > 0.0 and st[i] != STATE_ATTACK:
 			_update_healer(i, centroid[team[i]], phase)   # walks to the wounded like a healer; its spell shields
@@ -664,7 +687,8 @@ func _update_units() -> void:
 					else:
 						var reach := k_range[k] + k_radius[k] + k_radius[kind[j]] + 8.0
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
-							var blow := k_dmg[k] * (k_charge[k] if charged[i] == 1 else 1.0) * _height_bonus(i, j) * _frenzy(i)
+							var charge: float = (1.0 + (k_charge[k] - 1.0) * (1.0 + spells.value(team[i], "charge"))) if charged[i] == 1 else 1.0
+							var blow := k_dmg[k] * charge * _height_bonus(i, j) * _frenzy(i) * _out(i, j)
 							_damage(j, blow)
 							_poison(j, k)
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
@@ -697,7 +721,7 @@ func _update_units() -> void:
 			# a holding squad only reacts to enemies near its post (ranged ones: within their range)
 			var reach_search := CELL * SEARCH_RINGS
 			if holding:
-				reach_search = (_range_of(i) if has_terrain else k_range[k]) + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
+				reach_search = _range_of(i) + 30.0 if k_proj[k] == 1 else HOLD_ENGAGE
 			j = _nearest_enemy_of(team[i], Vector2(x[i], y[i]), reach_search, NO_EXCLUDE)
 			tg[i] = j if j >= 0 else -2
 		if j >= 0 and k_structure[kind[j]] == 1 and k_proj[k] == 1:
@@ -718,7 +742,7 @@ func _update_units() -> void:
 		var dist := 0.0
 		if j >= 0:
 			goal = Vector2(x[j], y[j])
-			var reach := (_range_of(i) if has_terrain and k_proj[k] == 1 else k_range[k]) + k_radius[k] + k_radius[kind[j]]
+			var reach := (_range_of(i) if k_proj[k] == 1 else k_range[k]) + k_radius[k] + k_radius[kind[j]]
 			var d := goal - Vector2(x[i], y[i])
 			dist = d.length()
 			fl[i] = 1 if d.x < 0.0 else 0
@@ -747,6 +771,10 @@ func _update_units() -> void:
 			if dist < 1.0:
 				mv[i] = 0
 				continue
+		if root_t[i] > 0.0:   # held by roots
+			mv[i] = 0
+			run_t[i] = 0.0
+			continue
 		var ground := has_terrain and k_fly[k] == 0
 		var ground_t := 0
 		if ground:
@@ -777,6 +805,8 @@ func _update_units() -> void:
 		var mult := 1.0
 		if ground and ground_t != BattleTerrain.OPEN:
 			mult = _ground_speed(i)
+		if spd_t[i] > 0.0:
+			mult *= maxf(1.0 + spd_v[i], 0.1)   # haste / slow
 		var stepv := dir * minf(k_speed[k] * TICK * mult, dist)
 		if ground:
 			# fast path: the ground a little ahead is passable (3 steps ≈ 6 px); else turn aside
@@ -804,11 +834,44 @@ func _update_units() -> void:
 # ---------------------------------------------------------------- terrain
 
 ## Attack range of unit i: archers on a hill shoot further.
+## A hero's archery / marksman perk adds its share.
 func _range_of(i: int) -> float:
 	var k := kind[i]
+	var r := k_range[k] * (1.0 + hero_range[team[i]]) if k_proj[k] == 1 else k_range[k]
 	if terrain != null and k_proj[k] == 1 and k_fly[k] == 0 and _high(terrain.at(px[i], py[i])):
-		return k_range[k] * BattleTerrain.HILL_RANGE
-	return k_range[k]
+		return r * BattleTerrain.HILL_RANGE
+	return r
+
+
+## Damage share of unit i hitting j from spells and its hero's perks (1 = none).
+func _out(i: int, j: int) -> float:
+	var m := 1.0 + (dmg_v[i] if dmg_t[i] > 0.0 else 0.0)
+	var t := team[i]
+	if spells.has_hero[t] == 0:
+		return maxf(m, 0.1)
+	var pv: Dictionary = spells.perks[t]
+	m += float(pv.get("damage", 0.0))
+	if k_proj[kind[i]] == 1:
+		m += float(pv.get("ranged_damage", 0.0))
+	if k_machine[kind[i]] == 1:
+		m += float(pv.get("machines", 0.0))
+	if j >= 0 and (k_perk[kind[j]] == PERK_UNFEELING or k_perk[kind[j]] == PERK_HELLFIRE):
+		m += float(pv.get("damage_vs_evil", 0.0))
+	if pv.has("ambush") and time < 20.0 and terrain != null and terrain.at(px[i], py[i]) == BattleTerrain.FOREST:
+		m += float(pv["ambush"])   # an elven warden's ambush
+	if j >= 0 and j == gate:
+		m *= 1.0 + float(pv.get("gate_breaker", 0.0))
+	return maxf(m, 0.1)
+
+
+## A summoned soldier vanishes (no corpse).
+func _vanish(i: int) -> void:
+	if alive[i] == 0:
+		return
+	alive[i] = 0
+	death_t[i] = DEATH_FADE
+	alive_count[team[i]] -= 1
+	fx_events.append({"spell": &"raise", "pos": Vector2(px[i], py[i])})
 
 
 ## Damage multiplier of i hitting j: from a hill down onto lower ground.
@@ -920,8 +983,8 @@ func _shield_around(i: int, target_u: int) -> void:
 	var k := kind[i]
 	for u in _units_in_radius(Vector2(px[target_u], py[target_u]), k_shield_radius[k]):
 		if team[u] == team[i] and alive[u] == 1 and k_structure[kind[u]] == 0:
-			shield_t[u] = k_shield_time[k]
-			shield_armor[u] = maxf(shield_armor[u] if shield_t[u] > 0.0 else 0.0, k_shield[k])
+			shield_t[u] = k_shield_time[k] * (1.0 + spells.value(team[i], "rune_time"))   # a rune master hero
+			shield_armor[u] = maxf(shield_armor[u] if shield_t[u] > 0.0 else 0.0, k_shield[k] + spells.value(team[i], "rune_armor"))
 	fx_events.append({"spell": &"runes", "pos": Vector2(px[target_u], py[target_u]), "radius": k_shield_radius[k]})
 
 
@@ -982,7 +1045,7 @@ func _charm(i: int, j: int) -> void:
 	alive_count[team[j]] -= 1
 	team[j] = team[i]
 	alive_count[team[j]] += 1
-	charm_t[j] = k_charm_time[kind[i]]
+	charm_t[j] = k_charm_time[kind[i]] * (1.0 + spells.value(team[i], "charm"))   # a tempter hero
 	orig_squad[j] = squad[j]
 	squad[j] = -1   # it leaves its squad's orders while charmed
 	target[j] = -1
@@ -1236,7 +1299,7 @@ func _afflict(i: int, dps: float, secs: float, fire: bool) -> void:
 
 ## Frenzy: a wounded orc hits harder.
 func _frenzy(i: int) -> float:
-	if k_perk[kind[i]] == PERK_FRENZY and hp[i] < max_hp[i] * _p_frenzy_below:
+	if k_perk[kind[i]] == PERK_FRENZY and hp[i] < max_hp[i] * (_p_frenzy_below + hero_frenzy[team[i]]):
 		return _p_frenzy_mult
 	return 1.0
 
@@ -1245,7 +1308,8 @@ func _frenzy(i: int) -> float:
 func _damage(i: int, amount: float, pierce: bool = false) -> void:
 	if alive[i] == 0:
 		return
-	var armour := k_armor[kind[i]] + (shield_armor[i] if shield_t[i] > 0.0 else 0.0)
+	var armour := k_armor[kind[i]] + (shield_armor[i] if shield_t[i] > 0.0 else 0.0) \
+			+ (arm_v[i] if arm_t[i] > 0.0 else 0.0) + hero_armor[team[i]]
 	if k_perk[kind[i]] == PERK_HOLY_GROUND and orig_team[i] == home_team:
 		armour += _p_holy_armor
 	hp[i] -= amount if pierce else maxf(amount - armour, amount * 0.2)
@@ -1264,6 +1328,25 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 			alive_count[team[i]] -= 1
 			if k_perk[kind[i]] == PERK_HELLFIRE and _p_blast_radius > 0.0:
 				_hellfire_blast(i)
+			if brand[i] == 1:
+				_brand_blast(i)
+			for t in 2:   # a lich hero drinks the deaths
+				if hero_death_mana[t] > 0.0:
+					mana[t] = minf(mana[t] + hero_death_mana[t], mana_cap[t])
+
+
+## A branded unit falls: it bursts and burns the enemies of the brand's caster around it.
+func _brand_blast(i: int) -> void:
+	brand[i] = 0
+	var d := BattleSpells.data(&"brand")
+	var at := Vector2(px[i], py[i])
+	var t := brand_team[i]
+	for u in _units_in_radius(at, float(d.get("blast", 60.0))):
+		if team[u] != t and alive[u] == 1:
+			_damage(u, float(d.get("blast_damage", 40.0)) * spells.power(t))
+			_afflict(u, float(d.get("burn", 8.0)) * (1.0 + spells.value(t, "burn")), 4.0, true)
+	fx_events.append({"spell": &"impact", "pos": at, "hit": true, "axe": false, "burst": float(d.get("blast", 60.0)),
+			"poison": true, "fire": true})
 
 
 ## A fallen demon bursts into flames: enemies around it catch fire (no direct damage, so no chain).
@@ -1289,7 +1372,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_ey.append(ey)
 	pr_t.append(0.0)
 	pr_dur.append(maxf(dist / k_proj_speed[kind[from]], 0.15))
-	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to) * _frenzy(from))
+	pr_dmg.append(k_dmg[kind[from]] * _height_bonus(from, to) * _frenzy(from) * _out(from, to))
 	pr_target.append(to)
 	pr_kind.append(kind[from])
 	pr_team.append(team[from])
@@ -1315,7 +1398,7 @@ func _update_projectiles() -> void:
 					cover = (tj == BattleTerrain.FOREST and rng.randf() < BattleTerrain.FOREST_COVER) \
 							or (tj == BattleTerrain.RAMPART and rng.randf() < BattleTerrain.RAMPART_COVER)
 				if dx * dx + dy * dy <= r * r and not cover:
-					_damage(j, pr_dmg[i])
+					_damage(j, pr_dmg[i] * (1.0 + (msl_v[j] if msl_t[j] > 0.0 else 0.0)))
 					_poison(j, pr_kind[i])
 					hit = true
 			var burst := k_splash[pr_kind[i]]

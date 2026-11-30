@@ -6,6 +6,9 @@ extends SceneTree
 ## siege: N = team B holds a castle of level N (walls + gate) — measures what walls are worth
 ## env: PERKS_OFF=1 (race perks off), PERKS_ONLY=<perk> (only that battle perk works),
 ##      HOME_RACE=<race> (that race defends its own province: holy ground, stubborn)
+##      HERO_A / HERO_B = "book" or "attack:3,defense:2": the first / second race (team 0 / 1) gets a hero with its
+##      race's book and these perks (unset = none); HERO_MANA=100; SCALE_A / SCALE_B = 1.3 (army size factor).
+##      A hero's worth: the SCALE_B that evens it out (count winner=0, not "A won", when the levels are equal)
 
 const ARMIES := {
 	"light": {"peasant": 40, "archer": 30, "knight": 40, "cavalry": 12, "priest": 6, "griffin_rider": 6},
@@ -31,11 +34,13 @@ func _initialize() -> void:
 	for b in battles:
 		var a_side := b % 2   # A plays team 0 in even battles, team 1 in odd ones
 		var pair := ("light:orcs" if army == "mixed" else army).split(":")
-		var comp0: Dictionary = _army(pair[0])
-		var comp1: Dictionary = _army(pair[pair.size() - 1])
-		var r := run(1000 + b / 2, comp0, comp1, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
+		var comp_a: Dictionary = _scaled(_army(pair[0]), float(OS.get_environment("SCALE_A")) if OS.get_environment("SCALE_A") != "" else 1.0)
+		var comp_b: Dictionary = _scaled(_army(pair[pair.size() - 1]), float(OS.get_environment("SCALE_B")) if OS.get_environment("SCALE_B") != "" else 1.0)
+		# the first race is always team 0 (tools/race_matrix.sh counts winner=0); only the AI levels swap sides
+		var heroes: Array = [OS.get_environment("HERO_A"), OS.get_environment("HERO_B")]
+		var r := run(1000 + b / 2, comp_a, comp_b, la if a_side == 0 else lb, lb if a_side == 0 else la, terrain,
 				(1 - a_side) if siege > 0 else -1, siege,
-				_home_team(pair))
+				_home_team(pair), heroes)
 		if r["winner"] == a_side:
 			wins += 1
 			left_sum += r["left"][a_side] / float(r["start"][a_side])
@@ -44,6 +49,13 @@ func _initialize() -> void:
 	print("A (level %d) vs B (level %d): A won %d/%d, A kept %.0f%% of its army when winning, avg %.0f s" %
 			[la, lb, wins, battles, 100.0 * left_sum / maxi(wins, 1), secs / battles])
 	quit()
+
+
+static func _scaled(units: Dictionary, f: float) -> Dictionary:
+	var out := {}
+	for k: String in units:
+		out[k] = maxi(1, int(round(float(units[k]) * f)))
+	return out
 
 
 ## The team of HOME_RACE (it defends its own province), -1 if not set or not in this pair.
@@ -67,8 +79,10 @@ static func _army(key: String) -> Dictionary:
 	return out
 
 
+## heroes: per team "" (no hero), "book" (a hero with its race's whole book, no perks) or "attack:3,defense:2"
+## (perks; the book too).
 static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: int, level1: int,
-		terrain: String = "", wall_team: int = -1, walls: int = 0, home_team: int = -1) -> Dictionary:
+		terrain: String = "", wall_team: int = -1, walls: int = 0, home_team: int = -1, heroes: Array = ["", ""]) -> Dictionary:
 	var total := 0
 	for c: Dictionary in [comp0, comp1]:
 		for k: String in c:
@@ -80,8 +94,26 @@ static func run(seed_value: int, comp0: Dictionary, comp1: Dictionary, level0: i
 	BattleSim.perks_only = OS.get_environment("PERKS_ONLY")        # PERKS_ONLY=frenzy: just this one
 	sim.home_team = home_team
 	sim.load_unit_types("res://data/units.json")
-	sim.mana = PackedFloat32Array([100.0, 100.0])
 	sim.mana_regen = 0.0
+	# heroes (env HERO_A / HERO_B): their race's whole book, HERO_MANA mana (default 100) and the given perks
+	for t in 2:
+		var perk_env: String = heroes[t]
+		if perk_env == "":
+			continue
+		var comp: Dictionary = comp0 if t == 0 else comp1
+		var race := String(GameData.unit(String(comp.keys()[0])).get("race", "light"))
+		var book: Array = []
+		for s: String in GameData.table("spells")["spells"]:
+			var school := String(BattleSpells.data(s)["school"])
+			var only := OS.get_environment("HERO_BOOK")   # "common" / "school": only those spells
+			if (school == "common" and only != "school") or (school == race and only != "common"):
+				book.append(s)
+		var hp := {}
+		for pair in perk_env.split(",", false):
+			if pair.contains(":"):
+				hp[pair.get_slice(":", 0)] = int(pair.get_slice(":", 1))
+		sim.spells.set_hero(t, book, float(OS.get_environment("HERO_MANA")) if OS.get_environment("HERO_MANA") != "" else 100.0,
+				100.0, hp)
 	var by := func(c: Dictionary) -> Dictionary:
 		var out := {}
 		for k: String in c:

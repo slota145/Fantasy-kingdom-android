@@ -1,0 +1,35 @@
+{
+ "_comment": "Heroes (docs/game-design.md, 'Bohaterowie i księga czarów'). One hero type per race; candidates in a tavern differ by name and a starting perk. limit: heroes a faction may have, by its capital's level (+ tavern_bonus once it has a tavern anywhere). xp: total experience for each level (index = level - 1). Experience from a battle = enemy power killed in knights × xp_per_knight (the loser gets loser_xp of it). auto_per_level / auto_per_mana: the hero's worth in auto-resolve per level and per point of mana it has (its spells); perks add their own 'auto' per rank. Measured with tools/battle_ai_duel.gd (HERO_A, SCALE_B): a level-10 war hero ~ +27% army, with its book ~ +35%. Mana: mana_base + mana_per_level, regen per turn on the map (not in battle). circles: what a province must have to teach a spell circle (mage tower, upgraded tower, province level). start_spells: every hero knows these and its school's first-circle spells.",
+ "rules": {
+  "limit": {"1": 1, "2": 1, "3": 2, "4": 3},
+  "tavern_bonus": 1,
+  "hire_cost": {"gold": 250},
+  "hire_cost_per_hero": {"gold": 150},
+  "candidates": 3,
+  "xp": [0, 10, 25, 45, 70, 100, 140, 190, 250, 320],
+  "xp_per_knight": 1.0,
+  "loser_xp": 0.5,
+  "raid_xp": 0.5,
+  "wounded_turns": 3,
+  "offer": 3,
+  "auto_per_level": 0.0,
+  "auto_per_mana": 0.0006,
+  "mana_base": 30,
+  "mana_per_level": 5,
+  "mana_regen": 10,
+  "start_spells": ["heal"],
+  "circles": {
+   "1": {"building": "mage_tower"},
+   "2": {"upgraded": "mage_tower"},
+   "3": {"upgraded": "mage_tower", "level": 3}
+  }
+ },
+ "races": {
+  "light": {"names": 8},
+  "orcs": {"names": 8},
+  "undead": {"names": 8},
+  "wood_elves": {"names": 8},
+  "demons": {"names": 8},
+  "dwarves": {"names": 8}
+ }
+}

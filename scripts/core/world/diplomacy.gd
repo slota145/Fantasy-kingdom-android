@@ -89,6 +89,8 @@ func opinion(from: int, to: int) -> Dictionary:
 		reasons.append(["OPINION_TRADE", 10])
 	if c.has_perk(to, "diplomats"):   # race perk of the Kingdom of Light: everyone likes its envoys
 		reasons.append(["OPINION_DIPLOMATS", int(GameData.perk("diplomats").get("opinion", 0))])
+	if c.heroes != null and c.heroes.best(to, "opinion") > 0.0:   # a hero with the envoy perk
+		reasons.append(["OPINION_HERO_ENVOY", int(c.heroes.best(to, "opinion"))])
 	var holy := 0
 	for p in c.map.province_count:
 		if c.owner[p] == to:

@@ -48,6 +48,7 @@ var diplomacy: Diplomacy
 ## Offers from AI factions waiting for the player's answer: [{from, kind: peace|alliance|trade}]
 var pending_proposals: Array[Dictionary] = []   # between begin_end_turn() and finish_end_turn() (survives save/load)
 var random_events: CampaignEvents               # random events and their timed effects
+var heroes: Heroes                              # heroes leading armies (scripts/core/world/heroes.gd)
 ## Soul harvest (undead race perk) after a won battle: {faction, army, pool: {kind: n}} until used or the next battle.
 var pending_harvest: Dictionary = {}
 
@@ -112,6 +113,8 @@ static func new_game(cfg: Dictionary) -> Campaign:
 	c.diplomacy = Diplomacy.new(c)
 	c.diplomacy.setup(Diplomacy.PEACE)
 	c.random_events = CampaignEvents.new(c)
+	c.heroes = Heroes.new(c)
+	c.heroes.setup()
 	return c
 
 
@@ -367,7 +370,7 @@ func has_woods(p: int) -> bool:
 
 ## Plunder (orcs): gold for the enemies killed (a share of their gold cost) and, taking a province, a share of
 ## the loser's treasury. Returns the gold taken.
-func _plunder(f: int, killed: Dictionary, loser: int, took_province: bool) -> int:
+func _plunder(f: int, killed: Dictionary, loser: int, took_province: bool, hero_loot: float = 0.0) -> int:
 	if not has_perk(f, "plunder"):
 		return 0
 	var perk := GameData.perk("plunder")
@@ -378,6 +381,7 @@ func _plunder(f: int, killed: Dictionary, loser: int, took_province: bool) -> in
 		var take := float(factions[loser]["res"]["gold"]) * float(perk["treasury_share"])
 		factions[loser]["res"]["gold"] = float(factions[loser]["res"]["gold"]) - take
 		gold += take
+	gold *= 1.0 + hero_loot   # a warlord hero (orcs)
 	factions[f]["res"]["gold"] = float(factions[f]["res"]["gold"]) + gold
 	return int(round(gold))
 
@@ -462,6 +466,7 @@ func sacrifice(army_id: int, kind: String, n: int, into: String) -> bool:
 	var res: Dictionary = factions[a["faction"]]["res"]
 	res[into] = float(res.get(into, 0)) + float(gain[into])
 	if AutoBattle.count(a["units"]) == 0:
+		heroes.on_army_gone(a)
 		armies.erase(a)
 		_update_alive()
 	return true
@@ -513,8 +518,9 @@ func province_yield(p: int) -> Dictionary:
 	if blight[p] > 0.0 and out.has("food") and blight_kind[p] != blight_of(o):   # dead land feeds only its makers
 		out["food"] *= lerpf(1.0, float(GameData.table("campaign")["blight_food"]), blight[p])
 	var rich := 1.5 if has_modifier("rich_lands") else 1.0
+	var steward := heroes.local(p, o, "yield") if heroes != null else 0.0   # a hero with the stewardship perk
 	for k: String in out:
-		out[k] *= lvl_mult * rich
+		out[k] *= lvl_mult * rich * (1.0 + (steward if k == "gold" or k == "food" else 0.0))
 		if random_events != null:
 			out[k] *= random_events.province_mult(p, k)
 		if k == "mana" and has_modifier("magic_storm"):
@@ -525,18 +531,23 @@ func province_yield(p: int) -> Dictionary:
 func upkeep(f: int) -> Dictionary:
 	var out := {}
 	var groups: Array[Dictionary] = []   # armies, fleets' ships and the soldiers aboard
+	var mults: Array[float] = []         # a hero's logistics perk feeds its army for less
 	for a in armies:
 		if a["faction"] == f:
 			groups.append(a["units"])
+			mults.append(1.0 - (heroes.army_value(a, "upkeep") if heroes != null else 0.0))
 	for fl in fleets:
 		if fl["faction"] == f:
 			groups.append(fl["ships"])
 			groups.append(fl["cargo"])
-	for units in groups:
+			mults.append(1.0)
+			mults.append(1.0)
+	for i in groups.size():
+		var units: Dictionary = groups[i]
 		for kind: String in units:
 			var u: Dictionary = GameData.unit(kind).get("upkeep", {})
 			for k: String in u:
-				out[k] = out.get(k, 0.0) + float(u[k]) * int(units[kind])
+				out[k] = out.get(k, 0.0) + float(u[k]) * int(units[kind]) * mults[i]
 	return out
 
 
@@ -607,8 +618,9 @@ func is_coastal(p: int) -> bool:
 	return not map.province_seas.is_empty() and not map.province_seas[p].is_empty()
 
 
-## What building b costs faction f (dwarven mines make the quarry cheaper).
-func building_cost(f: int, b: String) -> Dictionary:
+## What building b costs faction f in province p (dwarven mines make the quarry cheaper; a builder hero standing
+## in p, too).
+func building_cost(f: int, b: String, p: int = -1) -> Dictionary:
 	var cost: Dictionary = (GameData.building(b).get("cost", {}) as Dictionary).duplicate()
 	if b == "quarry" and f >= 0 and has_perk(f, "mines"):
 		for k: String in cost:
@@ -616,11 +628,15 @@ func building_cost(f: int, b: String) -> Dictionary:
 	if week_mult("build") != 1.0:
 		for k: String in cost:
 			cost[k] = roundi(float(cost[k]) * week_mult("build"))
+	var builder := heroes.local(p, f, "build_cost") if heroes != null else 0.0
+	if builder > 0.0:
+		for k: String in cost:
+			cost[k] = roundi(float(cost[k]) * (1.0 - builder))
 	return cost
 
 
 func build(f: int, p: int, b: String) -> bool:
-	var cost := building_cost(f, b)
+	var cost := building_cost(f, b, p)
 	if owner[p] != f or not build_options(p).has(b) or not can_afford(f, cost):
 		return false
 	_pay(f, cost)
@@ -654,6 +670,8 @@ func recruit_cost(kind: String, count: int, p: int = -1) -> Dictionary:
 			String(td.get("discount_building", ""))):
 		mult -= float(td["recruit_discount"])   # a stud farm: cheaper riders
 	mult *= week_mult("recruit")
+	if p >= 0 and heroes != null:
+		mult *= 1.0 - heroes.local(p, owner[p], "recruit_cost")   # a recruiter hero stands here
 	for k: String in c:
 		out[k] = float(c[k]) * count * mult
 	return out
@@ -965,7 +983,7 @@ func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
 		var cost := step_cost(from, p)
 		if cost > left:
 			turn += 1
-			left = MOVE_POINTS
+			left = heroes.move_points(army) if heroes != null else MOVE_POINTS
 		left -= cost
 		out.append(turn)
 		from = p
@@ -1044,7 +1062,10 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 	var def_faction := defender_faction(target, f)
 	if owner[target] == f:
 		raid = false   # driving invaders out of your own land
-	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng, def_faction >= 0)
+	var att_hero := heroes.of_army(army_id)
+	var def_hero := heroes.defending_hero(target, f)
+	var r := outcome if not outcome.is_empty() else AutoBattle.resolve(a["units"], def_units, defense_bonus(target), rng,
+			def_faction >= 0, heroes.auto_factor(att_hero), heroes.auto_factor(def_hero))
 	a["mp"] = 0
 	a["path"] = []
 	var result := {"type": "battle", "won": r["attacker_won"], "province": target, "attacker": f,
@@ -1059,9 +1080,9 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 	var killed_att := _killed(a["units"], r["attacker_left"])
 	pending_harvest = {}
 	if r["attacker_won"]:
-		result["plunder"] = _plunder(f, killed_def, def_faction, true)
+		result["plunder"] = _plunder(f, killed_def, def_faction, true, heroes.value(att_hero, "loot"))
 	elif def_faction >= 0:
-		result["plunder"] = _plunder(def_faction, killed_att, f, false)
+		result["plunder"] = _plunder(def_faction, killed_att, f, false, heroes.value(def_hero, "loot"))
 	if r["attacker_won"] and not raid:
 		invaders.erase(target)   # beaten (or swept away by a new master)
 	if r["attacker_won"] and raid:
@@ -1111,6 +1132,22 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 			for i in range(1, others.size()):
 				armies.erase(others[i])
 			result["harvest"] = _offer_harvest(int(others[0]["faction"]), killed_att, int(others[0]["id"]))
+	var knight := GameData.unit_power("knight")
+	if outcome.is_empty():   # an auto-resolved battle: the heroes spent half their mana on spells
+		for h: Dictionary in [att_hero, def_hero]:
+			if not h.is_empty():
+				h["mana"] = float(h["mana"]) * 0.5
+	var xp_before := [float(att_hero.get("xp", 0.0)), float(def_hero.get("xp", 0.0))]
+	heroes.after_battle(att_hero, def_hero, r["attacker_won"], AutoBattle.power(killed_def) / knight,
+			AutoBattle.power(killed_att) / knight, raid)
+	for side in 2:   # for the report: who led, what they learned, who fled
+		var h: Dictionary = att_hero if side == 0 else def_hero
+		if h.is_empty():
+			continue
+		var pre := "hero" if side == 0 else "defender_hero"
+		result[pre] = h["id"]
+		result[pre + "_xp"] = int(round(float(h["xp"]) - float(xp_before[side])))
+		result[pre + "_fled"] = int(h["wounded"]) > 0
 	_update_alive()
 	return result
 
@@ -1134,12 +1171,14 @@ func _raid_won(a: Dictionary, target: int, r: Dictionary, result: Dictionary) ->
 		var left := AutoBattle.power(r["defender_left"]) / GameData.unit_power("knight")
 		garrison[target] = int(round(left * (1.0 - float(rules["neutral_loss"]))))
 	var loot := raid_loot(target)
+	var hero := heroes.of_army(a["id"])   # a warlord hero carries off more and leaves the land waste longer
 	for k: String in loot:
+		loot[k] = roundf(float(loot[k]) * (1.0 + heroes.value(hero, "loot")))
 		if def_faction >= 0:   # out of the victim's treasury
 			loot[k] = minf(float(loot[k]), float(factions[def_faction]["res"].get(k, 0)))
 			factions[def_faction]["res"][k] = float(factions[def_faction]["res"][k]) - float(loot[k])
 		factions[f]["res"][k] = float(factions[f]["res"].get(k, 0)) + float(loot[k])
-	devastated[target] = int(rules["devastation_turns"])
+	devastated[target] = int(rules["devastation_turns"]) + int(heroes.value(hero, "devastation"))
 	result["loot"] = loot
 
 
@@ -1162,6 +1201,7 @@ func _enter(a: Dictionary, target: int) -> Dictionary:
 		for k: String in a["units"]:
 			there["units"][k] = int(there["units"].get(k, 0)) + int(a["units"][k])
 		there["mp"] = mini(int(there["mp"]), int(a["mp"]))
+		heroes.on_merge(a["id"], there["id"])
 		armies.erase(a)
 		return there
 	a["province"] = target
@@ -1169,6 +1209,8 @@ func _enter(a: Dictionary, target: int) -> Dictionary:
 
 
 func _update_alive() -> void:
+	if heroes != null:
+		heroes.sync()   # heroes of armies lost in battle flee home
 	var alive_count := 0
 	var last := -1
 	for fac in factions:
@@ -1285,7 +1327,7 @@ func finish_end_turn() -> Array[Dictionary]:
 		if a.has("landing"):
 			_reembark(a)   # a landing nobody fought out goes back aboard
 	for a in armies:
-		a["mp"] = MOVE_POINTS
+		a["mp"] = heroes.move_points(a)
 	for fl in fleets:
 		fl["mp"] = FLEET_MOVE_POINTS
 	turn += 1
@@ -1294,6 +1336,7 @@ func finish_end_turn() -> Array[Dictionary]:
 		_roll_week()
 		var mine: Array = invaders.keys().filter(func(p: int) -> bool: return owner[p] == 0)
 		events.append({"type": "new_week", "week": week(), "event": week_event, "invaded": mine})
+	heroes.tick(day() == 1)
 	# the player's standing orders continue: march through own land, stop at the border to ask
 	for a in armies.duplicate():
 		if a["faction"] == 0 and armies.has(a) and not (a["path"] as Array).is_empty():
@@ -1361,6 +1404,7 @@ func merge_armies(a_id: int, b_id: int) -> bool:
 	for k: String in b["units"]:
 		a["units"][k] = int(a["units"].get(k, 0)) + int(b["units"][k])
 	a["mp"] = mini(int(a["mp"]), int(b["mp"]))
+	heroes.on_merge(b_id, a_id)
 	armies.erase(b)
 	return true
 
@@ -1373,6 +1417,7 @@ func _desert(f: int) -> void:
 		for k: String in a["units"]:
 			a["units"][k] = int(floor(int(a["units"][k]) * 0.9))
 		if AutoBattle.count(a["units"]) == 0:
+			heroes.on_army_gone(a)
 			armies.erase(a)
 	for fl in fleets:   # soldiers aboard go hungry too
 		if fl["faction"] == f:
@@ -1400,6 +1445,22 @@ func visible_to(f: int) -> PackedByteArray:
 		vis[p] = 1
 		for q in map.neighbors[p]:
 			vis[q] = 1
+	if heroes != null:   # scouting heroes see further: rings of provinces around their army
+		for a in armies:
+			var rings := int(heroes.army_value(a, "sight"))
+			if rings <= 0 or not friends.call(a["faction"]):
+				continue
+			var reached := {int(a["province"]): true}
+			var frontier: Array[int] = [int(a["province"])]
+			for depth in rings + 1:
+				var nxt: Array[int] = []
+				for u in frontier:
+					for q in map.neighbors[u]:
+						if not reached.has(q):
+							reached[q] = true
+							nxt.append(q)
+							vis[q] = 1
+				frontier = nxt
 	for fl in fleets:   # a fleet sees its zone's coasts
 		if friends.call(fl["faction"]):
 			for q in map.sea_coasts[fl["zone"]]:
@@ -1877,6 +1938,7 @@ func embark(army_id: int, fleet_id: int, units: Dictionary = {}) -> bool:
 			"units": part}, fl) or a.has("landing"):
 		return false
 	if whole:
+		heroes.on_embark(a, fleet_id)
 		armies.erase(a)
 	else:
 		for k: String in part:
@@ -1933,6 +1995,7 @@ func disembark(fleet_id: int, p: int, units: Dictionary = {}) -> Dictionary:
 			fl["cargo"].erase(k)
 	var a := _add_army(f, p, part)
 	a["mp"] = 0   # coming ashore takes the turn
+	heroes.on_land(fleet_id, a)
 	if friendly:
 		a = _enter(a, p)
 		return {"type": "landed", "army": a["id"], "province": p}
@@ -1951,8 +2014,10 @@ func cancel_landing(army_id: int) -> bool:
 
 func _reembark(a: Dictionary) -> void:
 	var fl := fleet_by_id(int(a.get("landing", -1)))
+	var back: bool = not fl.is_empty() and fl["faction"] == a["faction"] and map.on_coast(a["province"], fl["zone"])
+	heroes.on_reembark(a, int(fl["id"]) if back else -1)
 	armies.erase(a)
-	if fl.is_empty() or fl["faction"] != a["faction"] or not map.on_coast(a["province"], fl["zone"]):
+	if not back:
 		return
 	for k: String in a["units"]:
 		fl["cargo"][k] = int(fl["cargo"].get(k, 0)) + int(a["units"][k])
@@ -1981,7 +2046,7 @@ func to_dict() -> Dictionary:
 			"next_army_id": next_army_id, "rng_state": str(rng.state), "winner": winner,
 			"pending_defenses": pending_defenses, "ending_turn": ending_turn, "fleets": fleets, "next_fleet_id": next_fleet_id,
 			"diplomacy": diplomacy.to_dict(), "pending_proposals": pending_proposals, "events": random_events.to_dict(),
-			"pending_harvest": pending_harvest}
+			"pending_harvest": pending_harvest, "heroes": heroes.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> Campaign:
@@ -2066,6 +2131,11 @@ static func from_dict(d: Dictionary) -> Campaign:
 		c.pending_proposals.append({"from": int(pp["from"]), "kind": String(pp["kind"])})
 	c.random_events = CampaignEvents.new(c)
 	c.random_events.from_dict(d.get("events", {}))
+	c.heroes = Heroes.new(c)
+	if d.has("heroes"):
+		c.heroes.from_dict(d["heroes"])
+	else:
+		c.heroes.setup()   # saves from before heroes: every kingdom gets its free hero
 	var ph: Dictionary = d.get("pending_harvest", {})
 	if not ph.is_empty():
 		var pool := {}

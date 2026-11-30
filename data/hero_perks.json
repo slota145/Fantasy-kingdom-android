@@ -1,0 +1,411 @@
+{
+ "_comment": "Hero perks (docs/game-design.md). group: war / magic / command / rule. effects: field -> value per rank (I, II, III). auto: auto-resolve worth per rank. race: only heroes of that race roll it. Map effects (move, upkeep, xp, sight, yield, recruit_cost, build_cost, opinion, loot, devastation, forest_*, mana_*) work in the campaign; battle effects in BattleSim (stage 2).",
+ "perks": {
+  "attack": {
+   "group": "war",
+   "effects": {
+    "damage": [
+     0.04,
+     0.07,
+     0.1
+    ]
+   },
+   "auto": 0.035
+  },
+  "defense": {
+   "group": "war",
+   "effects": {
+    "armor": [
+     0.3,
+     0.6,
+     1.0
+    ]
+   },
+   "auto": 0.035
+  },
+  "charge": {
+   "group": "war",
+   "effects": {
+    "charge": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.015,
+   "_note": "cavalry charge damage"
+  },
+  "archery": {
+   "group": "war",
+   "effects": {
+    "range": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.02,
+   "_note": "ranged units' range"
+  },
+  "morale": {
+   "group": "war",
+   "effects": {
+    "fear_resist": [
+     0.34,
+     0.67,
+     1.0
+    ]
+   },
+   "auto": 0.005,
+   "_note": "resistance to fear and charm"
+  },
+  "mana": {
+   "group": "magic",
+   "effects": {
+    "mana_max": [
+     0.25,
+     0.5,
+     0.75
+    ]
+   }
+  },
+  "spell_power": {
+   "group": "magic",
+   "effects": {
+    "spell_power": [
+     0.15,
+     0.3,
+     0.45
+    ]
+   },
+   "auto": 0.02
+  },
+  "thrift": {
+   "group": "magic",
+   "effects": {
+    "spell_cost": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.015
+  },
+  "channeling": {
+   "group": "magic",
+   "effects": {
+    "mana_regen": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   "_note": "extra share of the turn's mana regen"
+  },
+  "opening": {
+   "group": "magic",
+   "effects": {
+    "first_spell_discount": [
+     0.5,
+     0.75,
+     1.0
+    ]
+   },
+   "auto": 0.01,
+   "_note": "the first spell of a battle costs less"
+  },
+  "pathfinder": {
+   "group": "command",
+   "effects": {
+    "move": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  "logistics": {
+   "group": "command",
+   "effects": {
+    "upkeep": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   }
+  },
+  "learning": {
+   "group": "command",
+   "effects": {
+    "xp": [
+     0.2,
+     0.4,
+     0.6
+    ]
+   }
+  },
+  "scouting": {
+   "group": "command",
+   "effects": {
+    "sight": [
+     1,
+     2,
+     3
+    ]
+   },
+   "_note": "the army sees this many more rings of provinces"
+  },
+  "stewardship": {
+   "group": "rule",
+   "effects": {
+    "yield": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "_note": "gold and food of the province where the hero stands"
+  },
+  "recruiter": {
+   "group": "rule",
+   "effects": {
+    "recruit_cost": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "_note": "recruiting in the province where the hero stands"
+  },
+  "builder": {
+   "group": "rule",
+   "effects": {
+    "build_cost": [
+     0.15,
+     0.3,
+     0.45
+    ]
+   },
+   "_note": "building in the province where the hero stands"
+  },
+  "envoy": {
+   "group": "rule",
+   "effects": {
+    "opinion": [
+     5,
+     10,
+     15
+    ]
+   },
+   "_note": "every kingdom's opinion of the hero's"
+  },
+  "paladin": {
+   "group": "war",
+   "effects": {
+    "damage_vs_evil": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "fear_resist": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "auto": 0.025,
+   "race": "light",
+   "_note": "vs undead and demons"
+  },
+  "pious": {
+   "group": "magic",
+   "effects": {
+    "heal_cost": [
+     0.15,
+     0.25,
+     0.35
+    ],
+    "heal_power": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.01,
+   "race": "light"
+  },
+  "warlord": {
+   "group": "rule",
+   "effects": {
+    "loot": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "devastation": [
+     0,
+     0,
+     1
+    ]
+   },
+   "race": "orcs",
+   "_note": "raid and conquest loot; devastation turns"
+  },
+  "bloodthirsty": {
+   "group": "war",
+   "effects": {
+    "frenzy_below": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "bloodlust_time": [
+     0.25,
+     0.5,
+     0.75
+    ]
+   },
+   "auto": 0.025,
+   "race": "orcs"
+  },
+  "grave_lord": {
+   "group": "magic",
+   "effects": {
+    "raise": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "harvest": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.025,
+   "race": "undead"
+  },
+  "lich": {
+   "group": "magic",
+   "effects": {
+    "mana_per_death": [
+     1,
+     2,
+     3
+    ]
+   },
+   "auto": 0.02,
+   "race": "undead",
+   "_note": "the only mana regen in battle"
+  },
+  "warden": {
+   "group": "command",
+   "effects": {
+    "forest_hidden": [
+     1,
+     1,
+     1
+    ],
+    "forest_move": [
+     0,
+     1,
+     1
+    ],
+    "ambush": [
+     0,
+     0,
+     0.2
+    ]
+   },
+   "auto": 0.01,
+   "race": "wood_elves",
+   "_note": "I hidden in forest, II +1 move when the turn starts in a forest, III ambush +20% damage for 20 s in forest battles"
+  },
+  "marksman": {
+   "group": "war",
+   "effects": {
+    "range": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "ranged_damage": [
+     0.05,
+     0.1,
+     0.15
+    ]
+   },
+   "auto": 0.03,
+   "race": "wood_elves"
+  },
+  "fire_lord": {
+   "group": "magic",
+   "effects": {
+    "burn": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "fire_cost": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.025,
+   "race": "demons"
+  },
+  "tempter": {
+   "group": "war",
+   "effects": {
+    "charm": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "free_pact": [
+     0,
+     0,
+     1
+    ]
+   },
+   "auto": 0.025,
+   "race": "demons"
+  },
+  "rune_master": {
+   "group": "magic",
+   "effects": {
+    "rune_time": [
+     0.3,
+     0.6,
+     0.9
+    ],
+    "rune_armor": [
+     0,
+     0,
+     1
+    ]
+   },
+   "auto": 0.025,
+   "race": "dwarves"
+  },
+  "engineer": {
+   "group": "war",
+   "effects": {
+    "machines": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "gate_breaker": [
+     0,
+     1,
+     1
+    ]
+   },
+   "auto": 0.03,
+   "race": "dwarves",
+   "_note": "machines: hp and damage; gate falls 2x faster"
+  }
+ }
+}
