@@ -291,6 +291,9 @@ func _world_page() -> Control:
 		_type_tiles.append(b)
 	_mark_types()
 	_size_label = _title("")
+	_size_label.clip_text = true   # a long size name must not widen the column (the preview would shrink)
+	_size_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_size_label.custom_minimum_size = Vector2(520, 0)
 	left.add_child(_size_label)
 	_size = _slider(left, SIZE_MIN, SIZE_MAX, SIZE_STEP, 160, func(_v: float) -> void:
 		_size_changed()
