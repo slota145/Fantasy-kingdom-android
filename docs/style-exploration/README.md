@@ -28,3 +28,13 @@ spritekiln render art/specs/characters/knight/knight.yaml --anims idle,walk,atta
 podstawowe, ale wyraźnie inny wygląd (rycerz → pełna płyta + miecz dwuręczny, anioł → serafin z 6 skrzydłami);
 większe są tylko najlepsze jednostki ras (anioł/serafin: 128 px zamiast 96). Same nieruchome obrazki, przodem
 do widza (gra potrzebuje kierunku SE) i z niższej kamery niż nasze 38°. Pojedyncze PNG w `pixellab-light/`.
+
+### Test w bitwie: rycerz z PixelLab (build 54)
+Postać PixelLab `73128391-e247-4f98-8787-f858d3408220` (`create_character_pro_flash`, 64 px, view `high top-down`,
+seed 11, 6 gen.; pierwsza próba `36e7fa58-…` dostała berło zamiast miecza). Animacje v3 tylko `south-east`:
+`idle` 6 klatek, `attack` 8 klatek (po 1 gen.; klatki 84 px). Konwersja: `tools/pixellab_sheet.py <rozpakowany zip>
+assets/pixellab/knight_battle knight_battle` (dorysowuje cień, hit = klatka 4). `data/units.json` → `knight.sheet`
+wskazuje `assets/pixellab/...`; **powrót do starego: przywróć `res://assets/spritekiln/knight_battle/knight_battle`**.
+Uwagi: postać ~58 px wysokości (nasze ~44 px) — w gęstym szyku bardziej się nakłada; tarcza znika na chwilę w ataku.
+Zrzut z własnym składem: `tools/shot_battle.gd -- /tmp/b 300 --comp0 knight:60,knight_elite:60 --comp1 orc_warrior:80`.
+Koszt całego testu: ~20 generacji.

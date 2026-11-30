@@ -62,7 +62,7 @@
  "knight": {
   "name_key": "UNIT_KNIGHT",
   "plural_key": "UNIT_KNIGHT_PLURAL",
-  "sheet": "res://assets/spritekiln/knight_battle/knight_battle",
+  "sheet": "res://assets/pixellab/knight_battle/knight_battle",
   "race": "light",
   "hp": 113,
   "damage": 14,
