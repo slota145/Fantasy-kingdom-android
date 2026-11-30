@@ -1,0 +1,274 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (dwarves): the library (research; upgraded: Academy) - a stone archive hall with a star-gazing tower.
+name: building_library_dwarves
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.05, 1.12, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a dwarven archive - a long low hall of pale dressed stone on a rock plinth, its long side to the camera under a thick green turf roof with an earth edge; a heavy bronze door in a stone frame under a lintel of carved golden runes, small dark windows with bronze sills; left of the door two heavy standing rune-stone tablets carved with golden runes; right of the door a stack of big leather-bound ledgers with bronze corners, one open on top; at the right end a squat round stone tower with a crenellated top carrying a big bronze telescope on a mount and a small bronze orrery
+  must_keep: [bronze telescope on a squat round tower, rune-stone tablets, stack of ledgers with an open one, stone hall with turf roof, bronze door with golden runes]
+  simplify: [no stone texture, runes are gold ticks, ledgers are coloured blocks with a pale page edge, the orrery is a ball and a ring]
+  decisions: one direction (s); the hall shows its long side (the barracks shows its gable end) so the two cards differ; unlike the rune-forge mage tower nothing glows - runes are carved gold metal, windows are dark - and the telescope says astronomy; ramps copied from the dwarven buildings (rock, ashlar, bronze) plus a parchment ramp; no team colour; static 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.37}
+  hall:   {parent: site, pos: [-0.3, 0, -0.2], rot: [0, 0.12, 0]}
+  tower:  {parent: site, pos: [0.88, 0, -0.18]}
+  yard:   {parent: site, pos: [0, 0, 0.45]}
+
+ramps:
+  rock:   ["#221a30", "#3e3244", "#5e5058", "#82706c", "#a69282", "#c8b8a2"]   # warm grey-brown
+  ashlar: ["#2a2440", "#4a4660", "#726e86", "#9a94a6", "#c0b8bc", "#e4dcd4"]   # dressed stone
+  bronze: ["#2e1426", "#5e2e22", "#8e5228", "#c07a34", "#e4a452", "#fbd384"]
+  parch:  ["#3a2036", "#8a6a5a", "#d8c09a", "#f2e2bc", "#fff6e0"]              # parchment pages
+
+materials:
+  stone:   {ramp: ashlar, finish: matte, bands: [1, 4], crease: true, edge_highlight: true}
+  tablet:  {ramp: ashlar, finish: matte, bands: [1, 5], edge_highlight: true}
+  rock:    {ramp: rock, finish: matte, bands: [1, 5], crease: true, edge_highlight: true}
+  turf:    {ramp: leaf, finish: matte, bands: [1, 4]}
+  earth:   {ramp: leather, finish: matte}
+  moss:    {ramp: pine, finish: matte, bands: [2, 4]}
+  bronze:  {ramp: bronze, finish: metal}
+  gold:    {ramp: gold, finish: metal}
+  rune:    {ramp: gold, finish: metal, bands: [3, 5], outline: false, line: false}   # carved, not glowing
+  window:  {ramp: ink, outline: false, line: false}
+  ledger_r: {ramp: cape, finish: soft, bands: [1, 4]}
+  ledger_b: {ramp: cloth, finish: soft, bands: [1, 4]}
+  ledger_g: {ramp: pine, finish: soft, bands: [1, 4]}
+  page:    {ramp: parch, finish: matte, bands: [2, 4], line: false}
+
+parts:
+  # --- the archive hall: stone walls on a rock plinth, long side to the camera (ridge along x)
+  hall_body:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.46, 0], half: [0.74, 0.46, 0.4]}
+      - extrude: {c: [0, 0.92, 0], rot: [0, 1.5708, 0], depth: 1.48, profile: {polygon: [[-0.4, 0], [0.4, 0], [0, 0.4]]}}
+    paint:
+      - material: rock
+        edge: true
+        prims:
+          - box: {c: [0, 0.05, 0], half: [0.9, 0.1, 0.6]}
+      - material: bronze
+        stripes: {axis: y, at: [0.86], width: 0.04}
+      - material: window                     # small dark windows
+        prims:
+          - box: {c: [-0.52, 0.52, 0.4], half: [0.07, 0.12, 0.05]}
+          - box: {c: [0.52, 0.52, 0.4], half: [0.07, 0.12, 0.05]}
+          - box: {c: [-0.74, 0.52, 0.0], half: [0.05, 0.12, 0.08]}
+      - material: bronze                     # window sills
+        prims:
+          - box: {c: [-0.52, 0.38, 0.42], half: [0.1, 0.025, 0.05]}
+          - box: {c: [0.52, 0.38, 0.42], half: [0.1, 0.025, 0.05]}
+  hall_roof:
+    material: earth
+    space: hall
+    prims:
+      - extrude: {c: [0, 0.9, 0], rot: [0, 1.5708, 0], depth: 1.62,
+                  profile: {polygon: [[-0.5, -0.06], [0, 0.5], [0.5, -0.06], [0.4, -0.06], [0, 0.4], [-0.4, -0.06]]}}
+    paint:
+      - material: turf
+        edge: true
+        prims:
+          - box: {c: [0, 1.56, 0], half: [1.2, 0.62, 1]}
+      - material: moss
+        spots: {scale: 0.2, density: 0.22, seed: 7}
+
+  # --- the door: bronze, round-topped, in a stone frame with a carved rune lintel
+  door_frame:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [-0.22, 0.3, 0.46], half: [0.06, 0.3, 0.06]}
+      - box: {c: [0.22, 0.3, 0.46], half: [0.06, 0.3, 0.06]}
+      - box: {c: [0, 0.64, 0.47], half: [0.32, 0.07, 0.07]}
+      - box: {c: [0, 0.02, 0.54], half: [0.34, 0.02, 0.1]}
+    paint:
+      - material: rune
+        prims:
+          - box: {c: [-0.18, 0.64, 0.55], half: [0.015, 0.045, 0.04]}
+          - box: {c: [-0.1, 0.64, 0.55], half: [0.04, 0.015, 0.04], rot: [0, 0, 0.6]}
+          - box: {c: [0.0, 0.64, 0.55], half: [0.015, 0.045, 0.04]}
+          - box: {c: [0.1, 0.64, 0.55], half: [0.04, 0.015, 0.04], rot: [0, 0, -0.6]}
+          - box: {c: [0.18, 0.64, 0.55], half: [0.015, 0.045, 0.04]}
+  door:
+    material: bronze
+    space: hall
+    prims:
+      - box: {c: [0, 0.24, 0.44], half: [0.16, 0.22, 0.03]}
+      - cylinder: {a: [0, 0.46, 0.41], b: [0, 0.46, 0.47], r: 0.16}
+    paint:
+      - material: earth                      # the split between the two leaves
+        prims:
+          - box: {c: [0, 0.3, 0.47], half: [0.012, 0.3, 0.02]}
+      - material: gold                       # ring handles
+        prims:
+          - sphere: {c: [-0.06, 0.26, 0.47], r: 0.025}
+          - sphere: {c: [0.06, 0.26, 0.47], r: 0.025}
+
+  # --- the squat round star-gazing tower at the right end
+  tower:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - cylinder: {a: [0, 0, 0], b: [0, 1.08, 0], r: 0.4}
+      - cylinder: {a: [0, 1.0, 0], b: [0, 1.12, 0], r: 0.46}
+    paint:
+      - material: rock
+        edge: true
+        prims:
+          - cylinder: {a: [0, -0.1, 0], b: [0, 0.14, 0], r: 0.6}
+      - material: bronze
+        stripes: {axis: y, at: [0.55], width: 0.04}
+      - material: window
+        prims:
+          - box: {c: [0.12, 0.72, 0.38], half: [0.05, 0.1, 0.06], rot: [0, 0.3, 0]}
+  merlons:
+    material: stone
+    space: tower
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.0, 1.18, 0.4], half: [0.09, 0.07, 0.06]}
+      - box: {c: [0.38, 1.18, 0.13], half: [0.09, 0.07, 0.06], rot: [0, 1.2566, 0]}
+      - box: {c: [0.23, 1.18, -0.33], half: [0.09, 0.07, 0.06], rot: [0, 2.5133, 0]}
+      - box: {c: [-0.23, 1.18, -0.33], half: [0.09, 0.07, 0.06], rot: [0, -2.5133, 0]}
+      - box: {c: [-0.38, 1.18, 0.13], half: [0.09, 0.07, 0.06], rot: [0, -1.2566, 0]}
+  scope_mount:
+    material: bronze
+    space: tower
+    prims:
+      - cylinder: {a: [0.0, 1.12, 0.0], b: [0.0, 1.34, 0.0], r: 0.05}
+      - sphere: {c: [0.0, 1.36, 0.0], r: 0.08}
+  telescope:
+    material: bronze
+    space: tower
+    min_cover: 1
+    priority: 2
+    blend: 0.01
+    prims:
+      - cone: {a: [-0.2, 1.22, -0.08], b: [0.34, 1.62, 0.12], r: [0.06, 0.1]}
+      - cylinder: {a: [0.3, 1.59, 0.1], b: [0.4, 1.665, 0.14], r: 0.12}
+    paint:
+      - material: gold
+        prims:
+          - box: {c: [0.07, 1.42, 0.02], half: [0.035, 0.14, 0.14], rot: [0, 0, 0.64]}
+  orrery:
+    material: bronze
+    space: tower
+    prims:
+      - cylinder: {a: [-0.24, 1.12, 0.12], b: [-0.24, 1.36, 0.12], r: 0.025}
+      - sphere: {c: [-0.24, 1.42, 0.12], r: 0.07}
+  orrery_ring:
+    material: gold
+    space: tower
+    floating: true                           # the orbit and its little planet
+    min_cover: 1
+    prims:
+      - torus: {c: [-0.24, 1.42, 0.12], R: 0.15, r: 0.02, rot: [0.4, 0, 0.3]}
+      - sphere: {c: [-0.38, 1.38, 0.14], r: 0.035}
+
+  # --- the rune-stone tablets left of the door: one big slab leaning on the wall, one on a stone block
+  tablets:
+    material: tablet
+    space: yard
+    floating: true                           # stand on the ground
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.66, 0.3, -0.18], half: [0.26, 0.28, 0.05], rot: [-0.18, 0.1, 0]}
+      - box: {c: [-1.02, 0.22, 0.02], half: [0.13, 0.2, 0.045], rot: [-0.15, 0.5, 0]}
+    paint:
+      - material: rune                       # rows of carved golden runes
+        prims:
+          - box: {c: [-0.82, 0.44, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-0.72, 0.44, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, 0.6]}
+          - box: {c: [-0.62, 0.44, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-0.52, 0.44, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, -0.6]}
+          - box: {c: [-0.82, 0.3, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, -0.6]}
+          - box: {c: [-0.72, 0.3, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-0.62, 0.3, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, 0.6]}
+          - box: {c: [-0.52, 0.3, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-0.82, 0.16, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, -0.6]}
+          - box: {c: [-0.72, 0.16, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-0.62, 0.16, -0.1], half: [0.04, 0.016, 0.05], rot: [-0.18, 0.1, 0.6]}
+          - box: {c: [-0.52, 0.16, -0.1], half: [0.016, 0.045, 0.05], rot: [-0.18, 0.1, 0]}
+          - box: {c: [-1.0, 0.3, 0.07], half: [0.08, 0.016, 0.05], rot: [-0.15, 0.5, 0]}
+          - box: {c: [-1.0, 0.2, 0.07], half: [0.08, 0.016, 0.05], rot: [-0.15, 0.5, 0]}
+          - box: {c: [-1.0, 0.25, 0.07], half: [0.016, 0.1, 0.05], rot: [-0.15, 0.5, 0]}
+  tablet_base:
+    material: rock
+    space: yard
+    floating: true
+    blend: {mode: chamfer, k: 0.015}
+    prims:
+      - box: {c: [-0.66, 0.03, -0.1], half: [0.32, 0.04, 0.14], round: 0.01}
+      - box: {c: [-1.0, 0.025, 0.02], half: [0.18, 0.035, 0.1], rot: [0, 0.5, 0], round: 0.01}
+
+  # --- the stack of ledgers right of the door
+  ledgers:
+    material: ledger_b
+    space: yard
+    floating: true
+    prims:
+      - box: {c: [0.38, 0.07, 0.05], half: [0.2, 0.07, 0.15], round: 0.01, rot: [0, -0.15, 0]}
+    paint:
+      - material: page
+        prims:
+          - box: {c: [0.39, 0.07, 0.2], half: [0.17, 0.03, 0.02], rot: [0, -0.15, 0]}
+      - material: bronze                     # bronze corners
+        prims:
+          - box: {c: [0.2, 0.07, 0.17], half: [0.04, 0.08, 0.04], rot: [0, -0.15, 0]}
+          - box: {c: [0.58, 0.07, 0.11], half: [0.04, 0.08, 0.04], rot: [0, -0.15, 0]}
+  ledgers2:
+    material: ledger_r
+    space: yard
+    prims:
+      - box: {c: [0.37, 0.19, 0.04], half: [0.18, 0.055, 0.14], round: 0.01, rot: [0, 0.15, 0]}
+    paint:
+      - material: page
+        prims:
+          - box: {c: [0.4, 0.19, 0.18], half: [0.15, 0.025, 0.02], rot: [0, 0.15, 0]}
+      - material: gold
+        prims:
+          - box: {c: [0.37, 0.25, 0.04], half: [0.05, 0.01, 0.05], rot: [0, 0.15, 0]}
+  ledgers3:
+    material: ledger_g
+    space: yard
+    prims:
+      - box: {c: [0.38, 0.29, 0.04], half: [0.17, 0.045, 0.13], round: 0.01, rot: [0, -0.1, 0]}
+    paint:
+      - material: page
+        prims:
+          - box: {c: [0.37, 0.29, 0.17], half: [0.14, 0.02, 0.02], rot: [0, -0.1, 0]}
+  open_cover:
+    material: ledger_r
+    space: yard
+    prims:
+      - box: {c: [0.385, 0.34, 0.04], half: [0.2, 0.012, 0.135], rot: [0, -0.1, 0]}
+  open_ledger:
+    material: page
+    space: yard
+    prims:
+      - box: {c: [0.3, 0.355, 0.05], half: [0.09, 0.018, 0.12], rot: [0, -0.1, 0.12]}
+      - box: {c: [0.47, 0.355, 0.03], half: [0.09, 0.018, 0.12], rot: [0, -0.1, -0.12]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    telescope_tower: {parts: [tower, telescope, scope_mount], min_px: 120}
+    rune_tablets: {parts: [tablets], min_px: 40}
+    ledgers: {parts: [ledgers, ledgers2, ledgers3, open_cover, open_ledger], min_px: 35}
+    turf_roof: {parts: [hall_roof], min_px: 200}
+    bronze_door: {parts: [door], min_px: 20}

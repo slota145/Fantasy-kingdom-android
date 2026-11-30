@@ -211,6 +211,8 @@ func ai_pick(f: int) -> String:
 			score *= 2.0
 		if d.get("soon", false):
 			score *= 0.3
+		if k == "writing" or k == "astrology":   # more science first: academies
+			score *= 3.0
 		if score > best_score:
 			best_score = score
 			best = k

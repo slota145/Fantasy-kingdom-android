@@ -1,0 +1,249 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+# City "Build" menu card (undead): the library (research; upgraded: Academy) - a gothic archive-crypt with an orrery.
+name: building_library_undead
+kind: prop
+view: topdown
+size: 96                         # a card illustration; same pitch and density as every asset
+directions: [s]                  # a menu illustration, never rotated
+palette: fairytale
+camera: {pitch: 38, scale: 0.04, center: [0.05, 1.05, 0]}
+shadow: {rx: 40, ry: 13, alpha: 80}
+
+brief:
+  summary: a gothic archive-crypt - a long low hall of violet-grey necropolis stone with corner buttresses and a steep grave-green slate roof with a bone ridge; its front is an arcade of tall pointed niches, the two side ones packed with shelves of coloured tomes behind black iron grilles, the middle one a pointed iron-studded door; on a small stone plinth on the ridge a tarnished brass orrery - a sun ball with rings and little planets on arms; in front a stone lectern with a big open book and a single pale-green candle, and a stack of old tomes
+  must_keep: [tome shelves behind iron grilles, brass orrery on the roof, stone lectern with an open book, slate roof with a bone ridge, violet-grey stone]
+  simplify: [no stone texture, book spines are coloured stripes, grilles are a few bars, planets are small balls]
+  decisions: one direction (s); the ridge runs across the card (unlike the gable-front tavern and market crypts) so the long shelf arcade faces the camera; no green glow on the building - the only emissive is one tiny candle flame, so it reads apart from the green-lit lich spire (mage tower); ramps copied from the undead buildings (necro, slate, bone, ghoul, dead); tarnished brass and book ramps local; no team colour; static 1-frame idle
+
+bones:
+  site:   {parent: root, scale: 1.2}
+  hall:   {parent: site, pos: [-0.05, 0, -0.3], rot: [0, 0.22, 0]}
+  yard:   {parent: site, pos: [0.0, 0, 0.66]}
+  lect:   {parent: site, pos: [0.82, 0, 0.5], rot: [0, -0.3, 0]}
+
+ramps:   # undead ramps copied from the undead buildings; brass and book ramps local
+  necro:    ["#0a0812", "#15111c", "#211b2a", "#2e2738", "#41384e", "#5e5470"]   # violet-grey stone
+  stonelt:  ["#1a1424", "#2e2638", "#463c50", "#62566c", "#82768a", "#a69cae"]   # lighter worn stone (lectern, plinth)
+  slate:    ["#080c12", "#0e1719", "#162420", "#20342c", "#2e4a3c", "#466452"]   # grave-green slate
+  bone:     ["#3a2840", "#6e5a6e", "#a8948e", "#d8c8ae", "#f2e8d0", "#fffaee"]
+  ghoul:    ["#123222", "#1e6a34", "#3cb048", "#7ae258", "#c2f87a", "#f0ffc8"]   # sickly green light
+  dead:     ["#0e0a12", "#1c1620", "#2c242c", "#3e3438", "#5a4e4e"]               # dead wood
+  brass:    ["#1e1a22", "#3e3428", "#6a5a34", "#9a8446", "#c6ae62", "#ecdc9a"]   # tarnished brass
+  tome_vio: ["#1a0e2a", "#341a4c", "#54306e", "#7a4c92", "#a478b6"]
+  tome_red: ["#22101a", "#481824", "#72262c", "#9a3a34", "#c25a44"]
+
+materials:
+  stone:    {ramp: necro, finish: matte, bands: [3, 5], crease: true, edge_highlight: true}
+  stonelt:  {ramp: stonelt, finish: matte, crease: true, edge_highlight: true}
+  slate:    {ramp: slate, finish: matte, bands: [2, 5], crease: true, edge_highlight: true}
+  shingle:  {ramp: slate, finish: matte, bands: [1, 3], line: false}
+  bone:     {ramp: bone, finish: soft, edge_highlight: true}
+  dead:     {ramp: dead, finish: soft}
+  shelf:    {ramp: dead, finish: matte, bands: [1, 3], line: false}
+  iron:     {ramp: slate, finish: metal, bands: [0, 3]}
+  brass:    {ramp: brass, finish: metal, edge_highlight: true}
+  page:     {ramp: bone, finish: matte, bands: [3, 5], line: false}
+  tome_vio: {ramp: tome_vio, finish: soft, line: false}
+  tome_red: {ramp: tome_red, finish: soft, line: false}
+  tome_bone: {ramp: bone, finish: soft, bands: [2, 4], line: false}
+  candle:   {ramp: ghoul, emissive: true, band: 4, outline: false, glow: {color: "#7ae258", mix: 0.3, radius: 1}}
+  dark:     {ramp: slit, outline: false, line: false}
+
+parts:
+  # --- the archive hall: stone walls with an arcade of pointed niches
+  hall_walls:
+    material: stone
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0, 0.6, 0], half: [0.86, 0.6, 0.42]}
+      - box: {c: [0.86, 0.52, 0.42], half: [0.09, 0.52, 0.09]}       # corner buttresses
+      - box: {c: [-0.86, 0.52, 0.42], half: [0.09, 0.52, 0.09]}
+      - box: {c: [0.86, 0.52, -0.42], half: [0.09, 0.52, 0.09]}
+    cut:                                     # the two shelf niches
+      - extrude: {c: [-0.48, 0, 0.42], depth: 0.08,
+                  profile: {polygon: [[-0.2, 0.1], [0.2, 0.1], [0.2, 0.62], [0, 0.86], [-0.2, 0.62]]}}
+      - extrude: {c: [0.48, 0, 0.42], depth: 0.08,
+                  profile: {polygon: [[-0.2, 0.1], [0.2, 0.1], [0.2, 0.62], [0, 0.86], [-0.2, 0.62]]}}
+    paint:
+      - material: dead                       # the pointed door
+        prims:
+          - extrude: {c: [0, 0, 0.42], depth: 0.1, profile: {polygon: [[-0.15, 0.0], [0.15, 0.0], [0.15, 0.52], [0, 0.74], [-0.15, 0.52]]}}
+      - material: iron                       # door studs
+        prims:
+          - sphere: {c: [-0.07, 0.24, 0.43], r: 0.025}
+          - sphere: {c: [0.07, 0.24, 0.43], r: 0.025}
+          - sphere: {c: [-0.07, 0.42, 0.43], r: 0.025}
+          - sphere: {c: [0.07, 0.42, 0.43], r: 0.025}
+      - material: bone                       # bone trim under the eaves
+        stripes: {axis: y, at: [1.14], width: 0.05}
+  shelves:                                   # tomes packed in the niches
+    material: shelf
+    space: hall
+    prims:
+      - extrude: {c: [-0.48, 0, 0.36], depth: 0.04,
+                  profile: {polygon: [[-0.2, 0.1], [0.2, 0.1], [0.2, 0.62], [0, 0.86], [-0.2, 0.62]]}}
+      - extrude: {c: [0.48, 0, 0.36], depth: 0.04,
+                  profile: {polygon: [[-0.2, 0.1], [0.2, 0.1], [0.2, 0.62], [0, 0.86], [-0.2, 0.62]]}}
+    paint:
+      - material: tome_red
+        prims:
+          - box: {c: [-0.6, 0.22, 0.38], half: [0.07, 0.09, 0.05]}
+          - box: {c: [0.38, 0.22, 0.38], half: [0.09, 0.09, 0.05]}
+          - box: {c: [-0.38, 0.47, 0.38], half: [0.06, 0.09, 0.05]}
+          - box: {c: [0.6, 0.47, 0.38], half: [0.06, 0.09, 0.05]}
+      - material: tome_vio
+        prims:
+          - box: {c: [-0.44, 0.22, 0.38], half: [0.07, 0.09, 0.05]}
+          - box: {c: [0.56, 0.22, 0.38], half: [0.07, 0.09, 0.05]}
+          - box: {c: [-0.6, 0.47, 0.38], half: [0.06, 0.09, 0.05]}
+          - box: {c: [0.44, 0.47, 0.38], half: [0.06, 0.09, 0.05]}
+      - material: tome_bone
+        prims:
+          - box: {c: [-0.32, 0.22, 0.38], half: [0.04, 0.09, 0.05]}
+          - box: {c: [-0.49, 0.47, 0.38], half: [0.04, 0.09, 0.05]}
+          - box: {c: [0.34, 0.47, 0.38], half: [0.04, 0.09, 0.05]}
+          - box: {c: [0.48, 0.68, 0.38], half: [0.07, 0.07, 0.05]}
+          - box: {c: [-0.48, 0.68, 0.38], half: [0.07, 0.07, 0.05]}
+  grilles:                                   # black iron grilles over the shelf niches
+    material: iron
+    space: hall
+    min_cover: 1
+    priority: 2
+    prims:
+      - cylinder: {a: [-0.55, 0.1, 0.41], b: [-0.55, 0.7, 0.41], r: 0.014}
+      - cylinder: {a: [-0.41, 0.1, 0.41], b: [-0.41, 0.7, 0.41], r: 0.014}
+      - cylinder: {a: [0.41, 0.1, 0.41], b: [0.41, 0.7, 0.41], r: 0.014}
+      - cylinder: {a: [0.55, 0.1, 0.41], b: [0.55, 0.7, 0.41], r: 0.014}
+      - cylinder: {a: [-0.68, 0.62, 0.41], b: [-0.28, 0.62, 0.41], r: 0.014}
+      - cylinder: {a: [0.28, 0.62, 0.41], b: [0.68, 0.62, 0.41], r: 0.014}
+
+  # --- the slate roof with a bone ridge
+  hall_roof:
+    material: slate
+    space: hall
+    prims:
+      - extrude: {c: [0, 1.18, 0], rot: [0, 1.5708, 0], depth: 1.9,
+                  profile: {polygon: [[-0.56, -0.02], [0, 0.5], [0.56, -0.02], [0.46, -0.02], [0, 0.4], [-0.46, -0.02]]}}
+    paint:
+      - material: shingle
+        stripes: {axis: y, at: [1.34, 1.5], width: 0.035}
+  roof_bone:
+    material: bone
+    space: hall
+    prims:
+      - cylinder: {a: [-0.98, 1.68, 0], b: [0.98, 1.68, 0], r: 0.035}
+      - cone: {a: [-0.98, 1.66, 0], b: [-1.04, 1.86, 0], r: [0.045, 0.01]}
+      - cone: {a: [0.98, 1.66, 0], b: [1.04, 1.86, 0], r: [0.045, 0.01]}
+  gables:
+    material: stone
+    space: hall
+    prims:
+      - extrude: {c: [-0.9, 1.18, 0], rot: [0, 1.5708, 0], depth: 0.06,
+                  profile: {polygon: [[-0.48, 0], [0, 0.42], [0.48, 0]]}}
+      - extrude: {c: [0.9, 1.18, 0], rot: [0, 1.5708, 0], depth: 0.06,
+                  profile: {polygon: [[-0.48, 0], [0, 0.42], [0.48, 0]]}}
+
+  # --- the tarnished brass orrery on a stone plinth on the ridge
+  plinth:
+    material: stonelt
+    space: hall
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.05, 1.66, 0], half: [0.15, 0.1, 0.15]}
+      - box: {c: [0.05, 1.78, 0], half: [0.11, 0.03, 0.11]}
+  orrery:
+    material: brass
+    space: hall
+    min_cover: 1
+    priority: 2
+    prims:
+      - cylinder: {a: [0.05, 1.8, 0], b: [0.05, 2.1, 0], r: 0.03}
+      - sphere: {c: [0.05, 2.14, 0], r: 0.08}
+      - torus: {c: [0.05, 2.14, 0], R: 0.34, r: 0.02, rot: [1.35, 0, 0.12]}
+      - torus: {c: [0.05, 2.14, 0], R: 0.2, r: 0.02, rot: [1.8, 0, -0.18]}
+      - cylinder: {a: [0.05, 2.14, 0], b: [0.39, 2.1, 0.0], r: 0.014}
+      - cylinder: {a: [0.05, 2.14, 0], b: [-0.13, 2.2, 0.06], r: 0.014}
+  planets:
+    material: tome_bone
+    space: hall
+    floating: true                           # ride on the orrery rings
+    prims:
+      - sphere: {c: [0.39, 2.1, 0.0], r: 0.06}
+  planet_red:
+    material: tome_red
+    space: hall
+    floating: true
+    prims:
+      - sphere: {c: [-0.13, 2.2, 0.06], r: 0.055}
+  planet_vio:
+    material: tome_vio
+    space: hall
+    floating: true
+    prims:
+      - sphere: {c: [-0.27, 2.12, 0.1], r: 0.045}
+
+  # --- the stone lectern with an open book and a candle, a stack of tomes
+  lectern:
+    material: stonelt
+    space: lect
+    blend: {mode: chamfer, k: 0.01}
+    prims:
+      - box: {c: [0.05, 0.03, 0], half: [0.12, 0.03, 0.1]}
+      - box: {c: [0.05, 0.24, 0], half: [0.06, 0.2, 0.05]}
+      - box: {c: [0.05, 0.46, 0], half: [0.16, 0.03, 0.12], rot: [0.5, 0, 0]}
+  open_book:
+    material: page
+    space: lect
+    prims:
+      - box: {c: [-0.03, 0.5, 0.0], half: [0.08, 0.016, 0.1], rot: [0.5, 0, 0.14]}
+      - box: {c: [0.13, 0.5, 0.0], half: [0.08, 0.016, 0.1], rot: [0.5, 0, -0.14]}
+  book_cover:
+    material: tome_vio
+    space: lect
+    prims:
+      - box: {c: [0.05, 0.48, 0.0], half: [0.18, 0.012, 0.11], rot: [0.5, 0, 0]}
+  candle:
+    material: tome_bone
+    space: lect
+    prims:
+      - cylinder: {a: [0.24, 0.44, -0.06], b: [0.24, 0.58, -0.06], r: 0.025}
+  candle_flame:
+    material: candle
+    space: lect
+    prims:
+      - cone: {a: [0.24, 0.58, -0.06], b: [0.24, 0.68, -0.06], r: [0.025, 0.006]}
+  tomes:
+    material: tome_red
+    space: yard
+    prims:
+      - box: {c: [-0.78, 0.07, 0.0], half: [0.17, 0.07, 0.13], round: 0.01, rot: [0, 0.2, 0]}
+    paint:
+      - material: page
+        prims:
+          - box: {c: [-0.75, 0.07, 0.13], half: [0.15, 0.05, 0.03], rot: [0, 0.2, 0]}
+  tomes2:
+    material: tome_vio
+    space: yard
+    prims:
+      - box: {c: [-0.77, 0.19, 0.0], half: [0.14, 0.05, 0.11], round: 0.01, rot: [0, -0.3, 0]}
+    paint:
+      - material: page
+        prims:
+          - box: {c: [-0.81, 0.19, 0.11], half: [0.12, 0.035, 0.03], rot: [0, -0.3, 0]}
+      - material: brass
+        prims:
+          - box: {c: [-0.77, 0.24, 0.0], half: [0.04, 0.01, 0.04], rot: [0, -0.3, 0]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
+
+review:
+  keep:
+    tome_shelves: {parts: [shelves], min_px: 40}
+    grilles: {parts: [grilles], min_px: 12}
+    orrery: {parts: [orrery, planets, planet_red, planet_vio], min_px: 20}
+    lectern_book: {parts: [lectern, open_book, book_cover], min_px: 20}
+    slate_roof: {parts: [hall_roof], min_px: 250}
+    stone_hall: {parts: [hall_walls], min_px: 150}
