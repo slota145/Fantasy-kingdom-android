@@ -60,6 +60,8 @@ func _ready() -> void:
 	var pb: Dictionary = GameState.pending_battle
 	campaign_mode = GameState.battle_mode == &"campaign" and pb.get("type", "") == "naval"
 	_build_hud()
+	Sound.level(&"sea_waves", 1.0)
+	Sound.play(&"battle_horn")
 	if campaign_mode:
 		_start_campaign_battle()
 	else:
@@ -206,6 +208,7 @@ func _process(delta: float) -> void:
 			_player_ai.think(sim)
 		sim.step()
 		view.add_effects(sim.fx_events)
+		_naval_sounds()
 		sim.fx_events.clear()
 		_acc -= NavalSim.TICK
 		steps += 1
@@ -217,9 +220,19 @@ func _process(delta: float) -> void:
 		_update_stance_buttons()
 
 
+## Sounds of one step: rams, sinkings, boardings; shots hitting count as volleys.
+func _naval_sounds() -> void:
+	var hits := 0
+	for e: Dictionary in sim.fx_events:
+		if e.get("spell", &"") == &"impact":
+			hits += 1
+	Sound.cues(AudioMix.battle_cues(sim.fx_events, 0, hits))
+
+
 func _cast(spell: StringName, world: Vector2) -> void:
 	if sim.cast(spell, world, 0):
 		view.add_effects(sim.fx_events)
+		Sound.play(&"spell_cast")
 		sim.fx_events.clear()
 	_refresh_hud()
 
@@ -527,6 +540,8 @@ func _show_result() -> void:
 		if sim.alive[i] == 0 or sim.team[i] != sim.orig_team[i]:
 			lost[sim.orig_team[i]] += 1
 	var head := tr(["BATTLE_VICTORY", "BATTLE_DEFEAT", "BATTLE_DRAW"][clampi(sim.winner, 0, 2)])
+	if sim.winner == 0 or sim.winner == 1:
+		Sound.music(&"victory" if sim.winner == 0 else &"defeat")
 	_result_label.text = head + "\n" + tr("NAVAL_RESULT") % [lost[0], lost[1], AutoBattle.count(sim.ships_taken(0))]
 	_result_panel.visible = true
 	_refresh_hud()

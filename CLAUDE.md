@@ -18,6 +18,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/battle-prototype.md` | przy pracy nad bitwami: architektura (dane zamiast węzłów, wątek, MultiMesh), AI, teren, oblężenia, wydajność |
 | `docs/handoff.md` | **na starcie nowej sesji** — stan projektu, ostatnie zmiany, następne kroki, prompt startowy |
 | `docs/history.md` | szczegóły techniczne dawnych buildów — tylko potrzebna sekcja (grep), nigdy całość |
+| `docs/audio.md` | przy dźwięku/muzyce: `Sound`, `AudioMix`, `data/audio.json`, nowe dźwięki z PixelLab |
 | `docs/art-briefs/` | przy zlecaniu grafik agentom SpriteKiln (gotowe briefy: jednostka, rasa, elita, budynek + pułapki) |
 
 ## Struktura repo
@@ -38,6 +39,7 @@ scripts/       skrypty współdzielone
                naval_sim / naval_ai / naval_terrain (bitwa morska);
                core/world/ = kampania: map_generator, campaign (stan, ekonomia, armie, tury, ulepszenia),
                campaign_ai, auto_battle, diplomacy, events (wydarzenia losowe)
+  audio/       Sound (muzyka + efekty; węzeł pod autoloadem Settings) — opis: docs/audio.md
   battle/      widok bitwy (MultiMesh), naval_view (bitwa morska: Sprite2D na okręt, woda w shaderze)
   world/       widok mapy kampanii (WorldMapView: jeden shader + tekstury per prowincja)
   ui/          TouchCamera (przesuwanie/pinch/tap — używaj dla dużych map), UiTheme (wygląd drewno+złoto: panele,
@@ -48,7 +50,7 @@ localization/  translations.csv (klucz,en,pl) + wygenerowane .translation (commi
 assets/        to, co trafia do gry: spritekiln/ (eksport SpriteKiln), ui/, fonts/, audio/
 art/specs/     źródła SpriteKiln (YAML) — .gdignore, Godot ich nie importuje, do buildu nie trafiają
 tests/         testy headless (run_tests.gd + test_*.gd)
-tools/         check.sh, release.sh, make_ui_icons.py (ikony UI), screenshot.gd / shot_battle.gd / shot_city.gd / shot_naval.gd (zrzuty), bench_sim.gd,
+tools/         check.sh, release.sh, import_audio.sh + audio_sources.tsv (dźwięki z PixelLab → OGG), make_ui_icons.py (ikony UI), screenshot.gd / shot_battle.gd / shot_city.gd / shot_naval.gd (zrzuty), bench_sim.gd,
                battle_ai_duel.gd / naval_duel.gd (pojedynki AI — balans), elite_mult.py (statystyki elity), scan_team_blue.py
 docs/          dokumentacja i ściągawki
 addons/        pluginy Godota (np. addons/spritekiln/ — kopiuje się przy pierwszym eksporcie)

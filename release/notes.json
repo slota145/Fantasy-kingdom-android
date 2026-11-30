@@ -1,8 +1,8 @@
 {
- "build": 52,
+ "build": 53,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowy wygląd całego UI: drewno ze złotem (ramki, przyciski, kafle, paski) i pikselowy font z polskimi literami. Ekrany nowej gry, wczytywania i aktualizacji mają animowane tło z menu.",
-  "en": "New look for the whole UI: wood and gold (frames, buttons, tiles, bars) and a pixel font with Polish letters. New game, load and update screens show the animated menu backdrop."
+  "pl": "Dźwięk i muzyka! Bajkowa orkiestra w menu, na mapie i w bitwach (też morskich), fanfara zwycięstwa, 25 efektów: kliknięcia, budowa, rekrutacja, marsz, dzwon tury, szczęk broni, salwy, katapulty, czary, okręty. Suwaki głośności: przycisk Dźwięk w menu i w menu gry.",
+  "en": "Sound and music! Fairytale orchestra in the menu, on the map and in battles (naval too), victory fanfare, 25 sound effects. Volume sliders: Sound button in the menu and in the game menu."
  }
 }

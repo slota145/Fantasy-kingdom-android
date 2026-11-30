@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 52 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 53 (2026-11-30).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -54,9 +54,10 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 ## Stan bieżący i następne kroki
 - **Build 52**: całe UI w stylu drewno + złoto (PixelLab, `UiTheme`) i pikselowy font Jersey 15 (`docs/history.md`
   „Build 52”) — do oceny na telefonie: czytelność fontu, ramki na różnych proporcjach ekranu.
-- **Dźwięk (decyzja 2026-11-30):** najpierw UI, dźwięk później. PixelLab `create_music`/`create_sound_effect`
-  wymagają planu **Tier 2** (właściciel ma Tier 1) — zapytaj, czy podniósł plan. Styl muzyki wybrany: **bajkowa
-  orkiestra** (smyczki, flety, harfa, dzwonki; w bitwie bębny i rogi). Brak jeszcze systemu audio (szyny, głośność).
+- **Build 53**: dźwięk i muzyka z PixelLab (Tier 2) — `docs/audio.md`. Do oceny na telefonie: głośności (trim
+  `volume_db` w `data/audio.json`), wrzawa bitwy, klikanie przycisków, pętle muzyki (czy szew niesłyszalny), suwaki
+  „Dźwięk” w menu. Muzyka: take 1 z dwóch — ID drugich wersji w `tools/audio_sources.tsv`.
+- Build 52 (UI drewno + złoto, font Jersey 15) — właściciel: „super”.
 - **Build 50**: animowane menu główne z grafik PixelLab (`docs/history.md` „Build 50”) — do oceny na telefonie.
 - **Build 48**: kreator nowej gry w 3 krokach (suwaki), 6 scenariuszy, wybór miejsca startu, 12 nowych
   modyfikatorów — do sprawdzenia na telefonie: wygoda suwaków i kafli, każdy scenariusz (zwłaszcza balans: Ostatnia
@@ -72,7 +73,7 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - **Otwarte pytanie:** czy pełna gałąź wojskowa (+45% siły armii, `docs/units.md` „Technologie w bitwie”) nie jest za mocna.
 - Znane braki z wcześniejszych etapów (AI morskie, wpływ rzek na grę, itp.): `docs/history.md`.
 - Otwarte decyzje / duże tematy do wyboru z właścicielem: warunki zwycięstwa/tryby, licencja (open source?),
-  dźwięk (PixelLab płatny — tylko za zgodą; subskrypcja odnowiona 2026-11-30, 2000 gen./mies.).
+  dalszy dźwięk (PixelLab Tier 2, ~4750 gen. do 2026-12-30): muzyka per rasa, ambient mapy, głosy jednostek.
 
 ## Oszczędzanie tokenów (polecenie właściciela 2026-11-30)
 - Nie czytaj całych dużych plików (`game-design.md`, `history.md`, `units.md`) — `grep -n` i czytaj fragment.
@@ -82,6 +83,6 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 48 (kreator nowej gry
-> w 3 krokach, scenariusze, wybór miejsca startu, nowe modyfikatory) jest gotowy — zapytaj, co wyszło na telefonie
-> (balans scenariuszy!). Potem kontynuujemy upiększanie UI (raporty, okna bitew, wydarzenia) albo inny temat z ankiety.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 53 dodał muzykę i dźwięki
+> (docs/audio.md) — zapytaj, jak brzmi na telefonie (głośności, wrzawa bitwy, pętle). Potem: poprawki dźwięku albo
+> dalsze upiększanie UI (raporty, okna bitew, wydarzenia) lub inny temat z ankiety.

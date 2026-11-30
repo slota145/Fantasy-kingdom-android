@@ -126,6 +126,10 @@ var charged: PackedByteArray = []        # this attack started from a run
 
 # --- projectiles (arrows): straight line from start to end over `dur`, drawn with an arc ---
 var proj_count: int = 0
+# sound: blows, arrows and war-machine shots since the view last read them (Sound / AudioMix.battle_cues)
+var snd_melee: int = 0
+var snd_shots: int = 0
+var snd_machines: int = 0
 var pr_sx: PackedFloat32Array = []
 var pr_sy: PackedFloat32Array = []
 var pr_ex: PackedFloat32Array = []
@@ -762,6 +766,7 @@ func _update_units() -> void:
 							var blow := k_dmg[k] * charge * _height_bonus(i, j) * _frenzy(i) * _out(i, j)
 							_damage(j, blow)
 							_poison(j, k)
+							snd_melee += 1
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
 								for u in _units_in_radius(Vector2(x[j], y[j]), k_splash[k]):
 									if team[u] != team[i] and u != j:
@@ -1465,6 +1470,10 @@ func _spawn_arrow(from: int, to: int) -> void:
 	if k_smoke[kind[from]] == 1:
 		fx_events.append({"spell": &"smoke", "pos": Vector2(sx + (-14.0 if facing_left[from] == 1 else 14.0), sy - 4.0)})
 	proj_count += 1
+	if k_machine[kind[from]] == 1:
+		snd_machines += 1
+	else:
+		snd_shots += 1
 
 
 func _update_projectiles() -> void:

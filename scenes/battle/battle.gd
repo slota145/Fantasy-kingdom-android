@@ -65,6 +65,8 @@ var _speed: float = 1.0
 var _mutex := Mutex.new()
 var _pending_casts: Array[Dictionary] = []
 var _fx_out: Array[Dictionary] = []
+var _snd_out := Vector3i.ZERO   # blows, arrows, machine shots of the last step (sound)
+var _clamor := 0.0              # smoothed blows per tick → the battle roar loop
 var _work_ms: float = 0.0
 var _selected_spell: StringName = &""
 var _play_size_index: int = 2
@@ -419,6 +421,7 @@ func _process(delta: float) -> void:
 				_task = -1
 				view.upload(data)
 				view.add_effects(_fx_out)
+				_battle_sounds()
 				_fx_out = []
 				_refresh_hud()
 				if benchmark and _bench_t >= BENCH_WARMUP:
@@ -435,6 +438,15 @@ func _process(delta: float) -> void:
 		_overlay.queue_redraw()
 	if benchmark:
 		_bench_process(delta)
+
+
+## Sounds of the step just shown: blows, volleys, spells, bursts; the roar loop follows how hard they fight.
+func _battle_sounds() -> void:
+	if benchmark:
+		return
+	Sound.cues(AudioMix.battle_cues(_fx_out, _snd_out.x, _snd_out.y, _snd_out.z))
+	_clamor = lerpf(_clamor, float(_snd_out.x), 0.1)
+	Sound.level(&"battle_clamor", AudioMix.clamor_level(int(_clamor * 6.0)) if _clamor > 0.3 else 0.0)
 
 
 ## Worker thread: casts, one step, render buffers. Touches only sim/data (the main thread never reads them while it runs).
@@ -461,6 +473,10 @@ func _work() -> void:
 	data.build(sim)
 	_fx_out = sim.fx_events
 	sim.fx_events = []
+	_snd_out = Vector3i(sim.snd_melee, sim.snd_shots, sim.snd_machines)
+	sim.snd_melee = 0
+	sim.snd_shots = 0
+	sim.snd_machines = 0
 	_work_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -650,6 +666,7 @@ func _queue_order(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
 
 func _start_fight() -> void:
 	deploying = false
+	Sound.play(&"battle_horn")
 	_sel_squad = -1
 	_acc = 0.0
 	_update_phase_ui()
@@ -1063,6 +1080,9 @@ func _refresh_hud() -> void:
 
 func _show_result() -> void:
 	_result_label.text = tr(["BATTLE_VICTORY", "BATTLE_DEFEAT", "BATTLE_DRAW"][sim.winner])
+	Sound.level(&"battle_clamor", 0.0)
+	if not benchmark and sim.winner < 2:
+		Sound.music(&"victory" if sim.winner == 0 else &"defeat")
 	_result_panel.visible = true
 
 

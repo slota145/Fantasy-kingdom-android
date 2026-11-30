@@ -397,6 +397,7 @@ func _march() -> void:
 	_clear_plan()
 	var walked: Array = r.get("moved", [])
 	if not walked.is_empty():
+		Sound.play(&"army_move")
 		_busy = true
 		var pts := PackedVector2Array([view.province_pos(start)])
 		for p: int in walked:
@@ -532,6 +533,7 @@ func _sail() -> void:
 		sel_fleet = r.get("fleet", sel_fleet)
 		var moved: Array = r.get("moved", [])
 		if not moved.is_empty():
+			Sound.play(&"army_move")
 			_busy = true
 			var pts := PackedVector2Array([view.zone_pos(start)])
 			for z: int in moved:
@@ -1474,6 +1476,7 @@ func _spy_text(r: Dictionary) -> String:
 
 
 func _act(ok: bool) -> void:
+	Sound.play(&"coins" if ok else &"ui_error")
 	if ok:
 		GameState.save_campaign()
 	_refresh()
@@ -1573,6 +1576,7 @@ func _end_turn() -> void:
 		return
 	_deselect_army()
 	_deselect_fleet()
+	Sound.play(&"end_turn")
 	GameState.turn_report = PackedStringArray()
 	for e in campaign.begin_end_turn():
 		if e["type"] == "war_declared":
@@ -1740,6 +1744,7 @@ func _finish_turn() -> void:
 			"famine_held":
 				lines.append(tr("EVENT_FAMINE_HELD") % int(e["turns"]))
 			"tech_done":
+				Sound.play(&"research_done")
 				lines.append(tr("REPORT_TECH_DONE") % tr("TECH_" + String(e["tech"]).to_upper()))
 				_tech_prompt = campaign.research.current(0) == "" and not campaign.research.options(0).is_empty()
 			"new_week":
@@ -1855,6 +1860,7 @@ func _next_event() -> void:
 		b.disabled = not ok
 		_event_choices.add_child(b)
 	_event_panel.visible = true
+	Sound.play(&"event")
 	_refresh()
 
 
@@ -2077,6 +2083,7 @@ func _game_menu() -> void:
 		var ok := GameState.save_copy()
 		_show_popup(tr("GAME_COPY_SAVED") if ok else tr("GAME_SAVE_FAILED"), [["OK", _close_popup]])))
 	_popup_list.add_child(_list_button(tr("GAME_TO_MAIN_MENU"), _to_menu))
+	_popup_list.add_child(SoundSettings.rows())
 	_popup_list.visible = true
 
 
