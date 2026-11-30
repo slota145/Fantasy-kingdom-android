@@ -148,6 +148,21 @@ func _initialize() -> void:
 			scene.camera.position = scene.view.province_pos(cap)
 		for i in 3:
 			await process_frame
+	if args.has("--research") or args.has("--research-bar"):   # world map: technologies (a few known, one being researched)
+		for i in 3:
+			await process_frame
+		var camp = root.get_node("GameState").campaign
+		for k in ["iron_plough", "drill", "chainmail", "mana_crystals"]:
+			camp.research.state[0]["done"].append(k)
+		camp.research._cache.clear()
+		camp.research.choose(0, "coinage")
+		camp.research.state[0]["points"] = 9.0
+		if args.has("--research"):
+			scene._research_screen.open(camp)
+		else:
+			scene._refresh()
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
 	print("saved ", out)

@@ -1104,3 +1104,140 @@ GAME_SAVE_COPY,Save a copy,Zapisz kopię
 GAME_COPY_SAVED,A copy of the game was saved. You can load it from Load game in the main menu.,Zapisano kopię gry. Wczytasz ją w menu głównym → Wczytaj grę.
 GAME_TO_MAIN_MENU,Main menu,Menu główne
 GAME_SAVE_FAILED,Could not save the copy.,Nie udało się zapisać kopii.
+RES_SCIENCE,Science,Nauka
+BUILD_LIBRARY,Library,Biblioteka
+CITY_EFFECT_LIBRARY,Science for technologies; upgraded: an Academy (twice as much).,Nauka do technologii; ulepszona: Akademia (dwa razy więcej).
+CITY_UPGRADED_ACADEMY,Upgraded: Academy,Ulepszona: Akademia
+CITY_UPGRADE_NEEDS_TECH,Upgrade needs the technology: %s,Ulepszenie wymaga technologii: %s
+TECH_BRANCH_ECONOMY,Economy,Gospodarka
+TECH_BRANCH_MILITARY,Military,Wojsko
+TECH_BRANCH_MAGIC,Magic,Magia
+TECH_BRANCH_NAVAL,Sailing & forts,Żegluga i fortyfikacje
+TECH_BRANCH_RACE,Your people,Twoja rasa
+TECH_TITLE,Technologies,Technologie
+TECH_BUTTON,Science,Nauka
+TECH_BAR,%s %d%%,%s %d%%
+TECH_CHOOSE,choose!,wybierz!
+TECH_PER_TURN,Science: +%d per turn · stored %d,Nauka: +%d na turę · zebrane %d
+TECH_CURRENT,Researching: %s — %d / %d (%s),Badasz: %s — %d / %d (%s)
+TECH_TURNS,%d turns,tur: %d
+TECH_NO_SCIENCE,no science,brak nauki
+TECH_NONE_CHOSEN,Nothing is being researched — tap a technology.,Nic nie jest badane — stuknij technologię.
+TECH_COST,Cost: %d science,Koszt: %d nauki
+TECH_RESEARCH,Research,Badaj
+TECH_RESEARCHING,Being researched,W trakcie badania
+TECH_KNOWN,Known,Zbadana
+TECH_LOCKED,Needs a level %d technology of this branch,Wymaga technologii poziomu %d tej gałęzi
+TECH_LEVEL,Level %d,Poziom %d
+TECH_SOON,"Feature in preparation: it starts working in a later update (research it now, it will work at once).",Funkcja w przygotowaniu: zacznie działać w jednej z kolejnych aktualizacji (zbadana teraz zadziała od razu).
+TECH_HINT,Tap a technology for its description. A level opens once one technology of the level below is known.,"Stuknij technologię, by zobaczyć opis. Poziom otwiera się po zbadaniu jednej technologii poziomu niżej."
+TECH_CLOSE,Close,Zamknij
+REPORT_TECH_DONE,Technology learned: %s,Zbadano technologię: %s
+TECH_DONE_TITLE,Technology learned,Zbadano technologię
+TECH_DONE_TEXT,%s is known. Choose the next technology.,%s — zbadana. Wybierz następną technologię.
+TECH_OPEN,Choose,Wybierz
+TECH_IRON_PLOUGH,Iron Plough,Pług żelazny
+TECH_IRON_PLOUGH_DESC,+15% food.,+15% żywności.
+TECH_WATER_SAWS,Water Saws,Piły wodne
+TECH_WATER_SAWS_DESC,+15% wood and stone.,+15% drewna i kamienia.
+TECH_COINAGE,Coinage,Pieniądz bity
+TECH_COINAGE_DESC,+15% gold.,+15% złota.
+TECH_WRITING,Writing,Pismo
+TECH_WRITING_DESC,Libraries can be upgraded to Academies (double science).,Biblioteki można ulepszyć do Akademii (podwójna nauka).
+TECH_GRANARIES,Granaries,Spichlerze
+TECH_GRANARIES_DESC,"Unlocks the Granary (food store, growth).","Odblokowuje Spichlerz (zapas żywności, wzrost)."
+TECH_MINING,Mining,Górnictwo
+TECH_MINING_DESC,Unlocks the Mine (gold and gems in hills and mountains).,Odblokowuje Kopalnię (złoto i klejnoty na wzgórzach i w górach).
+TECH_GUILDS,Craft Guilds,Cechy rzemieślnicze
+TECH_GUILDS_DESC,Buildings cost 15% less.,Budynki kosztują o 15% mniej.
+TECH_ROADS,Paved Roads,Brukowane drogi
+TECH_ROADS_DESC,Unlocks building roads (faster marches).,Odblokowuje budowę dróg (szybszy marsz).
+TECH_BANKING,Banking,Bankowość
+TECH_BANKING_DESC,+10% to every income.,+10% wszystkich dochodów.
+TECH_TRADE_ROUTES,Trade Routes,Szlaki kupieckie
+TECH_TRADE_ROUTES_DESC,Unlocks caravans (trade between your and allied towns).,Odblokowuje karawany (handel między twoimi i sojuszniczymi miastami).
+TECH_DRILL,Drill,Musztra
+TECH_DRILL_DESC,Recruiting costs 10% less gold.,Rekrutacja kosztuje o 10% mniej złota.
+TECH_SMITHING,Smithing,Kowalstwo
+TECH_SMITHING_DESC,Unlocks the Forge (weapons and armour).,Odblokowuje Kuźnię (broń i zbroje).
+TECH_TEMPERED_STEEL,Tempered Steel,Hartowana stal
+TECH_TEMPERED_STEEL_DESC,Infantry deals 10% more damage.,Piechota zadaje o 10% więcej obrażeń.
+TECH_CHAINMAIL,Chainmail,Kolczugi
+TECH_CHAINMAIL_DESC,All your soldiers have +1 armour.,Wszyscy twoi żołnierze mają +1 pancerza.
+TECH_LOGISTICS,Logistics,Logistyka
+TECH_LOGISTICS_DESC,Armies have +1 movement point.,Armie mają +1 punkt ruchu.
+TECH_QUARTERMASTER,Quartermasters,Kwatermistrzostwo
+TECH_QUARTERMASTER_DESC,Army and fleet upkeep 15% lower.,Utrzymanie armii i flot o 15% niższe.
+TECH_FIRE_ARROWS,Burning Missiles,Płonące pociski
+TECH_FIRE_ARROWS_DESC,Ranged units deal 15% more damage.,Strzelcy zadają o 15% więcej obrażeń.
+TECH_HEAVY_CAVALRY,Heavy Cavalry,Ciężka jazda
+TECH_HEAVY_CAVALRY_DESC,Mounted units: +15% damage and +10% health.,Jednostki konne: +15% obrażeń i +10% zdrowia.
+TECH_ART_OF_WAR,Art of War,Sztuka wojny
+TECH_ART_OF_WAR_DESC,Heroes gain 25% more experience; auto-resolved battles +10% strength.,Bohaterowie zdobywają o 25% więcej doświadczenia; auto-bitwy +10% siły.
+TECH_GUARD,Royal Guard,Gwardia
+TECH_GUARD_DESC,Upgrading soldiers to elites costs 25% less.,Ulepszanie żołnierzy do elity kosztuje o 25% mniej.
+TECH_MANA_CRYSTALS,Mana Crystals,Kryształy many
+TECH_MANA_CRYSTALS_DESC,+20% mana.,+20% many.
+TECH_SCROLLS,Scrolls,Zwoje
+TECH_SCROLLS_DESC,Heroes learn spells 25% cheaper.,Bohaterowie uczą się czarów o 25% taniej.
+TECH_MEDITATION,Meditation,Medytacja
+TECH_MEDITATION_DESC,Heroes have 20% more maximum mana.,Bohaterowie mają o 20% więcej maksymalnej many.
+TECH_ASTROLOGY,Astrology,Astrologia
+TECH_ASTROLOGY_DESC,+20% science.,+20% nauki.
+TECH_POWER_CHANNELS,Channels of Power,Kanały mocy
+TECH_POWER_CHANNELS_DESC,Spells cost 10% less mana in battle.,Czary kosztują w bitwie o 10% mniej many.
+TECH_MAGE_EYES,Mage's Eyes,Oczy maga
+TECH_MAGE_EYES_DESC,Unlocks watchtowers (wider sight).,Odblokowuje wieże strażnicze (większy zasięg widzenia).
+TECH_ENCHANTED_BLADES,Enchanted Blades,Zaklęte ostrza
+TECH_ENCHANTED_BLADES_DESC,All your soldiers deal 5% more damage.,Wszyscy twoi żołnierze zadają o 5% więcej obrażeń.
+TECH_RENEWAL,Renewal,Odnowa
+TECH_RENEWAL_DESC,Heroes regain 50% more mana per turn.,Bohaterowie odzyskują o 50% więcej many na turę.
+TECH_ARCHMAGIC,Archmagic,Arcymagia
+TECH_ARCHMAGIC_DESC,An upgraded mage tower teaches the third circle in any province (no level 3 needed).,Ulepszona wieża magów uczy trzeciego kręgu w każdej prowincji (bez wymogu poziomu 3).
+TECH_POWER_SOURCE,Source of Power,Źródło mocy
+TECH_POWER_SOURCE_DESC,+2 mana from every province.,+2 many z każdej prowincji.
+TECH_CARTOGRAPHY,Cartography,Kartografia
+TECH_CARTOGRAPHY_DESC,Fleets have +1 movement point.,Floty mają +1 punkt ruchu.
+TECH_MASONRY,Masonry,Kamieniarstwo
+TECH_MASONRY_DESC,Walls cost 25% less.,Mury kosztują o 25% mniej.
+TECH_STRONG_HULLS,Strong Hulls,Mocne kadłuby
+TECH_STRONG_HULLS_DESC,Ships have 20% more health.,Okręty mają o 20% więcej wytrzymałości.
+TECH_THICK_WALLS,Thick Walls,Grube mury
+TECH_THICK_WALLS_DESC,Walls protect better: +45% instead of +30% (auto-resolve).,Mury chronią lepiej: +45% zamiast +30% (auto-bitwa).
+TECH_SHIPYARDS,Shipyards,Stocznie
+TECH_SHIPYARDS_DESC,Ships cost 15% less.,Okręty kosztują o 15% mniej.
+TECH_ENGINEERING,Engineering,Inżynieria
+TECH_ENGINEERING_DESC,Unlocks the Siege Workshop (catapults and rams).,Odblokowuje Warsztat oblężniczy (katapulty i tarany).
+TECH_BOARDING,Boarding,Abordaż
+TECH_BOARDING_DESC,Soldiers aboard fight 20% harder in a boarding.,Żołnierze na pokładzie walczą o 20% mocniej w abordażu.
+TECH_ESPIONAGE,Espionage,Wywiad
+TECH_ESPIONAGE_DESC,"Unlocks spies (a look under the fog, sabotage).","Odblokowuje szpiegów (podgląd pod mgłą, sabotaż)."
+TECH_ADMIRALTY,Admiralty,Admiralicja
+TECH_ADMIRALTY_DESC,Fleets +10% strength in naval battles.,Floty +10% siły w bitwach morskich.
+TECH_FORTRESS,Fortress,Twierdza
+TECH_FORTRESS_DESC,Defenders of a walled province lose 30% fewer soldiers (auto-resolve).,Obrońcy prowincji z murami tracą o 30% mniej żołnierzy (auto-bitwa).
+TECH_HOLY_VOWS,Holy Vows,Święte śluby
+TECH_HOLY_VOWS_DESC,Temples give +2 mana; priests heal 20% more.,Świątynie dają +2 many; kapłani leczą o 20% mocniej.
+TECH_CRUSADE,Crusade,Krucjata
+TECH_CRUSADE_DESC,"+15% damage against the undead and demons, +10% against everyone else.","+15% obrażeń przeciw nieumarłym i demonom, +10% przeciw reszcie."
+TECH_BLOODY_LOOT,Bloody Loot,Krwawe łupy
+TECH_BLOODY_LOOT_DESC,Plunder brings 50% more gold.,Łupieżca daje o 50% więcej złota.
+TECH_GREAT_HORDE,Great Horde,Wielka Horda
+TECH_GREAT_HORDE_DESC,Recruiting costs 20% less; armies led by a hero +1 movement point.,Rekrutacja o 20% taniej; armie z bohaterem +1 punkt ruchu.
+TECH_FOUL_LAND,Foul Land,Plugawa ziemia
+TECH_FOUL_LAND_DESC,Your wasteland gives up to +1 mana per province.,Twoje pustkowie daje do +1 many na prowincję.
+TECH_ETERNAL_ARMY,Eternal Army,Wieczna armia
+TECH_ETERNAL_ARMY_DESC,Soul harvest costs 30% less mana and raises a third of the fallen instead of a quarter.,Żniwa dusz kosztują o 30% mniej many i wskrzeszają trzecią część poległych zamiast czwartej.
+TECH_FOREST_PATHS,Forest Paths,Ścieżki leśne
+TECH_FOREST_PATHS_DESC,Forests and swamps cost only 1 movement point.,Lasy i bagna kosztują tylko 1 punkt ruchu.
+TECH_FOREST_SONG,Song of the Wildwood,Pieśń Puszczy
+TECH_FOREST_SONG_DESC,Healing from the forest works everywhere at half strength.,Regeneracja z lasu działa wszędzie z połową siły.
+TECH_BLOOD_PACTS,Blood Pacts,Pakty krwi
+TECH_BLOOD_PACTS_DESC,Blood sacrifice gives 75% gold / 35% mana.,Ofiara krwi daje 75% złota / 35% many.
+TECH_ABYSS_GATE,Abyss Gate,Brama Otchłani
+TECH_ABYSS_GATE_DESC,Every 5 turns 10 horned warriors step out free in your capital.,Co 5 tur 10 rogatych wojowników za darmo wychodzi w stolicy.
+TECH_DEEP_SHAFTS,Deep Shafts,Głębokie sztolnie
+TECH_DEEP_SHAFTS_DESC,+25% gold from hills and mountains; the Mine will be open at once.,+25% złota ze wzgórz i gór; Kopalnia będzie dostępna od razu.
+TECH_RUNE_FORGE,Rune Forge,Runiczna kuźnia
+TECH_RUNE_FORGE_DESC,All your soldiers +1 armour; the runic shield is 50% stronger.,Wszyscy twoi żołnierze +1 pancerza; runiczna osłona o 50% mocniejsza.
+TECH_SOON_MARK,* = feature in preparation,* = funkcja w przygotowaniu
