@@ -295,6 +295,21 @@ klejnoty ×1,5); Warsztat 150 zł/80 drewna/40 kamienia. Mur: 2 odcinki z każde
 W auto-rozstrzyganiu 20 machin znosi mury całkiem (mniej — proporcjonalnie). Głód: każdy Spichlerz = 3 tury bez
 dezercji (raport „Spichlerze wystarczą jeszcze na N tur”).
 
+**Etap 3 — widoczne ulepszenia (ankieta 2026-11-30).** Build 43 na telefonie: bez uwag.
+- **Wygląd w bitwie:** subtelny połysk — błysk przesuwający się co kilka sekund po metalu jednostki (jasne,
+  mało nasycone piksele): chłodny biały = pancerz, złoty = obrażenia, mocniejszy z każdym stopniem (0–3);
+  strzały i topory ulepszonych strzelców płoną (płomień na grocie, dłuższy z poziomem).
+- **Ikonki** (`assets/ui/upgrades/`, `tools/make_upgrade_icons.py`): miecz / płonąca strzała / kopia (obrażenia
+  piechoty / strzelców / konnicy), tarcza (pancerz), serce (zdrowie konnicy), krzyż (leczenie), runa (osłona
+  runiczna), słońce (krucjata). Pokazywane w **karcie jednostki** (pełny opis), **panelu armii na mapie**
+  (rząd ikon z liczbami) i na **pasku oddziału w bitwie** (rozstawienie i walka).
+
+**Żniwa dusz — przemiana (decyzja właściciela 2026-11-30):** wskrzeszony wróg wstaje jako nieumarły **tej samej
+roli**: lekka piechota → Szkielet, ciężka piechota → Zombie, strzelec → Szkielet łucznik, konnica → Rycerz śmierci,
+mag/kapłan → Nekromanta, duży potwór / latający → Lisz, smok / anioł / władca otchłani / czołg → Kościany smok;
+elita → elita tej jednostki; nieumarli zostają sobą; machiny i budowle nie wstają. Tabela: `data/perks.json` →
+`soul_harvest.raise_as`; cena many = cena wskrzeszonego nieumarłego.
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,
