@@ -247,6 +247,17 @@ Uwagi z telefonu do builda 39: Tawerna, księga w bitwie i balans czarów — OK
    (agenci SpriteKiln, brief `docs/art-briefs/building-race.md`).
 3. Ulepszenia jednostek z technologii (shader + ikonki), balans pojedynkami AI.
 4. Nowe akcje: drogi, zwiad/wieże, karawany, szpiedzy (każda osobno, w tej kolejności — do potwierdzenia).
+**Etap 4 — nowe akcje (ankieta 2026-11-30), jeden build:**
+- **Drogi** (Brukowane drogi): akcja „Zbuduj drogę” we własnej prowincji (złoto + kamień, czas budowy). Ruch między
+  dwiema prowincjami z drogą kosztuje połowę. Z drogi korzysta **każdy** (też wróg po zdobyciu). Na mapie: linie
+  między ośrodkami prowincji.
+- **Wieże strażnicze** (Oczy maga): tani budynek w prowincji, widzi 2 pierścienie sąsiadów dalej + ostrzeżenie, gdy
+  wroga armia wchodzi w zasięg. Grafiki 6 ras (SpriteKiln).
+- **Karawany** (Szlaki kupieckie): stały szlak między dwoma własnymi/sojuszniczymi miastami, złoto co turę zależne od
+  długości i poziomów miast; wróg na trasie przerywa handel. Bez jednostki.
+- **Szpiedzy** (Wywiad): agent na mapie (rekrutowany w mieście, niewidoczny dla wroga). Akcje: podgląd pod mgłą
+  (prowincja + okolica + skład armii), sabotaż, kradzież złota/nauki; szansa wykrycia przy akcji.
+
 **Lista technologii (ankieta 2026-11-30)** — 4 gałęzie × 5 poziomów × 2 technologie. Poziom N+1 odblokowuje się
 po zbadaniu jednej z dwóch technologii poziomu N; drugą można dobadać później (nic nie przepada).
 (e2)/(e4) = odblokowanie z etapu 2/4: w etapie 1 widoczne i badalne, opis „funkcja w przygotowaniu”; gdy etap wejdzie,
