@@ -1258,3 +1258,5 @@ UNIT_RAM_PLURAL,Battering rams,Tarany
 UNIT_RAM_DESC,"A roofed ram: very tough, batters gates and walls.","Taran pod daszkiem: bardzo wytrzymały, wali w bramy i mury."
 UNIT_WALL_SECTION,Wall,Mur
 EVENT_FAMINE_HELD,"No food! The granaries hold out: %d turn(s) left before desertion.","Brak żywności! Spichlerze wystarczą jeszcze na %d tur(y), potem dezercja."
+CITY_NEEDS_TERRAIN,Wrong terrain here,Nie na tym terenie
+ABILITY_SIEGE,"×%.0f damage to walls and gates, breaches walls","×%.0f obrażeń murom i bramom, robi wyłomy"

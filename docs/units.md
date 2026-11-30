@@ -138,6 +138,16 @@ rasie (wspólny mnożnik dawał 2/20 orkom i 18/20 elfom):
 Uwaga do pomiarów: przy armiach o równym koszcie mała przewaga daje niemal pewną wygraną (prawo kwadratów), więc
 wynik skacze np. z 4/20 do 20/20 przy zmianie zdrowia o 3% — „x/20” mówi głównie, kto ma przewagę.
 
+## Machiny oblężnicze (wszystkie rasy, build 43)
+
+| Jednostka | Zdrowie | Obrażenia | Pancerz | Zasięg | Szybkość | Przeciw murom | Koszt | Wymaga |
+|---|---|---|---|---|---|---|---|---|
+| Katapulta (`catapult`) | 140 | 36 (wybuch 36) | 2 | 420 | 18 | ×4, odcinki muru najpierw | 45 zł, 24 drewna, 6 kamienia | Warsztat oblężniczy |
+| Taran (`ram`) | 420 | 24 | 8 | wręcz | 22 | ×6, najbliższa budowla | 35 zł, 30 drewna | Warsztat oblężniczy |
+
+Wartość (pojedynki, oblężenie poz. 2): bez machin atakujący 1/12, z 6+4 — 6/12, z 10+10 — 5/12 (`MACHINES_A` w
+`tools/battle_ai_duel.gd`). Opis wyłomów: `docs/battle-prototype.md`.
+
 ## Balans ras (TYMCZASOWY)
 
 Mierzony `tools/battle_ai_duel.gd -- 1 1 40 <rasa_a>:<rasa_b>` (te same poziomy AI, armie ~1200 złota,

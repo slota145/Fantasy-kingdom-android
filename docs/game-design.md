@@ -289,6 +289,12 @@ Całe drzewko ~50 tur przy 2–3 bibliotekach.
 - **Wyłomy:** mur dzieli się na odcinki z HP; zniszczony odcinek = nowe przejście.
 - **Grafika:** machiny wspólne dla ras (2 sprite'y, proporczyk w kolorze drużyny); 4 budynki × 6 ras = 24 grafiki.
 
+**Etap 2 wdrożony (build 43).** Liczby: Kuźnia 120 zł/30 drewna/40 kamienia (ulepszenie 200/40/80); Spichlerz
+80 zł/50 drewna, +3 żywności (równiny ×2); Kopalnia 100 zł/40 drewna, +8 złota +2 kamienia (góry ×2, żyła złota /
+klejnoty ×1,5); Warsztat 150 zł/80 drewna/40 kamienia. Mur: 2 odcinki z każdej strony bramy (zdrowie bramy × 1,5).
+W auto-rozstrzyganiu 20 machin znosi mury całkiem (mniej — proporcjonalnie). Głód: każdy Spichlerz = 3 tury bez
+dezercji (raport „Spichlerze wystarczą jeszcze na N tur”).
+
 ## Stan implementacji (2026-11-28)
 
 - **Mapa prowincji** (`scripts/core/world/`): proceduralna (kontynenty / pangea / archipelag), prowincje z terenem,

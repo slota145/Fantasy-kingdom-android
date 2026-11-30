@@ -248,6 +248,8 @@ func _build_tab() -> Control:
 			btn.disabled = not options.has(b) or not c.can_afford(0, cost)
 			if bd.get("coastal", false) and not c.is_coastal(p):
 				btn.text = tr("CITY_NEEDS_COAST")   # a port needs the sea
+			elif not c.building_terrain_ok(p, b):
+				btn.text = tr("CITY_NEEDS_TERRAIN")   # a mine needs hills or mountains
 			elif not options.has(b):
 				btn.text = tr("CITY_NO_SLOT")
 			col.add_child(btn)
@@ -609,6 +611,8 @@ func _fill_stats() -> void:
 		ab.append(tr("ABILITY_HEAL"))
 	if String(u.get("raise", "")) != "":
 		ab.append(tr("ABILITY_RAISE"))
+	if float(u.get("siege", 1.0)) > 1.0:
+		ab.append(tr("ABILITY_SIEGE") % float(u["siege"]))
 	if float(u.get("splash", 0)) > 0.0:
 		ab.append(tr("ABILITY_SPLASH" if u.get("projectile", false) else "ABILITY_CLEAVE") % int(u["splash"]))
 	if float(u.get("burn", 0)) > 0.0:

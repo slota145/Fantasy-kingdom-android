@@ -129,6 +129,25 @@ w rozstrzyganiu automatycznym). Bitwa testowa: 30% szans na oblężenie (wróg z
 Pojedynki (ta sama armia, normalny vs normalny, 30 bitew, atakujący A): bez murów 15/30, mury poz. 1 — 7/30,
 poz. 3 — 6/30 (bitwa ~220 s; stąd brama 2000 zamiast 2500).
 
+## Machiny oblężnicze i wyłomy (build 43)
+
+- **Odcinki muru** — budowle `wall_section` (`data/units.json`, `wall_section: true`): `BattleTerrain.SECTIONS_PER_SIDE`
+  (2) na każdą stronę bramy, na wybranych segmentach (`section_ys`, `_pick_sections`), zdrowie = brama × 1,5.
+  Nie ma ich w siatce przestrzennej — zwykłe wojsko ich nie widzi ani nie bije; tylko jednostki z `siege` > 1.
+  `BattleSim.add_walls(team, wall_x, gate_hp)` stawia bramę i odcinki (bitwa i `tools/battle_ai_duel.gd`).
+- **Wyłom** — padnięty odcinek: `BattleTerrain.open_breach(y)` dopisuje „bród” szerokości bramy, komórki muru →
+  OPEN, segmenty → prop `wall_breach` (`props_version` → `BattleRenderData` odświeża propy), `sim.breaches += 1`.
+  Routing omija zamkniętą bramę, gdy jest wyłom; dopóki brak przejścia, piechota nadal wali w bramę
+  (`gate_closed` = brama stoi i brak wyłomów). AI obrońcy przestaje czekać za murem po pierwszym wyłomie.
+- **Machiny** (`race: "any"` — każda rasa, rekrutacja w prowincji z Warsztatem oblężniczym): Katapulta (zasięg 420,
+  `siege` ×4, celuje najpierw w odcinki muru, bramę na końcu) i Taran (`siege` ×6, najbliższa budowla — zwykle brama).
+  Mnożnik `siege` w `_out()` tylko przeciw budowlom. Sprite'y wspólne (`catapult_battle`, `ram_battle`), niebieski
+  proporczyk przemalowywany na kolor wroga.
+- Auto-rozstrzyganie: machiny zmniejszają bonus murów (`Campaign.siege_share`, `campaign.json` → `siege_full` 20 machin = 0).
+
+Pojedynki (Światło vs Światło, oblężenie poz. 2, 12 bitew, A atakuje): bez machin 1/12, +6 katapult +4 tarany
+(~440 złota, ⅓ armii) 6/12, +10 +10 — 5/12 (więcej nie pomaga). Zrzut: `tools/shot_battle.gd -- /tmp/b 300 --machines`.
+
 ## Pociski niewidoczne — naprawione (build 17)
 
 Bufory MultiMesh są wgrywane „na surowo” (`multimesh_set_buffer`), więc granice, z którymi Godot odcina obiekty
