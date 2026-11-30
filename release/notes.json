@@ -1,8 +1,8 @@
 {
- "build": 41,
+ "build": 42,
  "min_apk": 3,
  "notes": {
-  "pl": "Większy znacznik bohatera na mapie (złota obwódka), także przy armii z bohaterem.",
-  "en": "Bigger hero marker on the map (gold rim), also on armies led by a hero."
+  "pl": "Technologie (etap 1): nowy zasób Nauka (stolica, Biblioteka, Akademia), drzewko 52 technologii w 4 gałęziach + 2 rasowe na rasę, przycisk Nauka na pasku, AI też bada.",
+  "en": "Technologies (stage 1): new Science resource (capital, Library, Academy), a tree of 52 technologies in 4 branches + 2 per race, Science button in the top bar, the AI researches too."
  }
 }
