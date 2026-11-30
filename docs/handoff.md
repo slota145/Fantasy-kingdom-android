@@ -1,6 +1,6 @@
 # Przekazanie sesji (handoff)
 
-Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 39 (2026-11-30).
+Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia aktualizacja: build 41 (2026-11-30).
 
 ## Stan gry (build 39)
 
@@ -60,6 +60,11 @@ Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). Ostatnia 
   Zrzuty: `tools/screenshot.gd ... --race undead --blight`, `--raid`, `--invade`; `tools/shot_battle.gd ... --blight scorched`.
   Testy: `tests/test_weeks.gd` (tygodnie, garnizony, najazdy, ziemia, wydarzenia tygodnia), `tests/test_traits.gd`.
   Symulacja 120 tur AI: ~6 ms/turę, wolne ziemie znikają ok. 8. tygodnia.
+- **Zapisy (build 40)**: wiele slotów — `scripts/core/save_slots.gd` (`user://saves/<id>.json` + `<id>.meta.json`
+  z podsumowaniem dla listy), `GameState.slot` = autozapis bieżącej kampanii (`start_new()` w nowej grze),
+  `save_copy()` = zamrożona kopia (Menu w grze → „Zapisz kopię”), wczytanie kopii gra dalej w autozapisie jej kampanii,
+  koniec kampanii kasuje tylko autozapis. Ekran `scenes/ui/load_game.tscn` (menu główne → „Wczytaj grę”, usuwanie
+  dwoma stuknięciami). Stary `user://campaign.json` przenosi się sam (`migrate`). Testy `test_save_slots.gd`, `test_game_state.gd`.
 - **Ulepszenia**: ulepszony budynek (koszary/stajnie/świątynia) odblokowuje elitę; istniejące oddziały ulepsza się za
   różnicę ceny.
 - **Aktualizacje w grze** (bez nowego APK): `tools/release.sh` → GitHub Actions publikuje paczkę (`docs/updates.md`).
@@ -160,13 +165,17 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   mapie stoi zawsze z armią albo czeka w prowincji (nie chodzi sam), brak ekwipunku (decyzja: później), animacja
   `cast` bohatera nieużywana w bitwie (tylko portret), znacznik bohatera na mapie mały.
 
-**Następny krok (plan właściciela): technologie + nowe budynki.** Przed nimi warto: poprawić balans szkół czarów
-(więcej ziaren w pojedynkach, pomiar przy starcie kampanii) i zebrać uwagi z telefonu o bohaterach.
+**Uwagi z telefonu (build 39):** Tawerna, księga w bitwie, balans czarów — OK. Znacznik bohatera za mały →
+build 41: figurka 1,0× ze złotą obwódką (`HERO_GOLD` w `world_map_view.gd`), także na armii z bohaterem.
+
+**Następny krok: technologie + nowe budynki — USTALONE ankietami (2026-11-30)**, decyzje i 4 etapy w
+`docs/game-design.md`, sekcja „Technologie i nowe budynki”. Zacznij od etapu 1 (zasób nauka, `data/techs.json`,
+`research.gd`, Biblioteka/Akademia, ekran drzewka) — najpierw krótka ankieta o listę technologii w gałęziach.
 
 Otwarte decyzje: warunki zwycięstwa/tryby, licencja (open source?), dźwięk (PixelLab
 płatny — tylko za zgodą).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Bohaterowie i księga czarów
-> (build 39) są gotowi — najpierw zapytaj mnie, co wyszło na telefonie (bohaterowie, Tawerna, księga w bitwie,
-> balans czarów), potem zaplanujmy ankietami technologie i nowe budynki.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Zapisy w wielu slotach (build 40)
+> i większy znacznik bohatera (build 41) są gotowe — zapytaj, co wyszło na telefonie. Potem etap 1 technologii
+> (decyzje w docs/game-design.md, sekcja „Technologie i nowe budynki”): zacznij ankietą o listę technologii.
