@@ -19,6 +19,7 @@ Gra jest **dwujęzyczna: polski + angielski**, gracz wybiera język przy pierwsz
 | `docs/handoff.md` | **na starcie nowej sesji** — stan projektu, ostatnie zmiany, następne kroki, prompt startowy |
 | `docs/history.md` | szczegóły techniczne dawnych buildów — tylko potrzebna sekcja (grep), nigdy całość |
 | `docs/audio.md` | przy dźwięku/muzyce: `Sound`, `AudioMix`, `data/audio.json`, nowe dźwięki z PixelLab |
+| `docs/pixellab-units.md` | **jednostki bitewne z PixelLab** (decyzja 2026-11-30: wszystkie rasy, po kolei) — procedura, id postaci |
 | `docs/art-briefs/` | przy zlecaniu grafik agentom SpriteKiln (gotowe briefy: jednostka, rasa, elita, budynek + pułapki) |
 
 ## Struktura repo
@@ -92,7 +93,8 @@ merge `gh api -X PUT .../pulls/N/merge -f merge_method=merge`, potem branch robo
    - Polskie teksty bywają ~30% dłuższe — UI musi to mieścić. Po zmianie CSV uruchom import (`tools/check.sh`) i commituj `.translation`.
 6. **Testy:** nowa logika w `scripts/core/` = nowy `tests/test_*.gd`. `tools/check.sh` musi przechodzić.
 7. **Grafika:**
-   - Postacie/jednostki/propy: SpriteKiln, jeden wspólny styl i kamera (topdown, 8 kierunków) dla całej gry.
+   - **Jednostki bitewne: PixelLab** (decyzja właściciela 2026-11-30, rasa po rasie — `docs/pixellab-units.md`;
+     zgoda na generacje dla tego zadania). Reszta postaci/propów: SpriteKiln, jeden wspólny styl i kamera (topdown, 8 kierunków) dla całej gry.
    - **Wersje bitewne jednostek** (`art/specs/characters/<unit>_battle/`): `directions: [se]` (gra odbija lustrzanie),
      tylko `idle` + `attack` (z eventem `hit` albo `release`), bez chodu — gra robi podskok w shaderze.
      Wpis w `data/units.json` wskazuje eksport (`assets/spritekiln/<unit>_battle/<unit>_battle`).
