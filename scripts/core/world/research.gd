@@ -234,6 +234,50 @@ func battle_values(f: int) -> Dictionary:
 	return out
 
 
+## What technologies and the Forge add to a unit `kind` ({field: value}, battle_values or BattleSim.tech):
+## [{icon, key, value}] for the UI — icon = assets/ui/upgrades/<icon>.png, tr(key) % value = its text.
+static func unit_upgrades(values: Dictionary, kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var u := GameData.unit(kind)
+	if u.is_empty() or u.get("structure", false) or u.get("naval", false):
+		return out
+	var cls := unit_class(kind)
+	var field: String = ["dmg_infantry", "dmg_ranged", "dmg_cavalry", ""][cls]
+	var dmg := float(values.get("dmg_all", 0.0)) + (float(values.get(field, 0.0)) if field != "" else 0.0)
+	var fights := float(u.get("damage", 0.0)) > 0.0 and String(u.get("raise", "")) == "" and float(u.get("charm_time", 0.0)) <= 0.0
+	if fights and dmg > 0.0:
+		out.append({"icon": String(["melee", "ranged", "cavalry", "melee"][cls]), "key": "UPG_DAMAGE", "value": roundi(dmg * 100.0)})
+	if fights and float(values.get("dmg_vs_evil", 0.0)) > 0.0:
+		out.append({"icon": "holy", "key": "UPG_VS_EVIL", "value": roundi(float(values["dmg_vs_evil"]) * 100.0)})
+	if float(values.get("armor", 0.0)) > 0.0:
+		out.append({"icon": "armor", "key": "UPG_ARMOR", "value": roundi(float(values["armor"]))})
+	if cls == CLASS_CAVALRY and float(values.get("hp_cavalry", 0.0)) > 0.0:
+		out.append({"icon": "health", "key": "UPG_HEALTH", "value": roundi(float(values["hp_cavalry"]) * 100.0)})
+	if float(u.get("heal", 0.0)) > 0.0 and float(values.get("heal", 0.0)) > 0.0:
+		out.append({"icon": "heal", "key": "UPG_HEAL", "value": roundi(float(values["heal"]) * 100.0)})
+	if float(u.get("shield", 0.0)) > 0.0 and float(values.get("rune_shield", 0.0)) > 0.0:
+		out.append({"icon": "rune", "key": "UPG_RUNE", "value": roundi(float(values["rune_shield"]) * 100.0)})
+	return out
+
+
+## Upgrades of a whole army (each icon once, the best value): for the army panel.
+static func army_upgrades(values: Dictionary, units: Dictionary) -> Array[Dictionary]:
+	var best := {}
+	var order: Array[String] = []
+	for k: String in units:
+		for e in unit_upgrades(values, k):
+			var id := String(e["icon"])
+			if not best.has(id):
+				order.append(id)
+				best[id] = e
+			elif int(e["value"]) > int(best[id]["value"]):
+				best[id] = e
+	var out: Array[Dictionary] = []
+	for id in order:
+		out.append(best[id])
+	return out
+
+
 ## Worth of f's techs for an army in auto-resolve (power ~ sqrt(health × damage), as GameData.unit_power).
 func auto_factor(f: int, units: Dictionary) -> float:
 	if f < 0 or f >= state.size() or (done_list(f).is_empty() and total(f, "dmg_all") == 0.0):

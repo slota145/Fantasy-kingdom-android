@@ -998,6 +998,9 @@ func _refresh_panel() -> void:
 		var label := tr("PROV_YOUR_ARMY") % _units_text(army["units"]) if mine.size() == 1 \
 				else tr("PROV_ARMY_N") % [i + 1, _units_text(army["units"])]
 		_add_text(label, 19, Color(1.0, 0.95, 0.6) if army["id"] == sel_army else Color(0.7, 0.85, 1.0))
+		var upg := UpgradeIcons.row(Research.army_upgrades(c.research.battle_values(0), army["units"]), 26, 16)
+		if upg != null:
+			_panel_box.add_child(upg)
 		_add_text(tr("PROV_MOVE_POINTS") % [int(army["mp"]), c.heroes.move_points(army)], 16, Color(0.8, 0.85, 0.95))
 		var id: int = army["id"]
 		_hero_rows(army)

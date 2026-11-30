@@ -239,8 +239,13 @@ def hex_rgba(h: str) -> tuple:
 
 
 def main() -> None:
-	OUT.mkdir(parents=True, exist_ok=True)
-	for key, rows in ICONS.items():
+	render(ICONS, OUT)
+
+
+def render(icons: dict, out: Path) -> None:
+	"""Draws every 14x14 icon of `icons` on its badge into out/<key>.png (also used by make_upgrade_icons.py)."""
+	out.mkdir(parents=True, exist_ok=True)
+	for key, rows in icons.items():
 		assert len(rows) == 14 and all(len(r) == 14 for r in rows), key
 		img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 		for y, row in enumerate(rows):
@@ -264,8 +269,8 @@ def main() -> None:
 				elif d <= 9.8:
 					bp[x, y] = OUTLINE
 		badge.alpha_composite(img, (2, 2))
-		badge.save(OUT / f"{key}.png")
-	print(f"{len(ICONS)} icons -> {OUT}")
+		badge.save(out / f"{key}.png")
+	print(f"{len(icons)} icons -> {out}")
 
 
 if __name__ == "__main__":

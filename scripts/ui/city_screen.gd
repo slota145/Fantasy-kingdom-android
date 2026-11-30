@@ -631,6 +631,10 @@ func _fill_stats() -> void:
 	lines.append(tr("STAT_UPKEEP") % _cost_text(u.get("upkeep", {}), true))
 	for l in lines:
 		_stats_box.add_child(_label(l, 17))
+	var upg := Research.unit_upgrades(campaign.research.battle_values(0), _unit)
+	if not upg.is_empty():
+		_stats_box.add_child(_label(tr("UPG_TITLE"), 17, Color(1.0, 0.9, 0.55)))
+		_stats_box.add_child(UpgradeIcons.list(upg))
 
 
 func _max_affordable(kind: String) -> int:
