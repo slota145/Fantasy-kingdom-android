@@ -41,7 +41,7 @@ materials:
   shelf:    {ramp: dead, finish: matte, bands: [1, 3], line: false}
   iron:     {ramp: slate, finish: metal, bands: [0, 3]}
   brass:    {ramp: brass, finish: metal, edge_highlight: true}
-  page:     {ramp: bone, finish: matte, bands: [3, 5], line: false}
+  page:     {ramp: bone, finish: matte, bands: [2, 4], line: false}
   tome_vio: {ramp: plume, finish: soft, line: false}
   tome_red: {ramp: cape, finish: soft, line: false}
   tome_bone: {ramp: bone, finish: soft, bands: [3, 5], line: false}
@@ -152,39 +152,35 @@ parts:
     min_cover: 1
     priority: 2
     prims:
-      - cylinder: {a: [0.05, 1.8, 0], b: [0.05, 2.06, 0], r: 0.03}
-      - torus: {c: [0.05, 2.1, 0], R: 0.3, r: 0.018, rot: [0, 0, 0]}
-      - cylinder: {a: [0.05, 2.12, 0], b: [0.38, 2.1, 0.12], r: 0.014}
-      - cylinder: {a: [0.05, 2.12, 0], b: [-0.2, 2.2, 0.14], r: 0.014}
-      - cylinder: {a: [0.05, 2.12, 0], b: [-0.12, 2.26, -0.2], r: 0.014}
-      - cylinder: {a: [-0.2, 2.2, 0.14], b: [-0.2, 2.3, 0.14], r: 0.012}
+      - cylinder: {a: [0.05, 1.8, 0], b: [0.05, 2.0, 0], r: 0.03}
+      - torus: {c: [0.05, 2.12, 0], R: 0.34, r: 0.02, rot: [0, 0, 0]}          # the orbit, flat
+      - torus: {c: [0.05, 2.12, 0], R: 0.2, r: 0.018, rot: [0, 0, 1.5708]}     # a meridian ring round the sun
   orrery_sun:
     material: brass
     space: hall
     prims:
-      - sphere: {c: [0.05, 2.14, 0], r: 0.11}
-    paint:
-      - material: tome_bone                  # a pale ring band round the sun
-        stripes: {axis: y, at: [2.14], width: 0.04}
+      - sphere: {c: [0.05, 2.12, 0], r: 0.09}
   planets:
     material: tome_bone
     space: hall
-    floating: true                           # ride on the orrery arms
+    floating: true                           # ride on the orbit ring
+    priority: 3
     prims:
-      - sphere: {c: [0.38, 2.1, 0.12], r: 0.065}
+      - sphere: {c: [0.39, 2.12, 0.0], r: 0.075}
   planet_red:
     material: tome_red
     space: hall
     floating: true
+    priority: 3
     prims:
-      - sphere: {c: [-0.2, 2.2, 0.14], r: 0.06}
+      - sphere: {c: [-0.2, 2.12, 0.27], r: 0.075}
   planet_vio:
     material: tome_vio
     space: hall
     floating: true
+    priority: 3
     prims:
-      - sphere: {c: [-0.12, 2.26, -0.2], r: 0.05}
-      - sphere: {c: [-0.2, 2.34, 0.14], r: 0.03}
+      - sphere: {c: [-0.27, 2.12, -0.2], r: 0.06}
 
   # --- the stone lectern with an open book and a candle, a stack of tomes
   lectern:
