@@ -1,8 +1,8 @@
 {
- "build": 53,
+ "build": 54,
  "min_apk": 3,
  "notes": {
-  "pl": "Dźwięk i muzyka! Bajkowa orkiestra w menu, na mapie i w bitwach (też morskich), fanfara zwycięstwa, 25 efektów: kliknięcia, budowa, rekrutacja, marsz, dzwon tury, szczęk broni, salwy, katapulty, czary, okręty. Suwaki głośności: przycisk Dźwięk w menu i w menu gry.",
-  "en": "Sound and music! Fairytale orchestra in the menu, on the map and in battles (naval too), victory fanfare, 25 sound effects. Volume sliders: Sound button in the menu and in the game menu."
+  "pl": "TEST grafiki: zwykły Rycerz (Światło) narysowany w PixelLab, z nową animacją ataku. Paladyni (ulepszeni rycerze) zostali w starym stylu — porównaj ich w bitwie testowej lub w kampanii.",
+  "en": "Art TEST: the basic Knight (Light) drawn with PixelLab, new attack animation. Paladins keep the old style for comparison."
  }
 }
