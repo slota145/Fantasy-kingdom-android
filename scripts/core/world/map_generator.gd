@@ -28,10 +28,10 @@ static func generate(config: Dictionary) -> WorldMap:
 	var map_type: String = config.get("map_type", "continents")
 	var n_prov: int = maxi(int(config.get("provinces", 60)), 4)
 	var land_frac: float = LAND_FRACTION.get(map_type, 0.42)
-	var total := float(n_prov * CELLS_PER_PROVINCE) / land_frac
 	var m := WorldMap.new()
-	m.height = int(sqrt(total * 9.0 / 16.0))
-	m.width = int(m.height * 16.0 / 9.0)
+	var dims := dimensions(n_prov, map_type)
+	m.width = dims.x
+	m.height = dims.y
 	var gap := PackedFloat32Array()   # how close each cell is to the border between two continents
 	var e := _elevation(m, rng, config, map_type, gap)
 	var land := _land_mask(e, land_frac)
@@ -48,6 +48,13 @@ static func generate(config: Dictionary) -> WorldMap:
 	Rivers.generate(m)   # uses no rng: adding rivers kept older maps the same
 	SeaZones.build(m, int(config.get("seed", 1)))   # own rng: old maps stay the same
 	return m
+
+
+## Map size in cells (16:9) for a province count and map type: less land share = more sea = a bigger map.
+static func dimensions(n_prov: int, map_type: String) -> Vector2i:
+	var total := float(n_prov * CELLS_PER_PROVINCE) / float(LAND_FRACTION.get(map_type, 0.42))
+	var h := int(sqrt(total * 9.0 / 16.0))
+	return Vector2i(int(h * 16.0 / 9.0), h)
 
 
 # ------------------------------------------------------------------ land and sea

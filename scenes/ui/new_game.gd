@@ -2,7 +2,10 @@ extends Control
 ## New game setup: race, map size and type, opponents, random events, fog of war, modifiers, seed.
 ## The world is generated on a worker thread while a "generating" overlay shows.
 
-const SIZES := [["SETUP_SIZE_SMALL", 30], ["SETUP_SIZE_MEDIUM", 60], ["SETUP_SIZE_LARGE", 100], ["SETUP_SIZE_HUGE", 160]]
+## The biggest size is bounded by phone GPUs: the smooth province texture (map width x 4 px) must stay under 4096 px
+## even on islands maps (most sea). 550 provinces on islands = 4044 px.
+const SIZES := [["SETUP_SIZE_SMALL", 30], ["SETUP_SIZE_MEDIUM", 60], ["SETUP_SIZE_LARGE", 100], ["SETUP_SIZE_HUGE", 160],
+		["SETUP_SIZE_GIANT", 250], ["SETUP_SIZE_COLOSSAL", 400], ["SETUP_SIZE_EPIC", 550]]
 const MAP_TYPES := [["SETUP_TYPE_CONTINENTS", "continents"], ["SETUP_TYPE_PANGAEA", "pangaea"], ["SETUP_TYPE_ISLANDS", "islands"]]
 const LEVELS_AGGRESSION := ["SETUP_AGGRESSION_0", "SETUP_AGGRESSION_1", "SETUP_AGGRESSION_2"]
 const LEVELS_DIFFICULTY := ["SETUP_DIFFICULTY_0", "SETUP_DIFFICULTY_1", "SETUP_DIFFICULTY_2"]
@@ -81,7 +84,7 @@ func _ready() -> void:
 	_continents.select(1)
 	_continents.item_selected.connect(func(_i: int) -> void: _map_changed())
 	_continents_row = left.get_child(left.get_child_count() - 2)
-	_ai = _option(left, "SETUP_AI_COUNT", ["1", "2", "3", "4", "5", "6", "7"])
+	_ai = _option(left, "SETUP_AI_COUNT", range(1, Campaign.MAX_AI + 1).map(func(i: int) -> String: return str(i)))
 	_ai.select(2)
 	_aggression = _option(left, "SETUP_AGGRESSION", LEVELS_AGGRESSION.map(func(k: String) -> String: return tr(k)))
 	_aggression.select(1)
