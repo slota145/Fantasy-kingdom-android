@@ -233,3 +233,25 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   i psuje opinię ofiary. Po akcji 2 tury ukrywania. AI: drogi od stolicy, wieże na granicy, karawany z rynków,
   1–2 szpiegów przeciw wrogom (zdarzenia `spy` trafiają do raportu tury gracza).
 - Testy: `tests/test_stage4.gd`. Zrzut: `tools/screenshot.gd ... --campaign --stage4`.
+
+## Build 46 — interfejs z ikonami, kręte drogi z wozami, wybór rasy zamkami
+- Prośba właściciela po buildzie 45: mniej surowego tekstu, więcej intuicyjnych ikon; drogi organiczne zamiast
+  prostych linii, z wozami; wybór rasy przez stuknięcie w zamek.
+- Ikony: `tools/make_ui_icons.py` → `assets/ui/icons/` (16×16 + kontur, paleta jak `make_trait_icons.py`): surowce,
+  nauka, ruch, miejsca, akcje (miasto, budowa, rekrutacja, okręty, karczma, droga, karawana, szpieg, sabotaż, podział,
+  scalenie, atak, marsz, anuluj, zaokrętuj, ofiara, dyplomacja, następna, koniec tury, obrońcy) + `wagon.png` (wóz z koniem).
+- Widżety `scripts/ui/ui_kit.gd` (`UiKit`): `amount` (ikona+liczba), `cost_row` (koszt/zysk; czerwone gdy brak),
+  `unit_tile`/`units_grid` (wizerunek jednostki wycięty z pierwszej klatki + liczba), `hero_tile` (portret, poziom,
+  złota ramka gdy czeka poziom), `action_button` (kwadrat: ikona + krótki podpis, `meta caption` dla testów),
+  `cost_button`, `text_cost_button`, `treasury`. Krótkie podpisy: klucze `ACT_*`.
+- Użyte w: górnym pasku (surowce z przyrostem, nauka, koniec tury), panelu prowincji/floty/szpiega/trasy/desantu,
+  przyciskach w rogu (Następna, Dyplomacja), ekranie miasta (zakładki z ikonami, skarbiec, koszty w przyciskach,
+  statystyki jednostki ikonami). Teksty CITY_UPGRADE_BUILDING/UNITS, CITY_BUILD_SHIPS, CITY_TOTAL bez „(%s)”.
+- Nowa gra: rząd kafli ze stolicą każdej rasy (kolor rasy) zamiast listy; `_race_idx`.
+- Drogi (`world_map_view.gd`): `road_curve(p, q)` — krzywa Béziera z deterministycznym wygięciem + falowanie, strona
+  wygięcia wybierana tak, by droga została w obu prowincjach (`province_at`); rysunek: obrzeże, ziemia, 2 koleiny.
+  Dekoracje stojące na drodze (lub tuż pod nią) chowane w MultiMesh (`_clear_decor_on_roads`), warstwa dekoracji pod
+  drogami. Wozy: ~1 na 2 odcinki (max 16) + złoty wóz na każdy otwarty szlak karawany (linia karawany też po krzywych);
+  `_process` przesuwa je tam i z powrotem z postojami (rng tylko wizualny).
+- Zrzut sieci dróg: `tools/screenshot.gd ... pl 30 --campaign --no-fog --roads 10 --zoom 1.2` (liczba klatek po języku
+  jest wymagana, inaczej flagi się przesuwają).

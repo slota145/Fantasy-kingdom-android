@@ -573,6 +573,24 @@ ICONS = {
 		"................",
 		"................",
 	],
+	"sabotage": [   # a burning torch
+		"........y.......",
+		".......yp.......",
+		"......ypry......",
+		".....ypwyrp.....",
+		".....pywyrp.....",
+		".....rpyypr.....",
+		"......rppr......",
+		".......TT.......",
+		".......tT.......",
+		".......tT.......",
+		".......tT.......",
+		".......tT.......",
+		".......tT.......",
+		".......TT.......",
+		"................",
+		"................",
+	],
 	"defenders": [   # a shield
 		"................",
 		"...BBBBBBBBBB...",
@@ -595,13 +613,13 @@ ICONS = {
 
 # The tiny wagon that drives along built roads on the campaign map (facing right; the map flips it).
 WAGON = [
-	"..WWWWW...",
-	".WqqWWqW..",
-	".WqqWWqW.u",
-	"TTTTTTTTTt",
-	"tuuuuuuut.",
-	".TT...TT..",
-	".TT...TT..",
+	"..WWWWW.........",
+	".WqqWWqW.....TT.",
+	".WqqWWqW.....Tun",
+	"TTTTTTTTtt.uuu..",
+	"tuuuuuuut.uuuuu.",
+	".TT...TT..u...u.",
+	".TT...TT..T...T.",
 ]
 
 

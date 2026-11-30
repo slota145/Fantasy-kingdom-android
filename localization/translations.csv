@@ -1326,3 +1326,9 @@ ACT_INVADERS,Invaders,Najeźdźcy
 ACT_PER_TURN,Per turn,Na turę
 ACT_TREASURY,Treasury,Skarbiec
 PROV_INVADED_HINT,"No income until you beat them — attack them from a neighbouring province.","Brak dochodu, dopóki ich nie pokonasz — zaatakuj z sąsiedniej prowincji."
+ACT_YOUR_FLEET,Your fleet,Twoja flota
+ACT_FLEET_N,Fleet %d,Flota %d
+ACT_CARGO,Aboard %d / %d,Na pokładzie %d / %d
+ACT_LAND,Land,Desant
+ACT_FLEET_OF,"Fleet of %s (strength %d)","Flota (%s), siła %d"
+ACT_ABOARD,Soldiers aboard,Żołnierze na pokładzie

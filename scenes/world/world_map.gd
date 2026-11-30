@@ -802,38 +802,47 @@ func _zone_panel(z: int) -> void:
 		var f: Dictionary = mine[i]
 		var id: int = f["id"]
 		var is_sel: bool = id == sel_fleet
-		var label := tr("FLEET_YOURS") % _units_text(f["ships"]) if mine.size() == 1 \
-				else tr("FLEET_N") % [i + 1, _units_text(f["ships"])]
-		_add_text(label, 19, Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
-		_add_text(tr("FLEET_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f), _units_text(f["cargo"])], 16,
-				Color(0.85, 0.9, 0.8))
-		_add_text(tr("PROV_MOVE_POINTS") % [int(f["mp"]), campaign.fleet_move_points(0)], 16, Color(0.8, 0.85, 0.95))
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 6)
+		head.add_child(UiKit.icon_rect("ships", 28))
+		var name_l := UiKit.label(tr("ACT_YOUR_FLEET") if mine.size() == 1 else tr("ACT_FLEET_N") % (i + 1), 20,
+				Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(name_l)
+		head.add_child(UiKit.amount("move", "%d / %d" % [int(f["mp"]), campaign.fleet_move_points(0)], 26, 18,
+				Color(0.85, 0.9, 1.0), tr("PROV_MOVE_POINTS") % [int(f["mp"]), campaign.fleet_move_points(0)]))
+		_panel_box.add_child(head)
+		_add_units(f["ships"], 56)
+		_add_text(tr("ACT_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f)], 16, Color(0.85, 0.9, 0.8))
+		_add_units(f["cargo"], 46)
+		var acts := _flow()
 		if is_sel and int(f["mp"]) > 0:
 			_add_text(tr("FLEET_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
 		elif not is_sel:
-			_add_button(tr("FLEET_SELECT"), func() -> void:
+			_act_button(acts, "ships", tr("ACT_SELECT"), func() -> void:
 				sel_fleet = id
 				_refresh())
 		if is_sel:
 			if not _armies_for_fleet(f).is_empty():
-				var eb := _add_button(tr("FLEET_EMBARK"), func() -> void: _embark_from_fleet(id))
+				var eb := _act_button(acts, "embark", tr("ACT_EMBARK"), func() -> void: _embark_from_fleet(id))
 				if c.fleet_space(f) <= 0:
 					eb.disabled = true
-					eb.text = tr("FLEET_FULL")
+					eb.tooltip_text = tr("FLEET_FULL")
 			if not (f["cargo"] as Dictionary).is_empty():
 				if c.landing_sites(f).is_empty():
 					_add_text(tr("FLEET_NO_COAST"), 16, Color(0.78, 0.78, 0.86))
 				else:
-					_add_button(tr("FLEET_LAND"), func() -> void: _land_menu(id))
+					_act_button(acts, "march", tr("ACT_LAND"), func() -> void: _land_menu(id))
 			if AutoBattle.count(f["ships"]) > 1:
-				_add_button(tr("FLEET_SPLIT"), func() -> void: _open_split(id, true))
+				_act_button(acts, "split", tr("ACT_SPLIT"), func() -> void: _open_split(id, true))
 		if not (f["path"] as Array).is_empty():
 			_add_text(tr("FLEET_ORDER") % (f["path"] as Array).size(), 16, Color(0.8, 0.85, 0.95))
-			_add_button(tr("PROV_CANCEL_ORDER"), func() -> void:
+			_act_button(acts, "cancel", tr("ACT_STOP_MARCH"), func() -> void:
 				c.fleet_by_id(id)["path"] = []
 				_refresh())
+		_panel_box.move_child(acts, -1)
 	if mine.size() > 1:
-		_add_button(tr("FLEET_MERGE_ALL"), func() -> void:
+		_act_button(_flow(), "merge", tr("ACT_MERGE"), func() -> void:
 			var into: int = sel_fleet if mine.any(func(x: Dictionary) -> bool: return x["id"] == sel_fleet) else mine[0]["id"]
 			for other in mine:
 				if other["id"] != into:
@@ -846,8 +855,9 @@ func _zone_panel(z: int) -> void:
 		if f["faction"] != 0:
 			others += 1
 			var hostile: bool = c.diplomacy.at_war(0, f["faction"])
-			_add_text(tr("FLEET_OTHER") % [_faction_name(f["faction"]), _units_text(f["ships"]), int(round(c.fleet_strength(f)))],
+			_add_text(tr("ACT_FLEET_OF") % [_faction_name(f["faction"]), int(round(c.fleet_strength(f)))],
 					18, Color(1, 0.65, 0.6) if hostile else Color(0.85, 0.9, 1))
+			_add_units(f["ships"], 46)
 	if mine.is_empty() and others == 0:
 		_add_text(tr("SEA_EMPTY"), 17, Color(0.78, 0.78, 0.86))
 
@@ -862,15 +872,20 @@ func _fleet_route_panel(fl: Dictionary, z: int) -> void:
 		var enemies := campaign.hostile_fleets(0, z)
 		if _sea_visibility()[z] == 1:
 			for e in enemies:
-				_add_text(tr("FLEET_OTHER") % [_faction_name(e["faction"]), _units_text(e["ships"]),
-						int(round(campaign.fleet_strength(e)))], 18, Color(1, 0.65, 0.6))
+				_add_text(tr("ACT_FLEET_OF") % [_faction_name(e["faction"]), int(round(campaign.fleet_strength(e)))],
+						18, Color(1, 0.65, 0.6))
+				_add_units(e["ships"], 46)
 		_add_text(tr("ROUTE_NOW") if last_turn == 0 else tr("ROUTE_TURNS") % (last_turn + 1), 18, Color(0.75, 1.0, 0.7))
-		_add_button(tr("ROUTE_ATTACK") if not enemies.is_empty() else tr("FLEET_SAIL"), _sail)
-		_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
-	_add_button(tr("PROV_CANCEL"), func() -> void:
+	var acts := _flow()
+	if fleet_target == z and not fleet_path.is_empty():
+		var hostile := not campaign.hostile_fleets(0, z).is_empty()
+		_act_button(acts, "attack" if hostile else "ships", tr("ROUTE_ATTACK") if hostile else tr("FLEET_SAIL"), _sail)
+	_act_button(acts, "cancel", tr("PROV_CANCEL"), func() -> void:
 		_clear_fleet_plan()
 		sel_zone = campaign.fleet_by_id(sel_fleet).get("zone", -1)
 		_refresh())
+	if fleet_target == z and not fleet_path.is_empty():
+		_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
 
 
 ## Panel after a lit coast was tapped with a fleet selected: who is there and the land button.
@@ -882,13 +897,16 @@ func _landing_panel(fl: Dictionary, p: int) -> void:
 	var friendly := c.is_friendly(0, p)
 	if not friendly:
 		_defenders_rows(c.defenders(p, 0))
-	_add_text(tr("FLEET_ABOARD") % _units_text(fl["cargo"]), 18, Color(0.85, 0.9, 0.8))
-	_add_button(tr("FLEET_LAND_MARCH") if friendly else tr("FLEET_LAND_ATTACK"), func() -> void: _land(fl["id"], p))
-	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
-	_add_button(tr("PROV_CANCEL"), func() -> void:
+	_add_text(tr("ACT_ABOARD"), 18, Color(0.85, 0.9, 0.8))
+	_add_units(fl["cargo"], 50)
+	var acts := _flow()
+	_act_button(acts, "march" if friendly else "attack", tr("FLEET_LAND_MARCH") if friendly else tr("FLEET_LAND_ATTACK"),
+			func() -> void: _land(fl["id"], p))
+	_act_button(acts, "cancel", tr("PROV_CANCEL"), func() -> void:
 		land_target = -1
 		selected = -1
 		_refresh())
+	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
 
 
 # ------------------------------------------------------------------ refresh
@@ -1153,7 +1171,7 @@ func _route_panel(a: Dictionary, p: int) -> void:
 		var o := campaign.owner[p]
 		var blocked_by_peace := o > 0 and not campaign.diplomacy.at_war(0, o)
 		_add_text(tr("ROUTE_PEACE") % _faction_name(o) if blocked_by_peace else tr("ROUTE_NONE"), 18, Color(1, 0.7, 0.6))
-		_add_button(tr("PROV_CANCEL"), func() -> void:
+		_act_button(_flow(), "cancel", tr("PROV_CANCEL"), func() -> void:
 			_deselect_army()
 			_refresh())
 		return
@@ -1303,11 +1321,13 @@ func _spy_panel(sp: Dictionary) -> void:
 		_add_text(tr("SPY_MOVES") % int(sp["mp"]), 16, Color(0.8, 0.85, 0.95))
 	if int(sp["mp"]) > 0:
 		_add_text(tr("SPY_HINT"), 15, Color(1, 0.92, 0.5))
+	var acts := _flow()
 	for act in c.spies.actions(sp):
 		var key: String = act
 		var chance := int(round(c.spies.success_chance(key) * 100.0))
 		var risk := int(round(c.spies.detect_chance(key, int(sp["province"])) * 100.0))
-		_add_button(tr("SPY_ACT_" + key.to_upper()) + " — " + tr("SPY_CHANCES") % [chance, risk], func() -> void:
+		var ab := UiKit.action_button({"sabotage": "sabotage", "steal_gold": "gold", "steal_science": "science"}.get(key, "spy"),
+				tr("SPY_ACT_" + key.to_upper()), func() -> void:
 			var r := c.spies.act(sid, key)
 			if r.is_empty():
 				return
@@ -1315,10 +1335,15 @@ func _spy_panel(sp: Dictionary) -> void:
 				sel_spy = -1
 			GameState.save_campaign()
 			_refresh()
-			_show_popup(_spy_text(r), [["OK", _close_popup]]))
+			_show_popup(_spy_text(r), [["OK", _close_popup]]), Vector2(ACT_SIZE.x, 128))
+		var odds := UiKit.label(tr("SPY_CHANCES") % [chance, risk], 13, Color(1, 0.9, 0.6))
+		odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ab.get_child(0).add_child(odds)
+		acts.add_child(ab)
 	if c.spies.actions(sp).is_empty() and c.spies.victim(0, int(sp["province"])) < 0 and int(sp["rest"]) == 0:
 		_add_text(tr("SPY_NO_TARGET"), 15, Color(0.75, 0.75, 0.82))
-	_add_button(tr("PROV_CANCEL"), func() -> void:
+	_act_button(acts, "cancel", tr("PROV_CANCEL"), func() -> void:
 		sel_spy = -1
 		_refresh())
 

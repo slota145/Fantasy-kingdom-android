@@ -96,6 +96,27 @@ func _initialize() -> void:
 		scene.camera.position = scene.view.province_pos(int(sp["province"])) + Vector2(200, 0)
 		for i in 4:
 			await process_frame
+	if args.has("--roads"):   # world map: N provinces around the capital yours, with built roads (no panel)
+		var camp = root.get_node("GameState").campaign
+		var cap: int = camp.player()["capital"]
+		var todo: Array[int] = [cap]
+		var done: Array[int] = []
+		while not todo.is_empty() and done.size() < int(args[args.find("--roads") + 1]):
+			var p: int = todo.pop_front()
+			if done.has(p):
+				continue
+			done.append(p)
+			camp.owner[p] = 0
+			camp.roads[p] = 2
+			for q in camp.map.neighbors[p]:
+				if not camp.map.is_sea_route(p, q):
+					todo.append(q)
+		scene.selected = -1
+		scene.sel_spy = -1
+		scene._refresh()
+		scene.camera.position = scene.view.province_pos(cap)
+		for i in 90:
+			await process_frame
 	if args.has("--capital"):   # world map: centre on faction N's capital (e.g. to see another race's castle)
 		var camp = root.get_node("GameState").campaign
 		scene.camera.position = scene.view.province_pos(camp.factions[int(args[args.find("--capital") + 1])]["capital"])

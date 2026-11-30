@@ -27,6 +27,18 @@ var _blight_tex: ImageTexture
 var _markers: Node2D
 var _labels: Node2D
 var _routes: Node2D
+var _wagons: Node2D   # tiny wagons driving along built roads (drawn every frame while there are any)
+var _road_curves: Dictionary = {}   # p * 65536 + q (p < q) -> PackedVector2Array: the winding road between them
+var _road_paths: Array[PackedVector2Array] = []   # built, visible roads (for the wagons)
+var _caravan_trails: Array[PackedVector2Array] = []
+var _wagon_list: Array[Dictionary] = []
+var _decor_mm: MultiMesh   # decorations: trees standing on a road are hidden (scaled to nothing)
+var _decor_pos := PackedVector2Array()   # ground point of each decoration
+var _decor_xf: Array[Transform2D] = []
+var _decor_hidden := PackedInt32Array()
+var _track_curves: Array[PackedVector2Array] = []   # every road drawn (built or being built)
+var _wagon_rng := RandomNumberGenerator.new()   # looks only: never the campaign's rng
+const WAGON_TEX := preload("res://assets/ui/icons/wagon.png")
 var _rivers: MeshInstance2D
 var _river_lines: Array[PackedVector2Array] = []   # smoothed, in world px
 var _river_mouth: Array[bool] = []                 # per river: it ends in the sea (not in another river)
@@ -112,6 +124,9 @@ func setup(c: Campaign) -> void:
 	_routes = Node2D.new()
 	_routes.draw.connect(_draw_routes)
 	add_child(_routes)
+	_wagons = Node2D.new()
+	_wagons.draw.connect(_draw_wagons)
+	add_child(_wagons)
 	_markers = Node2D.new()
 	_markers.y_sort_enabled = true
 	add_child(_markers)
@@ -166,6 +181,9 @@ static func _blocky_smooth(m: WorldMap) -> Image:
 func _set_smooth(img: Image) -> void:
 	_smooth_img = img
 	_mat.set_shader_parameter("smooth_ids", ImageTexture.create_from_image(img))
+	_road_curves.clear()   # roads bend to stay inside their provinces: recompute against the final shapes
+	if _routes != null:
+		_routes.queue_redraw()
 
 
 ## Renders province_smooth.gdshader once into a viewport, reads it back for the map, taps and decorations.
@@ -696,6 +714,8 @@ func _build_decor() -> void:
 		var fs := float(info[2])
 		var origin: Vector2 = it["pos"] - info[1]
 		mm.set_instance_transform_2d(n, Transform2D(Vector2(fs, 0), Vector2(0, fs), origin.round()))
+		_decor_pos.append(it["pos"])
+		_decor_xf.append(Transform2D(Vector2(fs, 0), Vector2(0, fs), origin.round()))
 		var r: Rect2i = info[0]
 		mm.set_instance_color(n, Color(r.position.x / aw, 0.0, fs / aw, fs / 64.0))
 		var k: String = it["kind"]
@@ -714,7 +734,12 @@ func _build_decor() -> void:
 	mat.set_shader_parameter("blight", _blight_tex)
 	layer.material = mat
 	add_child(layer)
+	if _routes != null:   # built late (GPU smoothing): still under the roads, wagons and markers
+		move_child(layer, _routes.get_index())
 	decor_count = items.size()
+	_decor_mm = mm
+	_decor_hidden = PackedInt32Array()
+	_clear_decor_on_roads()
 
 
 ## Smooths each river (Chaikin) into world px; remembers which provinces flank every point (for fog).
@@ -831,28 +856,43 @@ func _draw_routes() -> void:
 	var m := campaign.map
 	var c := campaign
 	var seen := func(p: int) -> bool: return _vis.is_empty() or _vis[p] == 1
-	for p in m.province_count:   # roads: a brown band between two road provinces
+	var paths: Array[PackedVector2Array] = []
+	var tracks: Array[PackedVector2Array] = []
+	for p in m.province_count:   # roads: a winding dirt track between two road provinces
 		if c.roads[p] == 0 or not seen.call(p):
 			continue
 		for q in m.neighbors[p]:
 			if q < p or c.roads[q] == 0 or m.is_sea_route(p, q):
 				continue
-			var a := province_pos(p)
-			var b := province_pos(q)
-			var done := c.roads[p] == 2 and c.roads[q] == 2
-			_routes.draw_line(a, b, Color(0.35, 0.22, 0.14, 0.8 if done else 0.3), 12.0)
-			_routes.draw_line(a, b, Color(0.9, 0.76, 0.52, 0.95 if done else 0.35), 7.0)
-	for r in c.caravans.of_faction(0):   # the player's caravans: a gold dotted trail
-		var w := c.caravans.way(0, int(r["from"]), int(r["to"]))
-		var col := Color(0.6, 0.6, 0.6, 0.7) if c.caravans.blocked(r) else Color(1.0, 0.84, 0.3, 0.95)
-		var prev := province_pos(int(r["from"]))
-		for q in w:
-			var nxt := province_pos(q)
-			var n := maxi(int(prev.distance_to(nxt) / 12.0), 1)
-			for i in n:
-				if i % 2 == 0:
-					_routes.draw_line(prev.lerp(nxt, float(i) / n) + Vector2(0, 6), prev.lerp(nxt, float(i + 1) / n) + Vector2(0, 6), col, 4.0)
-			prev = nxt
+			var pts := road_curve(p, q)
+			tracks.append(pts)
+			if c.roads[p] == 2 and c.roads[q] == 2:
+				_draw_track(pts)
+				paths.append(pts)
+			else:   # under construction: pegged out, faint
+				for i in range(0, pts.size() - 1, 2):
+					_routes.draw_line(pts[i], pts[i + 1], Color(0.85, 0.7, 0.48, 0.55), 3.0)
+	if tracks != _track_curves:
+		_track_curves = tracks
+		_clear_decor_on_roads()
+	var trails: Array[PackedVector2Array] = []
+	for r in c.caravans.of_faction(0):   # the player's caravans: a gold dotted trail along the winding way
+		var trail := PackedVector2Array()
+		var prev := int(r["from"])
+		for q in c.caravans.way(0, prev, int(r["to"])):
+			var seg := road_curve(prev, q)
+			if prev > q:
+				seg.reverse()
+			trail.append_array(seg if trail.is_empty() else seg.slice(1))
+			prev = q
+		var blocked := c.caravans.blocked(r)
+		var col := Color(0.6, 0.6, 0.6, 0.7) if blocked else Color(1.0, 0.84, 0.3, 0.95)
+		for i in range(0, trail.size() - 1):
+			if (i / 2) % 2 == 0:
+				_routes.draw_line(trail[i] + Vector2(0, 7), trail[i + 1] + Vector2(0, 7), col, 3.0)
+		if not blocked and trail.size() > 1:
+			trails.append(trail)
+	_set_road_paths(paths, trails)
 	for r in m.sea_routes:
 		var a := province_pos(r.x)
 		var b := province_pos(r.y)
@@ -860,6 +900,148 @@ func _draw_routes() -> void:
 		for i in steps:
 			if i % 2 == 0:
 				_routes.draw_line(a.lerp(b, float(i) / steps), a.lerp(b, float(i + 1) / steps), Color(1, 1, 1, 0.55), 3.0)
+
+
+## The winding road between neighbours p and q: a bent curve with a gentle wiggle (the same every time),
+## bending to the side that keeps it inside the two provinces.
+func road_curve(p: int, q: int) -> PackedVector2Array:
+	var lo := mini(p, q)
+	var hi := maxi(p, q)
+	var key := lo * 65536 + hi
+	if _road_curves.has(key):
+		return _road_curves[key]
+	var a := province_pos(lo)
+	var b := province_pos(hi)
+	var d := b - a
+	var length := d.length()
+	var n := Vector2(-d.y, d.x) / maxf(length, 0.001)
+	var h := absi(hash(key))
+	var bend := 0.1 + float(h % 100) / 100.0 * 0.12
+	var phase := float(h % 628) / 100.0
+	var steps := maxi(10, int(length / 5.0))
+	var best := PackedVector2Array()
+	var best_score := -1
+	for side: float in [1.0, -1.0, 0.3, -0.3]:
+		var ctrl := (a + b) * 0.5 + n * length * bend * side
+		var pts := PackedVector2Array()
+		var score := 0
+		for i in steps + 1:
+			var t := float(i) / steps
+			var pt := a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t)   # quadratic bezier
+			pt += n * sin(t * PI * 3.0 + phase) * sin(t * PI) * minf(length * 0.035, 5.0)   # the wiggle
+			pts.append(pt.round())
+			var pr := province_at(pt) if _smooth_img != null else lo
+			if pr == lo or pr == hi:
+				score += 1
+		if score > best_score:
+			best_score = score
+			best = pts
+	_road_curves[key] = best
+	return best
+
+
+## Hides the trees and rocks standing on a road (or just below it: their crowns would cover it); shows again
+## the ones no road covers any more.
+func _clear_decor_on_roads() -> void:
+	if _decor_mm == null:
+		return
+	var hide := {}
+	for pts in _track_curves:
+		var box := Rect2(pts[0], Vector2.ZERO)
+		for pt in pts:
+			box = box.expand(pt)
+		box = box.grow_individual(10, 6, 10, 30)
+		for n in _decor_pos.size():
+			var g := _decor_pos[n]
+			if hide.has(n) or not box.has_point(g):
+				continue
+			for pt in pts:
+				if absf(pt.x - g.x) < 10.0 and pt.y - g.y < 6.0 and g.y - pt.y < 30.0:
+					hide[n] = true
+					break
+	for n in _decor_hidden:
+		if not hide.has(n):
+			_decor_mm.set_instance_transform_2d(n, _decor_xf[n])
+	var now := PackedInt32Array()
+	for n: int in hide:
+		now.append(n)
+		_decor_mm.set_instance_transform_2d(n, Transform2D(Vector2.ZERO, Vector2.ZERO, _decor_xf[n].origin))
+	_decor_hidden = now
+
+
+## A dirt track: a soft dark edge, the trodden earth and two pale wheel ruts.
+func _draw_track(pts: PackedVector2Array) -> void:
+	_routes.draw_polyline(pts, Color(0.32, 0.22, 0.2, 0.35), 11.0)
+	_routes.draw_polyline(pts, Color(0.62, 0.45, 0.3, 0.9), 8.0)
+	_routes.draw_polyline(pts, Color(0.8, 0.64, 0.44, 0.95), 6.0)
+	for side: float in [-1.5, 1.5]:
+		var rut := PackedVector2Array()
+		for i in pts.size():
+			var tng := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+			rut.append(pts[i] + Vector2(-tng.y, tng.x) * side)
+		_routes.draw_polyline(rut, Color(0.92, 0.8, 0.6, 0.7), 1.0)
+
+
+## Built roads or caravan routes changed: about one wagon per two road stretches (at most 16) plus one
+## gold-laden wagon per open caravan route.
+func _set_road_paths(paths: Array[PackedVector2Array], trails: Array[PackedVector2Array]) -> void:
+	if paths == _road_paths and trails == _caravan_trails:
+		return
+	_road_paths = paths
+	_caravan_trails = trails
+	_wagon_list.clear()
+	_wagon_rng.seed = paths.size() * 7919 + trails.size() * 31 + 1
+	var add := func(pts: PackedVector2Array, gold: bool) -> void:
+		var total := 0.0
+		for i in range(1, pts.size()):
+			total += pts[i - 1].distance_to(pts[i])
+		_wagon_list.append({"pts": pts, "len": total, "s": _wagon_rng.randf() * total, "gold": gold,
+				"dir": 1.0 if _wagon_rng.randf() < 0.5 else -1.0, "speed": _wagon_rng.randf_range(9.0, 15.0),
+				"wait": _wagon_rng.randf() * 3.0})
+	for i in mini((paths.size() + 1) / 2, 16):
+		add.call(paths[_wagon_rng.randi() % paths.size()], false)
+	for t in trails:
+		add.call(t, true)
+	set_process(not _wagon_list.is_empty())
+	_wagons.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _wagon_list.is_empty():
+		set_process(false)
+		return
+	for w in _wagon_list:
+		if float(w["wait"]) > 0.0:
+			w["wait"] = float(w["wait"]) - delta
+			continue
+		var length := float(w["len"])
+		w["s"] = float(w["s"]) + float(w["dir"]) * float(w["speed"]) * delta
+		if float(w["s"]) <= 0.0 or float(w["s"]) >= length:   # at a town: rest a while, then drive back
+			w["s"] = clampf(float(w["s"]), 0.0, length)
+			w["dir"] = -float(w["dir"])
+			w["wait"] = _wagon_rng.randf_range(1.5, 5.0)
+	_wagons.queue_redraw()
+
+
+func _draw_wagons() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for w in _wagon_list:
+		var pts: PackedVector2Array = w["pts"]
+		var s := float(w["s"])
+		var i := 1
+		while i < pts.size() - 1 and s > pts[i - 1].distance_to(pts[i]):
+			s -= pts[i - 1].distance_to(pts[i])
+			i += 1
+		var seg := pts[i] - pts[i - 1]
+		var pos := pts[i - 1] + seg.normalized() * minf(s, seg.length())
+		var facing := signf(seg.x * float(w["dir"]))
+		if facing == 0.0:
+			facing = 1.0
+		var bob := 0.0 if float(w["wait"]) > 0.0 else roundf(sin(t * 14.0 + float(w["len"])) * 0.5)
+		_wagons.draw_set_transform((pos + Vector2(0, bob - 6)).round(), 0.0, Vector2(facing * 2.0, 2.0))
+		_wagons.draw_texture(WAGON_TEX, -WAGON_TEX.get_size() * 0.5,
+				Color(1.0, 0.86, 0.45) if w["gold"] else Color.WHITE)
+	_wagons.draw_set_transform(Vector2.ZERO)
 
 
 ## First frame of a SpriteKiln export as [AtlasTexture, pivot].
