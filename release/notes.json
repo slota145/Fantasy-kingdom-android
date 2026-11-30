@@ -1,8 +1,8 @@
 {
- "build": 55,
+ "build": 56,
  "min_apk": 3,
  "notes": {
-  "pl": "Cała rasa Światła z nowymi grafikami PixelLab (14 jednostek, w tym serafin). Jednostki stoją luźniej w szyku. Poprawka: żołnierze nie wchodzą do wody przy brodzie.",
-  "en": "The whole Light race with new PixelLab art (14 units, including the seraph). Units stand further apart in formation. Fix: soldiers no longer step into the water at fords."
+  "pl": "Nowe animacje ataku: łucznik naprawdę naciąga cięciwę, anioł tnie mieczem z zamachu.",
+  "en": "New attack animations: the archer really draws the bowstring, the angel slashes with a full swing."
  }
 }
