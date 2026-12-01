@@ -96,6 +96,12 @@ RACE_WOOD_ELVES,Wood elves,Leśne elfy
 RACE_DWARVES,Dwarves,Krasnoludy
 RACE_ORCS,Orcs,Orkowie
 RACE_UNDEAD,Undead,Nieumarli
+RACE_STORMWINGS,Stormwings,Burzoskrzydli
+RACE_TIDEFOLK,Tidefolk,Lud Przypływu
+RACE_PRISMBORN,Prismborn,Pryzmaci
+RACE_DRAGONS,Dragon Dynasty,Smocza Dynastia
+RACE_EVERWINTER,Everwinter,Wieczna Zima
+RACE_SPIDERS,Spider Brood,Pajęcze Gniazdo
 MOD_RICH_LANDS,Rich lands,Bogate ziemie
 MOD_RICH_LANDS_DESC,All provinces yield 50% more.,Wszystkie prowincje dają o 50% więcej.
 MOD_MAGIC_STORM,Magic storm,Burza magii

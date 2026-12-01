@@ -32,6 +32,8 @@ func _game(race: String, seed_value: int = 11) -> Campaign:
 
 func test_every_race_has_a_map_and_a_battle_perk() -> String:
 	for race: String in GameData.table("races"):
+		if not (GameData.table("races")[race] as Dictionary).get("enabled", false):
+			continue   # coming soon: no units, perks or techs yet
 		for type in ["map", "battle"]:
 			var p := GameData.race_perk(race, type)
 			if p == "":

@@ -38,6 +38,8 @@ func test_neutral_races_vary() -> String:
 
 func test_garrison_power_matches_strength() -> String:
 	for race: String in GameData.table("races"):
+		if not (GameData.table("races")[race] as Dictionary).get("enabled", false):
+			continue   # coming soon: no units, perks or techs yet
 		for qweek in [1, 3, 4, 5, 6, 9]:
 			var units := Campaign.garrison_units(12, race, qweek)
 			var want := 12.0 * GameData.unit_power("knight")

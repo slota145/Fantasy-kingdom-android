@@ -4,8 +4,12 @@ Powód: tester (kolega właściciela) — gra wciąga, ale obecne rasy są „ba
 oryginalnych, **każda z własną zasadą rozgrywki** (nie tylko inny wygląd). Decyzje z ankiet właściciela poniżej;
 mechaniki to propozycje do potwierdzenia przy robieniu rasy. Kolejność: **najpierw Burzoskrzydli**.
 
-Stan (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry), stolice
-z PixelLab w `assets/pixellab/castle_<rasa>/`. Jednostek, perków i armii startowych jeszcze nie ma.
+Stan (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
+stolice z PixelLab w `assets/pixellab/castle_<rasa>/` (też nowe stolice 6 obecnych ras; `tools/pixellab_castles.tsv` +
+`tools/pixellab_castle.py` — flaga = magentowy klucz koloru gracza). Wioski (`village`) nowych ras = wioska Światła
+(do zrobienia z rasą). Jednostek, perków, technologii ras i armii startowych jeszcze nie ma; testy pomijają rasy z
+`enabled: false`. Włączenie rasy: jednostki + `units`/`start_army`/`perks`/`marker_unit` w `races.json`, 2 techy rasy,
+strona w scenariuszu „Dobro kontra Zło” (`data/scenarios.json` → `sides`), `enabled: true`.
 
 Uwaga projektowa: nie kopiować znanych ras z innych gier (np. jaszczuroludzie z Warhammera, Zergi) — własne
 pomysły (smoki rządzą, jaszczury służą; bajkowa paleta).

@@ -19,6 +19,8 @@ func test_data_is_well_formed() -> String:
 			if Research.at(b, lvl).size() != 2:
 				return "%s level %d should have 2 techs" % [b, lvl]
 	for race: String in GameData.table("races"):
+		if not (GameData.table("races")[race] as Dictionary).get("enabled", false):
+			continue   # coming soon: no units, perks or techs yet
 		if Research.race_techs(race).size() != 2:
 			return "%s should have 2 race techs" % race
 	for k: String in Research.all():
