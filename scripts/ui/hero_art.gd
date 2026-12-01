@@ -1,12 +1,15 @@
 class_name HeroArt
 extends RefCounted
-## Looks and words of heroes for the UI: the race's hero sprite (SpriteKiln hero_<race>), a portrait cut from its
-## first idle frame (head and shoulders), names, perk and spell texts.
+## Looks and words of heroes for the UI: the race's hero sprite (PixelLab assets/pixellab/hero_<race>_battle, else the old
+## SpriteKiln hero_<race>), a portrait cut from its first idle frame (head and shoulders), names, perk and spell texts.
 
 static var _portraits: Dictionary = {}   # race -> Texture2D
 
 
 static func base(race: String) -> String:
+	var p := "res://assets/pixellab/hero_%s_battle/hero_%s_battle" % [race, race]   # tools/pixellab_regen.sh
+	if KilnFrames.exists(p):
+		return p
 	var b := "res://assets/spritekiln/hero_%s/hero_%s" % [race, race]
 	return b if KilnFrames.exists(b) else BattleSheet.FALLBACK
 

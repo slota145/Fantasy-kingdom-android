@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 67 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 68 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -58,6 +58,9 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 68 (nowy APK):** bohaterowie z PixelLab dla 8 ras (portrety, mapa) i nowa ikona gry (błękitne niebo,
+  korona nad zamkiem). Do oceny na telefonie: ikona w launcherze (okrągła maska), portrety bohaterów; po akceptacji
+  usunąć stare `assets/spritekiln/hero_*`.
 - **Build 67:** **Lud Przypływu grywalny** (`docs/units.md`, `docs/history.md` „Build 67”): 14 jednostek PixelLab,
   marsz po dnie (armie idą wzdłuż wybrzeży akwenu bez okrętów), pływanie przez rzeki/stawy + mokra siła, hydry
   wielogłowe, czary, budynki. Burzoskrzydli zaakceptowani. Do oceny na telefonie: wygląd jednostek (krab po poprawce,
@@ -121,4 +124,4 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 ## Prompt startowy dla nowej sesji
 > Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Wszystkie rasy mają już jednostki z PixelLab, a 6 nowych ras jest
 > zaplanowanych (docs/races-v2.md), Burzoskrzydli i Lud Przypływu są już grywalni. Zapytaj o ocenę Ludu Przypływu na
-> telefonie, potem robimy kolejną nową rasę — Pryzmaci (najpierw ankieta zasad rasy i wyglądu jednostek, lista kontrolna w races-v2.md).
+> telefonie (oraz nowych bohaterów i ikony gry z build 68), potem robimy kolejną nową rasę — Pryzmaci (najpierw ankieta zasad rasy i wyglądu jednostek, lista kontrolna w races-v2.md).

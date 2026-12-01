@@ -1,8 +1,8 @@
 {
- "build": 67,
- "min_apk": 3,
+ "build": 68,
+ "min_apk": 68,
  "notes": {
-  "pl": "Nowa rasa: Lud Przypływu! Ryboludzie, żaboludzie, kraby, syreny, rekiny, hydry i lewiatany. Armie chodzą po dnie morza (bez okrętów), w bitwie przepływają rzeki i są silniejsi przy wodzie.",
-  "en": "New race: the Tidefolk! Fish-folk, frog-folk, crabs, mermaids, sharks, hydras and leviathans. Their armies walk the sea floor (no ships needed), swim across rivers in battle and are stronger by the water."
+  "pl": "Nowi bohaterowie dla wszystkich ras (w tym Burzoskrzydli i Lud Przypływu) oraz nowa ikona gry. Wymaga nowego APK.",
+  "en": "New heroes for all races (including the Stormwings and the Tidefolk) and a new game icon. Needs the new APK."
  }
 }

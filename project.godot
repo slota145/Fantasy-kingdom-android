@@ -10,7 +10,7 @@ config/description="Fantasy strategy game for Android (PC later)."
 config/version="0.1.0"
 run/main_scene="res://scenes/main/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 
@@ -22,8 +22,8 @@ GameState="*res://scripts/autoload/game_state.gd"
 
 [fantasy_kingdom]
 
-build=67
-apk_build=3
+build=68
+apk_build=68
 
 [display]
 

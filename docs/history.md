@@ -358,3 +358,10 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
 - 4 czary (Prąd wsteczny, Fala przypływu, Uzdrawiające źródło, Wezwanie głębin — 2 hydry), 2 perki bohatera (Strażnik
   rafy, Jeździec prądów), 2 techy (Taktyka rafy, Pieśń głębin), 17 budynków + wioska z PixelLab, strona „dobra” w
   scenariuszu. Testy: `test_seabed_march_*`, `test_tide_strength_*`, `test_hydra_heads_*`, kampania 30 tur.
+
+## Build 68 — bohaterowie z PixelLab, ikona gry
+- 8 bohaterów PixelLab (6 starych ras w nowej grafice + Burzoskrzydli: orzeł-władca burzy, Lud Przypływu: królowa
+  syren); `HeroArt.base` → `assets/pixellab/hero_<rasa>_battle` (stare SpriteKiln jako zapas). Brakujące tytuły
+  `HERO_TITLE_STORMWINGS` / `_TIDEFOLK` dodane, test `test_every_race_has_a_hero`.
+- Ikona gry z PixelLab (`docs/pixellab-units.md` „Ikona gry”): `icon.png` zamiast `icon.svg`, ikony launchera
+  Androida w `export_presets.cfg` → wydanie z nowym APK.
