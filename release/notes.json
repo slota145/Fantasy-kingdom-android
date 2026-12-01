@@ -1,8 +1,8 @@
 {
- "build": 68,
+ "build": 69,
  "min_apk": 68,
  "notes": {
-  "pl": "Nowi bohaterowie dla wszystkich ras (w tym Burzoskrzydli i Lud Przypływu) oraz nowa ikona gry. Wymaga nowego APK.",
-  "en": "New heroes for all races (including the Stormwings and the Tidefolk) and a new game icon. Needs the new APK."
+  "pl": "Nowa rasa: Pryzmaci (14 jednostek, odbicie pocisków i czarów, kopalnie kryształów, czary, budynki, bohater). Lud Przypływu może wchodzić na akweny: armia na dnie idzie jak flota, zatapia okręty, a okręty nie mogą jej zaatakować.",
+  "en": "New race: Prismborn (14 units, missile and spell reflection, crystal mines, spells, buildings, hero). Tidefolk armies can walk into sea zones: they move like fleets, sink ships and cannot be attacked by them."
  }
 }
