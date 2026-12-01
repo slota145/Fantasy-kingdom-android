@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 66 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 67 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -58,6 +58,12 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 67:** **Lud Przypływu grywalny** (`docs/units.md`, `docs/history.md` „Build 67”): 14 jednostek PixelLab,
+  marsz po dnie (armie idą wzdłuż wybrzeży akwenu bez okrętów), pływanie przez rzeki/stawy + mokra siła, hydry
+  wielogłowe, czary, budynki. Burzoskrzydli zaakceptowani. Do oceny na telefonie: wygląd jednostek (krab po poprawce,
+  lewiatan), czytelność pływania w rzece, marsz po dnie na mapie (czy ścieżki przez morze są czytelne), budynki.
+  **Następnie: Pryzmaci** (ankieta zasad i wyglądu, lista kontrolna `docs/races-v2.md`). Otwarte: czy Lud Przypływu
+  powinien walczyć na morzu (teraz brak okrętów; obcą flotę mogą ominąć dnem), balans par (orki/demony ich biją).
 - **Build 66:** **Burzoskrzydli grywalni** (pierwsza nowa rasa, `docs/units.md`, `docs/history.md` „Build 66”):
   14 jednostek PixelLab, niski/wysoki lot, piorun łańcuchowy, podmuch szamana, lot nad mapą, czary, budynki.
   Lista kontrolna nowej rasy: `docs/races-v2.md`. Do oceny na telefonie: wygląd i czytelność ptaków w bitwie,
@@ -114,5 +120,5 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 
 ## Prompt startowy dla nowej sesji
 > Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Wszystkie rasy mają już jednostki z PixelLab, a 6 nowych ras jest
-> zaplanowanych (docs/races-v2.md), Burzoskrzydli są już grywalni. Zapytaj o ocenę Burzoskrzydlich na telefonie, potem
-> robimy kolejną nową rasę — Lud Przypływu (najpierw ankieta zasad rasy i wyglądu jednostek, lista kontrolna w races-v2.md).
+> zaplanowanych (docs/races-v2.md), Burzoskrzydli i Lud Przypływu są już grywalni. Zapytaj o ocenę Ludu Przypływu na
+> telefonie, potem robimy kolejną nową rasę — Pryzmaci (najpierw ankieta zasad rasy i wyglądu jednostek, lista kontrolna w races-v2.md).

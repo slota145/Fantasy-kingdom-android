@@ -148,3 +148,18 @@ Budynki miasta (17) i wioska też z PixelLab (`create_map_object` 96×96, high t
 `tools/pixellab_buildings.tsv` → `tools/pixellab_castle.py --buildings` → `assets/pixellab/building_<b>_<rasa>/`;
 `KilnFrames.building_base` szuka najpierw tam). Zgoda właściciela na budynki/wioski nowych ras w PixelLab (2026-12-01).
 Koszt rasy: ~150 generacji (jednostki) + ~20 (budynki).
+
+
+## Lud Przypływu — postacie PixelLab (build 67, 2026-12-01)
+Wygląd z ankiety (turkus + niebieski + zielone wodorosty): rybolud-okoń z trójzębem i tarczą z muszli → koralowy
+pancerz, złoty trójząb; żabolud z oszczepami z kłów narwala → harpunnik (kaptur z płetwy, lina u pasa — pierwsza
+wersja z opaską przypominała Żółwie Ninja); krab: pierwsza wersja „zbyt infantylna” (oczy na słupkach) → **groźny
+krab-weteran** (kanciasty, kolczasty, bordo) → czempion w muszli-zbroi z koralowym toporem; syrena-kapłanka z laską
+z perłą → arcykapłanka-meduza; rybolud z harpunem na rekinie z łapami (96) → rycerz na rekinie młocie; morska hydra
+3 głowy (128) → prastara 5 głów z koralem; lewiatan (128): pierwsza wersja wyszła pionowym wielorybem — dobra jest
+**wężowata** (seed 12, „lying low, coiled in S-curves, horizontal”) → pradawny z rafą na grzbiecie.
+Id, ataki i klatki trafień: `tools/pixellab_units.tsv`. `attack2` pixminimax: krab-elita, obie hydry, pradawny
+lewiatan (v3 prawie się nie ruszały). Podgląd: `docs/style-exploration/pixellab-tidefolk/battle_set.png`.
+Budynki (17) + wioska: `tools/pixellab_buildings.tsv` (rynek, kopalnia, biblioteka, port powtórzone z „a single
+compact … building … on a small round base” — bez tego wychodziły rozsypane rekwizyty albo wnętrze).
+Koszt rasy: ~165 generacji (jednostki) + ~25 (budynki).

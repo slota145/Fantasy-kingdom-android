@@ -342,3 +342,19 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
 - 4 czary (Tylny wiatr, Wir, Uderzenie gromu, Burza), 2 perki bohatera (Pan przestworzy, Oko burzy), 2 techy
   (Jeźdźcy wiatru, Wezwanie gromu), 17 budynków + wioska z PixelLab.
 - Usunięte stare eksporty SpriteKiln elfów i krasnoludów (zaakceptowane PixelLab).
+
+## Build 67 — Lud Przypływu (druga nowa rasa)
+- Ankiety właściciela: perk mapy = marsz po dnie, perk bitwy = brody wszędzie + mokra siła, słabość = wolni na lądzie;
+  barwy turkus + niebieski + zielone wodorosty; skład: rybolud-okoń, żabolud z oszczepami, krab, syrena-kapłanka,
+  rybolud na rekinie, morska hydra, wężowaty lewiatan. Poprawki w trakcie: krab „zbyt infantylny” → groźny weteran;
+  żabolud-elita bez skojarzeń z Żółwiami Ninja; lewiatan wężowaty (pierwszy wyszedł pionowym wielorybem).
+- `BattleSim`: `PERK_TIDE` — `_blocks(t, swim)` / `_passable(i, …)` (woda przejezdna dla nich; omijanie przeszkód i
+  odpychanie też), bez trasy przez bród gdy rzeka (nie mur), `_ground_speed` ×`swim_speed` w wodzie/brodzie,
+  `_out` ×`damage` i regeneracja gdy `terrain.wet_at` (siatka „przy wodzie” liczona leniwie, 3 kratki). `heads`
+  (`k_heads`): jeden cios gryzie tylu wrogów w zasięgu (hydra 3, elita 5).
+- Kampania: `march_neighbors(f, p)` (sąsiedzi + wybrzeża akwenów prowincji dla `seabed_march`), `is_march_neighbor`;
+  używane w `find_path`, `reachable`, `can_move`, ataku z kolejki, obronie i `CampaignAI._choose_target`.
+  `step_cost`: cieśnina = 1 krok, marsz wzdłuż akwenu = `sea_step` (2). Brak okrętów (pusty `ship_roster`).
+- 4 czary (Prąd wsteczny, Fala przypływu, Uzdrawiające źródło, Wezwanie głębin — 2 hydry), 2 perki bohatera (Strażnik
+  rafy, Jeździec prądów), 2 techy (Taktyka rafy, Pieśń głębin), 17 budynków + wioska z PixelLab, strona „dobra” w
+  scenariuszu. Testy: `test_seabed_march_*`, `test_tide_strength_*`, `test_hydra_heads_*`, kampania 30 tur.

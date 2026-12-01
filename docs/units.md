@@ -136,6 +136,30 @@ Balans (20 bitew/parę, `battle_ai_duel.gd -- 1 1 20 stormwings:X`): vs krasnolu
 Światło 4, nieumarli 2 → ~48%. Strojenie: statystyki z pierwszego projektu ×1,2 hp i ×1,36 obrażeń (pierwsza wersja
 0/120). Elita ×1,22 hp / ×1,18 obrażeń (`stormwings+:stormwings` 8/12).
 
+## Lud Przypływu (Rafa, build 67)
+
+Atut rasy: **woda**. Perk bitewny **Siła przypływu** (`tide_strength`): przepływają rzeki i stawy w dowolnym miejscu
+(×1,35 prędkości w wodzie i na brodzie), a w wodzie i do 3 kratek (48 px) od niej biją ×1,2 i leczą się 2 hp/s
+(`BattleTerrain.wet_at`). Perk mapy **Marsz po dnie** (`seabed_march`): przeprawa morska kosztuje zwykły krok, a z
+wybrzeża armia dojdzie na każde wybrzeże tego samego akwenu za 2 kroki (`Campaign.march_neighbors`) — bez okrętów.
+Słabość: wolni na lądzie, mało strzelców. Hydra gryzie kilku wrogów naraz (`heads`: 3, elita 5 — każda głowa pełny cios
+we wroga w zasięgu).
+
+| jednostka | hp | obrażenia | pancerz | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| Wojownicy przypływu | 53 | 7 | 1 | 9 | 36 | trójząb (dłuższy zasięg) | 4 gold, 1 food | — |
+| Żabi oszczepnicy | 58 | 12 | 0 | 180 | 40 | dystans (krótszy) | 8 gold, 1 wood | koszary |
+| Krabi gwardziści | 116 | 12 | 5 | 6 | 30 | ciężka piechota | 10 gold, 2 food | koszary |
+| Kapłanki przypływu | 62 | 0 | 0 | 170 | 34 | leczy 14 | 15 gold, 2 mana | świątynia |
+| Jeźdźcy na rekinach | 175 | 19 | 4 | 10 | 70 | szarża ×2.4 | 22 gold, 4 food | stajnie |
+| Morskie hydry | 285 | 19 | 4 | 14 | 46 | 3 głowy, regeneracja 2/s | 40 gold, 4 food, 2 mana | stajnie, poziom 2 |
+| Lewiatany | 420 | 40 | 6 | 14 | 44 | ugryzienie obszarowe 35 px | 64 gold, 10 mana | świątynia, poziom 3 |
+
+Armia startowa: Wojownicy przypływu 20, Żabi oszczepnicy 8, Krabi gwardziści 6.
+Balans (12 bitew/parę, `battle_ai_duel.gd -- 1 1 12 tidefolk:X`, pole z rzeką lub bez): vs Światło 10, nieumarli 12,
+krasnoludy 6, Burzoskrzydli 8, orkowie 2, elfy 6, demony 0 → ~52%. Pierwsza wersja wygrywała 84/84 (wojownicy za
+mocni jak na 4 złota). Elita ~×1,22 hp / ×1,17 obrażeń (`tidefolk+:tidefolk` 10/12).
+
 ## Ulepszone jednostki (elita, build 21)
 
 Decyzja właściciela: ulepszenie odblokowuje **ulepszony budynek** (koszary / stajnie / świątynia — `upgrade_cost`
@@ -160,6 +184,7 @@ rasie (wspólny mnożnik dawał 2/20 orkom i 18/20 elfom):
 | demony | ×1,4 | ×1,35 |
 | krasnoludy | ×1,365 | ×1,31 |
 | Burzoskrzydli | ×1,22 | ×1,18 |
+| Lud Przypływu | ×1,22 | ×1,17 |
 
 Uwaga do pomiarów: przy armiach o równym koszcie mała przewaga daje niemal pewną wygraną (prawo kwadratów), więc
 wynik skacze np. z 4/20 do 20/20 przy zmianie zdrowia o 3% — „x/20” mówi głównie, kto ma przewagę.
