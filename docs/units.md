@@ -160,6 +160,29 @@ Balans (12 bitew/parę, `battle_ai_duel.gd -- 1 1 12 tidefolk:X`, pole z rzeką 
 krasnoludy 6, Burzoskrzydli 8, orkowie 2, elfy 6, demony 0 → ~52%. Pierwsza wersja wygrywała 84/84 (wojownicy za
 mocni jak na 4 złota). Elita ~×1,22 hp / ×1,17 obrażeń (`tidefolk+:tidefolk` 10/12).
 
+## Pryzmaci (Kryształowe królestwo, build 69)
+
+Atut rasy: **kryształ**. Perk bitewny **Odbicie pryzmatu** (`prism_reflect`): 17% obrażeń od pocisków, magicznych
+promieni (cios z dystansu > 40 px bez pocisku: gromnik, pryzmatyk, kolos) i czarów jednostka nie dostaje, a przy
+pocisku / promieniu wraca to w strzelającego (`BattleSim._ranged_src`). Pryzmatyk: promień rozszczepia się na 3 wrogów
+(`prism_beams`, dodatkowe ×0,6; elita 5; tech Soczewki pryzmatów +1). Perk mapy **Kopalnie kryształów**
+(`crystal_mines`): wzgórza +1,5 złota +0,5 many, góry +2,5 złota +1 many; armie o 1 krok wolniejsze. Słabość: powolni.
+
+| jednostka | hp | obrażenia | pancerz | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| Pryzmatyczne ostrza | 60 | 8 | 2 | 9 | 32 | — | 5 gold, 1 food | — |
+| Miotacze odłamków | 58 | 11 | 1 | 190 | 32 | dystans | 8 gold, 1 stone | koszary |
+| Kwarcowi halabardnicy | 120 | 13 | 6 | 12 | 28 | ciężka piechota | 11 gold, 2 stone | koszary |
+| Pryzmatycy | 60 | 14 | 0 | 150 | 30 | promień na 3 cele | 15 gold, 2 mana | świątynia |
+| Jeźdźcy na nosorożcach | 200 | 20 | 6 | 10 | 58 | szarża ×2.6 | 26 gold, 4 food | stajnie |
+| Geodowe pełzacze | 300 | 21 | 6 | 14 | 36 | 2 cele naraz | 42 gold, 3 stone, 1 mana | stajnie, poziom 2 |
+| Kryształowe kolosy | 430 | 36 | 7 | 140 | 30 | promień obszarowy 35 px | 66 gold, 10 mana | świątynia, poziom 3 |
+
+Armia startowa: ostrza 20, miotacze 8, halabardnicy 6.
+Balans (10 bitew/parę, `battle_ai_duel.gd -- 1 1 10 prismborn:X`): bez perku 0/10 z każdym; odbicie 30% → 12/12
+prawie wszędzie, 15% → 26/60, 20% → 52/80, **17%**: Światło 4, orkowie 6, nieumarli 10, elfy 6, demony 0,
+krasnoludy 8, Burzoskrzydli 0, Lud Przypływu 10 → 44/80 (~55%). Elita ~×1,23 hp / ×1,2 obrażeń (nie mierzona).
+
 ## Ulepszone jednostki (elita, build 21)
 
 Decyzja właściciela: ulepszenie odblokowuje **ulepszony budynek** (koszary / stajnie / świątynia — `upgrade_cost`

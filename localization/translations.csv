@@ -1615,7 +1615,7 @@ UNIT_CRYSTAL_COLOSSUS_ELITE_DESC,The upgraded version: a crown of crystal spires
 PERK_CRYSTAL_MINES,Crystal Mines,Kopalnie kryształów
 PERK_CRYSTAL_MINES_DESC,"Hills give +1.5 gold and +0.5 mana, mountains +2.5 gold and +1 mana. Heavy crystal bodies: armies move 1 step less.","Wzgórza dają +1,5 złota i +0,5 many, góry +2,5 złota i +1 many. Ciężkie kryształowe ciała: armie idą o 1 krok mniej."
 PERK_PRISM_REFLECT,Prism Reflection,Odbicie pryzmatu
-PERK_PRISM_REFLECT_DESC,"Their crystal turns 30% of the damage of missiles, magic bolts and spells away (and back at the shooter). They walk slowly.","Ich kryształ odbija 30% obrażeń od pocisków, magicznych promieni i czarów (z powrotem w strzelającego). Chodzą powoli."
+PERK_PRISM_REFLECT_DESC,"Their crystal turns 17% of the damage of missiles, magic bolts and spells away (and back at the shooter). They walk slowly.","Ich kryształ odbija 17% obrażeń od pocisków, magicznych promieni i czarów (z powrotem w strzelającego). Chodzą powoli."
 TECH_CRYSTAL_VEINS,Crystal Veins,Żyły kryształu
 TECH_CRYSTAL_VEINS_DESC,Crystal mines yield 50% more.,Kopalnie kryształów dają o 50% więcej.
 TECH_PRISM_LENSES,Prism Lenses,Soczewki pryzmatów
