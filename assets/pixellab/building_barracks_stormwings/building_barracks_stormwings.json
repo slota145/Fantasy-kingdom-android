@@ -1,0 +1,33 @@
+{
+ "frames": {
+  "idle_s_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "pixellab",
+  "image": "building_barracks_stormwings.png",
+  "size": {
+   "w": 96,
+   "h": 96
+  }
+ },
+ "spritekiln": {
+  "format": 1,
+  "name": "building_barracks_stormwings",
+  "frame_size": 96,
+  "pivot": {
+   "x": 44.0,
+   "y": 70.0
+  },
+  "directions": [
+   "s"
+  ]
+ }
+}

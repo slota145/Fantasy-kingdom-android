@@ -329,8 +329,10 @@ func test_every_race_has_town_art() -> String:
 			if b == "port" and not KilnFrames.exists("res://assets/spritekiln/building_port/building_port"):
 				continue   # port art is still being made
 			var own := "res://assets/spritekiln/building_%s_%s/building_%s_%s" % [b, race, b, race]
+			var own_pl := "res://assets/pixellab/building_%s_%s/building_%s_%s" % [b, race, b, race]
 			var want := own if race != "light" else "res://assets/spritekiln/building_%s/building_%s" % [b, b]
-			if KilnFrames.building_base(b, race) != want:
+			var got := KilnFrames.building_base(b, race)
+			if got != want and (race == "light" or got != own_pl):
 				return "%s has no own %s building art" % [race, b]
 	if KilnFrames.building_base("farm", "no_such_race") != "res://assets/spritekiln/building_farm/building_farm":
 		return "a race without its own building art should fall back to the shared one"

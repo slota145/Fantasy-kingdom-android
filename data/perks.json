@@ -77,7 +77,14 @@
    "angel": "bone_dragon",
    "forest_dragon": "bone_dragon",
    "abyss_lord": "bone_dragon",
-   "steam_tank": "bone_dragon"
+   "steam_tank": "bone_dragon",
+   "swallow_scout": "skeleton",
+   "storm_archer": "skeleton_archer",
+   "thunderer": "necromancer",
+   "wind_shaman": "necromancer",
+   "shrike_rider": "death_knight",
+   "great_eagle": "lich",
+   "air_phoenix": "bone_dragon"
   }
  },
  "unfeeling": {
@@ -141,6 +148,23 @@
   "desc_key": "PERK_STUBBORN_DESC",
   "hp_home": 1.05,
   "auto_power_home": 1.05,
+  "auto_power": 1.05
+ },
+ "sky_flight": {
+  "type": "map",
+  "race": "stormwings",
+  "name_key": "PERK_SKY_FLIGHT",
+  "desc_key": "PERK_SKY_FLIGHT_DESC",
+  "move": 1
+ },
+ "storm_chain": {
+  "type": "battle",
+  "race": "stormwings",
+  "name_key": "PERK_STORM_CHAIN",
+  "desc_key": "PERK_STORM_CHAIN_DESC",
+  "jumps": 2,
+  "falloff": 0.6,
+  "range": 70,
   "auto_power": 1.05
  }
 }

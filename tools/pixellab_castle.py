@@ -7,6 +7,8 @@ shadows, pink crystals) is nudged just outside it so it keeps its colour. The fl
 pixels in the box given as the tsv's third column (x0,y0,x1,y1) when a banner hangs lower or is split.
 
 Usage: tools/pixellab_castle.py [race ...]   (no races = all of them)
+       tools/pixellab_castle.py --buildings [name ...]   (tools/pixellab_buildings.tsv: city buildings and villages
+       of the new races -> assets/pixellab/<name>/; buildings get no team flag, villages do)
 """
 import colorsys
 import io
@@ -87,7 +89,10 @@ def team_key(im: Image.Image, box) -> None:
 			px[x, y] = (round(r * 255), round(g * 255), round(b * 255), p[3])
 
 
-def write(race: str, im: Image.Image, box=None) -> None:
+NO_FLAG = (-9, -9, -9, -9)
+
+
+def write(race: str, im: Image.Image, box=None, name: str = "") -> None:
 	if im.size != (SIZE, SIZE):   # centre it on the standard canvas (never rescale pixel art)
 		canvas = Image.new("RGBA", (SIZE, SIZE))
 		canvas.alpha_composite(im, ((SIZE - im.width) // 2, SIZE - im.height))
@@ -95,7 +100,7 @@ def write(race: str, im: Image.Image, box=None) -> None:
 	team_key(im, box)
 	box = im.getbbox() or (0, 0, SIZE, SIZE)
 	pivot = {"x": (box[0] + box[2]) / 2.0, "y": max(box[3] - PIVOT_ABOVE_BOTTOM, SIZE / 2.0)}
-	name = "castle_" + race
+	name = name or "castle_" + race
 	out = os.path.join(ROOT, "assets", "pixellab", name)
 	os.makedirs(out, exist_ok=True)
 	im.save(os.path.join(out, name + ".png"))
@@ -110,6 +115,16 @@ def write(race: str, im: Image.Image, box=None) -> None:
 
 
 def main() -> None:
+	if sys.argv[1:2] == ["--buildings"]:
+		want = set(sys.argv[2:])
+		with open(os.path.join(ROOT, "tools", "pixellab_buildings.tsv")) as f:
+			for line in f:
+				if line.startswith("#") or not line.strip():
+					continue
+				name, object_id = line.split()[:2]
+				if not want or name in want:
+					write("", fetch(object_id), NO_FLAG if name.startswith("building_") else None, name)
+		return
 	want = set(sys.argv[1:])
 	with open(os.path.join(ROOT, "tools", "pixellab_castles.tsv")) as f:
 		for line in f:

@@ -406,6 +406,39 @@
    "auto": 0.03,
    "race": "dwarves",
    "_note": "machines: hp and damage; gate falls 2x faster"
+  },
+  "sky_lord": {
+   "group": "war",
+   "effects": {
+    "charge": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "range": [
+     0.05,
+     0.1,
+     0.15
+    ]
+   },
+   "auto": 0.025,
+   "race": "stormwings"
+  },
+  "eye_of_storm": {
+   "group": "command",
+   "effects": {
+    "sight": [
+     1,
+     1,
+     2
+    ],
+    "move": [
+     0,
+     1,
+     1
+    ]
+   },
+   "race": "stormwings"
   }
  }
 }

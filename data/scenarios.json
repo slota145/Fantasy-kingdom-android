@@ -2,7 +2,7 @@
   "_comment": "Scenarios of the new game setup (scripts/core/world/scenarios.gd). One per game; 'normal' = none. excludes = modifiers that do not fit.",
   "normal":        {"name_key": "SCEN_NORMAL",        "desc_key": "SCEN_NORMAL_DESC",        "icon": "city"},
   "good_vs_evil":  {"name_key": "SCEN_GOOD_VS_EVIL",  "desc_key": "SCEN_GOOD_VS_EVIL_DESC",  "icon": "defenders",
-                    "sides": {"good": ["light", "wood_elves", "dwarves"], "evil": ["demons", "orcs", "undead"]},
+                    "sides": {"good": ["light", "wood_elves", "dwarves", "stormwings"], "evil": ["demons", "orcs", "undead"]},
                     "excludes": ["eternal_wars", "alliance_ai", "no_diplomacy"]},
   "last_stand":    {"name_key": "SCEN_LAST_STAND",    "desc_key": "SCEN_LAST_STAND_DESC",    "icon": "army",
                     "player_res_mult": 2.0, "player_army_mult": 1.5},

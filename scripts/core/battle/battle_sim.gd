@@ -43,7 +43,9 @@ var k_hit_time: PackedFloat32Array = []
 var k_attack_len: PackedFloat32Array = []
 var k_heal: PackedFloat32Array = []      # healers restore this much to an ally instead of attacking
 var k_charge: PackedFloat32Array = []    # damage multiplier of the first blow after a run (1 = none)
-var k_fly: PackedByteArray = []          # flyers pass over ground units (no pushing between the two)
+var k_fly: PackedByteArray = []          # flyers ignore the ground (water, walls, forest, hills)...
+var k_air: PackedByteArray = []          # ...and high flyers pass over ground units too (no pushing between the two);
+                                         # low flyers ("low_flight", Stormwings infantry) still meet them and hold a line
 var k_regen: PackedFloat32Array = []     # hp per second
 var k_axe: PackedByteArray = []          # throws axes (for the impact effect)
 var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
@@ -62,6 +64,10 @@ var k_shield: PackedFloat32Array = []       # runesmiths: extra armour for allie
 var k_shield_time: PackedFloat32Array = []  # ...for this long...
 var k_shield_radius: PackedFloat32Array = [] # ...within this radius
 var k_smoke: PackedByteArray = []           # black powder: a puff of smoke at the muzzle
+var k_chain: PackedByteArray = []           # its blow is a lightning bolt that jumps on (Stormwings, perk storm_chain)
+var k_gust: PackedFloat32Array = []         # wind shamans: each spell blows enemies within this radius away...
+var k_gust_push: PackedFloat32Array = []    # ...this far...
+var k_gust_stun: PackedFloat32Array = []    # ...and knocks them off balance this long
 var k_perk: PackedByteArray = []            # the battle perk of the kind's race (PERK_*; data/perks.json)
 var sheets: Array[BattleSheet] = []
 
@@ -186,8 +192,10 @@ const PERK_UNFEELING := 3     # Undead: no poison, no charm
 const PERK_KEEN_EYE := 4      # Wood elves: archers shoot further and harder
 const PERK_HELLFIRE := 5      # Demons: fire-proof, burst into flames when they fall
 const PERK_STUBBORN := 6      # Dwarves: never pushed back, more health defending its own province
+const PERK_STORM_CHAIN := 7   # Stormwings: lightning blows jump to more enemies
 const PERK_CODES := {"holy_ground": PERK_HOLY_GROUND, "frenzy": PERK_FRENZY, "unfeeling": PERK_UNFEELING,
-		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN}
+		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN,
+		"storm_chain": PERK_STORM_CHAIN}
 ## Off: race perks do nothing (AI duels measuring a perk's worth). Set before load_unit_types.
 static var perks_off: bool = false
 ## Not empty: only this battle perk works (measuring one perk at a time).
@@ -202,6 +210,9 @@ var _p_blast_radius := 0.0
 var _p_blast_burn := 0.0
 var _p_blast_time := 0.0
 var _p_stubborn_hp := 1.0
+var _p_chain_jumps := 0
+var _p_chain_falloff := 0.6
+var _p_chain_range := 70.0
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -223,6 +234,9 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 	_p_blast_burn = float(GameData.perk("hellfire").get("burn", 0))
 	_p_blast_time = float(GameData.perk("hellfire").get("burn_time", 0))
 	_p_stubborn_hp = float(GameData.perk("stubborn").get("hp_home", 1))
+	_p_chain_jumps = int(GameData.perk("storm_chain").get("jumps", 0))
+	_p_chain_falloff = float(GameData.perk("storm_chain").get("falloff", 0.6))
+	_p_chain_range = float(GameData.perk("storm_chain").get("range", 70))
 
 
 ## Registers unit types from a JSON file like data/units.json. Sheets give the attack timings.
@@ -255,6 +269,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_heal.append(float(d.get("heal", 0)))
 	k_charge.append(float(d.get("charge", 1.0)))
 	k_fly.append(1 if d.get("fly", false) else 0)
+	k_air.append(1 if d.get("fly", false) and not d.get("low_flight", false) else 0)
 	k_regen.append(float(d.get("regen", 0)))
 	k_axe.append(1 if d.get("missile", "arrow") == "axe" else 0)
 	k_beam.append(String(d.get("beam", "light")))
@@ -273,6 +288,10 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_time.append(float(d.get("shield_time", 0)))
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
+	k_chain.append(1 if d.get("chain", false) else 0)
+	k_gust.append(float(d.get("gust", 0)))
+	k_gust_push.append(float(d.get("gust_push", 0)))
+	k_gust_stun.append(float(d.get("gust_stun", 0)))
 	k_machine.append(1 if d.get("machine", false) else 0)
 	k_siege.append(float(d.get("siege", 1.0)))
 	k_wall.append(1 if d.get("wall_section", false) else 0)
@@ -438,7 +457,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 	for k: int in composition:
 		if int(composition[k]) <= 0:
 			continue
-		var line := "back" if k_proj[k] == 1 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 or k_shield[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		var line := "back" if k_proj[k] == 1 or k_range[k] >= 100.0 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 or k_shield[k] > 0.0 else ("wing" if k_speed[k] >= 70.0 else "front")
 		lines[line].append(k)
 	var ids: PackedInt32Array = []
 	var cy := zone.get_center().y
@@ -758,6 +777,8 @@ func _update_units() -> void:
 							hp[j] = minf(hp[j] + k_heal[k] * (1.0 + tech_v(team[i], "heal")), max_hp[j])
 							fx_events.append({"spell": &"beam", "from": Vector2(x[i], y[i] - 30.0),
 									"to": Vector2(x[j], y[j] - 18.0), "kind": k_beam[k]})
+						if k_gust[k] > 0.0:
+							_gust(i)
 					elif k_proj[k] == 1:
 						_spawn_arrow(i, j)
 					else:
@@ -768,6 +789,8 @@ func _update_units() -> void:
 							_damage(j, blow)
 							_poison(j, k)
 							snd_melee += 1
+							if k_chain[k] == 1:
+								_chain(i, j, blow)
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
 								for u in _units_in_radius(Vector2(x[j], y[j]), k_splash[k]):
 									if team[u] != team[i] and u != j:
@@ -874,7 +897,7 @@ func _update_units() -> void:
 		var dir := (goal - Vector2(x[i], y[i])) / maxf(dist, 0.001)
 		# ranks: a ground melee unit going for an enemy waits behind a standing (fighting) ally in front of it
 		# instead of pushing into it; after a while it edges sideways to find a gap at the end of the line
-		if j >= 0 and k_proj[k] == 0 and k_fly[k] == 0 and _blocked(i, dir):
+		if j >= 0 and k_proj[k] == 0 and k_air[k] == 0 and _blocked(i, dir):
 			blocked_t[i] += TICK
 			if blocked_t[i] < BLOCK_SIDESTEP:
 				mv[i] = 0
@@ -1015,7 +1038,7 @@ func _blocked(i: int, dir: Vector2) -> bool:
 		for gx in range(maxi(cx - 1, 0), mini(cx + 1, grid_w - 1) + 1):
 			var j := cell_head[gy * grid_w + gx]
 			while j >= 0 and checks < 14:
-				if j != i and team[j] == team[i] and k_fly[kind[j]] == 0 and moving[j] == 0:
+				if j != i and team[j] == team[i] and k_air[kind[j]] == 0 and moving[j] == 0:
 					checks += 1
 					var dx := px[j] - px[i]
 					var dy := py[j] - py[i]
@@ -1065,6 +1088,57 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	py[i] += stepv.y
 	facing_left[i] = 1 if stepv.x < 0.0 else 0
 	moving[i] = 1
+
+
+## A lightning blow jumps on from `first` to the nearest enemies not struck yet, weaker each time
+## (Stormwings; without the perk storm_chain it strikes `first` only). Draws the whole bolt.
+func _chain(i: int, first: int, blow: float) -> void:
+	var pts: Array = [Vector2(px[i], py[i] - 12.0), Vector2(px[first], py[first])]
+	var jumps := _p_chain_jumps + int(tech_v(team[i], "chain_jumps")) if k_perk[kind[i]] == PERK_STORM_CHAIN else 0
+	var struck := {first: true}
+	var cur := first
+	var dmg := blow
+	for n in jumps:
+		dmg *= _p_chain_falloff
+		var best := -1
+		var best_d := INF
+		for u in _units_in_radius(Vector2(px[cur], py[cur]), _p_chain_range):
+			if alive[u] == 1 and team[u] != team[i] and k_structure[kind[u]] == 0 and not struck.has(u):
+				var d := Vector2(px[u] - px[cur], py[u] - py[cur]).length_squared()
+				if d < best_d:
+					best_d = d
+					best = u
+		if best < 0:
+			break
+		struck[best] = true
+		_damage(best, dmg)
+		pts.append(Vector2(px[best], py[best]))
+		cur = best
+	fx_events.append({"spell": &"lightning", "points": pts})
+
+
+## The wind shaman's gust: enemies around it are blown away and stagger for a moment (dwarves stand firm).
+func _gust(i: int) -> void:
+	var k := kind[i]
+	var at := Vector2(px[i], py[i])
+	var hit := false
+	for u in _units_in_radius(at, k_gust[k]):
+		if alive[u] == 0 or team[u] == team[i] or k_structure[kind[u]] == 1:
+			continue
+		hit = true
+		stun_t[u] = maxf(stun_t[u], k_gust_stun[k])
+		if k_perk[kind[u]] == PERK_STUBBORN or k_machine[kind[u]] == 1:
+			continue
+		var away := Vector2(px[u] - at.x, py[u] - at.y)
+		var to := Vector2(px[u], py[u]) + (away.normalized() if away.length_squared() > 0.01 else Vector2.RIGHT) * k_gust_push[k]
+		to.x = clampf(to.x, 4.0, width - 4.0)
+		to.y = clampf(to.y, 4.0, height - 4.0)
+		if terrain != null and k_fly[kind[u]] == 0 and not terrain.passable(to.x, to.y):
+			continue   # a wall / the water: it stays where it is
+		px[u] = to.x
+		py[u] = to.y
+	if hit:
+		fx_events.append({"spell": &"gust", "pos": at, "radius": k_gust[k]})
 
 
 ## The runesmith's spell: every ally around `target` gets the runic shield (extra armour for a while).
@@ -1281,7 +1355,7 @@ func _separate() -> void:
 					continue
 				var j := head[gy * grid_w + gx]
 				while j >= 0 and checks < MAX_PUSH_CHECKS:
-					if j != i and k_fly[kind[j]] == k_fly[kind[i]] and not (stubborn and team[j] != team[i]):
+					if j != i and k_air[kind[j]] == k_air[kind[i]] and not (stubborn and team[j] != team[i]):
 						checks += 1
 						var dx := x[i] - x[j]
 						var dy := y[i] - y[j]

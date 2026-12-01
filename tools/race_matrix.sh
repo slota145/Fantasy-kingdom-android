@@ -6,7 +6,7 @@
 #   HOME_RACE=dwarves tools/race_matrix.sh 30   # dwarves defend their own province (home perks)
 set -u
 N=${1:-30}
-RACES=(light orcs undead elves demons dwarves)
+RACES=(light orcs undead elves demons dwarves stormwings)
 OUT=$(mktemp -d)
 pairs=()
 for ((i = 0; i < ${#RACES[@]}; i++)); do

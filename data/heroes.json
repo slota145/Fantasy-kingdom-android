@@ -30,6 +30,7 @@
   "undead": {"names": 8},
   "wood_elves": {"names": 8},
   "demons": {"names": 8},
-  "dwarves": {"names": 8}
+  "dwarves": {"names": 8},
+  "stormwings": {"names": 8}
  }
 }

@@ -87,9 +87,9 @@ func _unit_power(k: int) -> float:
 func _role_of_kind(k: int) -> int:
 	if sim.k_heal[k] > 0.0 or sim.k_raise[k] >= 0 or sim.k_charm_time[k] > 0.0 or sim.k_shield[k] > 0.0:
 		return ROLE_HEALER   # healers and necromancers follow the army by themselves
-	if sim.k_proj[k] == 1:
+	if sim.k_proj[k] == 1 or sim.k_range[k] >= 100.0:   # archers, lightning mages
 		return ROLE_RANGED
-	if sim.k_fly[k] == 1 or sim.k_speed[k] >= 70.0:
+	if sim.k_speed[k] >= 70.0:   # riders and the fast flyers (slow flying infantry holds the line)
 		return ROLE_FLANK
 	return ROLE_MELEE
 

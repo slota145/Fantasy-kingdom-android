@@ -276,3 +276,97 @@ func test_blood_sacrifice_demons_trade_soldiers_for_mana() -> String:
 	if lc.sacrifice(la["id"], la["units"].keys()[0], 1, "gold"):
 		return "a non-demon could sacrifice"
 	return ""
+
+
+func test_storm_chain_lightning_jumps_to_more_enemies() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var mage := _kind(sim, "stormwings", {"chain": true, "range": 150})
+	var man := _kind(sim, "light")
+	var m := sim.add_unit(mage, 0, 100, 200)
+	var a := sim.add_unit(man, 1, 240, 200)
+	var b := sim.add_unit(man, 1, 270, 200)
+	var c := sim.add_unit(man, 1, 300, 200)
+	var far := sim.add_unit(man, 1, 700, 200)
+	sim._rebuild_grid()
+	sim._damage(a, 20.0)
+	sim._chain(m, a, 20.0)
+	var jumps := int(GameData.perk("storm_chain")["jumps"])
+	var hit := 0
+	for u in [b, c]:
+		if sim.hp[u] < sim.max_hp[u]:
+			hit += 1
+	if hit != mini(jumps, 2):
+		return "the lightning jumped to %d enemies, want %d" % [hit, mini(jumps, 2)]
+	if sim.hp[far] < sim.max_hp[far]:
+		return "the lightning jumped too far"
+	if sim.hp[b] <= sim.hp[a]:
+		return "the jump should be weaker than the first strike"
+	BattleSim.perks_off = true
+	var sim2 := BattleSim.new(1, 800, 400)
+	var mage2 := _kind(sim2, "stormwings", {"chain": true, "range": 150})
+	BattleSim.perks_off = false
+	var man2 := _kind(sim2, "light")
+	var m2 := sim2.add_unit(mage2, 0, 100, 200)
+	var a2 := sim2.add_unit(man2, 1, 240, 200)
+	var b2 := sim2.add_unit(man2, 1, 270, 200)
+	sim2._rebuild_grid()
+	sim2._chain(m2, a2, 20.0)
+	if sim2.hp[b2] < sim2.max_hp[b2]:
+		return "without the perk the lightning still jumped"
+	return ""
+
+
+func test_wind_gust_blows_enemies_away_but_not_dwarves() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var shaman := _kind(sim, "stormwings", {"heal": 10, "gust": 50, "gust_push": 30, "gust_stun": 0.5})
+	var man := _kind(sim, "light")
+	var dwarf := _kind(sim, "dwarves")
+	var s := sim.add_unit(shaman, 0, 300, 200)
+	var e := sim.add_unit(man, 1, 330, 200)
+	var d := sim.add_unit(dwarf, 1, 270, 200)
+	sim._rebuild_grid()
+	sim._gust(s)
+	if sim.px[e] < 355.0 or sim.stun_t[e] <= 0.0:
+		return "the gust did not blow the enemy away (x=%.0f)" % sim.px[e]
+	if not is_equal_approx(sim.px[d], 270.0) or sim.stun_t[d] <= 0.0:
+		return "a stubborn dwarf should stagger but not move"
+	return ""
+
+
+func test_sky_flight_every_step_costs_the_same() -> String:
+	var c := _game("stormwings")
+	var f := 0
+	var hills := -1
+	for p in c.map.terrain.size():
+		if int(GameData.terrain(c.map.terrain[p]).get("move", 1)) > 1 and c.map.neighbors[p].size() > 0:
+			hills = p
+			break
+	if hills < 0:
+		return "no rough province on the map"
+	var from: int = c.map.neighbors[hills][0]
+	if c.step_cost(from, hills, f) != Campaign.MP_UNIT:
+		return "a flying army pays %d to enter rough land" % c.step_cost(from, hills, f)
+	if c.step_cost(from, hills, -1) <= Campaign.MP_UNIT:
+		return "the test province is not rough for others"
+	var a: Dictionary = {}
+	for army in c.armies:
+		if int(army["faction"]) == f:
+			a = army
+			break
+	if c.heroes.move_points(a) < Campaign.MOVE_POINTS + Campaign.MP_UNIT:
+		return "the Stormwings do not fly further"
+	return ""
+
+
+func test_stormwings_kingdoms_play_many_turns() -> String:
+	var c := _game("stormwings", 21)
+	for f in range(1, c.factions.size()):
+		c.factions[f]["race"] = "stormwings"   # AI Stormwings too (no ships, flying armies)
+	for i in 30:
+		c.end_turn()
+	if c.turn < 30:
+		return "turns did not advance"
+	for a in c.armies:
+		if int(a["mp"]) < 0:
+			return "an army has negative movement points"
+	return ""

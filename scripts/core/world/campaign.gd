@@ -1113,8 +1113,11 @@ static func siege_share(units: Dictionary) -> float:
 
 
 ## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
-## f: the marching faction (forest paths of the elves: forest and swamp cost 1).
+## f: the marching faction (forest paths of the elves: forest and swamp cost 1; the flying Stormwings
+## (perk sky_flight): every step costs 1, a sea route too).
 func step_cost(from: int, to: int, f: int = -1) -> int:
+	if f >= 0 and has_perk(f, "sky_flight"):
+		return MP_UNIT
 	var c := int(GameData.terrain(map.terrain[to]).get("move", 1))
 	if f >= 0 and research != null and research.value(f, "forest_paths") > 0.0 and ["forest", "swamp"].has(map.terrain[to]):
 		c = 1

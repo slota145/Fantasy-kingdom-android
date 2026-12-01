@@ -164,15 +164,30 @@
  },
  "stormwings": {
   "name_key": "RACE_STORMWINGS",
-  "enabled": false,
+  "enabled": true,
   "color": "#3fb6d8",
-  "units": [],
-  "start_army": {},
-  "faction_key": "FACTION_NAME",
-  "marker_unit": "knight",
+  "units": [
+   "swallow_scout",
+   "storm_archer",
+   "thunderer",
+   "wind_shaman",
+   "shrike_rider",
+   "great_eagle",
+   "air_phoenix"
+  ],
+  "start_army": {
+   "swallow_scout": 20,
+   "storm_archer": 10,
+   "thunderer": 4
+  },
+  "faction_key": "FACTION_STORMWINGS",
+  "marker_unit": "great_eagle",
   "castle": "res://assets/pixellab/castle_stormwings/castle_stormwings",
-  "village": "res://assets/spritekiln/village_map/village_map",
-  "perks": []
+  "village": "res://assets/pixellab/village_stormwings/village_stormwings",
+  "perks": [
+   "sky_flight",
+   "storm_chain"
+  ]
  },
  "tidefolk": {
   "name_key": "RACE_TIDEFOLK",

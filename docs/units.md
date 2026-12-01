@@ -111,6 +111,31 @@ czołgu wybuchają. Słabość: ogień demonów pali przez pancerz. Maszyny — 
 Armia startowa: Górnicy 20, Strzelcy z rusznicami 8, Żelazne tarcze 10.
 Balans (20 bitew): vs orkowie 14, Światło 14, nieumarli 10, elfy 10, demony 4 → ~52%.
 
+## Burzoskrzydli (Gniazdo, build 66)
+
+Atut rasy: **wszystko lata** (rzeki, mury, las, wzgórza nie przeszkadzają), ale mało zdrowia i słaby pancerz.
+Skrzydlata piechota (zwiadowcy, łucznicy, gromnicy, szamani) lata **nisko** (`low_flight`): przelatuje nad terenem,
+ale w walce zderza się z wrogiem i trzyma linię — bez tego wrogowie przechodzili „pod” linią i wybijali strzelców
+(0/10 wygranych). Jeźdźcy, orły i feniksy latają wysoko (nad bitwą). Perk bitewny **Piorun łańcuchowy**
+(`storm_chain`): cios gromnika (oraz orła gromu i feniksa burzy) przeskakuje na 2 kolejnych wrogów w 70 px, ×0,6
+za skok; technologia Wezwanie gromu +1 skok. Perk mapy **Lot nad mapą** (`sky_flight`): każdy krok kosztuje 1
+(góry, las, bagno, przeprawa morska), +1 krok ruchu na turę. Nie mają okrętów.
+
+| jednostka | hp | obrażenia | pancerz | zasięg | prędkość | zdolności | koszt | wymaga |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| Jaskółczy zwiadowcy | 48 | 10 | 0 | 8 | 62 | niski lot | 4 gold, 1 food | — |
+| Łucznicy burzy | 60 | 12 | 0 | 240 | 56 | niski lot, dystans | 8 gold, 2 wood | koszary |
+| Gromnicy | 66 | 18 | 1 | 150 | 50 | niski lot, piorun łańcuchowy (zasięg 150) | 14 gold, 2 mana | koszary |
+| Szamani wiatru | 60 | 0 | 0 | 160 | 50 | niski lot, leczy 12, podmuch (45 px, odrzut 28 px, 0,5 s) | 15 gold, 2 mana | świątynia |
+| Jeźdźcy na dzierzbówcach | 168 | 23 | 2 | 10 | 90 | lata, szarża ×2.4 | 22 gold, 4 food | stajnie |
+| Wielkie orły | 276 | 33 | 2 | 12 | 92 | lata, szarża ×1.8 | 38 gold, 4 food, 2 mana | stajnie, poziom 2 |
+| Feniksy powietrza | 360 | 41 | 3 | 12 | 80 | lata, cios skrzydłami 35 px, regeneracja 2/s | 62 gold, 10 mana | świątynia, poziom 3 |
+
+Armia startowa: Jaskółczy zwiadowcy 20, Łucznicy burzy 10, Gromnicy 4.
+Balans (20 bitew/parę, `battle_ai_duel.gd -- 1 1 20 stormwings:X`): vs krasnoludy 12, orkowie 8, demony 14, elfy 18,
+Światło 4, nieumarli 2 → ~48%. Strojenie: statystyki z pierwszego projektu ×1,2 hp i ×1,36 obrażeń (pierwsza wersja
+0/120). Elita ×1,22 hp / ×1,18 obrażeń (`stormwings+:stormwings` 8/12).
+
 ## Ulepszone jednostki (elita, build 21)
 
 Decyzja właściciela: ulepszenie odblokowuje **ulepszony budynek** (koszary / stajnie / świątynia — `upgrade_cost`
@@ -134,6 +159,7 @@ rasie (wspólny mnożnik dawał 2/20 orkom i 18/20 elfom):
 | elfy | ×1,24 | ×1,18 |
 | demony | ×1,4 | ×1,35 |
 | krasnoludy | ×1,365 | ×1,31 |
+| Burzoskrzydli | ×1,22 | ×1,18 |
 
 Uwaga do pomiarów: przy armiach o równym koszcie mała przewaga daje niemal pewną wygraną (prawo kwadratów), więc
 wynik skacze np. z 4/20 do 20/20 przy zmianie zdrowia o 3% — „x/20” mówi głównie, kto ma przewagę.
