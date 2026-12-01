@@ -1490,3 +1490,74 @@ HERO_STORMWINGS_4,Zephyra,Zefira
 HERO_STORMWINGS_5,Corvin,Korwin
 HERO_STORMWINGS_6,Aella,Aella
 HERO_STORMWINGS_7,Thundrik,Grzmotek
+FACTION_TIDEFOLK,Reef of %s,Rafa %s
+UNIT_TIDE_WARRIOR,Tide Warrior,Wojownik przypływu
+UNIT_TIDE_WARRIOR_PLURAL,Tide Warriors,Wojownicy przypływu
+UNIT_TIDE_WARRIOR_DESC,"Cheap fish-folk with tridents and shell shields; they reach a little further than swords.","Tani ryboludzie z trójzębami i tarczami z muszli; sięgają nieco dalej niż miecze."
+UNIT_TIDE_WARRIOR_ELITE,Coral Guard,Koralowy gwardzista
+UNIT_TIDE_WARRIOR_ELITE_PLURAL,Coral Guards,Koralowi gwardziści
+UNIT_TIDE_WARRIOR_ELITE_DESC,The upgraded version: coral armour and a golden trident.,Ulepszona wersja: koralowy pancerz i złoty trójząb.
+UNIT_FROG_JAVELIN,Frog Javelineer,Żabi oszczepnik
+UNIT_FROG_JAVELIN_PLURAL,Frog Javelineers,Żabi oszczepnicy
+UNIT_FROG_JAVELIN_DESC,Frog-folk hurling narwhal-tusk javelins: hard-hitting but short-ranged.,Żaboludzie miotający oszczepy z kłów narwala: mocno bijące na krótki dystans.
+UNIT_FROG_JAVELIN_ELITE,Frog Harpooner,Żabi harpunnik
+UNIT_FROG_JAVELIN_ELITE_PLURAL,Frog Harpooners,Żabi harpunnicy
+UNIT_FROG_JAVELIN_ELITE_DESC,The upgraded version: a barbed harpoon that throws further and harder.,Ulepszona wersja: harpun z zadziorami — dalej i mocniej.
+UNIT_CRAB_GUARD,Crab Guard,Krabi gwardzista
+UNIT_CRAB_GUARD_PLURAL,Crab Guards,Krabi gwardziści
+UNIT_CRAB_GUARD_DESC,"Spiked crab warriors: a claw for a shield, a heavy axe, a shell like plate armour.","Kolczaste kraby-wojownicy: szczypce jak tarcza, ciężki topór, skorupa jak zbroja płytowa."
+UNIT_CRAB_GUARD_ELITE,Crab Champion,Krabi czempion
+UNIT_CRAB_GUARD_ELITE_PLURAL,Crab Champions,Krabi czempioni
+UNIT_CRAB_GUARD_ELITE_DESC,The upgraded version: a seashell armour and a great coral axe.,Ulepszona wersja: zbroja z wielkiej muszli i koralowy topór.
+UNIT_TIDE_PRIESTESS,Tide Priestess,Kapłanka przypływu
+UNIT_TIDE_PRIESTESS_PLURAL,Tide Priestesses,Kapłanki przypływu
+UNIT_TIDE_PRIESTESS_DESC,Mermaid priestesses with pearl staffs: they heal the wounded.,Syreny-kapłanki z laskami z perłą: leczą rannych.
+UNIT_TIDE_PRIESTESS_ELITE,Jellyfish Archpriestess,Arcykapłanka-meduza
+UNIT_TIDE_PRIESTESS_ELITE_PLURAL,Jellyfish Archpriestesses,Arcykapłanki-meduzy
+UNIT_TIDE_PRIESTESS_ELITE_DESC,The upgraded version: heals more.,Ulepszona wersja: leczy mocniej.
+UNIT_SHARK_RIDER,Shark Rider,Jeździec na rekinie
+UNIT_SHARK_RIDER_PLURAL,Shark Riders,Jeźdźcy na rekinach
+UNIT_SHARK_RIDER_DESC,Lancers on land-walking sharks: a fierce charge.,Lansjerzy na kroczących rekinach: zaciekła szarża.
+UNIT_SHARK_RIDER_ELITE,Hammerhead Knight,Rycerz na rekinie młocie
+UNIT_SHARK_RIDER_ELITE_PLURAL,Hammerhead Knights,Rycerze na rekinach młotach
+UNIT_SHARK_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_SEA_HYDRA,Sea Hydra,Morska hydra
+UNIT_SEA_HYDRA_PLURAL,Sea Hydras,Morskie hydry
+UNIT_SEA_HYDRA_DESC,"Three eel heads bite three enemies at once; its wounds heal.","Trzy węgorzowe głowy gryzą trzech wrogów naraz; rany same się goją."
+UNIT_SEA_HYDRA_ELITE,Elder Hydra,Prastara hydra
+UNIT_SEA_HYDRA_ELITE_PLURAL,Elder Hydras,Prastare hydry
+UNIT_SEA_HYDRA_ELITE_DESC,The upgraded version: five heads bite five enemies at once.,Ulepszona wersja: pięć głów gryzie pięciu wrogów naraz.
+UNIT_LEVIATHAN,Leviathan,Lewiatan
+UNIT_LEVIATHAN_PLURAL,Leviathans,Lewiatany
+UNIT_LEVIATHAN_DESC,"The great sea serpent: its bite crushes the enemy and those around it.","Wielki wąż morski: jego ugryzienie miażdży wroga i tych wokół niego."
+UNIT_LEVIATHAN_ELITE,Ancient Leviathan,Pradawny lewiatan
+UNIT_LEVIATHAN_ELITE_PLURAL,Ancient Leviathans,Pradawne lewiatany
+UNIT_LEVIATHAN_ELITE_DESC,The upgraded version: a coral reef grows on its back; stronger in every way.,Ulepszona wersja: na grzbiecie rośnie mu rafa; silniejsza pod każdym względem.
+PERK_SEABED_MARCH,Seabed March,Marsz po dnie
+PERK_SEABED_MARCH_DESC,"Armies walk the sea floor without ships: a sea crossing costs a plain step, and from a coast they can march to any coast of the same sea (2 steps).","Armie chodzą po dnie morza bez okrętów: przeprawa morska kosztuje zwykły krok, a z wybrzeża mogą dojść na każde wybrzeże tego samego akwenu (2 kroki)."
+PERK_TIDE_STRENGTH,Strength of the Tide,Siła przypływu
+PERK_TIDE_STRENGTH_DESC,"They swim across rivers and ponds anywhere (faster than they walk); in and by the water they hit 20% harder and heal.","Przepływają rzeki i stawy w dowolnym miejscu (szybciej, niż chodzą); w wodzie i przy wodzie biją o 20% mocniej i się leczą."
+TECH_REEF_TACTICS,Reef Tactics,Taktyka rafy
+TECH_REEF_TACTICS_DESC,+10% damage of infantry and riders.,+10% obrażeń piechoty i jeźdźców.
+TECH_DEEP_SONG,Song of the Deep,Pieśń głębin
+TECH_DEEP_SONG_DESC,Healers heal 30% more; heroes regain mana 15% faster.,Uzdrowiciele leczą o 30% mocniej; bohaterowie odzyskują manę o 15% szybciej.
+SPELL_UNDERTOW,Undertow,Prąd wsteczny
+SPELL_UNDERTOW_DESC,A whirl of water holds the enemies in the area in place.,Wir wody więzi wrogów w obszarze w miejscu.
+SPELL_TIDAL_WAVE,Tidal Wave,Fala przypływu
+SPELL_TIDAL_WAVE_DESC,A great wave hits the enemies in the area and knocks them off their feet.,Wielka fala uderza we wrogów w obszarze i zbija ich z nóg.
+SPELL_HEALING_SPRING,Healing Spring,Uzdrawiające źródło
+SPELL_HEALING_SPRING_DESC,A spring of sea water strongly heals allies in the area.,Źródło morskiej wody mocno leczy sojuszników w obszarze.
+SPELL_CALL_OF_THE_DEEP,Call of the Deep,Wezwanie głębin
+SPELL_CALL_OF_THE_DEEP_DESC,Two sea hydras rise to fight for a while.,Dwie morskie hydry wynurzają się i walczą przez jakiś czas.
+HPERK_REEF_WARDEN,Reef Warden,Strażnik rafy
+HPERK_REEF_WARDEN_DESC,Armour of the army +%s; healing %s stronger.,Pancerz armii +%s; leczenie silniejsze o %s.
+HPERK_CURRENT_RIDER,Current Rider,Jeździec prądów
+HPERK_CURRENT_RIDER_DESC,Army movement +%s; upkeep of the army %s lower.,Ruch armii +%s; utrzymanie armii niższe o %s.
+HERO_TIDEFOLK_0,Nerissa,Nerissa
+HERO_TIDEFOLK_1,Coralin,Koralin
+HERO_TIDEFOLK_2,Marlo,Marlo
+HERO_TIDEFOLK_3,Thalassa,Talassa
+HERO_TIDEFOLK_4,Brakk,Brakk
+HERO_TIDEFOLK_5,Pelagia,Pelagia
+HERO_TIDEFOLK_6,Riptid,Wirek
+HERO_TIDEFOLK_7,Ondine,Ondyna

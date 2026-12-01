@@ -65,6 +65,12 @@
     "military": 1.2,
     "magic": 1.2,
     "naval": 0.3
+   },
+   "tidefolk": {
+    "economy": 1.0,
+    "military": 1.2,
+    "magic": 1.1,
+    "naval": 0.2
    }
   }
  },
@@ -461,6 +467,24 @@
    "needs": 5,
    "effects": {
     "chain_jumps": 1
+   }
+  },
+  "reef_tactics": {
+   "race": "tidefolk",
+   "branch": "military",
+   "needs": 2,
+   "effects": {
+    "dmg_infantry": 0.1,
+    "dmg_cavalry": 0.1
+   }
+  },
+  "deep_song": {
+   "race": "tidefolk",
+   "branch": "magic",
+   "needs": 5,
+   "effects": {
+    "heal": 0.3,
+    "hero_mana_regen": 0.15
    }
   }
  }

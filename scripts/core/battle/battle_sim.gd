@@ -54,6 +54,7 @@ var k_raise: PackedInt32Array = []       # necromancers: the kind they raise fro
 var k_raise_name: PackedStringArray = []
 var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius...
 var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0.4)
+var k_heads: PackedByteArray = []          # many-headed (Tidefolk hydra): one blow bites this many enemies in reach
 var k_regen_forest: PackedFloat32Array = []  # extra hp per second while standing in a forest (dryads, ents)
 var k_poison: PackedFloat32Array = []       # its hits poison: hp per second (armour does not help)...
 var k_poison_time: PackedFloat32Array = []  # ...for this many seconds
@@ -286,6 +287,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_raise.append(-1)
 	k_splash.append(float(d.get("splash", 0)))
 	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
+	k_heads.append(clampi(int(d.get("heads", 1)), 1, 9))
 	k_regen_forest.append(float(d.get("regen_forest", 0)))
 	k_poison.append(float(d.get("poison", d.get("burn", 0))))
 	k_poison_time.append(float(d.get("poison_time", d.get("burn_time", 0))))
@@ -801,6 +803,14 @@ func _update_units() -> void:
 							snd_melee += 1
 							if k_chain[k] == 1:
 								_chain(i, j, blow)
+							if k_heads[k] > 1:   # the other heads bite the nearest other enemies in reach
+								var bitten := 1
+								for u in _units_in_radius(Vector2(x[i], y[i]), reach):
+									if bitten >= k_heads[k]:
+										break
+									if team[u] != team[i] and u != j and k_structure[kind[u]] == 0:
+										_damage(u, blow)
+										bitten += 1
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
 								for u in _units_in_radius(Vector2(x[j], y[j]), k_splash[k]):
 									if team[u] != team[i] and u != j:
