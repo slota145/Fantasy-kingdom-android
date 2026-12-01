@@ -76,6 +76,24 @@ Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
 Humanoidzi, którym z ciała wyrastają kryształy; magowie-pryzmatycy, kryształowe bestie jako wierzchowce.
 - Zasada (propozycja): odbijają część obrażeń od czarów i pocisków; światło pryzmatów.
 - Barwy: fiolety, róże, tęczowe odblaski, gładkie fasety (odróżnić od lodu!).
+- **Decyzje z ankiety (2026-12-01):** perk bitwy = **odbicie pocisków i czarów** (część obrażeń od strzał/czarów
+  wraca w strzelającego); perk mapy = **kopalnie kryształów** (góry i wzgórza dają dodatkowy dochód, premia w górach);
+  słabość = **powolni** (niższa prędkość w bitwie i na mapie). Barwy: **fiolet + róż + tęczowe odblaski**, skóra
+  ciepła szarofioletowa, złote ozdoby.
+- Skład (7, zwykła → elita):
+  1. `prism_blade` — szermierz z kryształowymi ostrzami wyrastającymi wprost z przedramion (bez broni w ręku) → dłuższe, tęczowe ostrza.
+  2. `shard_thrower` — miotacz odłamków: rzuca kryształowymi odłamkami z kolców wyrastających z pleców (jak jeżozwierz) → odłamki świecą.
+  3. `quartz_halberdier` — halabardnik w płytowej zbroi z półprzezroczystego kwarcu → zbroja ametystowa z tęczą.
+  4. `prismatic` — pryzmatyk bojowy: szata z kryształowym kołnierzem, laska z wirującym pryzmatem; promień rozszczepia
+     się na 3 cele → elita 5 celów.
+  5. `crystal_rhino_rider` (96) — jeździec na ciężkim kryształowym nosorożcu (kryształowy róg i płyty; mocna szarża) → róg-pryzmat.
+  6. `geode_crawler` (128) — duży pająkopodobny czworonożny stwór z kamienia, odnóża zakończone kryształem, kryształy
+     wyrastają z grzbietu → elita: czworonożny kryształowy skorpion z kryształem na końcu ogona.
+  7. `crystal_colossus` (128, najsilniejsza) — humanoidalny tytan z kryształów, pryzmat w piersi strzela tęczowym
+     promieniem → pradawny kolos z koroną z kryształów.
+- Feedback Ludu Przypływu (2026-12-01): wygląd OK; marsz po dnie **nieczytelny** („stojąc przy brzegu nie wiem, gdzie
+  mogę przejść”) → armie mają **wchodzić na akweny** (stać na morzu, podświetlone pola jak floty), **bez okrętów**;
+  na morzu **atakują floty, a floty nie mogą ich zaatakować**. Bohaterowie i ikona z build 68 zaakceptowane.
 
 ## Złe
 ### Smocza Dynastia / Dragon Dynasty (`dragons`)
