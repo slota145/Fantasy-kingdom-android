@@ -10,3 +10,5 @@ ram_rider b976c307-ea64-48fd-a247-16cd0e6428d1
 ram_rider_elite 94ed4136-0545-42e4-a274-a6743b5d489b
 gyrocopter e40c5c20-cf12-4a61-a939-c7d35282090b
 gyrocopter_elite 3faff0ac-49a0-42a7-ba69-3a8f7919c74f
+steam_tank dff2fb54-7e82-4c6a-8a27-db7abb646a0c
+steam_tank_elite 40daf571-0ea9-4805-9d69-21c52f09f2ef
