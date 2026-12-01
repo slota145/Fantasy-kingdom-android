@@ -1,7 +1,7 @@
 # Jednostki bitewne z PixelLab (decyzja właściciela 2026-11-30)
 
-Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60).
-Kolejność dalej: do ustalenia z właścicielem (orki, elfy, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
+Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62).
+Kolejność dalej: do ustalenia z właścicielem (leśne elfy, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
 usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło i nieumarli: usunięte 2026-12-01).
 
@@ -96,3 +96,12 @@ z ogromnym mieczem → arcywładca z ognistym biczem, ognistymi skrzydłami i p�
 | abyss_lord_elite (128) | b15efb63-9dc0-408e-b6b2-6c2e187a1ae4 | attack (4) |
 Podgląd: `docs/style-exploration/pixellab-demons/battle_set.png`. Koszt demonów: ~125 generacji. Wniosek: przy
 wypadach (słabe pchnięcie/ugryzienie, znikająca broń) `pixminimax` za 1 gen. zwykle naprawia ruch.
+
+## Orki — postacie PixelLab (build 62, 2026-12-01)
+Wygląd z ankiety: goblin z nożem i tarczką → hobgoblin w hełmie i kolczudze z mieczem; ork z toporem i tarczą →
+berserker z nagim torsem w czerwonej farbie i dwoma toporami; miotacz z pasem toporków → łowca głów w masce z czaszki
+z trofeami; stary szaman z kosturem-czaszką → wielki szaman z porożem i totemem; ork z włócznią na szarym wilku (96)
+→ ork z toporem na czarnym wargu w zbroi; leśny troll z maczugą z pnia (128) → troll wojenny w płytach z kolczastym
+młotem; ork z włócznią na zielonej wiwernie (128) → pan wiwern na czerwonej opancerzonej wiwernie. Skóra zielona, barwy czerwone.
+Id, ataki i klatki trafień: `tools/pixellab_units.tsv` (pan wiwern: idle = `idle2`). Podgląd:
+`docs/style-exploration/pixellab-orcs/battle_set.png`. Koszt orków: ~125 generacji.
