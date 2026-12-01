@@ -77,7 +77,14 @@
    "angel": "bone_dragon",
    "forest_dragon": "bone_dragon",
    "abyss_lord": "bone_dragon",
-   "steam_tank": "bone_dragon"
+   "steam_tank": "bone_dragon",
+   "swallow_scout": "skeleton",
+   "storm_archer": "skeleton_archer",
+   "thunderer": "necromancer",
+   "wind_shaman": "necromancer",
+   "shrike_rider": "death_knight",
+   "great_eagle": "lich",
+   "air_phoenix": "bone_dragon"
   }
  },
  "unfeeling": {

@@ -39,9 +39,10 @@ const NEUTRAL_FLAG := Color(0.78, 0.78, 0.82)
 ## (Kingdom of Light) building_<key>.
 static func building_base(key: String, race: String = "") -> String:
 	if race != "":
-		var own := "res://assets/spritekiln/building_%s_%s/building_%s_%s" % [key, race, key, race]
-		if exists(own):
-			return own
+		for dir in ["pixellab", "spritekiln"]:   # the new races' buildings come from PixelLab
+			var own := "res://assets/%s/building_%s_%s/building_%s_%s" % [dir, key, race, key, race]
+			if exists(own):
+				return own
 	var base := "res://assets/spritekiln/building_%s/building_%s" % [key, key]
 	return base if exists(base) else VILLAGE
 
