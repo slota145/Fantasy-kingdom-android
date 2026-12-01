@@ -100,9 +100,9 @@ air_phoenix_elite	c7a23c06-207e-4d35-a536-f55bc4729c3e	attack	6	hit	-
 tide_warrior	7327024f-5b05-4882-aa02-d24f4dc6ad3c	attack	5	hit	-
 tide_warrior_elite	58b95172-e298-4163-9e1a-99a4be37a6b5	attack	5	hit	-
 frog_javelin	7e1e0a09-e27d-4763-bf0e-b7f7622f51ca	attack	5	release	-
-frog_javelin_elite	63898f16-0283-4686-aba5-bfc100360371	attack	5	release	-
-crab_guard	50da70c3-772b-4713-9018-b39fa89c9bed	attack	5	hit	-
-crab_guard_elite	785fe4e7-92ef-45ff-a1ad-eb911bbee561	attack	5	hit	-
+frog_javelin_elite	328f9071-f179-4005-9e7f-ac55d853ceed	attack	5	release	-
+crab_guard	dfa10964-1729-48e6-9b8e-7f9b33ea9eaf	attack	5	hit	-
+crab_guard_elite	f7a67257-e7ee-4218-b304-ac7c3b3356a9	attack	5	hit	-
 tide_priestess	68c0c2da-3c44-4b4f-8db1-0aa4c7851cb2	attack	5	cast	-
 tide_priestess_elite	021c00de-504d-4c8d-a861-71312ab398a7	attack	5	cast	-
 shark_rider	478eb640-2d5d-4326-b1ba-f67340b347fc	attack	5	hit	-
