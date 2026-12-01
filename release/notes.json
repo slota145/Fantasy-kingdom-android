@@ -1,8 +1,8 @@
 {
- "build": 65,
+ "build": 66,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowe stolice wszystkich ras (PixelLab) i zapowiedź 6 nowych ras na ekranie nowej gry: Burzoskrzydli, Lud Przypływu, Pryzmaci, Smocza Dynastia, Wieczna Zima, Pajęcze Gniazdo (wkrótce).",
-  "en": "New capitals for every race (PixelLab) and 6 new races announced on the new-game screen: Stormwings, Tidefolk, Prismborn, Dragon Dynasty, Everwinter, Spider Brood (coming soon)."
+  "pl": "Nowa rasa: Burzoskrzydli! Ptakoludzie burzy — wszystkie jednostki latają (nad rzekami, murami, lasem), piorun łańcuchowy gromników, szaman wiatru leczy i odrzuca wrogów, wielkie orły i feniksy. Na mapie: lot (każdy krok kosztuje tyle samo, +1 ruch). Własne czary bohatera, technologie i budynki miasta.",
+  "en": "New race: the Stormwings! Bird-folk of the storm — every unit flies (over rivers, walls, forests), thunderers' chain lightning, wind shamans heal and blow enemies away, great eagles and phoenixes. On the map: flight (every step costs the same, +1 move). Own hero spells, technologies and city buildings."
  }
 }
