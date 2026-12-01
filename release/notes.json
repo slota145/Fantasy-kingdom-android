@@ -1,8 +1,8 @@
 {
- "build": 56,
+ "build": 57,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowe animacje ataku: łucznik naprawdę naciąga cięciwę, anioł tnie mieczem z zamachu.",
-  "en": "New attack animations: the archer really draws the bowstring, the angel slashes with a full swing."
+  "pl": "Poprawka: nowe jednostki Światła widać w podglądzie rekrutacji.",
+  "en": "Fix: the new Light units show up in the recruit preview."
  }
 }
