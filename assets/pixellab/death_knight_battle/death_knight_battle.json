@@ -141,8 +141,8 @@
   "name": "death_knight_battle",
   "frame_size": 124,
   "pivot": {
-   "x": 71.5,
-   "y": 97.0
+   "x": 56.0,
+   "y": 94.0
   },
   "directions": [
    "se"

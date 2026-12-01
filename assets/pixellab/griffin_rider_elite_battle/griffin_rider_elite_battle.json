@@ -141,8 +141,8 @@
   "name": "griffin_rider_elite_battle",
   "frame_size": 120,
   "pivot": {
-   "x": 58.5,
-   "y": 99.0
+   "x": 60.0,
+   "y": 96.0
   },
   "directions": [
    "se"

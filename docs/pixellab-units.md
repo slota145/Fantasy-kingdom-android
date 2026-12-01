@@ -23,6 +23,9 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło i nieumarli: us
 4. **Pobierz i skonwertuj**: `curl -o x.zip https://api.pixellab.ai/mcp/characters/<id>/download` (rozpakuj do
    pustego katalogu), potem `tools/pixellab_sheet.py <katalog> assets/pixellab/<unit>_battle <unit>_battle
    --attack <nazwa> --hit <klatka trafienia> --windup <hit-2> --event hit|release|cast`.
+   Cień i punkt zaczepienia (pivot) = stopy: piksele nieprzezroczyste w ≥60% klatek (broń/ogon/bicz się ruszają).
+   Gdy wypada obok stóp (wierzchowce, ogony, miecze przy ziemi) — `--feet x,y`. **Każdą jednostkę dopisz do
+   `tools/pixellab_units.tsv`**; `tools/pixellab_regen.sh [unit…]` odtwarza arkusze z PixelLab (bez generacji).
 5. `data/units.json` → `sheet: res://assets/pixellab/<unit>_battle/<unit>_battle`, import, `tools/check.sh`,
    zrzut `tools/shot_battle.gd -- /tmp/b 300 --comp0 <rasa…> --comp1 …`, arkusz `battle_set.png` (skrypt w historii commita).
 

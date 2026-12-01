@@ -141,8 +141,8 @@
   "name": "abyss_lord_battle",
   "frame_size": 156,
   "pivot": {
-   "x": 89.0,
-   "y": 130.0
+   "x": 70.0,
+   "y": 117.0
   },
   "directions": [
    "se"

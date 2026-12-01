@@ -141,8 +141,8 @@
   "name": "fire_hurler_battle",
   "frame_size": 84,
   "pivot": {
-   "x": 33.0,
-   "y": 70.0
+   "x": 40.5,
+   "y": 67.0
   },
   "directions": [
    "se"

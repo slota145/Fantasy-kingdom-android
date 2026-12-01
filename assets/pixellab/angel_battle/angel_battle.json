@@ -141,8 +141,8 @@
   "name": "angel_battle",
   "frame_size": 128,
   "pivot": {
-   "x": 63.5,
-   "y": 95.0
+   "x": 61.0,
+   "y": 90.0
   },
   "directions": [
    "se"

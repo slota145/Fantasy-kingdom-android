@@ -141,8 +141,8 @@
   "name": "griffin_rider_battle",
   "frame_size": 120,
   "pivot": {
-   "x": 63.5,
-   "y": 98.0
+   "x": 61.5,
+   "y": 97.0
   },
   "directions": [
    "se"

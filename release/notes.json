@@ -1,8 +1,8 @@
 {
- "build": 60,
+ "build": 61,
  "min_apk": 3,
  "notes": {
-  "pl": "Demony w nowej grafice (PixelLab): chochliki, miotacze ognia, byko-demony, sukkuby, ogary, gargulce i władcy otchłani + ich ulepszenia. Usunięte stare grafiki Światła i nieumarłych.",
-  "en": "Demons in new art (PixelLab): imps, fire hurlers, bull demons, succubi, hellhounds, gargoyles and abyss lords + their upgrades. Old Light and undead art removed."
+  "pl": "Cień pod jednostkami (Światło, nieumarli, demony) jest teraz pod stopami, a nie pod bronią czy ogonem.",
+  "en": "The shadow under units (Light, undead, demons) now sits under their feet, not under a weapon or tail."
  }
 }
