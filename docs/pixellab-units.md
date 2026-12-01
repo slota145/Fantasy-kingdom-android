@@ -44,3 +44,22 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
 | angel (128) | 1ef75dd8-ae4c-48d2-a1ff-37c3c08ca01b | attack2 (4) |
 | angel_elite — serafin (128) | 97302d4e-11f4-4eca-acf8-82a57f0a32bd | attack (3) |
 Podgląd: `docs/style-exploration/pixellab-light/battle_set.png`. Koszt Światła: ~120 generacji.
+
+## Nieumarli — postacie PixelLab (w toku, 2026-12-01)
+Wygląd wybrany w ankiecie: szkielet goły z mieczem → czempion w napierśniku z hełmem, buzdyganem i tarczą; łucznik
+z łukiem → strzelec z ciężką kuszą; zombie atakuje rękami → osiłek ze złamanym mieczem w resztkach zbroi; rycerz
+śmierci z kosą → władca ze sztandarem z czaszką (koń w zbroi); nekromanta = stary mag z kosturem → arcynekromanta z
+lewitującą księgą; lisz (96 px, lata) = król-szkielet → arcylisz czteroręki; kościany smok → dwugłowy smok grozy
+(oba 128 px). Magia zielona.
+| jednostka | id | atak (klatka trafienia) |
+|---|---|---|
+| skeleton | 80253a7e-d5f9-4aa5-b720-5457dd22938f | |
+| skeleton_elite | 267ec62d-c939-42a1-a733-9ceb8a44d6af | |
+| skeleton_archer | f4723c97-1901-4f92-bdfe-63155fd552ee | |
+| skeleton_archer_elite | f48800f7-74a9-43d7-8b07-3d1a7e371533 | |
+| zombie | ab75ea8d-5b14-4a46-b9e9-2a8cd96b940d | |
+| zombie_elite | d9e02929-a28a-4776-a0b7-a579e38577db | |
+| necromancer | 81ad7c2a-9ff6-4c57-bab8-e81357c936e2 | |
+| necromancer_elite | 8119f0ca-4265-4178-b905-abc26862aac1 | |
+| death_knight (96) | 422cbd8b-aa26-4a25-889f-6147b7b9525e | |
+| death_knight_elite (96) | 20b92994-1e80-47d0-8046-24c6011b6459 | |
