@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 55 (2026-11-30).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 58 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -57,8 +57,10 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - **Build 55:** decyzja właściciela — **wszystkie rasy przechodzą na PixelLab, rasa po rasie**. Gotowe: Światło
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
-  Do oceny na telefonie: wygląd Światła, odstępy w szyku. **Następnie: kolejna rasa** (zapytaj którą), stare
-  eksporty SpriteKiln Światła usunąć po akceptacji.
+  Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 58:** nieumarli z PixelLab (14 jednostek, wygląd z ankiety; lisz 96 px, smoki 128 px; podgląd
+  `docs/style-exploration/pixellab-undead/battle_set.png`). Do oceny na telefonie. **Następnie: kolejna rasa** (zapytaj
+  którą; przed generacją ankieta z propozycjami wyglądu), stare eksporty SpriteKiln usunąć po akceptacji.
 - **Build 53**: dźwięk i muzyka z PixelLab (Tier 2) — `docs/audio.md`. Do oceny na telefonie: głośności (trim
   `volume_db` w `data/audio.json`), wrzawa bitwy, klikanie przycisków, pętle muzyki (czy szew niesłyszalny), suwaki
   „Dźwięk” w menu. Muzyka: take 1 z dwóch — ID drugich wersji w `tools/audio_sources.tsv`.
@@ -88,5 +90,5 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Build 55: rasa Światła z PixelLab
-> (docs/pixellab-units.md). Zapytaj o ocenę na telefonie, potem robimy kolejną rasę tą samą procedurą.
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Światło i nieumarli są już z PixelLab
+> (docs/pixellab-units.md). Zapytaj o ocenę na telefonie, potem kolejna rasa tą samą procedurą (najpierw ankieta wyglądu).

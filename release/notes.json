@@ -1,8 +1,8 @@
 {
- "build": 57,
+ "build": 58,
  "min_apk": 3,
  "notes": {
-  "pl": "Poprawka: nowe jednostki Światła widać w podglądzie rekrutacji.",
-  "en": "Fix: the new Light units show up in the recruit preview."
+  "pl": "Nieumarli w bitwach mają nowe grafiki z PixelLab: wszystkie 14 jednostek (wygląd wybrany w ankiecie), większy lisz, ogromne smoki.",
+  "en": "Undead battle units have new PixelLab art: all 14 units, a bigger lich, huge dragons."
  }
 }
