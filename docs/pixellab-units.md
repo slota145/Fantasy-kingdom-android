@@ -3,7 +3,7 @@
 Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62).
 Kolejność dalej: do ustalenia z właścicielem (leśne elfy, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
-usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło i nieumarli: usunięte 2026-12-01).
+usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło, nieumarli, demony i orki: usunięte 2026-12-01).
 
 ## Procedura dla jednej rasy (~130 generacji na 14 jednostek)
 1. **Postać** — `create_character_pro_flash`: `view: "high top-down"`, `seed: 11`, `style_image.url` = obrót
