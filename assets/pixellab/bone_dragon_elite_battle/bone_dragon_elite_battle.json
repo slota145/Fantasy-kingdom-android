@@ -141,8 +141,8 @@
   "name": "bone_dragon_elite_battle",
   "frame_size": 168,
   "pivot": {
-   "x": 88.5,
-   "y": 133.0
+   "x": 70.0,
+   "y": 117.0
   },
   "directions": [
    "se"

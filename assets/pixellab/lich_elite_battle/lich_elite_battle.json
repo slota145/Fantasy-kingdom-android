@@ -141,8 +141,8 @@
   "name": "lich_elite_battle",
   "frame_size": 124,
   "pivot": {
-   "x": 60.0,
-   "y": 104.0
+   "x": 58.5,
+   "y": 102.0
   },
   "directions": [
    "se"

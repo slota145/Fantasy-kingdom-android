@@ -141,8 +141,8 @@
   "name": "lich_battle",
   "frame_size": 116,
   "pivot": {
-   "x": 50.0,
-   "y": 92.0
+   "x": 51.5,
+   "y": 85.0
   },
   "directions": [
    "se"

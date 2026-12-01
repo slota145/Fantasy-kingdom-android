@@ -141,7 +141,7 @@
   "name": "skeleton_archer_battle",
   "frame_size": 84,
   "pivot": {
-   "x": 42.5,
+   "x": 42.0,
    "y": 69.0
   },
   "directions": [

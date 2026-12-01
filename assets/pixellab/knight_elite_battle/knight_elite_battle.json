@@ -141,8 +141,8 @@
   "name": "knight_elite_battle",
   "frame_size": 88,
   "pivot": {
-   "x": 47.5,
-   "y": 73.0
+   "x": 46.0,
+   "y": 72.0
   },
   "directions": [
    "se"

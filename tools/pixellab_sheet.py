@@ -4,11 +4,12 @@ like a SpriteKiln export (BattleSheet): <out>/<name>.png (row 0 = idle, row 1 = 
 <out>/<name>.json (meta.size + spritekiln.{frame_size, pivot, directions, animations}) and <out>/<name>.tres
 (SpriteFrames with idle_se / attack_se, like a SpriteKiln export: menus such as the recruit preview play it).
 
-A soft purple ground shadow is drawn under the feet (SpriteKiln sprites carry one; PixelLab's do not).
+A soft purple ground shadow is drawn under the feet (SpriteKiln sprites carry one; PixelLab's do not); the feet are
+also the sprite's pivot. Every unit's arguments: tools/pixellab_units.tsv (tools/pixellab_regen.sh rebuilds them all).
 
 Usage: tools/pixellab_sheet.py <unzipped dir> <out dir> <name> \
            [--idle idle] [--attack attack] [--idle-ms 150] [--attack-ms 80,110,160,50,80,100,120,130] \
-           [--hit 4] [--windup 2] [--event hit]
+           [--hit 4] [--windup 2] [--event hit] [--feet x,y]
        tools/pixellab_sheet.py --tres <out dir> <name>     # only (re)write the .tres from an existing .json
 """
 import argparse
@@ -27,12 +28,22 @@ def frames(root: str, anim: str) -> list:
     return [Image.open(p).convert("RGBA") for p in paths]
 
 
-def feet(im: Image.Image) -> tuple:
-    """Bottom opaque row and the horizontal middle of the lowest 6 rows (where the feet are)."""
-    a = im.getchannel("A")
-    w, h = im.size
-    bottom = max(y for y in range(h) if any(a.getpixel((x, y)) > 40 for x in range(w)))
-    xs = [x for y in range(max(0, bottom - 5), bottom + 1) for x in range(w) if a.getpixel((x, y)) > 40]
+def feet(ims: list, share: float = 0.6) -> tuple:
+    """Where the feet are: the bottom of the pixels that stay put (opaque in at least `share` of all the idle and
+    attack frames) and the horizontal middle of their lowest 6 rows. Weapons, tails, whips and chained balls swing
+    away during the attack, so they do not pull the shadow off the feet the way the lowest pixels of one frame do."""
+    w, h = ims[0].size
+    count = [0] * (w * h)
+    for im in ims:
+        for i, v in enumerate(im.getchannel("A").tobytes()):
+            if v > 40:
+                count[i] += 1
+    need = share * len(ims)
+    still = [c >= need for c in count]
+    if not any(still):
+        still = [c > 0 for c in count]
+    bottom = max(i // w for i, s in enumerate(still) if s)
+    xs = [x for y in range(max(0, bottom - 5), bottom + 1) for x in range(w) if still[y * w + x]]
     return (min(xs) + max(xs)) / 2.0, bottom
 
 
@@ -84,13 +95,17 @@ def main() -> None:
     ap.add_argument("--attack-ms", default="80,110,160,50,80,100,120,130")
     ap.add_argument("--hit", type=int, default=4)
     ap.add_argument("--windup", type=int, default=2)
-    ap.add_argument("--event", default="hit", help="the gameplay event at --hit (hit / release)")
+    ap.add_argument("--event", default="hit", help="the gameplay event at --hit (hit / release / cast)")
+    ap.add_argument("--feet", default="", help="x,y of the feet in the frame when the automatic guess is off")
     a = ap.parse_args()
 
     idle = frames(a.src, a.idle)
     atk = frames(a.src, a.attack)
     size = idle[0].width
-    cx, bottom = feet(idle[0])
+    if a.feet:
+        cx, bottom = (float(v) for v in a.feet.split(","))
+    else:
+        cx, bottom = feet(idle + atk)
     pivot = (cx, bottom - 1.0)
     ams = [int(x) for x in a.attack_ms.split(",")]
     if len(ams) != len(atk):   # spread the default length over the clip's frames

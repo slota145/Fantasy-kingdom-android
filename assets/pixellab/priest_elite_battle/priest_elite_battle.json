@@ -141,7 +141,7 @@
   "name": "priest_elite_battle",
   "frame_size": 84,
   "pivot": {
-   "x": 40.0,
+   "x": 39.5,
    "y": 70.0
   },
   "directions": [

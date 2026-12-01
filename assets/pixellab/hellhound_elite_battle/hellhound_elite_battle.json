@@ -141,8 +141,8 @@
   "name": "hellhound_elite_battle",
   "frame_size": 112,
   "pivot": {
-   "x": 52.5,
-   "y": 86.0
+   "x": 48.0,
+   "y": 78.0
   },
   "directions": [
    "se"
