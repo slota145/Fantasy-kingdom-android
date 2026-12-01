@@ -119,3 +119,12 @@ Id, ataki i klatki trafień: `tools/pixellab_units.tsv`. Enty: atak `attack2` pi
 albo dorabiał rogi); driada i jeźdźcy na jeleniach też `attack2` pixminimax. Podgląd:
 `docs/style-exploration/pixellab-elves/battle_set.png`. Koszt elfów: ~135 generacji.
 
+
+## Krasnoludy — postacie PixelLab (w toku, 2026-12-01)
+Wygląd z ankiety: rudobrody górnik w skórzanej czapce ze świeczką z kilofem → brygadzista w okutym hełmie z latarnią,
+w kaftanie z ćwiekami, z dwuręcznym kilofem; siwobrody strzelec w czerwonej tunice i hełmie z rondem z rusznicą →
+snajper z goglami, bandolierem i długim karabinem z lunetą; żelazna tarcza = krasnolud za wysoką tarczą z włócznią
+→ falanga z pawężą z kolcami i halabardą; młody kowal run z obcęgami i rozżarzonym metalem → mistrz z kowadłem na
+łańcuchach na plecach i płonącym młotem; jeździec z młotem na kudłatym baranie (96) → rycerz z kopią na baranie w
+żelaznej masce; mały żyrokopter (96) → bojowy dwuwirnikowy ze strzelcem; parowy wóz wojenny na 6 kołach (128) →
+runiczny moloch. Barwy: stal + mosiądz + czerwień, runy złoto-pomarańczowe.
