@@ -1,0 +1,14 @@
+goblin f3f3458b-6e11-4bba-9626-3576f2b1054e
+goblin_elite 6e783eec-b49c-4a80-b0b9-c0834da154f5
+orc_warrior d512234e-37f0-4047-ab60-425030526696
+orc_warrior_elite 9846cffe-d838-4504-83f4-2edba58bab97
+axe_thrower 5c39eed7-fcb4-4d6b-a299-cceab43c9ac2
+axe_thrower_elite 8651fb47-c316-4273-b1b3-f44172655141
+shaman c864dcfc-503f-4761-a4d4-de3effaff2d5
+shaman_elite 4aec0025-5672-4900-b519-c2612dc6e233
+wolf_rider cbdc3c87-69ac-441d-b874-358b4113b2f5
+wolf_rider_elite 4389d19e-ad8d-4d37-881b-246b51a71b50
+troll 44c43692-c394-4972-a460-bf10c3d5ba6c
+troll_elite 9be8d66d-7d88-45c1-bdbf-52959887c85b
+wyvern_rider ccbd3426-79be-4e2d-bf88-31411f493d5a
+wyvern_rider_elite dbd78589-bfc2-444a-b7b5-7e2cd664a5dd
