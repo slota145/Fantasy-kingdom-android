@@ -1,8 +1,8 @@
 {
- "build": 64,
+ "build": 65,
  "min_apk": 3,
  "notes": {
-  "pl": "Krasnoludy z nowymi grafikami (PixelLab): górnicy, strzelcy, żelazne tarcze, kowale run, jeźdźcy na baranach, żyrokoptery i parowe wozy wojenne wraz z ulepszeniami. Wszystkie rasy mają już nowe jednostki.",
-  "en": "Dwarves get new PixelLab art: miners, riflemen, ironshields, runesmiths, ram riders, gyrocopters and steam war-wagons, plus their upgrades. Every race now has the new unit art."
+  "pl": "Nowe stolice wszystkich ras (PixelLab) i zapowiedź 6 nowych ras na ekranie nowej gry: Burzoskrzydli, Lud Przypływu, Pryzmaci, Smocza Dynastia, Wieczna Zima, Pajęcze Gniazdo (wkrótce).",
+  "en": "New capitals for every race (PixelLab) and 6 new races announced on the new-game screen: Stormwings, Tidefolk, Prismborn, Dragon Dynasty, Everwinter, Spider Brood (coming soon)."
  }
 }

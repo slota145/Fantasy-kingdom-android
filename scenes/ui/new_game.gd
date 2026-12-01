@@ -186,12 +186,14 @@ func _race_page() -> Control:
 	return page
 
 
-## The races as a row of their capitals (castle art in the race's colour) with the name under each;
-## tapping a castle picks the race.
+## The races as two rows of their capitals (castle art in the race's colour) with the name under each;
+## tapping a castle picks the race. Races not playable yet (enabled false) show greyed out as "coming soon".
 func _race_row() -> Control:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
+	var row := GridContainer.new()
+	row.columns = 6
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 6)
 	var races := GameData.table("races")
 	for key: String in races:
 		var r: Dictionary = races[key]
@@ -202,10 +204,13 @@ func _race_row() -> Control:
 			_race_idx = i
 			_mark_race()
 			_show_perks()
-			_mark_scenario(), Vector2(190, 168), KilnFrames.first_frame(KilnFrames.town_base(key, true))[0])
+			_mark_scenario(), Vector2(190, 122), KilnFrames.first_frame(KilnFrames.town_base(key, true))[0])
 		(b.get_child(0).get_child(0) as TextureRect).material = KilnFrames.team_material(Color(String(r.get("color", "#3f6fe0"))))
-		(b.get_child(0).get_child(1) as Label).add_theme_font_size_override("font_size", 16)
+		(b.get_child(0).get_child(1) as Label).add_theme_font_size_override("font_size", 15)
 		b.disabled = not r["enabled"]
+		if b.disabled:   # coming soon: dimmed less than other disabled buttons, so the new capitals show
+			var col := b.get_child(0) as Control
+			b.draw.connect(func() -> void: col.modulate = Color(1, 1, 1, 0.7))
 		b.toggle_mode = true
 		row.add_child(b)
 		_race_tiles.append(b)
