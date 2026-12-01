@@ -13,7 +13,7 @@ const DECOR_SHADER := preload("res://assets/shaders/world_decor.gdshader")
 const DECOR_DIR := "res://assets/spritekiln/deco_%s/deco_%s"
 const SMOOTH_SHADER := preload("res://assets/shaders/province_smooth.gdshader")
 const SMOOTH_SUB := 4   # smooth province map texels per cell (4 px each)
-const KNIGHT := "res://assets/spritekiln/knight_battle/knight_battle"
+const KNIGHT := "res://assets/pixellab/knight_battle/knight_battle"
 const SPY := "res://assets/spritekiln/spy_map/spy_map"
 
 var campaign: Campaign

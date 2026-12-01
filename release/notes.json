@@ -1,8 +1,8 @@
 {
- "build": 59,
+ "build": 60,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowy wygląd zwykłego kościanego smoka: przodem do nas, mocne machanie skrzydłami i prawdziwe ugryzienie.",
-  "en": "New look for the bone dragon: facing the viewer, strong wing beats and a real bite."
+  "pl": "Demony w nowej grafice (PixelLab): chochliki, miotacze ognia, byko-demony, sukkuby, ogary, gargulce i władcy otchłani + ich ulepszenia. Usunięte stare grafiki Światła i nieumarłych.",
+  "en": "Demons in new art (PixelLab): imps, fire hurlers, bull demons, succubi, hellhounds, gargoyles and abyss lords + their upgrades. Old Light and undead art removed."
  }
 }

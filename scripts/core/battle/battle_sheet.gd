@@ -23,7 +23,7 @@ var dir_attack: Dictionary = {}
 
 
 ## The sprite a unit uses when its own export is missing (art not made yet).
-const FALLBACK := "res://assets/spritekiln/knight_battle/knight_battle"
+const FALLBACK := "res://assets/pixellab/knight_battle/knight_battle"
 
 var base_path: String = ""
 
