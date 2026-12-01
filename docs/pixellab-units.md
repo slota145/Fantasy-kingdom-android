@@ -105,3 +105,13 @@ z trofeami; stary szaman z kosturem-czaszką → wielki szaman z porożem i tote
 młotem; ork z włócznią na zielonej wiwernie (128) → pan wiwern na czerwonej opancerzonej wiwernie. Skóra zielona, barwy czerwone.
 Id, ataki i klatki trafień: `tools/pixellab_units.tsv` (pan wiwern: idle = `idle2`). Podgląd:
 `docs/style-exploration/pixellab-orcs/battle_set.png`. Koszt orków: ~125 generacji.
+
+## Leśne elfy — postacie PixelLab (w toku, 2026-12-01)
+Wygląd z ankiety: driada z kory, włosy z liści, sukienka z pnączy, pazury-gałązki → starsza driada w jesiennych
+liściach z koroną kwiatów, kolcami z kory i świecącymi żyłkami soku; łowczyni z rudą kitą w skórzanej zbroi z łukiem
+z rogu → mistrzyni łuku w zielono-złotej zbroi z liści z łukiem z żywego drewna; tancerz z dwoma liściastymi ostrzami
+i kasztanowym warkoczem → mistrz ostrzy ze złotozieloną poświatą i szarfą z czerwonych liści; druid z porożem i
+kosturem z żywego drewna → starszy druid z porożem-koroną z kwiatami i kosturem-drzewkiem ze świecącymi owocami;
+elf z włócznią na brązowym jeleniu (96) → władca na białym jeleniu z glewią; ent-dąb (128) → prastary ent ze
+srebrną korą, jesienną koroną i runami; zielony liściasty smok (128) → prastary z grzywą z mchu, porożem, jesiennymi
+skrzydłami i zarodnikami. Barwy: zieleń + złoto + jesienna czerwień, magia złotozielona.
