@@ -69,3 +69,12 @@ forest_dragon_elite	8e42f0d5-d86d-41b1-b263-6abce5c31f5b	attack	5	release	-
 ent	cb33fc26-e823-484a-adb6-fe40cf68e81c	attack2	3	hit	-
 ent_elite	7e5c8826-9880-4b4e-91a4-33e2e3a83f0d	attack2	3	hit	-
 forest_dragon	a8107f30-6f41-43c3-8183-69983f4b7c04	attack	4	release	-
+miner	535cf7a4-8b10-4bd1-86eb-f4d9ea7ec8f3	attack	6	hit	-
+miner_elite	37be9124-678a-4892-9252-dcd37fe67341	attack	5	hit	-
+rifleman	e9a1d1f3-a1f2-4b7f-a575-09405a965b73	attack	4	release	-
+rifleman_elite	4fbd4cb0-7666-40f5-9a17-cd18ff628fa4	attack2	3	release	-
+ironshield	3798ba94-963e-4f53-9850-9869e649242f	attack2	3	hit	-
+ironshield_elite	1e8f40fd-613a-4545-b407-5a169dbd007a	attack	6	hit	-
+runesmith	272d92d4-7427-41a0-a59d-4112a736b3ac	attack	4	cast	-
+runesmith_elite	df480881-3c52-4cf9-918e-23fb568bb7fb	attack	4	cast	-
+ram_rider_elite	94ed4136-0545-42e4-a274-a6743b5d489b	attack	3	hit	-
