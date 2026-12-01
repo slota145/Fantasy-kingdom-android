@@ -1,8 +1,8 @@
 {
- "build": 62,
+ "build": 63,
  "min_apk": 3,
  "notes": {
-  "pl": "Orki w nowej grafice (PixelLab): gobliny, wojownicy, miotacze toporów, szamani, wilczy jeźdźcy, trolle i jeźdźcy wiwern + ich ulepszenia.",
-  "en": "Orcs in new art (PixelLab): goblins, warriors, axe throwers, shamans, wolf riders, trolls and wyvern riders + their upgrades."
+  "pl": "Leśne elfy z nowymi grafikami (PixelLab): driady, łuczniczki, tancerze ostrzy, druidzi, jeźdźcy na jeleniach, enty i leśne smoki wraz z ulepszeniami.",
+  "en": "Wood elves get new PixelLab art: dryads, archers, blade dancers, druids, stag riders, ents and forest dragons, plus their upgrades."
  }
 }
