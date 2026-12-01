@@ -370,3 +370,83 @@ func test_stormwings_kingdoms_play_many_turns() -> String:
 		if int(a["mp"]) < 0:
 			return "an army has negative movement points"
 	return ""
+
+
+func test_seabed_march_walks_along_the_sea() -> String:
+	var c := _game("tidefolk")
+	var f := 0
+	for p in c.map.province_count:
+		for z in c.map.province_seas[p]:
+			for q in c.map.sea_coasts[z]:
+				if q == p or c.map.are_neighbors(p, q):
+					continue
+				if not c.march_neighbors(f, p).has(q):
+					return "the Tidefolk cannot march from %d to %d along sea zone %d" % [p, q, z]
+				if c.step_cost(p, q, f) != Campaign.MP_UNIT * int(GameData.perk("seabed_march")["sea_step"]):
+					return "a sea-floor march costs %d" % c.step_cost(p, q, f)
+				if c.march_neighbors(-1, p).has(q):
+					return "others can march along the sea floor too"
+				for r in c.map.province_count:   # a strait: a plain step for the Tidefolk
+					for s in c.map.neighbors[r]:
+						if c.map.is_sea_route(r, s) and c.step_cost(r, s, f) != Campaign.MP_UNIT:
+							return "a strait costs the Tidefolk %d" % c.step_cost(r, s, f)
+				return ""
+	return "no two coasts of one sea zone on the map"
+
+
+func test_tide_strength_swim_and_wet_bonus() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var t := BattleTerrain.new(800, 400)
+	for cy in t.gh:   # a band of water at x 384..432
+		for cx in range(24, 27):
+			t.cells[cy * t.gw + cx] = BattleTerrain.WATER
+	sim.terrain = t
+	var fish := _kind(sim, "tidefolk")
+	var man := _kind(sim, "light")
+	var a := sim.add_unit(fish, 0, 400, 200)   # in the water
+	var b := sim.add_unit(fish, 0, 100, 200)   # far from it
+	var m := sim.add_unit(man, 1, 400, 100)
+	if not sim._passable(a, 400, 200) or sim._passable(m, 400, 100):
+		return "only the Tidefolk may swim"
+	if not is_equal_approx(sim._ground_speed(a), float(GameData.perk("tide_strength")["swim_speed"])):
+		return "the Tidefolk should swim at swim_speed"
+	var wet := sim._out(a, -1)
+	var dry := sim._out(b, -1)
+	if not is_equal_approx(wet / dry, float(GameData.perk("tide_strength")["damage"])):
+		return "in the water they hit x%.2f, want x%s" % [wet / dry, GameData.perk("tide_strength")["damage"]]
+	if not t.wet_at(400 + 40, 200) or t.wet_at(100, 200):
+		return "'by the water' reaches the wrong distance"
+	return ""
+
+
+func test_hydra_heads_bite_several_enemies() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var hydra := _kind(sim, "tidefolk", {"heads": 3, "range": 14, "radius": 20, "hp": 2000, "speed": 0})
+	var man := _kind(sim, "light", {"damage": 0, "speed": 0})
+	sim.add_unit(hydra, 0, 400, 200)
+	var foes: Array[int] = []
+	for v: Vector2 in [Vector2(428, 200), Vector2(400, 228), Vector2(400, 172), Vector2(372, 200)]:
+		foes.append(sim.add_unit(man, 1, v.x, v.y))
+	for i in 200:
+		sim.step()
+	var bitten := 0
+	for u in foes:
+		if sim.hp[u] < sim.max_hp[u]:
+			bitten += 1
+	if bitten < 3:
+		return "the hydra bit only %d enemies" % bitten
+	return ""
+
+
+func test_tidefolk_kingdoms_play_many_turns() -> String:
+	var c := _game("tidefolk", 21)
+	for f in range(1, c.factions.size()):
+		c.factions[f]["race"] = "tidefolk"   # AI Tidefolk too (armies on the sea floor)
+	for i in 30:
+		c.end_turn()
+	if c.turn < 30:
+		return "turns did not advance"
+	for a in c.armies:
+		if int(a["mp"]) < 0:
+			return "an army has negative movement points"
+	return ""
