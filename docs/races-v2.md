@@ -19,8 +19,23 @@ pomysły (smoki rządzą, jaszczury służą; bajkowa paleta).
 Ptakoludzie powiązani z gromem, stolica na szczycie gór.
 - Zasada: prawie wszystko lata (rzeki, mury, las nie przeszkadzają), ale mało hp i słaby pancerz.
 - Pioruny łańcuchowe (przeskok na 2–3 cele). Mapa: premia w górach.
-- Skład (propozycja): zwiadowca z oszczepem, łucznik burzy, „gromnik” (piorun łańcuchowy), szaman wiatru (leczy /
-  odpycha), jeździec na biegającym ptaku (szarża), wielki orzeł → **orzeł gromu** (najsilniejsza).
+- **Decyzje z ankiety (2026-12-01):** **wszystkie jednostki latają** (mało hp, słaby pancerz); perk bitewny =
+  **piorun łańcuchowy gromnika** (przeskok na 2–3 cele, słabnie; orzeł gromu też); perk mapy = **lot nad mapą**
+  (armie mogą przelecieć nad 1 prowincją, także nad morzem/rzeką — zasięg ruchu +1). Wygląd: **mieszanka ptaków**
+  (każda jednostka inny gatunek), barwy **błękit + złoto** (złote ozdoby-pioruny, lekkie skórzane pancerze).
+- Skład (7, zwykła → elita):
+  1. `swallow_scout` — jaskółka (granatowo-biała, rozwidlony ogon, błękitna chusta, krótki oszczep) → złote okucia, dwa oszczepy.
+  2. `storm_archer` — sokół wędrowny (szaroniebieski, ciemne „wąsy”, długi łuk, żółte groty) → złoty łuk, iskrzące strzały.
+  3. `thunderer` — kruk w błękitnej szacie ze złotymi błyskawicami, berło z kulą burzy (piorun łańcuchowy) → korona z iskier.
+  4. `wind_shaman` — brązowa płomykówka, prosta laska (leczy / odpycha podmuchem) → **arcyszaman burzy**: wielki śnieżny
+     puchacz, złota maska, płaszcz z błękitnych piór, laska z wirującą kulą wiatru i 3 dzwonkami (ma się wyraźnie różnić).
+  5. `shrike_rider` (96) — dzierzba/sikora w lekkiej kolczudze z lancą na wielkim błękitnym dzierzbówcu (krótkie
+     skrzydła, haczykowaty dziób, czarna maska, złota uprząż); szarża.
+  6. `great_eagle` (128) — bielik w złotych naramiennikach i hełmie z grzebieniem, długi ogon → **orzeł gromu**:
+     ciemnoniebieskie pióra ze świecącymi żółtymi żyłkami-błyskawicami, iskry w szponach.
+  7. `air_phoenix` (128, najsilniejsza; pomysł właściciela) — **feniks powietrza**: jasnobłękitny/biały, długi ogon z
+     wstęg piór jak wiatr, przejrzyste krawędzie → **feniks burzy**: granat + złoto, ogon zakończony błyskawicami,
+     korona z iskier. Oba epickie, z długim ptasim ogonem.
 
 ### Lud Przypływu / Tidefolk (`tidefolk`)
 Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
