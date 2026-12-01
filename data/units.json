@@ -4513,5 +4513,456 @@
   },
   "upgrade_of": "leviathan",
   "elite": true
+ },
+ "prism_blade": {
+  "name_key": "UNIT_PRISM_BLADE",
+  "plural_key": "UNIT_PRISM_BLADE_PLURAL",
+  "sheet": "res://assets/pixellab/prism_blade_battle/prism_blade_battle",
+  "race": "prismborn",
+  "hp": 60,
+  "damage": 8,
+  "armor": 2,
+  "range": 9,
+  "radius": 10,
+  "speed": 32,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 5,
+   "food": 1
+  },
+  "upkeep": {
+   "gold": 0.08,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1
+  },
+  "upgrade": "prism_blade_elite"
+ },
+ "prism_blade_elite": {
+  "name_key": "UNIT_PRISM_BLADE_ELITE",
+  "plural_key": "UNIT_PRISM_BLADE_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/prism_blade_elite_battle/prism_blade_elite_battle",
+  "race": "prismborn",
+  "hp": 74,
+  "damage": 10,
+  "armor": 3,
+  "range": 10,
+  "radius": 10,
+  "speed": 32,
+  "cooldown": 1.0,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 8,
+   "food": 2
+  },
+  "upkeep": {
+   "gold": 0.12,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [],
+   "level": 1,
+   "upgraded": [
+    "barracks"
+   ]
+  },
+  "upgrade_of": "prism_blade",
+  "elite": true
+ },
+ "shard_thrower": {
+  "name_key": "UNIT_SHARD_THROWER",
+  "plural_key": "UNIT_SHARD_THROWER_PLURAL",
+  "sheet": "res://assets/pixellab/shard_thrower_battle/shard_thrower_battle",
+  "race": "prismborn",
+  "hp": 58,
+  "damage": 11,
+  "armor": 1,
+  "range": 190,
+  "radius": 10,
+  "speed": 32,
+  "cooldown": 1.7,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 320,
+  "missile": "arrow",
+  "cost": {
+   "gold": 8,
+   "stone": 1
+  },
+  "upkeep": {
+   "gold": 0.2,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade": "shard_thrower_elite"
+ },
+ "shard_thrower_elite": {
+  "name_key": "UNIT_SHARD_THROWER_ELITE",
+  "plural_key": "UNIT_SHARD_THROWER_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/shard_thrower_elite_battle/shard_thrower_elite_battle",
+  "race": "prismborn",
+  "hp": 70,
+  "damage": 14,
+  "armor": 1,
+  "range": 210,
+  "radius": 10,
+  "speed": 32,
+  "cooldown": 1.7,
+  "hit_event": "release",
+  "projectile": true,
+  "projectile_speed": 320,
+  "missile": "arrow",
+  "cost": {
+   "gold": 13,
+   "stone": 2
+  },
+  "upkeep": {
+   "gold": 0.3,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1,
+   "upgraded": [
+    "barracks"
+   ]
+  },
+  "upgrade_of": "shard_thrower",
+  "elite": true
+ },
+ "quartz_halberdier": {
+  "name_key": "UNIT_QUARTZ_HALBERDIER",
+  "plural_key": "UNIT_QUARTZ_HALBERDIER_PLURAL",
+  "sheet": "res://assets/pixellab/quartz_halberdier_battle/quartz_halberdier_battle",
+  "race": "prismborn",
+  "hp": 120,
+  "damage": 13,
+  "armor": 6,
+  "range": 12,
+  "radius": 11,
+  "speed": 28,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 11,
+   "stone": 2
+  },
+  "upkeep": {
+   "gold": 0.25,
+   "food": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1
+  },
+  "upgrade": "quartz_halberdier_elite"
+ },
+ "quartz_halberdier_elite": {
+  "name_key": "UNIT_QUARTZ_HALBERDIER_ELITE",
+  "plural_key": "UNIT_QUARTZ_HALBERDIER_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/quartz_halberdier_elite_battle/quartz_halberdier_elite_battle",
+  "race": "prismborn",
+  "hp": 148,
+  "damage": 16,
+  "armor": 7,
+  "range": 12,
+  "radius": 11,
+  "speed": 28,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "cost": {
+   "gold": 17,
+   "stone": 3
+  },
+  "upkeep": {
+   "gold": 0.375,
+   "food": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "barracks"
+   ],
+   "level": 1,
+   "upgraded": [
+    "barracks"
+   ]
+  },
+  "upgrade_of": "quartz_halberdier",
+  "elite": true
+ },
+ "prismatic": {
+  "name_key": "UNIT_PRISMATIC",
+  "plural_key": "UNIT_PRISMATIC_PLURAL",
+  "sheet": "res://assets/pixellab/prismatic_battle/prismatic_battle",
+  "race": "prismborn",
+  "hp": 60,
+  "damage": 14,
+  "armor": 0,
+  "range": 150,
+  "radius": 10,
+  "speed": 30,
+  "cooldown": 2.3,
+  "hit_event": "cast",
+  "prism_beams": 3,
+  "power": 1.4,
+  "cost": {
+   "gold": 15,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 0.4,
+   "food": 0.15
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1
+  },
+  "upgrade": "prismatic_elite"
+ },
+ "prismatic_elite": {
+  "name_key": "UNIT_PRISMATIC_ELITE",
+  "plural_key": "UNIT_PRISMATIC_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/prismatic_elite_battle/prismatic_elite_battle",
+  "race": "prismborn",
+  "hp": 72,
+  "damage": 16,
+  "armor": 1,
+  "range": 150,
+  "radius": 10,
+  "speed": 30,
+  "cooldown": 2.3,
+  "hit_event": "cast",
+  "prism_beams": 5,
+  "power": 1.4,
+  "cost": {
+   "gold": 24,
+   "mana": 3
+  },
+  "upkeep": {
+   "gold": 0.6,
+   "food": 0.225
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 1,
+   "upgraded": [
+    "temple"
+   ]
+  },
+  "upgrade_of": "prismatic",
+  "elite": true
+ },
+ "crystal_rhino_rider": {
+  "name_key": "UNIT_CRYSTAL_RHINO_RIDER",
+  "plural_key": "UNIT_CRYSTAL_RHINO_RIDER_PLURAL",
+  "sheet": "res://assets/pixellab/crystal_rhino_rider_battle/crystal_rhino_rider_battle",
+  "race": "prismborn",
+  "hp": 200,
+  "damage": 20,
+  "armor": 6,
+  "range": 10,
+  "radius": 18,
+  "speed": 58,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "charge": 2.6,
+  "cost": {
+   "gold": 26,
+   "food": 4
+  },
+  "upkeep": {
+   "gold": 0.55,
+   "food": 0.4
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1
+  },
+  "upgrade": "crystal_rhino_rider_elite"
+ },
+ "crystal_rhino_rider_elite": {
+  "name_key": "UNIT_CRYSTAL_RHINO_RIDER_ELITE",
+  "plural_key": "UNIT_CRYSTAL_RHINO_RIDER_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/crystal_rhino_rider_elite_battle/crystal_rhino_rider_elite_battle",
+  "race": "prismborn",
+  "hp": 245,
+  "damage": 24,
+  "armor": 7,
+  "range": 10,
+  "radius": 18,
+  "speed": 58,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "charge": 2.9,
+  "cost": {
+   "gold": 41,
+   "food": 6
+  },
+  "upkeep": {
+   "gold": 0.825,
+   "food": 0.6
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 1,
+   "upgraded": [
+    "stables"
+   ]
+  },
+  "upgrade_of": "crystal_rhino_rider",
+  "elite": true
+ },
+ "geode_crawler": {
+  "name_key": "UNIT_GEODE_CRAWLER",
+  "plural_key": "UNIT_GEODE_CRAWLER_PLURAL",
+  "sheet": "res://assets/pixellab/geode_crawler_battle/geode_crawler_battle",
+  "race": "prismborn",
+  "hp": 300,
+  "damage": 21,
+  "armor": 6,
+  "range": 14,
+  "radius": 22,
+  "speed": 36,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "heads": 2,
+  "cost": {
+   "gold": 42,
+   "stone": 3,
+   "mana": 1
+  },
+  "upkeep": {
+   "gold": 0.85,
+   "food": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 2
+  },
+  "upgrade": "geode_crawler_elite"
+ },
+ "geode_crawler_elite": {
+  "name_key": "UNIT_GEODE_CRAWLER_ELITE",
+  "plural_key": "UNIT_GEODE_CRAWLER_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/geode_crawler_elite_battle/geode_crawler_elite_battle",
+  "race": "prismborn",
+  "hp": 365,
+  "damage": 25,
+  "armor": 7,
+  "range": 16,
+  "radius": 22,
+  "speed": 36,
+  "cooldown": 1.3,
+  "hit_event": "hit",
+  "heads": 3,
+  "cost": {
+   "gold": 66,
+   "stone": 5,
+   "mana": 2
+  },
+  "upkeep": {
+   "gold": 1.25,
+   "food": 0.45
+  },
+  "requires": {
+   "buildings": [
+    "stables"
+   ],
+   "level": 2,
+   "upgraded": [
+    "stables"
+   ]
+  },
+  "upgrade_of": "geode_crawler",
+  "elite": true
+ },
+ "crystal_colossus": {
+  "name_key": "UNIT_CRYSTAL_COLOSSUS",
+  "plural_key": "UNIT_CRYSTAL_COLOSSUS_PLURAL",
+  "sheet": "res://assets/pixellab/crystal_colossus_battle/crystal_colossus_battle",
+  "race": "prismborn",
+  "hp": 430,
+  "damage": 36,
+  "armor": 7,
+  "range": 140,
+  "radius": 24,
+  "speed": 30,
+  "cooldown": 1.8,
+  "hit_event": "cast",
+  "splash": 35,
+  "splash_damage": 0.5,
+  "cost": {
+   "gold": 66,
+   "mana": 10
+  },
+  "upkeep": {
+   "gold": 1.0,
+   "mana": 0.2
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3
+  },
+  "upgrade": "crystal_colossus_elite"
+ },
+ "crystal_colossus_elite": {
+  "name_key": "UNIT_CRYSTAL_COLOSSUS_ELITE",
+  "plural_key": "UNIT_CRYSTAL_COLOSSUS_ELITE_PLURAL",
+  "sheet": "res://assets/pixellab/crystal_colossus_elite_battle/crystal_colossus_elite_battle",
+  "race": "prismborn",
+  "hp": 520,
+  "damage": 42,
+  "armor": 8,
+  "range": 150,
+  "radius": 24,
+  "speed": 30,
+  "cooldown": 1.8,
+  "hit_event": "cast",
+  "splash": 40,
+  "splash_damage": 0.55,
+  "prism_beams": 2,
+  "cost": {
+   "gold": 104,
+   "mana": 15
+  },
+  "upkeep": {
+   "gold": 1.5,
+   "mana": 0.3
+  },
+  "requires": {
+   "buildings": [
+    "temple"
+   ],
+   "level": 3,
+   "upgraded": [
+    "temple"
+   ]
+  },
+  "upgrade_of": "crystal_colossus",
+  "elite": true
  }
 }

@@ -71,6 +71,12 @@
     "military": 1.2,
     "magic": 1.1,
     "naval": 0.2
+   },
+   "prismborn": {
+    "economy": 1.2,
+    "military": 1.0,
+    "magic": 1.3,
+    "naval": 0.5
    }
   }
  },
@@ -485,6 +491,22 @@
    "effects": {
     "heal": 0.3,
     "hero_mana_regen": 0.15
+   }
+  },
+  "crystal_veins": {
+   "race": "prismborn",
+   "branch": "economy",
+   "needs": 2,
+   "effects": {
+    "crystal_yield": 0.5
+   }
+  },
+  "prism_lenses": {
+   "race": "prismborn",
+   "branch": "magic",
+   "needs": 5,
+   "effects": {
+    "prism_beams": 1
    }
   }
  }

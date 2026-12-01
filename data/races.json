@@ -218,15 +218,30 @@
  },
  "prismborn": {
   "name_key": "RACE_PRISMBORN",
-  "enabled": false,
+  "enabled": true,
   "color": "#b45ad6",
-  "units": [],
-  "start_army": {},
-  "faction_key": "FACTION_NAME",
-  "marker_unit": "knight",
+  "units": [
+   "prism_blade",
+   "shard_thrower",
+   "quartz_halberdier",
+   "prismatic",
+   "crystal_rhino_rider",
+   "geode_crawler",
+   "crystal_colossus"
+  ],
+  "start_army": {
+   "prism_blade": 20,
+   "shard_thrower": 8,
+   "quartz_halberdier": 6
+  },
+  "faction_key": "FACTION_PRISMBORN",
+  "marker_unit": "geode_crawler",
   "castle": "res://assets/pixellab/castle_prismborn/castle_prismborn",
-  "village": "res://assets/spritekiln/village_map/village_map",
-  "perks": []
+  "village": "res://assets/pixellab/village_prismborn/village_prismborn",
+  "perks": [
+   "crystal_mines",
+   "prism_reflect"
+  ]
  },
  "dragons": {
   "name_key": "RACE_DRAGONS",

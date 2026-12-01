@@ -365,3 +365,17 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   `HERO_TITLE_STORMWINGS` / `_TIDEFOLK` dodane, test `test_every_race_has_a_hero`.
 - Ikona gry z PixelLab (`docs/pixellab-units.md` „Ikona gry”): `icon.png` zamiast `icon.svg`, ikony launchera
   Androida w `export_presets.cfg` → wydanie z nowym APK.
+
+## Build 69 — Pryzmaci (trzecia nowa rasa), Lud Przypływu na akwenach
+- Ankiety: perk bitwy odbicie pocisków i czarów, perk mapy kopalnie kryształów, słabość powolni; barwy fiolet + róż +
+  tęcza. `BattleSim`: `PERK_PRISM` — `_damage` zmniejsza obrażenia o `reflect` gdy `_ranged_src != -2` (pocisk:
+  `pr_src`, promień: cios z dystansu > `MAGIC_REACH` bez pocisku, czar: -1 w `cast`/`spells.tick`) i oddaje je
+  strzelającemu (fx `beam` kind `prism`, tęczowe linie w `battle_view`). `k_prism` (`prism_beams`) +
+  `_prism_split` (tech `prism_beams` w `Research.BATTLE_FIELDS`). Kampania: `crystal_mines.yield` per teren w
+  `province_yield` (tech `crystal_yield`), `move: -1` w `Heroes.move_points`. Balans: bez perku 0/10, odbicie 30% →
+  prawie 12/12, 17% → ~55%.
+- Lud Przypływu: `Campaign.dive(army, zone)` → flota `deep: true` bez okrętów (ładunek = armia, pojemność ∞,
+  `sea_moves` 2), `hostile_fleets` pomija głębokie (nie blokują, nie można ich atakować), `_deep_battle` (AutoBattle
+  armia vs okręty, ładunek wroga = bonus obrony), `_drop_empty_deep` po lądowaniu / na koniec tury, `fleet_at(..., deep)`.
+  UI: akweny podświetlone przy wybranej armii, 2 stuknięcia / przycisk „W morze”, panel głębokiej armii, atak na
+  okręty w tym samym akwenie, marker z bąblami. Test `test_tidefolk_dive_into_the_sea_and_land`.

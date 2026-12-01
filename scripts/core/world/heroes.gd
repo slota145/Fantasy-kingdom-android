@@ -609,6 +609,8 @@ func move_points(a: Dictionary) -> int:
 		steps += int(army_value(a, "forest_move"))
 	if c.has_perk(int(a["faction"]), "sky_flight"):   # the Stormwings fly further
 		steps += int(GameData.perk("sky_flight").get("move", 0))
+	if c.has_perk(int(a["faction"]), "crystal_mines"):   # the heavy Prismborn walk shorter
+		steps += int(GameData.perk("crystal_mines").get("move", 0))
 	var mp := Campaign.MOVE_POINTS + steps * Campaign.MP_UNIT
 	return mp
 

@@ -1536,7 +1536,7 @@ UNIT_LEVIATHAN_ELITE,Ancient Leviathan,Pradawny lewiatan
 UNIT_LEVIATHAN_ELITE_PLURAL,Ancient Leviathans,Pradawne lewiatany
 UNIT_LEVIATHAN_ELITE_DESC,The upgraded version: a coral reef grows on its back; stronger in every way.,Ulepszona wersja: na grzbiecie rośnie mu rafa; silniejsza pod każdym względem.
 PERK_SEABED_MARCH,Seabed March,Marsz po dnie
-PERK_SEABED_MARCH_DESC,"Armies walk the sea floor without ships: a sea crossing costs a plain step, and from a coast they can march to any coast of the same sea (2 steps).","Armie chodzą po dnie morza bez okrętów: przeprawa morska kosztuje zwykły krok, a z wybrzeża mogą dojść na każde wybrzeże tego samego akwenu (2 kroki)."
+PERK_SEABED_MARCH_DESC,"Armies walk the sea floor without ships: from a coast they march to any coast of the same sea (2 steps) or walk into the sea itself (lit sea zones) — there they move like a fleet, land anywhere, sink enemy ships, and no ship can attack them.","Armie chodzą po dnie morza bez okrętów: z wybrzeża dojdą na każde wybrzeże tego samego akwenu (2 kroki) albo wejdą w morze (podświetlone akweny) — tam idą jak flota, lądują gdzie chcą, zatapiają wrogie okręty, a żaden okręt nie może ich zaatakować."
 PERK_TIDE_STRENGTH,Strength of the Tide,Siła przypływu
 PERK_TIDE_STRENGTH_DESC,"They swim across rivers and ponds anywhere (faster than they walk); in and by the water they hit 20% harder and heal.","Przepływają rzeki i stawy w dowolnym miejscu (szybciej, niż chodzą); w wodzie i przy wodzie biją o 20% mocniej i się leczą."
 TECH_REEF_TACTICS,Reef Tactics,Taktyka rafy
@@ -1563,3 +1563,80 @@ HERO_TIDEFOLK_4,Brakk,Brakk
 HERO_TIDEFOLK_5,Pelagia,Pelagia
 HERO_TIDEFOLK_6,Riptid,Wirek
 HERO_TIDEFOLK_7,Ondine,Ondyna
+DIVE_TITLE,Into the sea,Wejście w morze
+DIVE_HINT,"The army walks the sea floor: it moves like a fleet and lands on any coast. Ships cannot attack it.","Armia idzie po dnie: porusza się jak flota i ląduje na dowolnym wybrzeżu. Okręty nie mogą jej zaatakować."
+ACT_DIVE,Into the sea,W morze
+ACT_DEEP_ARMY,Army on the sea floor,Armia na dnie morza
+DEEP_PREBATTLE_NOTE,"Your army strikes the ships from below (auto-resolved). They cannot strike back at you on the sea floor.","Twoja armia atakuje okręty od spodu (rozstrzygane automatycznie). Na dnie nie mogą się odgryźć."
+HERO_TITLE_PRISMBORN,Prism sovereign,Władca pryzmatów
+FACTION_PRISMBORN,Crystal realm of %s,Kryształowe królestwo %s
+UNIT_PRISM_BLADE,Prism Blade,Pryzmatyczne ostrze
+UNIT_PRISM_BLADE_PLURAL,Prism Blades,Pryzmatyczne ostrza
+UNIT_PRISM_BLADE_DESC,A swordfighter whose crystal blades grow right out of the forearms.,"Szermierz, któremu kryształowe ostrza wyrastają wprost z przedramion."
+UNIT_PRISM_BLADE_ELITE,Rainbow Blade,Tęczowe ostrze
+UNIT_PRISM_BLADE_ELITE_PLURAL,Rainbow Blades,Tęczowe ostrza
+UNIT_PRISM_BLADE_ELITE_DESC,The upgraded version: longer rainbow blades and a crystal crown; stronger in every way.,Ulepszona wersja: dłuższe tęczowe ostrza i kryształowa korona; silniejsza we wszystkim.
+UNIT_SHARD_THROWER,Shard Thrower,Miotacz odłamków
+UNIT_SHARD_THROWER_PLURAL,Shard Throwers,Miotacze odłamków
+UNIT_SHARD_THROWER_DESC,"Pulls crystal quills from its own back and hurls them at the enemy.","Wyrywa kryształowe kolce z własnych pleców i ciska nimi we wroga."
+UNIT_SHARD_THROWER_ELITE,Glowing Shard Thrower,Miotacz lśniących odłamków
+UNIT_SHARD_THROWER_ELITE_PLURAL,Glowing Shard Throwers,Miotacze lśniących odłamków
+UNIT_SHARD_THROWER_ELITE_DESC,The upgraded version: glowing shards that fly further and hit harder.,"Ulepszona wersja: świecące odłamki, które lecą dalej i biją mocniej."
+UNIT_QUARTZ_HALBERDIER,Quartz Halberdier,Kwarcowy halabardnik
+UNIT_QUARTZ_HALBERDIER_PLURAL,Quartz Halberdiers,Kwarcowi halabardnicy
+UNIT_QUARTZ_HALBERDIER_DESC,Heavy infantry in plate of translucent quartz; the halberd reaches far.,"Ciężka piechota w płytach z półprzezroczystego kwarcu; halabarda sięga daleko."
+UNIT_QUARTZ_HALBERDIER_ELITE,Amethyst Halberdier,Ametystowy halabardnik
+UNIT_QUARTZ_HALBERDIER_ELITE_PLURAL,Amethyst Halberdiers,Ametystowi halabardnicy
+UNIT_QUARTZ_HALBERDIER_ELITE_DESC,The upgraded version: amethyst armour with rainbow glints; stronger in every way.,Ulepszona wersja: ametystowa zbroja z tęczowymi odblaskami; silniejsza we wszystkim.
+UNIT_PRISMATIC,Prismatic,Pryzmatyk
+UNIT_PRISMATIC_PLURAL,Prismatics,Pryzmatycy
+UNIT_PRISMATIC_DESC,"A battle mage: its beam of light splits onto 3 enemies (the extra rays are weaker).","Mag bojowy: jego promień światła rozszczepia się na 3 wrogów (dodatkowe promienie są słabsze)."
+UNIT_PRISMATIC_ELITE,Archprismatic,Arcypryzmatyk
+UNIT_PRISMATIC_ELITE_PLURAL,Archprismatics,Arcypryzmatycy
+UNIT_PRISMATIC_ELITE_DESC,The upgraded version: a halo of crystals; the beam splits onto 5 enemies.,Ulepszona wersja: aureola z kryształów; promień rozszczepia się na 5 wrogów.
+UNIT_CRYSTAL_RHINO_RIDER,Rhino Rider,Jeździec na nosorożcu
+UNIT_CRYSTAL_RHINO_RIDER_PLURAL,Rhino Riders,Jeźdźcy na nosorożcach
+UNIT_CRYSTAL_RHINO_RIDER_DESC,A lancer on a heavy crystal rhinoceros: slow to start but its charge breaks lines.,"Kopijnik na ciężkim kryształowym nosorożcu: powoli się rozpędza, ale szarżą łamie szyki."
+UNIT_CRYSTAL_RHINO_RIDER_ELITE,Prism-horn Knight,Rycerz pryzmatycznego rogu
+UNIT_CRYSTAL_RHINO_RIDER_ELITE_PLURAL,Prism-horn Knights,Rycerze pryzmatycznego rogu
+UNIT_CRYSTAL_RHINO_RIDER_ELITE_DESC,The upgraded version: an amethyst knight on a rhino with a prism horn; stronger in every way.,Ulepszona wersja: ametystowy rycerz na nosorożcu z rogiem-pryzmatem; silniejsza we wszystkim.
+UNIT_GEODE_CRAWLER,Geode Crawler,Geodowy pełzacz
+UNIT_GEODE_CRAWLER_PLURAL,Geode Crawlers,Geodowe pełzacze
+UNIT_GEODE_CRAWLER_DESC,A stone beast with crystal-tipped legs: it stabs 2 enemies at once.,Kamienna bestia o odnóżach zakończonych kryształem: przebija 2 wrogów naraz.
+UNIT_GEODE_CRAWLER_ELITE,Crystal Scorpion,Kryształowy skorpion
+UNIT_GEODE_CRAWLER_ELITE_PLURAL,Crystal Scorpions,Kryształowe skorpiony
+UNIT_GEODE_CRAWLER_ELITE_DESC,The upgraded version: a crystal tail and pincers strike 3 enemies at once.,Ulepszona wersja: kryształowy ogon i szczypce trafiają 3 wrogów naraz.
+UNIT_CRYSTAL_COLOSSUS,Crystal Colossus,Kryształowy kolos
+UNIT_CRYSTAL_COLOSSUS_PLURAL,Crystal Colossi,Kryształowe kolosy
+UNIT_CRYSTAL_COLOSSUS_DESC,"A titan of crystal: the prism in its chest fires a rainbow beam that burns the target and those around it.","Tytan z kryształów: pryzmat w jego piersi strzela tęczowym promieniem, który pali cel i tych wokół."
+UNIT_CRYSTAL_COLOSSUS_ELITE,Ancient Colossus,Pradawny kolos
+UNIT_CRYSTAL_COLOSSUS_ELITE_PLURAL,Ancient Colossi,Pradawne kolosy
+UNIT_CRYSTAL_COLOSSUS_ELITE_DESC,The upgraded version: a crown of crystal spires; its beam splits onto 2 targets.,Ulepszona wersja: korona z kryształowych iglic; jego promień rozszczepia się na 2 cele.
+PERK_CRYSTAL_MINES,Crystal Mines,Kopalnie kryształów
+PERK_CRYSTAL_MINES_DESC,"Hills give +1.5 gold and +0.5 mana, mountains +2.5 gold and +1 mana. Heavy crystal bodies: armies move 1 step less.","Wzgórza dają +1,5 złota i +0,5 many, góry +2,5 złota i +1 many. Ciężkie kryształowe ciała: armie idą o 1 krok mniej."
+PERK_PRISM_REFLECT,Prism Reflection,Odbicie pryzmatu
+PERK_PRISM_REFLECT_DESC,"Their crystal turns 17% of the damage of missiles, magic bolts and spells away (and back at the shooter). They walk slowly.","Ich kryształ odbija 17% obrażeń od pocisków, magicznych promieni i czarów (z powrotem w strzelającego). Chodzą powoli."
+TECH_CRYSTAL_VEINS,Crystal Veins,Żyły kryształu
+TECH_CRYSTAL_VEINS_DESC,Crystal mines yield 50% more.,Kopalnie kryształów dają o 50% więcej.
+TECH_PRISM_LENSES,Prism Lenses,Soczewki pryzmatów
+TECH_PRISM_LENSES_DESC,Split beams reach one more enemy.,Rozszczepione promienie sięgają o jednego wroga więcej.
+SPELL_MIRROR_SKIN,Mirror Skin,Lustrzana skóra
+SPELL_MIRROR_SKIN_DESC,Allies in the area take 30% less from missiles and get +1 armour.,Sojusznicy w obszarze dostają o 30% mniej od pocisków i +1 pancerza.
+SPELL_PRISM_FLARE,Prism Flare,Rozbłysk pryzmatu
+SPELL_PRISM_FLARE_DESC,A blinding rainbow flash hurts and stuns the enemies in the area.,Oślepiający tęczowy błysk rani i ogłusza wrogów w obszarze.
+SPELL_CRYSTAL_WALL,Crystal Wall,Kryształowy mur
+SPELL_CRYSTAL_WALL_DESC,A wall of crystal grows from the ground and blocks the way for a while.,Z ziemi wyrasta kryształowy mur i na jakiś czas zagradza drogę.
+SPELL_COLOSSUS_AWAKENING,Colossus Awakening,Przebudzenie kolosa
+SPELL_COLOSSUS_AWAKENING_DESC,A crystal colossus rises to fight for a while.,Kryształowy kolos powstaje i walczy przez jakiś czas.
+HPERK_CRYSTAL_WARDEN,Crystal Warden,Kryształowy strażnik
+HPERK_CRYSTAL_WARDEN_DESC,Armour of the army +%s; spells %s stronger.,Pancerz armii +%s; czary silniejsze o %s.
+HPERK_GEM_CUTTER,Gem Cutter,Szlifierz klejnotów
+HPERK_GEM_CUTTER_DESC,Gold and food of the province where the hero stands +%s; building there %s cheaper.,"Złoto i plony prowincji, w której stoi bohater, +%s; budowa tam tańsza o %s."
+HERO_PRISMBORN_0,Ametra,Ametra
+HERO_PRISMBORN_1,Quarzel,Kwarcel
+HERO_PRISMBORN_2,Iridia,Irydia
+HERO_PRISMBORN_3,Facetto,Faseto
+HERO_PRISMBORN_4,Lumina,Lumina
+HERO_PRISMBORN_5,Geodor,Geodor
+HERO_PRISMBORN_6,Spinella,Spinela
+HERO_PRISMBORN_7,Opalis,Opalis

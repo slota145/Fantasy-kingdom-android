@@ -4,7 +4,7 @@ Powód: tester (kolega właściciela) — gra wciąga, ale obecne rasy są „ba
 oryginalnych, **każda z własną zasadą rozgrywki** (nie tylko inny wygląd). Decyzje z ankiet właściciela poniżej;
 mechaniki to propozycje do potwierdzenia przy robieniu rasy. Kolejność: **najpierw Burzoskrzydli**.
 
-Stan (build 67): Burzoskrzydli i Lud Przypływu włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
+Stan (build 69): Burzoskrzydli, Lud Przypływu i Pryzmaci włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
 stolice z PixelLab w `assets/pixellab/castle_<rasa>/` (też nowe stolice 6 obecnych ras; `tools/pixellab_castles.tsv` +
 `tools/pixellab_castle.py` — flaga = magentowy klucz koloru gracza). Wioski (`village`) nowych ras = wioska Światła
 (do zrobienia z rasą). Jednostek, perków, technologii ras i armii startowych jeszcze nie ma; testy pomijają rasy z
@@ -72,10 +72,28 @@ Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
   7. `leviathan` (128, najsilniejsza) — wężowaty lewiatan (morski wąż-wieloryb z płetwami, sunie na brzuchu, gejzer
      z grzbietu) → pradawny lewiatan z rafą na grzbiecie.
 
-### Pryzmaci / Prismborn (`prismborn`)
+### Pryzmaci / Prismborn (`prismborn`) — GOTOWE (build 69, `docs/units.md`)
 Humanoidzi, którym z ciała wyrastają kryształy; magowie-pryzmatycy, kryształowe bestie jako wierzchowce.
 - Zasada (propozycja): odbijają część obrażeń od czarów i pocisków; światło pryzmatów.
 - Barwy: fiolety, róże, tęczowe odblaski, gładkie fasety (odróżnić od lodu!).
+- **Decyzje z ankiety (2026-12-01):** perk bitwy = **odbicie pocisków i czarów** (część obrażeń od strzał/czarów
+  wraca w strzelającego); perk mapy = **kopalnie kryształów** (góry i wzgórza dają dodatkowy dochód, premia w górach);
+  słabość = **powolni** (niższa prędkość w bitwie i na mapie). Barwy: **fiolet + róż + tęczowe odblaski**, skóra
+  ciepła szarofioletowa, złote ozdoby.
+- Skład (7, zwykła → elita):
+  1. `prism_blade` — szermierz z kryształowymi ostrzami wyrastającymi wprost z przedramion (bez broni w ręku) → dłuższe, tęczowe ostrza.
+  2. `shard_thrower` — miotacz odłamków: rzuca kryształowymi odłamkami z kolców wyrastających z pleców (jak jeżozwierz) → odłamki świecą.
+  3. `quartz_halberdier` — halabardnik w płytowej zbroi z półprzezroczystego kwarcu → zbroja ametystowa z tęczą.
+  4. `prismatic` — pryzmatyk bojowy: szata z kryształowym kołnierzem, laska z wirującym pryzmatem; promień rozszczepia
+     się na 3 cele → elita 5 celów.
+  5. `crystal_rhino_rider` (96) — jeździec na ciężkim kryształowym nosorożcu (kryształowy róg i płyty; mocna szarża) → róg-pryzmat.
+  6. `geode_crawler` (128) — duży pająkopodobny czworonożny stwór z kamienia, odnóża zakończone kryształem, kryształy
+     wyrastają z grzbietu → elita: czworonożny kryształowy skorpion z kryształem na końcu ogona.
+  7. `crystal_colossus` (128, najsilniejsza) — humanoidalny tytan z kryształów, pryzmat w piersi strzela tęczowym
+     promieniem → pradawny kolos z koroną z kryształów.
+- Feedback Ludu Przypływu (2026-12-01): wygląd OK; marsz po dnie **nieczytelny** („stojąc przy brzegu nie wiem, gdzie
+  mogę przejść”) → armie mają **wchodzić na akweny** (stać na morzu, podświetlone pola jak floty), **bez okrętów**;
+  na morzu **atakują floty, a floty nie mogą ich zaatakować**. Bohaterowie i ikona z build 68 zaakceptowane.
 
 ## Złe
 ### Smocza Dynastia / Dragon Dynasty (`dragons`)

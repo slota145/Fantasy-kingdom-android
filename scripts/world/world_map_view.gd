@@ -451,8 +451,9 @@ static func fleet_offset(i: int, n: int) -> Vector2:
 ## The kind of the fleet's strongest ship (its marker).
 static func flagship_of(fl: Dictionary) -> String:
 	var best := ""
-	for k: String in fl["ships"]:
-		if int(fl["ships"][k]) > 0 and (best == "" or GameData.unit_power(k) > GameData.unit_power(best)):
+	var units: Dictionary = fl["cargo"] if Campaign.is_deep(fl) else fl["ships"]   # an army on the sea floor
+	for k: String in units:
+		if int(units[k]) > 0 and (best == "" or GameData.unit_power(k) > GameData.unit_power(best)):
 			best = k
 	return best
 
@@ -467,6 +468,13 @@ func _fleet_marker(fl: Dictionary, pos: Vector2) -> Node2D:
 		ring.polygon = _ellipse(30, 12)
 		ring.color = Color(1.0, 0.95, 0.55, 0.9)
 		root.add_child(ring)
+	var deep := Campaign.is_deep(fl)
+	if deep:   # an army on the sea floor: rings of bubbles around it
+		for r: int in [26, 18]:
+			var ring2 := Polygon2D.new()
+			ring2.polygon = _ellipse(r, r * 0.4)
+			ring2.color = Color(0.75, 0.95, 1.0, 0.35)
+			root.add_child(ring2)
 	var wake := Polygon2D.new()   # faction-coloured wake under the hull
 	wake.polygon = _ellipse(20, 7)
 	wake.color = Color(col.r, col.g, col.b, 0.75)
@@ -485,14 +493,16 @@ func _fleet_marker(fl: Dictionary, pos: Vector2) -> Node2D:
 	var w: float = (frame[0] as AtlasTexture).region.size.x
 	s.offset = -Vector2(w - frame[1].x if s.flip_h else frame[1].x, frame[1].y)
 	s.material = _team_material(col)
+	if deep:
+		s.modulate = Color(0.8, 0.95, 1.0, 0.8)   # under the water
 	root.add_child(s)
 	var l := Label.new()
-	l.text = str(AutoBattle.count(fl["ships"]))
+	l.text = str(AutoBattle.count(fl["cargo"] if deep else fl["ships"]))
 	l.label_settings = _label_settings
 	l.position = Vector2(14, -44)
 	l.add_theme_color_override("font_color", col.lightened(0.5))
 	root.add_child(l)
-	var aboard := AutoBattle.count(fl["cargo"])
+	var aboard := 0 if deep else AutoBattle.count(fl["cargo"])
 	if aboard > 0:   # soldiers aboard: a small soldier and their number
 		var badge := Polygon2D.new()
 		badge.polygon = PackedVector2Array([Vector2(-44, -6), Vector2(-8, -6), Vector2(-8, 12), Vector2(-44, 12)])
