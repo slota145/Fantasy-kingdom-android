@@ -43,7 +43,9 @@ var k_hit_time: PackedFloat32Array = []
 var k_attack_len: PackedFloat32Array = []
 var k_heal: PackedFloat32Array = []      # healers restore this much to an ally instead of attacking
 var k_charge: PackedFloat32Array = []    # damage multiplier of the first blow after a run (1 = none)
-var k_fly: PackedByteArray = []          # flyers pass over ground units (no pushing between the two)
+var k_fly: PackedByteArray = []          # flyers ignore the ground (water, walls, forest, hills)...
+var k_air: PackedByteArray = []          # ...and high flyers pass over ground units too (no pushing between the two);
+                                         # low flyers ("low_flight", Stormwings infantry) still meet them and hold a line
 var k_regen: PackedFloat32Array = []     # hp per second
 var k_axe: PackedByteArray = []          # throws axes (for the impact effect)
 var k_beam: PackedStringArray = []       # healers' beam colour: light / nature
@@ -267,6 +269,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_heal.append(float(d.get("heal", 0)))
 	k_charge.append(float(d.get("charge", 1.0)))
 	k_fly.append(1 if d.get("fly", false) else 0)
+	k_air.append(1 if d.get("fly", false) and not d.get("low_flight", false) else 0)
 	k_regen.append(float(d.get("regen", 0)))
 	k_axe.append(1 if d.get("missile", "arrow") == "axe" else 0)
 	k_beam.append(String(d.get("beam", "light")))
@@ -454,7 +457,7 @@ func spawn_layout(unit_team: int, composition: Dictionary, zone: Rect2) -> Packe
 	for k: int in composition:
 		if int(composition[k]) <= 0:
 			continue
-		var line := "back" if k_proj[k] == 1 or k_range[k] >= 100.0 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 or k_shield[k] > 0.0 else ("wing" if k_fly[k] == 1 or k_speed[k] >= 70.0 else "front")
+		var line := "back" if k_proj[k] == 1 or k_range[k] >= 100.0 or k_heal[k] > 0.0 or k_raise[k] >= 0 or k_charm_time[k] > 0.0 or k_shield[k] > 0.0 else ("wing" if k_speed[k] >= 70.0 else "front")
 		lines[line].append(k)
 	var ids: PackedInt32Array = []
 	var cy := zone.get_center().y
@@ -894,7 +897,7 @@ func _update_units() -> void:
 		var dir := (goal - Vector2(x[i], y[i])) / maxf(dist, 0.001)
 		# ranks: a ground melee unit going for an enemy waits behind a standing (fighting) ally in front of it
 		# instead of pushing into it; after a while it edges sideways to find a gap at the end of the line
-		if j >= 0 and k_proj[k] == 0 and k_fly[k] == 0 and _blocked(i, dir):
+		if j >= 0 and k_proj[k] == 0 and k_air[k] == 0 and _blocked(i, dir):
 			blocked_t[i] += TICK
 			if blocked_t[i] < BLOCK_SIDESTEP:
 				mv[i] = 0
@@ -1035,7 +1038,7 @@ func _blocked(i: int, dir: Vector2) -> bool:
 		for gx in range(maxi(cx - 1, 0), mini(cx + 1, grid_w - 1) + 1):
 			var j := cell_head[gy * grid_w + gx]
 			while j >= 0 and checks < 14:
-				if j != i and team[j] == team[i] and k_fly[kind[j]] == 0 and moving[j] == 0:
+				if j != i and team[j] == team[i] and k_air[kind[j]] == 0 and moving[j] == 0:
 					checks += 1
 					var dx := px[j] - px[i]
 					var dy := py[j] - py[i]
@@ -1352,7 +1355,7 @@ func _separate() -> void:
 					continue
 				var j := head[gy * grid_w + gx]
 				while j >= 0 and checks < MAX_PUSH_CHECKS:
-					if j != i and k_fly[kind[j]] == k_fly[kind[i]] and not (stubborn and team[j] != team[i]):
+					if j != i and k_air[kind[j]] == k_air[kind[i]] and not (stubborn and team[j] != team[i]):
 						checks += 1
 						var dx := x[i] - x[j]
 						var dy := y[i] - y[j]

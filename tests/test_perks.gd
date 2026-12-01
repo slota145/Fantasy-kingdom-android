@@ -356,3 +356,17 @@ func test_sky_flight_every_step_costs_the_same() -> String:
 	if c.heroes.move_points(a) < Campaign.MOVE_POINTS + Campaign.MP_UNIT:
 		return "the Stormwings do not fly further"
 	return ""
+
+
+func test_stormwings_kingdoms_play_many_turns() -> String:
+	var c := _game("stormwings", 21)
+	for f in range(1, c.factions.size()):
+		c.factions[f]["race"] = "stormwings"   # AI Stormwings too (no ships, flying armies)
+	for i in 30:
+		c.end_turn()
+	if c.turn < 30:
+		return "turns did not advance"
+	for a in c.armies:
+		if int(a["mp"]) < 0:
+			return "an army has negative movement points"
+	return ""
