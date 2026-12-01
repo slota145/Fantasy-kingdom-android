@@ -8,3 +8,7 @@ druid 0f3bcde7-39b9-4183-9741-9821a55ecaee
 druid_elite 1bb1065c-5574-4b01-b271-c9fb2a07e9dd
 stag_rider 66182391-a416-461d-aa7c-a752dea14952
 stag_rider_elite b8d5db13-253e-4173-ae41-57e47a1ded70
+ent cb33fc26-e823-484a-adb6-fe40cf68e81c
+ent_elite 7e5c8826-9880-4b4e-91a4-33e2e3a83f0d
+forest_dragon a8107f30-6f41-43c3-8183-69983f4b7c04
+forest_dragon_elite 8e42f0d5-d86d-41b1-b263-6abce5c31f5b
