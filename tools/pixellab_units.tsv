@@ -111,3 +111,11 @@ sea_hydra	a13b4340-bbb1-4ca4-b682-9a3c83bf03b2	attack2	3	hit	-
 sea_hydra_elite	463fa11d-56ae-44a5-8455-e6be40524b18	attack2	5	hit	-
 leviathan	18b67128-1f52-41bc-a0f5-49a8522009c2	attack	5	hit	-
 leviathan_elite	03ace719-b625-4d73-aecb-a79b7b7b04f3	attack2	4	hit	-
+hero_light	d53450ce-f767-46f5-8e5f-23fc650f894f	cast	4	cast	-
+hero_orcs	ac8d905d-7030-41f2-ac8c-e9eac05d43a1	cast	4	cast	-
+hero_undead	bd275ea9-25bb-4113-8651-342989855c88	cast	4	cast	-
+hero_wood_elves	822ad21a-35b6-4188-9982-aa48eb12eabd	cast	4	cast	-
+hero_demons	3e05e856-2dc2-4cb2-a56d-dc324ae3e3ae	cast	4	cast	-
+hero_dwarves	8ff5ea2d-6462-40e6-9c9e-ecbf9af3581b	cast	4	cast	-
+hero_stormwings	b67bd656-60b8-4497-b77f-a85028d38184	cast	4	cast	-
+hero_tidefolk	cb71d75d-c8e2-4349-ae1a-cb5a0c81dea6	cast	4	cast	-
