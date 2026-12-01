@@ -53,6 +53,23 @@ Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
 - Skład (propozycja): piechota z trójzębami, oszczepnik, krabi gwardzista (ciężka), kapłanka przypływu (leczy),
   jeździec na rekinie / koniku morskim, hydra (kilka ataków naraz), **lewiatan** (najsilniejsza).
 - Naturalny wróg: Wieczna Zima (woda płynie — lód zamraża).
+- **Decyzje z ankiety (2026-12-01):** perk mapy = **marsz po dnie** (armie przechodzą morze i rzeki bez okrętów —
+  prowincja morska = zwykły ruch); perk bitwy = **brody wszędzie + mokra siła** (przechodzą rzeki w dowolnym miejscu;
+  w wodzie / przy wodzie +obrażenia i regeneracja); słabość = **wolni na lądzie** (niska prędkość, mało strzelców).
+  Barwy: **turkus + niebieski + zielone wodorosty** (wodorosty jako ozdoby, muszle, koral jako akcent).
+  Burzoskrzydli zaakceptowani na telefonie (bez uwag).
+- Skład (7, zwykła → elita):
+  1. `tide_warrior` — rybolud podobny do okonia (pasiasta łuska), tarcza z muszli, trójząb → koralowy pancerz, złoty trójząb.
+  2. `frog_javelin` — smukły żabolud z płetwami, kołczan oszczepów z kłów narwala → rzuca harpunem na linie.
+  3. `crab_guard` — wyprostowany czerwono-pomarańczowy krab, wielkie szczypce-tarcza i topór → krab-pustelnik w muszli-zbroi.
+  4. `tide_priestess` — syrena-kapłanka na krótkich nogach-płetwach, laska z muszlą i perłą, welon z wodorostów (leczy)
+     → arcykapłanka-meduza (przezroczysty kapelusz, świecące macki).
+  5. `shark_rider` (96) — rybolud z lancą-harpunem na rekinie z krótkimi płetwami-łapami; szarża → (elita: do ustalenia
+     w promptach — większy rekin młot, koralowa uprząż).
+  6. `sea_hydra` (128) — morska hydra, 3 węgorzowe głowy z płetwami, turkusowa łuska, wodorosty (kilka ataków naraz)
+     → 5 głów, świecące oczy.
+  7. `leviathan` (128, najsilniejsza) — wężowaty lewiatan (morski wąż-wieloryb z płetwami, sunie na brzuchu, gejzer
+     z grzbietu) → pradawny lewiatan z rafą na grzbiecie.
 
 ### Pryzmaci / Prismborn (`prismborn`)
 Humanoidzi, którym z ciała wyrastają kryształy; magowie-pryzmatycy, kryształowe bestie jako wierzchowce.
