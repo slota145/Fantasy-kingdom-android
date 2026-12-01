@@ -1,0 +1,10 @@
+# PixelLab city building / village art of the new races: asset name, object id. Convert: tools/pixellab_castle.py --buildings
+building_sawmill_stormwings	c3f2e628-bf7d-4cc5-9a3a-8daaa3151548
+building_quarry_stormwings	b7cacc3b-4941-4ded-9f8c-b0fea66dd15e
+building_market_stormwings	66d97b14-78ab-43ab-95ee-af260494575b
+building_mage_tower_stormwings	74873fd1-5489-4812-91ef-4be260c90493
+building_barracks_stormwings	bbb19c25-31bd-4712-8425-f10c397cd19b
+building_walls_stormwings	0ec87249-5796-4be1-b193-6dc5d766d46f
+building_stables_stormwings	92cddbdd-991c-4f2d-bb98-8603a41e3a67
+building_temple_stormwings	865d0f6f-9a06-49c5-8f13-cf8dcc711676
+building_tavern_stormwings	858d677c-ec75-4e3a-ab50-0a4248d84df4

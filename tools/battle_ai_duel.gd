@@ -20,6 +20,7 @@ const ARMIES := {
 	"demons": {"imp": 40, "fire_hurler": 28, "horned_warrior": 38, "hellhound": 12, "succubus": 6, "gargoyle": 5},
 	"dwarves": {"miner": 36, "rifleman": 22, "ironshield": 28, "ram_rider": 12, "runesmith": 6, "gyrocopter": 5},
 	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
+	"stormwings": {"swallow_scout": 40, "storm_archer": 30, "thunderer": 12, "shrike_rider": 12, "wind_shaman": 6, "great_eagle": 7},
 }   # about 1200 gold each
 
 
