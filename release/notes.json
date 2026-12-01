@@ -1,8 +1,8 @@
 {
- "build": 58,
+ "build": 59,
  "min_apk": 3,
  "notes": {
-  "pl": "Nieumarli w bitwach mają nowe grafiki z PixelLab: wszystkie 14 jednostek (wygląd wybrany w ankiecie), większy lisz, ogromne smoki.",
-  "en": "Undead battle units have new PixelLab art: all 14 units, a bigger lich, huge dragons."
+  "pl": "Nowy wygląd zwykłego kościanego smoka: przodem do nas, mocne machanie skrzydłami i prawdziwe ugryzienie.",
+  "en": "New look for the bone dragon: facing the viewer, strong wing beats and a real bite."
  }
 }

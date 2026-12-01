@@ -58,7 +58,7 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
-- **Build 58:** nieumarli z PixelLab (14 jednostek, wygląd z ankiety; lisz 96 px, smoki 128 px; podgląd
+- **Build 58–59:** nieumarli z PixelLab (59: nowy zwykły kościany smok) (14 jednostek, wygląd z ankiety; lisz 96 px, smoki 128 px; podgląd
   `docs/style-exploration/pixellab-undead/battle_set.png`). Do oceny na telefonie. **Następnie: kolejna rasa** (zapytaj
   którą; przed generacją ankieta z propozycjami wyglądu), stare eksporty SpriteKiln usunąć po akceptacji.
 - **Build 53**: dźwięk i muzyka z PixelLab (Tier 2) — `docs/audio.md`. Do oceny na telefonie: głośności (trim

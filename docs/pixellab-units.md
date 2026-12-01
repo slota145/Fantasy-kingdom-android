@@ -65,6 +65,6 @@ lewitującą księgą; lisz (96 px, lata) = król-szkielet → arcylisz czteror�
 | death_knight_elite (96) | 20b92994-1e80-47d0-8046-24c6011b6459 | attack (5) |
 | lich (96) | 16098cf0-6b1d-474b-962e-c2f3609e8de8 | attack (6, release) |
 | lich_elite (96) | 13d99527-b9dc-4d85-a082-654a013c533b | attack (6, release) |
-| bone_dragon (128) | dd1b24ce-b8bd-47f8-b0aa-acf8471d8dee | attack3 pixminimax (6), idle2 pixminimax |
+| bone_dragon (128) | fec5f404-b61a-4f71-8391-0e15153c8eb2 (poprawiony build 59; styl = obrót smoka grozy) | attack2 pixminimax (5), idle pixminimax |
 | bone_dragon_elite (128) | 467df115-ddf4-4668-bd4c-40d2caceacd9 | attack (5) |
 Podgląd: `docs/style-exploration/pixellab-undead/battle_set.png`. Koszt nieumarłych: ~125 generacji.
