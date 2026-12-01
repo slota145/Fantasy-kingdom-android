@@ -1,0 +1,10 @@
+dryad 4b8ae1b2-06b4-4deb-b3ae-0d8c0ec96811
+dryad_elite da3e0c1c-08e5-472f-8900-b11c5ffe942f
+elf_archer 82291730-11bc-4a49-9373-9d2e9133ce7b
+elf_archer_elite d03acd7a-7881-4f66-9daf-d1ddf8834c44
+blade_dancer b3cbd29b-0451-49e5-a7b3-8e2470efc910
+blade_dancer_elite 38ced5d9-41cc-4c18-8847-bb1c0c3ea09a
+druid 0f3bcde7-39b9-4183-9741-9821a55ecaee
+druid_elite 1bb1065c-5574-4b01-b271-c9fb2a07e9dd
+stag_rider 66182391-a416-461d-aa7c-a752dea14952
+stag_rider_elite b8d5db13-253e-4173-ae41-57e47a1ded70
