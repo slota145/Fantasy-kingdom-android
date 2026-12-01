@@ -1112,12 +1112,32 @@ static func siege_share(units: Dictionary) -> float:
 	return clampf(float(n) / float(GameData.table("campaign").get("siege_full", 20)), 0.0, 1.0)
 
 
+## Provinces faction f can march into from p in one step: the land neighbours, and for the Tidefolk (perk
+## seabed_march) also every coast of the sea zones that touch p (they walk along the sea floor).
+func march_neighbors(f: int, p: int) -> PackedInt32Array:
+	if f < 0 or not has_perk(f, "seabed_march") or p >= map.province_seas.size():
+		return map.neighbors[p]
+	var out: PackedInt32Array = map.neighbors[p].duplicate()
+	for z in map.province_seas[p]:
+		for q in map.sea_coasts[z]:
+			if q != p and not out.has(q):
+				out.append(q)
+	return out
+
+
+func is_march_neighbor(f: int, a: int, b: int) -> bool:
+	return map.are_neighbors(a, b) or march_neighbors(f, a).has(b)
+
+
 ## Movement points to enter `to` from `from`: the terrain's "move" cost, +1 across a sea route.
 ## f: the marching faction (forest paths of the elves: forest and swamp cost 1; the flying Stormwings
 ## (perk sky_flight): every step costs 1, a sea route too).
 func step_cost(from: int, to: int, f: int = -1) -> int:
 	if f >= 0 and has_perk(f, "sky_flight"):
 		return MP_UNIT
+	if f >= 0 and has_perk(f, "seabed_march") and (map.is_sea_route(from, to) or not map.are_neighbors(from, to)):
+		# the Tidefolk walk the sea floor: a strait is a plain step, a march along a sea zone's coasts costs more
+		return MP_UNIT * (1 if map.is_sea_route(from, to) else int(GameData.perk("seabed_march").get("sea_step", 2)))
 	var c := int(GameData.terrain(map.terrain[to]).get("move", 1))
 	if f >= 0 and research != null and research.value(f, "forest_paths") > 0.0 and ["forest", "swamp"].has(map.terrain[to]):
 		c = 1
@@ -1188,7 +1208,7 @@ func find_path(f: int, from: int, to: int) -> PackedInt32Array:
 			break
 		if u != from and not is_friendly(f, u):
 			continue   # a battle ends the march: no passing through
-		for v in map.neighbors[u]:
+		for v in march_neighbors(f, u):
 			if not is_friendly(f, v) and not can_attack(f, v):
 				continue   # at peace with its owner: no way through or into it
 			var d: int = dist[u] + step_cost(u, v, f)
@@ -1218,7 +1238,7 @@ func reachable(army: Dictionary) -> Dictionary:
 		var u: int = open.pop_back()
 		if u != start and not is_friendly(f, u):
 			continue
-		for v in map.neighbors[u]:
+		for v in march_neighbors(f, u):
 			if not is_friendly(f, v) and not can_attack(f, v):
 				continue
 			var d: int = dist[u] + step_cost(u, v, f)
@@ -1247,7 +1267,7 @@ func path_turns(army: Dictionary, path: PackedInt32Array) -> PackedInt32Array:
 
 
 func can_move(army: Dictionary, target: int) -> bool:
-	return not army.is_empty() and map.are_neighbors(army["province"], target) \
+	return not army.is_empty() and is_march_neighbor(army["faction"], army["province"], target) \
 			and int(army["mp"]) >= step_cost(army["province"], target, army["faction"]) \
 			and (is_friendly(army["faction"], target) or can_attack(army["faction"], target))
 
@@ -1306,7 +1326,7 @@ func attack(army_id: int, target: int, outcome: Dictionary = {}, raid: bool = fa
 	if a.is_empty():
 		return {}
 	var landing := int(a.get("landing", -1))   # an army coming ashore from a fleet: it stands in the target already
-	var queued := int(a.get("queued_attack", -1)) == target and map.are_neighbors(a["province"], target)
+	var queued := int(a.get("queued_attack", -1)) == target and is_march_neighbor(a["faction"], a["province"], target)
 	if landing >= 0:
 		if int(a["province"]) != target:
 			return {}
@@ -1579,7 +1599,7 @@ func defense_valid(d: Dictionary) -> bool:
 		return false
 	if a.has("landing"):
 		return int(a["province"]) == int(d["province"])
-	return map.are_neighbors(a["province"], d["province"])
+	return is_march_neighbor(a["faction"], a["province"], d["province"])
 
 
 ## Second half: income, upkeep, new turn, the player's standing orders, victory.

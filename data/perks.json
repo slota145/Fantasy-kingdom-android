@@ -84,7 +84,14 @@
    "wind_shaman": "necromancer",
    "shrike_rider": "death_knight",
    "great_eagle": "lich",
-   "air_phoenix": "bone_dragon"
+   "air_phoenix": "bone_dragon",
+   "tide_warrior": "skeleton",
+   "frog_javelin": "skeleton_archer",
+   "crab_guard": "zombie",
+   "tide_priestess": "necromancer",
+   "shark_rider": "death_knight",
+   "sea_hydra": "lich",
+   "leviathan": "bone_dragon"
   }
  },
  "unfeeling": {
@@ -165,6 +172,23 @@
   "jumps": 2,
   "falloff": 0.6,
   "range": 70,
+  "auto_power": 1.05
+ },
+ "seabed_march": {
+  "type": "map",
+  "race": "tidefolk",
+  "name_key": "PERK_SEABED_MARCH",
+  "desc_key": "PERK_SEABED_MARCH_DESC",
+  "sea_step": 2
+ },
+ "tide_strength": {
+  "type": "battle",
+  "race": "tidefolk",
+  "name_key": "PERK_TIDE_STRENGTH",
+  "desc_key": "PERK_TIDE_STRENGTH_DESC",
+  "damage": 1.2,
+  "regen": 2.0,
+  "swim_speed": 1.35,
   "auto_power": 1.05
  }
 }

@@ -191,15 +191,30 @@
  },
  "tidefolk": {
   "name_key": "RACE_TIDEFOLK",
-  "enabled": false,
+  "enabled": true,
   "color": "#2a8f9e",
-  "units": [],
-  "start_army": {},
-  "faction_key": "FACTION_NAME",
-  "marker_unit": "knight",
+  "units": [
+   "tide_warrior",
+   "frog_javelin",
+   "crab_guard",
+   "tide_priestess",
+   "shark_rider",
+   "sea_hydra",
+   "leviathan"
+  ],
+  "start_army": {
+   "tide_warrior": 20,
+   "frog_javelin": 8,
+   "crab_guard": 6
+  },
+  "faction_key": "FACTION_TIDEFOLK",
+  "marker_unit": "sea_hydra",
   "castle": "res://assets/pixellab/castle_tidefolk/castle_tidefolk",
-  "village": "res://assets/spritekiln/village_map/village_map",
-  "perks": []
+  "village": "res://assets/pixellab/village_tidefolk/village_tidefolk",
+  "perks": [
+   "seabed_march",
+   "tide_strength"
+  ]
  },
  "prismborn": {
   "name_key": "RACE_PRISMBORN",

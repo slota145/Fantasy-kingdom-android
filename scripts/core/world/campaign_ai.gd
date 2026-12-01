@@ -170,7 +170,7 @@ static func _choose_target(c: Campaign, a: Dictionary, aggression: float, needed
 	var mine := AutoBattle.power(a["units"])
 	var best := -1
 	var best_score := 0.0
-	for q in c.map.neighbors[a["province"]]:
+	for q in c.march_neighbors(f, a["province"]):
 		if c.is_friendly(f, q) or not c.can_move(a, q):
 			continue
 		var own_invaded := c.owner[q] == f and c.invaders.has(q)

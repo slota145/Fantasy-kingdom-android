@@ -54,6 +54,7 @@ var k_raise: PackedInt32Array = []       # necromancers: the kind they raise fro
 var k_raise_name: PackedStringArray = []
 var k_splash: PackedFloat32Array = []    # missiles that burst: damage every enemy within this radius...
 var k_splash_dmg: PackedFloat32Array = []  # ...this share of the hit (default 0.4)
+var k_heads: PackedByteArray = []          # many-headed (Tidefolk hydra): one blow bites this many enemies in reach
 var k_regen_forest: PackedFloat32Array = []  # extra hp per second while standing in a forest (dryads, ents)
 var k_poison: PackedFloat32Array = []       # its hits poison: hp per second (armour does not help)...
 var k_poison_time: PackedFloat32Array = []  # ...for this many seconds
@@ -193,9 +194,10 @@ const PERK_KEEN_EYE := 4      # Wood elves: archers shoot further and harder
 const PERK_HELLFIRE := 5      # Demons: fire-proof, burst into flames when they fall
 const PERK_STUBBORN := 6      # Dwarves: never pushed back, more health defending its own province
 const PERK_STORM_CHAIN := 7   # Stormwings: lightning blows jump to more enemies
+const PERK_TIDE := 8          # Tidefolk: swim across rivers and ponds anywhere; stronger in and near the water
 const PERK_CODES := {"holy_ground": PERK_HOLY_GROUND, "frenzy": PERK_FRENZY, "unfeeling": PERK_UNFEELING,
 		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN,
-		"storm_chain": PERK_STORM_CHAIN}
+		"storm_chain": PERK_STORM_CHAIN, "tide_strength": PERK_TIDE}
 ## Off: race perks do nothing (AI duels measuring a perk's worth). Set before load_unit_types.
 static var perks_off: bool = false
 ## Not empty: only this battle perk works (measuring one perk at a time).
@@ -213,6 +215,9 @@ var _p_stubborn_hp := 1.0
 var _p_chain_jumps := 0
 var _p_chain_falloff := 0.6
 var _p_chain_range := 70.0
+var _p_tide_damage := 1.0
+var _p_tide_regen := 0.0
+var _p_tide_swim := 1.0
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -237,6 +242,10 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 	_p_chain_jumps = int(GameData.perk("storm_chain").get("jumps", 0))
 	_p_chain_falloff = float(GameData.perk("storm_chain").get("falloff", 0.6))
 	_p_chain_range = float(GameData.perk("storm_chain").get("range", 70))
+	var tide := GameData.perk("tide_strength")
+	_p_tide_damage = float(tide.get("damage", 1.0))
+	_p_tide_regen = float(tide.get("regen", 0.0))
+	_p_tide_swim = float(tide.get("swim_speed", 1.0))
 
 
 ## Registers unit types from a JSON file like data/units.json. Sheets give the attack timings.
@@ -278,6 +287,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_raise.append(-1)
 	k_splash.append(float(d.get("splash", 0)))
 	k_splash_dmg.append(float(d.get("splash_damage", 0.4)))
+	k_heads.append(clampi(int(d.get("heads", 1)), 1, 9))
 	k_regen_forest.append(float(d.get("regen_forest", 0)))
 	k_poison.append(float(d.get("poison", d.get("burn", 0))))
 	k_poison_time.append(float(d.get("poison_time", d.get("burn_time", 0))))
@@ -711,6 +721,8 @@ func _update_units() -> void:
 			regen += k_regen_forest[k]   # the wood heals its own
 		elif k_regen_forest[k] > 0.0:
 			regen += k_regen_forest[k] * float(tech[team[i]].get("regen_anywhere", 0.0))   # the forest song
+		if k_perk[k] == PERK_TIDE and has_terrain and terrain.wet_at(x[i], y[i]):
+			regen += _p_tide_regen   # the Tidefolk heal in and by the water
 		if regen > 0.0:
 			hp[i] = minf(hp[i] + regen * TICK, max_hp[i])
 		if poison_t[i] > 0.0:
@@ -791,6 +803,14 @@ func _update_units() -> void:
 							snd_melee += 1
 							if k_chain[k] == 1:
 								_chain(i, j, blow)
+							if k_heads[k] > 1:   # the other heads bite the nearest other enemies in reach
+								var bitten := 1
+								for u in _units_in_radius(Vector2(x[i], y[i]), reach):
+									if bitten >= k_heads[k]:
+										break
+									if team[u] != team[i] and u != j and k_structure[kind[u]] == 0:
+										_damage(u, blow)
+										bitten += 1
 							if k_splash[k] > 0.0:   # a sweeping blow: the enemies around the target too
 								for u in _units_in_radius(Vector2(x[j], y[j]), k_splash[k]):
 									if team[u] != team[i] and u != j:
@@ -885,7 +905,8 @@ func _update_units() -> void:
 		if ground:
 			ground_t = tcells[clampi(int(y[i] * inv_tc), 0, tgh - 1) * tgw + clampi(int(x[i] * inv_tc), 0, tgw - 1)]
 		var crossing := false
-		if ground and has_river:   # cheap test first: both on the same bank, away from the water
+		var swim := k_perk[k] == PERK_TIDE
+		if ground and has_river and not (swim and not terrain.wall):   # cheap test first: both on the same bank, away from the water
 			var rf: float = rx[clampi(int(y[i] * inv_tc), 0, tgh - 1)]
 			var rg: float = rx[clampi(int(goal.y * inv_tc), 0, tgh - 1)]
 			crossing = absf(x[i] - rf) <= r_half or (x[i] < rf) != (goal.x < rg)
@@ -919,7 +940,7 @@ func _update_units() -> void:
 					+ clampi(int((x[i] + stepv.x * 3.0) * inv_tc), 0, tgw - 1)]
 			var next: int = tcells[clampi(int((y[i] + stepv.y) * inv_tc), 0, tgh - 1) * tgw \
 					+ clampi(int((x[i] + stepv.x) * inv_tc), 0, tgw - 1)]   # no cutting a corner into the water
-			if BattleTerrain.BLOCKS[ahead] == 1 or BattleTerrain.BLOCKS[next] == 1 or BattleTerrain.BLOCKS[ground_t] == 1:
+			if _blocks(ahead, swim) or _blocks(next, swim) or _blocks(ground_t, swim):
 				stepv = _avoid_obstacles(i, stepv)
 		x[i] += stepv.x
 		y[i] += stepv.y
@@ -959,6 +980,8 @@ func _out(i: int, j: int) -> float:
 		m += tech_evil[t]
 	if j >= 0 and k_structure[kind[j]] == 1:
 		m *= k_siege[kind[i]]   # siege machines smash walls and gates
+	if k_perk[kind[i]] == PERK_TIDE and terrain != null and terrain.wet_at(px[i], py[i]):
+		m *= _p_tide_damage   # the Tidefolk in or by the water
 	if spells.has_hero[t] == 0:
 		return maxf(m, 0.1)
 	var pv: Dictionary = spells.perks[t]
@@ -1003,15 +1026,26 @@ static func _high(t: int) -> bool:
 ## Speed factor of the ground under ground unit i.
 func _ground_speed(i: int) -> float:
 	var t := terrain.at(px[i], py[i])
+	if k_perk[kind[i]] == PERK_TIDE and (t == BattleTerrain.WATER or t == BattleTerrain.FORD):
+		return _p_tide_swim   # the Tidefolk swim faster than they walk
 	if t == BattleTerrain.FOREST and k_speed[kind[i]] >= 70.0:
 		return BattleTerrain.SPEED_RIDER_FOREST
 	var s: float = BattleTerrain.SPEED[t]
 	return s if s > 0.0 else 1.0   # standing in water / rock (pushed there): let it walk out
 
 
+## Terrain type t stops a ground unit (swimmers, the Tidefolk, pass through water).
+static func _blocks(t: int, swim: bool) -> bool:
+	return BattleTerrain.BLOCKS[t] == 1 and not (swim and t == BattleTerrain.WATER)
+
+
+func _passable(i: int, x: float, y: float) -> bool:
+	return not _blocks(terrain.at(x, y), k_perk[kind[i]] == PERK_TIDE)
+
+
 ## A step that would end in water or rock turns aside (45°, then 90°; each unit has its favourite side).
 func _avoid_obstacles(i: int, stepv: Vector2) -> Vector2:
-	if stepv == Vector2.ZERO or not terrain.passable(px[i], py[i]):
+	if stepv == Vector2.ZERO or not _passable(i, px[i], py[i]):
 		return stepv
 	var reach := stepv.normalized() * maxf(stepv.length(), 6.0)   # look a little ahead
 	if _clear(i, stepv, reach):
@@ -1024,8 +1058,8 @@ func _avoid_obstacles(i: int, stepv: Vector2) -> Vector2:
 
 
 func _clear(i: int, stepv: Vector2, reach: Vector2) -> bool:
-	return terrain.passable(px[i] + stepv.x, py[i] + stepv.y) and terrain.passable(px[i] + reach.x, py[i] + reach.y) \
-			and terrain.passable(px[i] + reach.x * 0.5, py[i] + reach.y * 0.5)
+	return _passable(i, px[i] + stepv.x, py[i] + stepv.y) and _passable(i, px[i] + reach.x, py[i] + reach.y) \
+			and _passable(i, px[i] + reach.x * 0.5, py[i] + reach.y * 0.5)
 
 
 ## Is there a standing ally (fighting or waiting) right in front of unit i, in direction `dir`?
@@ -1381,7 +1415,7 @@ func _separate() -> void:
 		var ny := clampf(y[i] + push_y, 4.0, height - 4.0)
 		if has_terrain and k_fly[kind[i]] == 0:
 			var tn: int = tcells[clampi(int(ny * inv_tc), 0, tgh - 1) * tgw + clampi(int(nx * inv_tc), 0, tgw - 1)]
-			if BattleTerrain.BLOCKS[tn] == 1 and terrain.passable(x[i], y[i]):
+			if _blocks(tn, k_perk[kind[i]] == PERK_TIDE) and terrain.passable(x[i], y[i]):
 				continue   # the bank / the rock holds: no pushing into it
 		x[i] = nx
 		y[i] = ny

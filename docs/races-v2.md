@@ -4,7 +4,7 @@ Powód: tester (kolega właściciela) — gra wciąga, ale obecne rasy są „ba
 oryginalnych, **każda z własną zasadą rozgrywki** (nie tylko inny wygląd). Decyzje z ankiet właściciela poniżej;
 mechaniki to propozycje do potwierdzenia przy robieniu rasy. Kolejność: **najpierw Burzoskrzydli**.
 
-Stan (build 66): Burzoskrzydli włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
+Stan (build 67): Burzoskrzydli i Lud Przypływu włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
 stolice z PixelLab w `assets/pixellab/castle_<rasa>/` (też nowe stolice 6 obecnych ras; `tools/pixellab_castles.tsv` +
 `tools/pixellab_castle.py` — flaga = magentowy klucz koloru gracza). Wioski (`village`) nowych ras = wioska Światła
 (do zrobienia z rasą). Jednostek, perków, technologii ras i armii startowych jeszcze nie ma; testy pomijają rasy z
@@ -47,12 +47,30 @@ Ptakoludzie powiązani z gromem, stolica na szczycie gór.
      wstęg piór jak wiatr, przejrzyste krawędzie → **feniks burzy**: granat + złoto, ogon zakończony błyskawicami,
      korona z iskier. Oba epickie, z długim ptasim ogonem.
 
-### Lud Przypływu / Tidefolk (`tidefolk`)
+### Lud Przypływu / Tidefolk (`tidefolk`) — GOTOWE (build 67, `docs/units.md`)
 Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
 - Zasada: armie przepływają morze bez okrętów, w bitwie przechodzą rzeki w dowolnym miejscu; słabsi z dala od wody.
 - Skład (propozycja): piechota z trójzębami, oszczepnik, krabi gwardzista (ciężka), kapłanka przypływu (leczy),
   jeździec na rekinie / koniku morskim, hydra (kilka ataków naraz), **lewiatan** (najsilniejsza).
 - Naturalny wróg: Wieczna Zima (woda płynie — lód zamraża).
+- **Decyzje z ankiety (2026-12-01):** perk mapy = **marsz po dnie** (armie przechodzą morze i rzeki bez okrętów —
+  prowincja morska = zwykły ruch); perk bitwy = **brody wszędzie + mokra siła** (przechodzą rzeki w dowolnym miejscu;
+  w wodzie / przy wodzie +obrażenia i regeneracja); słabość = **wolni na lądzie** (niska prędkość, mało strzelców).
+  Barwy: **turkus + niebieski + zielone wodorosty** (wodorosty jako ozdoby, muszle, koral jako akcent).
+  Burzoskrzydli zaakceptowani na telefonie (bez uwag).
+- Skład (7, zwykła → elita):
+  1. `tide_warrior` — rybolud podobny do okonia (pasiasta łuska), tarcza z muszli, trójząb → koralowy pancerz, złoty trójząb.
+  2. `frog_javelin` — smukły żabolud z płetwami, kołczan oszczepów z kłów narwala → rzuca harpunem na linie.
+  3. `crab_guard` — groźny krab-weteran (kanciasty, kolczasty, bordo; pierwsza wersja „zbyt infantylna”), szczypce-tarcza
+     i topór → czempion w muszli-zbroi z koralowym toporem.
+  4. `tide_priestess` — syrena-kapłanka na krótkich nogach-płetwach, laska z muszlą i perłą, welon z wodorostów (leczy)
+     → arcykapłanka-meduza (przezroczysty kapelusz, świecące macki).
+  5. `shark_rider` (96) — rybolud z lancą-harpunem na rekinie z krótkimi płetwami-łapami; szarża → rycerz w koralowej
+     zbroi na rekinie młocie.
+  6. `sea_hydra` (128) — morska hydra, 3 węgorzowe głowy z płetwami, turkusowa łuska, wodorosty (kilka ataków naraz)
+     → 5 głów, świecące oczy.
+  7. `leviathan` (128, najsilniejsza) — wężowaty lewiatan (morski wąż-wieloryb z płetwami, sunie na brzuchu, gejzer
+     z grzbietu) → pradawny lewiatan z rafą na grzbiecie.
 
 ### Pryzmaci / Prismborn (`prismborn`)
 Humanoidzi, którym z ciała wyrastają kryształy; magowie-pryzmatycy, kryształowe bestie jako wierzchowce.

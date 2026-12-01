@@ -439,6 +439,39 @@
     ]
    },
    "race": "stormwings"
+  },
+  "reef_warden": {
+   "group": "war",
+   "effects": {
+    "armor": [
+     0.3,
+     0.6,
+     1.0
+    ],
+    "heal_power": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.025,
+   "race": "tidefolk"
+  },
+  "current_rider": {
+   "group": "command",
+   "effects": {
+    "move": [
+     0,
+     1,
+     1
+    ],
+    "upkeep": [
+     0.1,
+     0.15,
+     0.2
+    ]
+   },
+   "race": "tidefolk"
   }
  }
 }

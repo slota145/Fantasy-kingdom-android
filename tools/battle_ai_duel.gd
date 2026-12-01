@@ -21,6 +21,7 @@ const ARMIES := {
 	"dwarves": {"miner": 36, "rifleman": 22, "ironshield": 28, "ram_rider": 12, "runesmith": 6, "gyrocopter": 5},
 	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
 	"stormwings": {"swallow_scout": 40, "storm_archer": 30, "thunderer": 12, "shrike_rider": 12, "wind_shaman": 6, "great_eagle": 7},
+	"tidefolk": {"tide_warrior": 40, "frog_javelin": 30, "crab_guard": 30, "shark_rider": 12, "tide_priestess": 6, "sea_hydra": 4},
 }   # about 1200 gold each
 
 

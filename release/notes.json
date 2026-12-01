@@ -1,8 +1,8 @@
 {
- "build": 66,
+ "build": 67,
  "min_apk": 3,
  "notes": {
-  "pl": "Nowa rasa: Burzoskrzydli! Ptakoludzie burzy — wszystkie jednostki latają (nad rzekami, murami, lasem), piorun łańcuchowy gromników, szaman wiatru leczy i odrzuca wrogów, wielkie orły i feniksy. Na mapie: lot (każdy krok kosztuje tyle samo, +1 ruch). Własne czary bohatera, technologie i budynki miasta.",
-  "en": "New race: the Stormwings! Bird-folk of the storm — every unit flies (over rivers, walls, forests), thunderers' chain lightning, wind shamans heal and blow enemies away, great eagles and phoenixes. On the map: flight (every step costs the same, +1 move). Own hero spells, technologies and city buildings."
+  "pl": "Nowa rasa: Lud Przypływu! Ryboludzie, żaboludzie, kraby, syreny, rekiny, hydry i lewiatany. Armie chodzą po dnie morza (bez okrętów), w bitwie przepływają rzeki i są silniejsi przy wodzie.",
+  "en": "New race: the Tidefolk! Fish-folk, frog-folk, crabs, mermaids, sharks, hydras and leviathans. Their armies walk the sea floor (no ships needed), swim across rivers in battle and are stronger by the water."
  }
 }

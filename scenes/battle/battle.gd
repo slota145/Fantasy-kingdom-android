@@ -29,8 +29,10 @@ const TEST_ARMY_DWARVES := {"miner": 0.28, "rifleman": 0.2, "ironshield": 0.26, 
 		"gyrocopter": 0.06, "steam_tank": 0.05}
 const TEST_ARMY_STORMWINGS := {"swallow_scout": 0.28, "storm_archer": 0.22, "thunderer": 0.16, "shrike_rider": 0.12,
 		"wind_shaman": 0.06, "great_eagle": 0.1, "air_phoenix": 0.06}
+const TEST_ARMY_TIDEFOLK := {"tide_warrior": 0.28, "frog_javelin": 0.2, "crab_guard": 0.24, "shark_rider": 0.1,
+		"tide_priestess": 0.05, "sea_hydra": 0.07, "leviathan": 0.06}
 const TEST_ARMIES := [TEST_ARMY_LIGHT, TEST_ARMY_ORCS, TEST_ARMY_UNDEAD, TEST_ARMY_ELVES, TEST_ARMY_DEMONS, TEST_ARMY_DWARVES,
-		TEST_ARMY_STORMWINGS]
+		TEST_ARMY_STORMWINGS, TEST_ARMY_TIDEFOLK]
 const BAR_SLOTS := 4          # spells on the bar (picked in the spellbook)
 const DRAG_START := 18.0       # px a finger moves off a bar slot before it drags the spell
 
@@ -300,7 +302,7 @@ func _by_index(units: Dictionary) -> Dictionary:
 ## Heroes: from the campaign (setup "hero0" / "hero1" = {race, spells, mana, mana_max, perks}, missing = none),
 ## or in a test battle a hero of each army's race with its whole book (the mana comes back over time).
 func _setup_heroes(setup: Dictionary, a: int, b: int) -> void:
-	var races := ["light", "orcs", "undead", "wood_elves", "demons", "dwarves", "stormwings"]
+	var races := ["light", "orcs", "undead", "wood_elves", "demons", "dwarves", "stormwings", "tidefolk"]
 	_hero_race = ""
 	for t in 2:
 		var h: Dictionary = setup.get("hero%d" % t, {})
