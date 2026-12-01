@@ -1,9 +1,9 @@
 # Jednostki bitewne z PixelLab (decyzja właściciela 2026-11-30)
 
-Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58).
-Kolejność dalej: do ustalenia z właścicielem (orki, elfy, demony, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
+Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60).
+Kolejność dalej: do ustalenia z właścicielem (orki, elfy, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
-usunięcia, gdy właściciel zaakceptuje nowe grafiki.
+usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło i nieumarli: usunięte 2026-12-01).
 
 ## Procedura dla jednej rasy (~130 generacji na 14 jednostek)
 1. **Postać** — `create_character_pro_flash`: `view: "high top-down"`, `seed: 11`, `style_image.url` = obrót
@@ -68,3 +68,28 @@ lewitującą księgą; lisz (96 px, lata) = król-szkielet → arcylisz czteror�
 | bone_dragon (128) | fec5f404-b61a-4f71-8391-0e15153c8eb2 (poprawiony build 59; styl = obrót smoka grozy) | attack2 pixminimax (5), idle pixminimax |
 | bone_dragon_elite (128) | 467df115-ddf4-4668-bd4c-40d2caceacd9 | attack (5) |
 Podgląd: `docs/style-exploration/pixellab-undead/battle_set.png`. Koszt nieumarłych: ~125 generacji.
+
+## Demony — postacie PixelLab (build 60, 2026-12-01)
+Wygląd z ankiety: chochlik ze skrzydełkami i widłami → bies z płonącą głową/torsem/rękami; miotacz z kulą ognia na
+łańcuchu → przywoływacz w szacie z kulami ognia w dłoniach; byko-demon z młotem → czempion w czarnej zbroi z płonącym
+młotem; demonica z biczem → arcyczarodziejka (tors okryty żarem, płonące włosy i skrzydła, ognisty bicz); czarny ogar
+z płonącą grzywą → dwugłowy ogar (96 px); gargulec kamienny → obsydianowy z lawą (96 px); władca otchłani = minotaur
+z ogromnym mieczem → arcywładca z ognistym biczem, ognistymi skrzydłami i płonącą głową (128 px). Ogień pomarańczowo-żółty.
+| jednostka | id | atak (klatka trafienia) |
+|---|---|---|
+| imp | 24ca78dc-4866-4f6b-abb9-eff482cbeadc | attack3 pixminimax (3) |
+| imp_elite | af08ebbc-c031-4a8d-a0e5-49b1b8ee394e | attack (5) |
+| fire_hurler | 2e57abd8-67eb-41d0-a6ec-5e6a6381f470 | attack (6, release) |
+| fire_hurler_elite | 51afa94c-ca2f-4c11-9e86-4ed041c3b543 | attack2 pixminimax (5, release) |
+| horned_warrior | 5abd09a5-d653-4959-a09c-86d59bfaca27 | attack (5) |
+| horned_warrior_elite | 877dc8dc-2806-4169-838c-f57c944715d0 | attack (5) |
+| succubus | 3571a947-cb27-47e3-87ca-82bc5f60aa58 | attack (4, cast) |
+| succubus_elite | 988edee8-77c9-4cd1-9877-3f285af2bfb0 | attack (3, cast) |
+| hellhound (96, szablon dog) | ee8f4888-0eb2-4180-a3e9-f14bbb3120b1 | attack2 pixminimax (5) |
+| hellhound_elite (96) | 133b2c31-5805-41bd-b57a-12b63b002a77 | attack2 pixminimax (5) |
+| gargoyle (96) | 21f0654d-a5cb-401c-97bf-e40b0a004ec4 | attack (3) |
+| gargoyle_elite (96) | 544f1a64-67fc-48f6-85cb-92d78dbcd38d | attack (5) |
+| abyss_lord (128) | 3faaf238-cd19-4a7b-a471-a96223164cbd | attack2 pixminimax (4) |
+| abyss_lord_elite (128) | b15efb63-9dc0-408e-b6b2-6c2e187a1ae4 | attack (4) |
+Podgląd: `docs/style-exploration/pixellab-demons/battle_set.png`. Koszt demonów: ~125 generacji. Wniosek: przy
+wypadach (słabe pchnięcie/ugryzienie, znikająca broń) `pixminimax` za 1 gen. zwykle naprawia ruch.

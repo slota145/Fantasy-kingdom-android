@@ -881,7 +881,7 @@
  "imp": {
   "name_key": "UNIT_IMP",
   "plural_key": "UNIT_IMP_PLURAL",
-  "sheet": "res://assets/spritekiln/imp_battle/imp_battle",
+  "sheet": "res://assets/pixellab/imp_battle/imp_battle",
   "race": "demons",
   "hp": 36,
   "damage": 6,
@@ -908,7 +908,7 @@
  "fire_hurler": {
   "name_key": "UNIT_FIRE_HURLER",
   "plural_key": "UNIT_FIRE_HURLER_PLURAL",
-  "sheet": "res://assets/spritekiln/fire_hurler_battle/fire_hurler_battle",
+  "sheet": "res://assets/pixellab/fire_hurler_battle/fire_hurler_battle",
   "race": "demons",
   "hp": 57,
   "damage": 9,
@@ -943,7 +943,7 @@
  "horned_warrior": {
   "name_key": "UNIT_HORNED_WARRIOR",
   "plural_key": "UNIT_HORNED_WARRIOR_PLURAL",
-  "sheet": "res://assets/spritekiln/horned_warrior_battle/horned_warrior_battle",
+  "sheet": "res://assets/pixellab/horned_warrior_battle/horned_warrior_battle",
   "race": "demons",
   "hp": 108,
   "damage": 15,
@@ -972,7 +972,7 @@
  "hellhound": {
   "name_key": "UNIT_HELLHOUND",
   "plural_key": "UNIT_HELLHOUND_PLURAL",
-  "sheet": "res://assets/spritekiln/hellhound_battle/hellhound_battle",
+  "sheet": "res://assets/pixellab/hellhound_battle/hellhound_battle",
   "race": "demons",
   "hp": 137,
   "damage": 15,
@@ -1004,7 +1004,7 @@
  "succubus": {
   "name_key": "UNIT_SUCCUBUS",
   "plural_key": "UNIT_SUCCUBUS_PLURAL",
-  "sheet": "res://assets/spritekiln/succubus_battle/succubus_battle",
+  "sheet": "res://assets/pixellab/succubus_battle/succubus_battle",
   "race": "demons",
   "hp": 55,
   "damage": 0,
@@ -1038,7 +1038,7 @@
  "gargoyle": {
   "name_key": "UNIT_GARGOYLE",
   "plural_key": "UNIT_GARGOYLE_PLURAL",
-  "sheet": "res://assets/spritekiln/gargoyle_battle/gargoyle_battle",
+  "sheet": "res://assets/pixellab/gargoyle_battle/gargoyle_battle",
   "race": "demons",
   "hp": 248,
   "damage": 20,
@@ -1069,7 +1069,7 @@
  "abyss_lord": {
   "name_key": "UNIT_ABYSS_LORD",
   "plural_key": "UNIT_ABYSS_LORD_PLURAL",
-  "sheet": "res://assets/spritekiln/abyss_lord_battle/abyss_lord_battle",
+  "sheet": "res://assets/pixellab/abyss_lord_battle/abyss_lord_battle",
   "race": "demons",
   "hp": 439,
   "damage": 34,
@@ -2077,7 +2077,7 @@
  "imp_elite": {
   "name_key": "UNIT_IMP_ELITE",
   "plural_key": "UNIT_IMP_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/imp_elite_battle/imp_elite_battle",
+  "sheet": "res://assets/pixellab/imp_elite_battle/imp_elite_battle",
   "race": "demons",
   "hp": 51,
   "damage": 8,
@@ -2110,7 +2110,7 @@
  "fire_hurler_elite": {
   "name_key": "UNIT_FIRE_HURLER_ELITE",
   "plural_key": "UNIT_FIRE_HURLER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/fire_hurler_elite_battle/fire_hurler_elite_battle",
+  "sheet": "res://assets/pixellab/fire_hurler_elite_battle/fire_hurler_elite_battle",
   "race": "demons",
   "hp": 79,
   "damage": 12,
@@ -2149,7 +2149,7 @@
  "horned_warrior_elite": {
   "name_key": "UNIT_HORNED_WARRIOR_ELITE",
   "plural_key": "UNIT_HORNED_WARRIOR_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/horned_warrior_elite_battle/horned_warrior_elite_battle",
+  "sheet": "res://assets/pixellab/horned_warrior_elite_battle/horned_warrior_elite_battle",
   "race": "demons",
   "hp": 151,
   "damage": 20,
@@ -2182,7 +2182,7 @@
  "succubus_elite": {
   "name_key": "UNIT_SUCCUBUS_ELITE",
   "plural_key": "UNIT_SUCCUBUS_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/succubus_elite_battle/succubus_elite_battle",
+  "sheet": "res://assets/pixellab/succubus_elite_battle/succubus_elite_battle",
   "race": "demons",
   "hp": 77,
   "damage": 0,
@@ -2220,7 +2220,7 @@
  "hellhound_elite": {
   "name_key": "UNIT_HELLHOUND_ELITE",
   "plural_key": "UNIT_HELLHOUND_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/hellhound_elite_battle/hellhound_elite_battle",
+  "sheet": "res://assets/pixellab/hellhound_elite_battle/hellhound_elite_battle",
   "race": "demons",
   "hp": 193,
   "damage": 20,
@@ -2256,7 +2256,7 @@
  "gargoyle_elite": {
   "name_key": "UNIT_GARGOYLE_ELITE",
   "plural_key": "UNIT_GARGOYLE_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/gargoyle_elite_battle/gargoyle_elite_battle",
+  "sheet": "res://assets/pixellab/gargoyle_elite_battle/gargoyle_elite_battle",
   "race": "demons",
   "hp": 346,
   "damage": 27,
@@ -2291,7 +2291,7 @@
  "abyss_lord_elite": {
   "name_key": "UNIT_ABYSS_LORD_ELITE",
   "plural_key": "UNIT_ABYSS_LORD_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/abyss_lord_elite_battle/abyss_lord_elite_battle",
+  "sheet": "res://assets/pixellab/abyss_lord_elite_battle/abyss_lord_elite_battle",
   "race": "demons",
   "hp": 616,
   "damage": 46,
