@@ -10,7 +10,7 @@ const CLASS_CAVALRY := 2
 const CLASS_OTHER := 3
 ## Effects a battle reads (passed to BattleSim.set_tech as "tech0" / "tech1").
 const BATTLE_FIELDS: PackedStringArray = ["armor", "dmg_all", "dmg_infantry", "dmg_ranged", "dmg_cavalry", "hp_cavalry",
-		"dmg_vs_evil", "heal", "rune_shield", "regen_anywhere", "spell_cost"]
+		"dmg_vs_evil", "heal", "rune_shield", "regen_anywhere", "spell_cost", "chain_jumps"]
 
 var c: Campaign
 var state: Array[Dictionary] = []   # per faction: {done: [keys], current: key or "", points: float}

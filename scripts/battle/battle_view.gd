@@ -225,7 +225,8 @@ func _draw() -> void:
 					draw_circle(p + Vector2(3, -1 - 3 * k), 2.5 + 2.5 * k, Color(0.85, 0.8, 0.65, 0.4 * (1.0 - k)))
 			&"beam":
 				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else (Color(0.55, 1.0, 0.6) if fx["kind"] == "death" \
-					else (Color(1.0, 0.45, 0.8) if fx["kind"] == "charm" else Color(0.5, 1.0, 0.45)))
+					else (Color(1.0, 0.45, 0.8) if fx["kind"] == "charm" else (Color(0.6, 0.9, 1.0) if fx["kind"] == "wind" \
+					else Color(0.5, 1.0, 0.45))))
 				if fx["kind"] == "death":   # necromancy: a violet beam with a green core
 					draw_line(fx["from"], fx["to"], Color(0.6, 0.3, 0.85, 0.4 * (1.0 - k)), 9.0)
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)
@@ -275,6 +276,13 @@ func _draw() -> void:
 			&"heal":
 				draw_arc(fx["pos"], fx["radius"] * (0.6 + 0.4 * k), 0, TAU, 48, Color(0.5, 1.0, 0.55, 1.0 - k), 4.0)
 				draw_circle(fx["pos"], fx["radius"], Color(0.5, 1.0, 0.6, 0.18 * (1.0 - k)))
+			&"gust":   # the wind shaman: pale swirls blowing outwards
+				var p: Vector2 = fx["pos"]
+				var r: float = fx["radius"] * (0.35 + 0.65 * k)
+				for n in 3:
+					var a0 := float(n) * TAU / 3.0 + k * 3.0
+					draw_arc(p, r, a0, a0 + 1.6, 10, Color(0.85, 0.95, 1.0, 0.8 * (1.0 - k)), 3.0)
+				draw_circle(p, r, Color(0.7, 0.9, 1.0, 0.15 * (1.0 - k)))
 			&"lightning":
 				var pts: Array = fx["points"]
 				for i in range(1, pts.size()):

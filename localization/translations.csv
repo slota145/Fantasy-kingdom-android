@@ -1419,3 +1419,54 @@ PICK_BAD,You cannot begin here: choose a province on a bigger land.,Tu nie możn
 MENU_SOUND,Sound,Dźwięk
 SET_MUSIC,Music,Muzyka
 SET_SFX,Effects,Efekty
+FACTION_STORMWINGS,Eyrie of %s,Gniazdo %s
+UNIT_SWALLOW_SCOUT,Swallow Scout,Jaskółczy zwiadowca
+UNIT_SWALLOW_SCOUT_PLURAL,Swallow Scouts,Jaskółczy zwiadowcy
+UNIT_SWALLOW_SCOUT_DESC,"Cheap, fast flying skirmishers with javelins.","Tani, szybcy latający harcownicy z oszczepami."
+UNIT_SWALLOW_SCOUT_ELITE,Swallow Skirmisher,Jaskółczy harcownik
+UNIT_SWALLOW_SCOUT_ELITE_PLURAL,Swallow Skirmishers,Jaskółczy harcownicy
+UNIT_SWALLOW_SCOUT_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_STORM_ARCHER,Storm Archer,Łucznik burzy
+UNIT_STORM_ARCHER_PLURAL,Storm Archers,Łucznicy burzy
+UNIT_STORM_ARCHER_DESC,Falcon archers shooting from the air.,Sokoli łucznicy strzelający z powietrza.
+UNIT_STORM_ARCHER_ELITE,Thunder Archer,Łucznik gromu
+UNIT_STORM_ARCHER_ELITE_PLURAL,Thunder Archers,Łucznicy gromu
+UNIT_STORM_ARCHER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_THUNDERER,Thunderer,Gromnik
+UNIT_THUNDERER_PLURAL,Thunderers,Gromnicy
+UNIT_THUNDERER_DESC,Raven mages: lightning that jumps from enemy to enemy.,Kruczy magowie: piorun przeskakuje z wroga na wroga.
+UNIT_THUNDERER_ELITE,Storm Lord,Pan burzy
+UNIT_THUNDERER_ELITE_PLURAL,Storm Lords,Panowie burzy
+UNIT_THUNDERER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_WIND_SHAMAN,Wind Shaman,Szaman wiatru
+UNIT_WIND_SHAMAN_PLURAL,Wind Shamans,Szamani wiatru
+UNIT_WIND_SHAMAN_DESC,"Owl elders: heal allies, and their gust blows nearby enemies away.","Sowi starcy: leczą sojuszników, a podmuch odrzuca pobliskich wrogów."
+UNIT_WIND_SHAMAN_ELITE,Storm Archshaman,Arcyszaman burzy
+UNIT_WIND_SHAMAN_ELITE_PLURAL,Storm Archshamans,Arcyszamani burzy
+UNIT_WIND_SHAMAN_ELITE_DESC,"The upgraded version: heals more, a stronger gust.","Ulepszona wersja: leczy mocniej, silniejszy podmuch."
+UNIT_SHRIKE_RIDER,Shrike Rider,Jeździec na dzierzbówcu
+UNIT_SHRIKE_RIDER_PLURAL,Shrike Riders,Jeźdźcy na dzierzbówcach
+UNIT_SHRIKE_RIDER_DESC,Lancers on great flying shrikes: a devastating charge.,Lansjerzy na wielkich dzierzbówcach: niszczycielska szarża.
+UNIT_SHRIKE_RIDER_ELITE,Shrike Knight,Rycerz dzierzbówca
+UNIT_SHRIKE_RIDER_ELITE_PLURAL,Shrike Knights,Rycerze dzierzbówców
+UNIT_SHRIKE_RIDER_ELITE_DESC,The upgraded version: stronger in every way.,Ulepszona wersja — silniejsza pod każdym względem.
+UNIT_GREAT_EAGLE,Great Eagle,Wielki orzeł
+UNIT_GREAT_EAGLE_PLURAL,Great Eagles,Wielkie orły
+UNIT_GREAT_EAGLE_DESC,Armoured war eagles diving at the enemy.,Opancerzone orły bojowe spadające na wroga.
+UNIT_GREAT_EAGLE_ELITE,Thunder Eagle,Orzeł gromu
+UNIT_GREAT_EAGLE_ELITE_PLURAL,Thunder Eagles,Orły gromu
+UNIT_GREAT_EAGLE_ELITE_DESC,The upgraded version: its talons strike with chain lightning.,Ulepszona wersja: szpony razią piorunem łańcuchowym.
+UNIT_AIR_PHOENIX,Air Phoenix,Feniks powietrza
+UNIT_AIR_PHOENIX_PLURAL,Air Phoenixes,Feniksy powietrza
+UNIT_AIR_PHOENIX_DESC,"The legendary bird of the winds: its wings strike several enemies at once, its wounds heal.","Legendarny ptak wiatrów: skrzydła trafiają kilku wrogów naraz, rany same się goją."
+UNIT_AIR_PHOENIX_ELITE,Storm Phoenix,Feniks burzy
+UNIT_AIR_PHOENIX_ELITE_PLURAL,Storm Phoenixes,Feniksy burzy
+UNIT_AIR_PHOENIX_ELITE_DESC,The upgraded version: its blows also strike with chain lightning.,Ulepszona wersja: jej ciosy razią też piorunem łańcuchowym.
+PERK_SKY_FLIGHT,Sky Flight,Lot nad mapą
+PERK_SKY_FLIGHT_DESC,"Armies fly: every step costs the same (mountains, forests, swamps, sea crossings) and they move one step further each turn.","Armie latają: każdy krok kosztuje tyle samo (góry, lasy, bagna, przeprawy przez morze), a co turę idą o krok dalej."
+PERK_STORM_CHAIN,Chain Lightning,Piorun łańcuchowy
+PERK_STORM_CHAIN_DESC,"The lightning of thunderers (and of thunder eagles and storm phoenixes) jumps to 2 more enemies, weaker with each jump.","Piorun gromników (oraz orłów gromu i feniksów burzy) przeskakuje na 2 kolejnych wrogów, słabnąc z każdym skokiem."
+TECH_WIND_RIDERS,Wind Riders,Jeźdźcy wiatru
+TECH_WIND_RIDERS_DESC,+10% damage of archers and riders.,+10% obrażeń łuczników i jeźdźców.
+TECH_THUNDER_CALL,Call of Thunder,Wezwanie gromu
+TECH_THUNDER_CALL_DESC,Chain lightning jumps to one more enemy.,Piorun łańcuchowy przeskakuje na jeszcze jednego wroga.

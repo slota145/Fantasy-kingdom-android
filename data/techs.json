@@ -59,6 +59,12 @@
     "military": 1.1,
     "magic": 0.6,
     "naval": 0.8
+   },
+   "stormwings": {
+    "economy": 0.9,
+    "military": 1.2,
+    "magic": 1.2,
+    "naval": 0.3
    }
   }
  },
@@ -438,6 +444,23 @@
    "effects": {
     "armor": 1,
     "rune_shield": 0.5
+   }
+  },
+  "wind_riders": {
+   "race": "stormwings",
+   "branch": "military",
+   "needs": 2,
+   "effects": {
+    "dmg_ranged": 0.1,
+    "dmg_cavalry": 0.1
+   }
+  },
+  "thunder_call": {
+   "race": "stormwings",
+   "branch": "magic",
+   "needs": 5,
+   "effects": {
+    "chain_jumps": 1
    }
   }
  }
