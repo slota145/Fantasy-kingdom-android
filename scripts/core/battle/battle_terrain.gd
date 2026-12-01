@@ -60,6 +60,8 @@ var props_version := 0                    # bumped when a prop changes (a breach
 var prop_x := PackedFloat32Array()
 var prop_y := PackedFloat32Array()
 var prop_kind := PackedByteArray()
+const WET_CELLS := 3                     # "by the water": this many grid cells (16 px) from it
+var _wet := PackedByteArray()
 
 
 func _init(field_w: float = 2400.0, field_h: float = 1300.0) -> void:
@@ -78,6 +80,25 @@ func at(x: float, y: float) -> int:
 
 func passable(x: float, y: float) -> bool:
 	return BLOCKS[at(x, y)] == 0
+
+
+## In or next to water (a river, a ford, a pond): within WET_CELLS grid cells of it. Built on first use.
+func wet_at(x: float, y: float) -> bool:
+	if _wet.is_empty():
+		_build_wet()
+	return _wet[clampi(int(y / CELL), 0, gh - 1) * gw + clampi(int(x / CELL), 0, gw - 1)] == 1
+
+
+func _build_wet() -> void:
+	_wet.resize(gw * gh)
+	for cy in gh:
+		for cx in gw:
+			var t := cells[cy * gw + cx]
+			if t != WATER and t != FORD:
+				continue
+			for yy in range(maxi(cy - WET_CELLS, 0), mini(cy + WET_CELLS, gh - 1) + 1):
+				for xx in range(maxi(cx - WET_CELLS, 0), mini(cx + WET_CELLS, gw - 1) + 1):
+					_wet[yy * gw + xx] = 1
 
 
 func has_river() -> bool:
