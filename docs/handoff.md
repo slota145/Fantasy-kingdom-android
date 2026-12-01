@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 60 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 62 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -58,6 +58,9 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 61–62:** cień/pivot jednostek PixelLab pod stopami (`tools/pixellab_units.tsv` + `tools/pixellab_regen.sh`);
+  orki z PixelLab (podgląd `docs/style-exploration/pixellab-orcs/battle_set.png`) — do oceny na telefonie.
+  Zostały: leśne elfy, krasnoludy (ankieta wyglądu przed generacją).
 - **Build 60:** demony z PixelLab (14 jednostek, wygląd z ankiety, `docs/pixellab-units.md`; podgląd
   `docs/style-exploration/pixellab-demons/battle_set.png`) — do oceny na telefonie. Światło i nieumarli zaakceptowane,
   ich stare eksporty SpriteKiln usunięte. **Następnie: kolejna rasa** (zostały orki, elfy, krasnoludy; ankieta wyglądu).
@@ -93,5 +96,5 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Światło, nieumarli i demony są już z PixelLab
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Światło, nieumarli, demony i orki są już z PixelLab
 > (docs/pixellab-units.md). Zapytaj o ocenę na telefonie, potem kolejna rasa tą samą procedurą (najpierw ankieta wyglądu).

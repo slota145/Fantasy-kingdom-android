@@ -215,7 +215,7 @@
  "goblin": {
   "name_key": "UNIT_GOBLIN",
   "plural_key": "UNIT_GOBLIN_PLURAL",
-  "sheet": "res://assets/spritekiln/goblin_battle/goblin_battle",
+  "sheet": "res://assets/pixellab/goblin_battle/goblin_battle",
   "race": "orcs",
   "hp": 39,
   "damage": 5,
@@ -242,7 +242,7 @@
  "orc_warrior": {
   "name_key": "UNIT_ORC_WARRIOR",
   "plural_key": "UNIT_ORC_WARRIOR_PLURAL",
-  "sheet": "res://assets/spritekiln/orc_warrior_battle/orc_warrior_battle",
+  "sheet": "res://assets/pixellab/orc_warrior_battle/orc_warrior_battle",
   "race": "orcs",
   "hp": 128,
   "damage": 15,
@@ -271,7 +271,7 @@
  "axe_thrower": {
   "name_key": "UNIT_AXE_THROWER",
   "plural_key": "UNIT_AXE_THROWER_PLURAL",
-  "sheet": "res://assets/spritekiln/axe_thrower_battle/axe_thrower_battle",
+  "sheet": "res://assets/pixellab/axe_thrower_battle/axe_thrower_battle",
   "race": "orcs",
   "hp": 78,
   "damage": 11,
@@ -303,7 +303,7 @@
  "shaman": {
   "name_key": "UNIT_SHAMAN",
   "plural_key": "UNIT_SHAMAN_PLURAL",
-  "sheet": "res://assets/spritekiln/shaman_battle/shaman_battle",
+  "sheet": "res://assets/pixellab/shaman_battle/shaman_battle",
   "race": "orcs",
   "hp": 67,
   "damage": 0,
@@ -335,7 +335,7 @@
  "wolf_rider": {
   "name_key": "UNIT_WOLF_RIDER",
   "plural_key": "UNIT_WOLF_RIDER_PLURAL",
-  "sheet": "res://assets/spritekiln/wolf_rider_battle/wolf_rider_battle",
+  "sheet": "res://assets/pixellab/wolf_rider_battle/wolf_rider_battle",
   "race": "orcs",
   "hp": 178,
   "damage": 17,
@@ -365,7 +365,7 @@
  "troll": {
   "name_key": "UNIT_TROLL",
   "plural_key": "UNIT_TROLL_PLURAL",
-  "sheet": "res://assets/spritekiln/troll_battle/troll_battle",
+  "sheet": "res://assets/pixellab/troll_battle/troll_battle",
   "race": "orcs",
   "hp": 466,
   "damage": 38,
@@ -395,7 +395,7 @@
  "wyvern_rider": {
   "name_key": "UNIT_WYVERN_RIDER",
   "plural_key": "UNIT_WYVERN_RIDER_PLURAL",
-  "sheet": "res://assets/spritekiln/wyvern_rider_battle/wyvern_rider_battle",
+  "sheet": "res://assets/pixellab/wyvern_rider_battle/wyvern_rider_battle",
   "race": "orcs",
   "hp": 255,
   "damage": 24,
@@ -1344,7 +1344,7 @@
  "goblin_elite": {
   "name_key": "UNIT_GOBLIN_ELITE",
   "plural_key": "UNIT_GOBLIN_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/goblin_elite_battle/goblin_elite_battle",
+  "sheet": "res://assets/pixellab/goblin_elite_battle/goblin_elite_battle",
   "race": "orcs",
   "hp": 54,
   "damage": 7,
@@ -1377,7 +1377,7 @@
  "orc_warrior_elite": {
   "name_key": "UNIT_ORC_WARRIOR_ELITE",
   "plural_key": "UNIT_ORC_WARRIOR_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/orc_warrior_elite_battle/orc_warrior_elite_battle",
+  "sheet": "res://assets/pixellab/orc_warrior_elite_battle/orc_warrior_elite_battle",
   "race": "orcs",
   "hp": 179,
   "damage": 21,
@@ -1410,7 +1410,7 @@
  "axe_thrower_elite": {
   "name_key": "UNIT_AXE_THROWER_ELITE",
   "plural_key": "UNIT_AXE_THROWER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/axe_thrower_elite_battle/axe_thrower_elite_battle",
+  "sheet": "res://assets/pixellab/axe_thrower_elite_battle/axe_thrower_elite_battle",
   "race": "orcs",
   "hp": 109,
   "damage": 15,
@@ -1446,7 +1446,7 @@
  "shaman_elite": {
   "name_key": "UNIT_SHAMAN_ELITE",
   "plural_key": "UNIT_SHAMAN_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/shaman_elite_battle/shaman_elite_battle",
+  "sheet": "res://assets/pixellab/shaman_elite_battle/shaman_elite_battle",
   "race": "orcs",
   "hp": 93,
   "damage": 0,
@@ -1482,7 +1482,7 @@
  "wolf_rider_elite": {
   "name_key": "UNIT_WOLF_RIDER_ELITE",
   "plural_key": "UNIT_WOLF_RIDER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/wolf_rider_elite_battle/wolf_rider_elite_battle",
+  "sheet": "res://assets/pixellab/wolf_rider_elite_battle/wolf_rider_elite_battle",
   "race": "orcs",
   "hp": 249,
   "damage": 24,
@@ -1516,7 +1516,7 @@
  "wyvern_rider_elite": {
   "name_key": "UNIT_WYVERN_RIDER_ELITE",
   "plural_key": "UNIT_WYVERN_RIDER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/wyvern_rider_elite_battle/wyvern_rider_elite_battle",
+  "sheet": "res://assets/pixellab/wyvern_rider_elite_battle/wyvern_rider_elite_battle",
   "race": "orcs",
   "hp": 357,
   "damage": 34,
@@ -1552,7 +1552,7 @@
  "troll_elite": {
   "name_key": "UNIT_TROLL_ELITE",
   "plural_key": "UNIT_TROLL_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/troll_elite_battle/troll_elite_battle",
+  "sheet": "res://assets/pixellab/troll_elite_battle/troll_elite_battle",
   "race": "orcs",
   "hp": 653,
   "damage": 53,

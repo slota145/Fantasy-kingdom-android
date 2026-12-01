@@ -1,4 +1,4 @@
-# PixelLab battle units: unit, character id, attack animation, hit frame, event, feet override (x,y or -). Used by tools/pixellab_regen.sh
+# PixelLab battle units: unit, character id, attack animation, hit frame, event, feet override (x,y or -), [idle animation]. Used by tools/pixellab_regen.sh
 peasant	8a7771f0-acd6-4d3e-b934-e0a0ee5ae67e	attack2	4	hit	-
 peasant_elite	6f2c6cea-c899-4b6f-bb12-fed20afd0494	attack	6	hit	-
 archer	a1e08683-65a6-4137-9730-ea7601123bd1	attack3	6	release	-
@@ -41,3 +41,17 @@ gargoyle	21f0654d-a5cb-401c-97bf-e40b0a004ec4	attack	3	hit	-
 gargoyle_elite	544f1a64-67fc-48f6-85cb-92d78dbcd38d	attack	5	hit	-
 abyss_lord	3faaf238-cd19-4a7b-a471-a96223164cbd	attack2	4	hit	70,118
 abyss_lord_elite	b15efb63-9dc0-408e-b6b2-6c2e187a1ae4	attack	4	hit	86,122
+goblin	f3f3458b-6e11-4bba-9626-3576f2b1054e	attack	3	hit	-
+goblin_elite	6e783eec-b49c-4a80-b0b9-c0834da154f5	attack	5	hit	-
+orc_warrior	d512234e-37f0-4047-ab60-425030526696	attack	4	hit	40,69
+orc_warrior_elite	9846cffe-d838-4504-83f4-2edba58bab97	attack2	6	hit	39,69
+axe_thrower	5c39eed7-fcb4-4d6b-a299-cceab43c9ac2	attack	3	release	-
+axe_thrower_elite	8651fb47-c316-4273-b1b3-f44172655141	attack	4	release	-
+shaman	c864dcfc-503f-4761-a4d4-de3effaff2d5	attack2	3	cast	-
+shaman_elite	4aec0025-5672-4900-b519-c2612dc6e233	attack	3	cast	-
+wolf_rider	cbdc3c87-69ac-441d-b874-358b4113b2f5	attack	4	hit	60,98
+wolf_rider_elite	4389d19e-ad8d-4d37-881b-246b51a71b50	attack	3	hit	-
+troll	44c43692-c394-4972-a460-bf10c3d5ba6c	attack	4	hit	-
+troll_elite	9be8d66d-7d88-45c1-bdbf-52959887c85b	attack	5	hit	-
+wyvern_rider	ccbd3426-79be-4e2d-bf88-31411f493d5a	attack	4	hit	-
+wyvern_rider_elite	dbd78589-bfc2-444a-b7b5-7e2cd664a5dd	attack	4	hit	-	idle2
