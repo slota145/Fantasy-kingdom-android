@@ -65,6 +65,7 @@ var k_shield: PackedFloat32Array = []       # runesmiths: extra armour for allie
 var k_shield_time: PackedFloat32Array = []  # ...for this long...
 var k_shield_radius: PackedFloat32Array = [] # ...within this radius
 var k_smoke: PackedByteArray = []           # black powder: a puff of smoke at the muzzle
+var k_prism: PackedByteArray = []           # its beam splits onto this many enemies (Prismborn prismatic; 1 = no split)
 var k_chain: PackedByteArray = []           # its blow is a lightning bolt that jumps on (Stormwings, perk storm_chain)
 var k_gust: PackedFloat32Array = []         # wind shamans: each spell blows enemies within this radius away...
 var k_gust_push: PackedFloat32Array = []    # ...this far...
@@ -184,6 +185,7 @@ var corpses: PackedInt32Array = []       # units fallen in the last CORPSE_TIME 
 var raised: int = 0                      # how many dead were raised this battle
 const CORPSE_TIME := 12.0
 var pr_team: PackedByteArray = []        # the thrower's team (bursting missiles)
+var pr_src: PackedInt32Array = []        # the thrower (Prismborn reflect a share back at it)
 
 # race perks in battle (docs/game-design.md; numbers in data/perks.json)
 const PERK_NONE := 0
@@ -195,9 +197,11 @@ const PERK_HELLFIRE := 5      # Demons: fire-proof, burst into flames when they 
 const PERK_STUBBORN := 6      # Dwarves: never pushed back, more health defending its own province
 const PERK_STORM_CHAIN := 7   # Stormwings: lightning blows jump to more enemies
 const PERK_TIDE := 8          # Tidefolk: swim across rivers and ponds anywhere; stronger in and near the water
+const PERK_PRISM := 9         # Prismborn: reflect a share of missiles and spells back (and take that much less)
+const MAGIC_REACH := 40.0   # a non-missile blow from further than this is a magic bolt / beam
 const PERK_CODES := {"holy_ground": PERK_HOLY_GROUND, "frenzy": PERK_FRENZY, "unfeeling": PERK_UNFEELING,
 		"keen_eye": PERK_KEEN_EYE, "hellfire": PERK_HELLFIRE, "stubborn": PERK_STUBBORN,
-		"storm_chain": PERK_STORM_CHAIN, "tide_strength": PERK_TIDE}
+		"storm_chain": PERK_STORM_CHAIN, "tide_strength": PERK_TIDE, "prism_reflect": PERK_PRISM}
 ## Off: race perks do nothing (AI duels measuring a perk's worth). Set before load_unit_types.
 static var perks_off: bool = false
 ## Not empty: only this battle perk works (measuring one perk at a time).
@@ -218,6 +222,11 @@ var _p_chain_range := 70.0
 var _p_tide_damage := 1.0
 var _p_tide_regen := 0.0
 var _p_tide_swim := 1.0
+var _p_reflect := 0.0
+var _p_beam_falloff := 0.6
+## Who deals the damage being dealt now, for the Prismborn reflection: a unit (missile / magic beam), -1 = a spell
+## (no one to strike back at), -2 = a plain blow (no reflection).
+var _ranged_src := -2
 
 const MANA_MAX := 100.0
 const MANA_REGEN := 4.0
@@ -246,6 +255,8 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 	_p_tide_damage = float(tide.get("damage", 1.0))
 	_p_tide_regen = float(tide.get("regen", 0.0))
 	_p_tide_swim = float(tide.get("swim_speed", 1.0))
+	_p_reflect = float(GameData.perk("prism_reflect").get("reflect", 0.0))
+	_p_beam_falloff = float(GameData.perk("prism_reflect").get("beam_falloff", 0.6))
 
 
 ## Registers unit types from a JSON file like data/units.json. Sheets give the attack timings.
@@ -299,6 +310,7 @@ func add_unit_type(type_name: String, d: Dictionary, sheet: BattleSheet) -> int:
 	k_shield_radius.append(float(d.get("shield_radius", 60)))
 	k_smoke.append(1 if d.get("smoke", false) else 0)
 	k_chain.append(1 if d.get("chain", false) else 0)
+	k_prism.append(clampi(int(d.get("prism_beams", 1)), 1, 9))
 	k_gust.append(float(d.get("gust", 0)))
 	k_gust_push.append(float(d.get("gust_push", 0)))
 	k_gust_stun.append(float(d.get("gust_stun", 0)))
@@ -633,7 +645,10 @@ func is_over() -> bool:
 ## A hero's spell (data/spells.json, BattleSpells): resolves at once (deterministic as long as casts come
 ## between ticks). False if the team has no hero, does not know it or lacks the mana.
 func cast(spell: StringName, at: Vector2, caster_team: int = 0) -> bool:
-	return spells.cast(caster_team, spell, at)
+	_ranged_src = -1
+	var ok := spells.cast(caster_team, spell, at)
+	_ranged_src = -2
+	return ok
 
 
 func step() -> void:
@@ -644,7 +659,9 @@ func step() -> void:
 	for t in 2:
 		if spells.has_hero[t] == 1:
 			mana[t] = minf(mana[t] + mana_regen * TICK, maxf(mana_cap[t], mana[t]))
+	_ranged_src = -1
 	spells.tick(TICK)
+	_ranged_src = -2
 	prev_x = px.duplicate()
 	prev_y = py.duplicate()
 	_rebuild_grid()
@@ -798,8 +815,14 @@ func _update_units() -> void:
 						if Vector2(x[j] - x[i], y[j] - y[i]).length_squared() <= reach * reach:
 							var charge: float = (1.0 + (k_charge[k] - 1.0) * (1.0 + spells.value(team[i], "charge"))) if charged[i] == 1 else 1.0
 							var blow := k_dmg[k] * charge * _height_bonus(i, j) * _frenzy(i) * _out(i, j)
+							var magic := k_range[k] > MAGIC_REACH   # a bolt / beam from afar: Prismborn reflect it
+							if magic:
+								_ranged_src = i
 							_damage(j, blow)
 							_poison(j, k)
+							if k_prism[k] > 1:
+								_prism_split(i, j, blow, reach)
+							_ranged_src = -2
 							snd_melee += 1
 							if k_chain[k] == 1:
 								_chain(i, j, blow)
@@ -1122,6 +1145,23 @@ func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	py[i] += stepv.y
 	facing_left[i] = 1 if stepv.x < 0.0 else 0
 	moving[i] = 1
+
+
+## A prismatic beam splits: besides `first`, the nearest other enemies in reach take a weaker ray each.
+func _prism_split(i: int, first: int, blow: float, reach: float) -> void:
+	var k := kind[i]
+	fx_events.append({"spell": &"beam", "from": Vector2(px[i], py[i] - 30.0), "to": Vector2(px[first], py[first] - 18.0),
+			"kind": "prism"})
+	var struck := 1
+	var beams := k_prism[k] + int(tech_v(team[i], "prism_beams"))   # prism lenses (tech)
+	for u in _units_in_radius(Vector2(px[i], py[i]), reach):
+		if struck >= beams:
+			break
+		if alive[u] == 1 and team[u] != team[i] and u != first and k_structure[kind[u]] == 0:
+			_damage(u, blow * _p_beam_falloff)
+			struck += 1
+			fx_events.append({"spell": &"beam", "from": Vector2(px[i], py[i] - 30.0), "to": Vector2(px[u], py[u] - 18.0),
+					"kind": "prism"})
 
 
 ## A lightning blow jumps on from `first` to the nearest enemies not struck yet, weaker each time
@@ -1510,6 +1550,16 @@ func _damage(i: int, amount: float, pierce: bool = false) -> void:
 			+ (arm_v[i] if arm_t[i] > 0.0 else 0.0) + hero_armor[team[i]] + tech_armor[team[i]]
 	if k_perk[kind[i]] == PERK_HOLY_GROUND and orig_team[i] == home_team:
 		armour += _p_holy_armor
+	if k_perk[kind[i]] == PERK_PRISM and _ranged_src != -2 and _p_reflect > 0.0:
+		var back := amount * _p_reflect   # the crystal turns a share of a missile / spell away, at the shooter
+		amount -= back
+		var src := _ranged_src
+		if src >= 0 and alive[src] == 1 and team[src] != team[i]:
+			_ranged_src = -2
+			_damage(src, back)
+			_ranged_src = src
+			fx_events.append({"spell": &"beam", "from": Vector2(px[i], py[i] - 18.0), "to": Vector2(px[src], py[src] - 18.0),
+					"kind": "prism"})
 	hp[i] -= amount if pierce else maxf(amount - armour, amount * 0.2)
 	if not pierce:
 		flash_t[i] = 0.12
@@ -1578,6 +1628,7 @@ func _spawn_arrow(from: int, to: int) -> void:
 	pr_target.append(to)
 	pr_kind.append(kind[from])
 	pr_team.append(team[from])
+	pr_src.append(from)
 	if k_smoke[kind[from]] == 1:
 		fx_events.append({"spell": &"smoke", "pos": Vector2(sx + (-14.0 if facing_left[from] == 1 else 14.0), sy - 4.0)})
 	proj_count += 1
@@ -1604,7 +1655,9 @@ func _update_projectiles() -> void:
 					cover = (tj == BattleTerrain.FOREST and rng.randf() < BattleTerrain.FOREST_COVER) \
 							or (tj == BattleTerrain.RAMPART and rng.randf() < BattleTerrain.RAMPART_COVER)
 				if dx * dx + dy * dy <= r * r and not cover:
+					_ranged_src = pr_src[i]
 					_damage(j, pr_dmg[i] * (1.0 + (msl_v[j] if msl_t[j] > 0.0 else 0.0)))
+					_ranged_src = -2
 					_poison(j, pr_kind[i])
 					hit = true
 			var burst := k_splash[pr_kind[i]]
@@ -1642,6 +1695,8 @@ func _remove_projectile(i: int) -> void:
 	pr_kind[i] = pr_kind[last]
 	pr_team[i] = pr_team[last]
 	pr_team.resize(last)
+	pr_src[i] = pr_src[last]
+	pr_src.resize(last)
 	pr_kind.resize(last)
 	proj_count = last
 

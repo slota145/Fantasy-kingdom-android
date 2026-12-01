@@ -91,7 +91,14 @@
    "tide_priestess": "necromancer",
    "shark_rider": "death_knight",
    "sea_hydra": "lich",
-   "leviathan": "bone_dragon"
+   "leviathan": "bone_dragon",
+   "prism_blade": "skeleton",
+   "shard_thrower": "skeleton_archer",
+   "quartz_halberdier": "zombie",
+   "prismatic": "necromancer",
+   "crystal_rhino_rider": "death_knight",
+   "geode_crawler": "lich",
+   "crystal_colossus": "bone_dragon"
   }
  },
  "unfeeling": {
@@ -190,6 +197,32 @@
   "damage": 1.2,
   "regen": 2.0,
   "swim_speed": 1.35,
+  "auto_power": 1.05
+ },
+ "crystal_mines": {
+  "type": "map",
+  "race": "prismborn",
+  "name_key": "PERK_CRYSTAL_MINES",
+  "desc_key": "PERK_CRYSTAL_MINES_DESC",
+  "yield": {
+   "hills": {
+    "gold": 1.5,
+    "mana": 0.5
+   },
+   "mountains": {
+    "gold": 2.5,
+    "mana": 1.0
+   }
+  },
+  "move": -1
+ },
+ "prism_reflect": {
+  "type": "battle",
+  "race": "prismborn",
+  "name_key": "PERK_PRISM_REFLECT",
+  "desc_key": "PERK_PRISM_REFLECT_DESC",
+  "reflect": 0.3,
+  "beam_falloff": 0.6,
   "auto_power": 1.05
  }
 }

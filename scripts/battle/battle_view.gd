@@ -227,6 +227,14 @@ func _draw() -> void:
 				var col := Color(1.0, 0.9, 0.45) if fx["kind"] == "light" else (Color(0.55, 1.0, 0.6) if fx["kind"] == "death" \
 					else (Color(1.0, 0.45, 0.8) if fx["kind"] == "charm" else (Color(0.6, 0.9, 1.0) if fx["kind"] == "wind" \
 					else Color(0.5, 1.0, 0.45))))
+				if fx["kind"] == "prism":   # a rainbow ray: three thin coloured lines side by side
+					var dir: Vector2 = (fx["to"] - fx["from"]).normalized().orthogonal() * 2.5
+					var a := 0.8 * (1.0 - k)
+					draw_line(fx["from"] - dir, fx["to"] - dir, Color(1.0, 0.4, 0.7, a), 2.0)
+					draw_line(fx["from"], fx["to"], Color(1.0, 0.95, 0.5, a), 2.0)
+					draw_line(fx["from"] + dir, fx["to"] + dir, Color(0.45, 0.8, 1.0, a), 2.0)
+					draw_circle(fx["to"], 5.0 * (1.0 - k) + 2.0, Color(0.95, 0.7, 1.0, 0.6 * (1.0 - k)))
+					continue
 				if fx["kind"] == "death":   # necromancy: a violet beam with a green core
 					draw_line(fx["from"], fx["to"], Color(0.6, 0.3, 0.85, 0.4 * (1.0 - k)), 9.0)
 				draw_line(fx["from"], fx["to"], Color(col.r, col.g, col.b, 0.35 * (1.0 - k)), 7.0)

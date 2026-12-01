@@ -604,6 +604,11 @@ func province_yield(p: int) -> Dictionary:
 	if o >= 0 and has_perk(o, "mines") and (GameData.perk("mines").get("terrain", []) as Array).has(t):
 		for k: String in ["stone", "gold"]:   # dwarven mines (race perk)
 			out[k] = out.get(k, 0.0) * float(GameData.perk("mines").get("mult", 1.0))
+	if o >= 0 and has_perk(o, "crystal_mines"):   # crystal mines (Prismborn race perk): hills and mountains
+		var cm := GameData.perk("crystal_mines")
+		var yields: Dictionary = (cm.get("yield", {}) as Dictionary).get(t, {})
+		for k: String in yields:
+			out[k] = out.get(k, 0.0) + float(yields[k]) * (1.0 + (research.value(o, "crystal_yield") if tech else 0.0))
 	if tech and (t == "hills" or t == "mountains") and out.has("gold"):   # deep shafts (dwarves)
 		out["gold"] *= 1.0 + research.value(o, "hill_gold")
 	if o >= 0 and factions[o]["capital"] == p:

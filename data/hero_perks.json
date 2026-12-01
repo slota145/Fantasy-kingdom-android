@@ -472,6 +472,39 @@
     ]
    },
    "race": "tidefolk"
+  },
+  "crystal_warden": {
+   "group": "war",
+   "effects": {
+    "armor": [
+     0.3,
+     0.6,
+     1.0
+    ],
+    "spell_power": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "auto": 0.025,
+   "race": "prismborn"
+  },
+  "gem_cutter": {
+   "group": "rule",
+   "effects": {
+    "yield": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "build_cost": [
+     0.05,
+     0.1,
+     0.15
+    ]
+   },
+   "race": "prismborn"
   }
  }
 }

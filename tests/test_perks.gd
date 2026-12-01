@@ -506,3 +506,82 @@ func test_tidefolk_kingdoms_play_many_turns() -> String:
 		if int(a["mp"]) < 0:
 			return "an army has negative movement points"
 	return ""
+
+
+func test_prism_reflect_turns_missiles_back() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var crystal := _kind(sim, "prismborn", {"hp": 1000, "damage": 0, "speed": 0})
+	var plain := _kind(sim, "light", {"hp": 1000, "damage": 0, "speed": 0})
+	var archer := _kind(sim, "light", {"hp": 1000, "speed": 0}, RANGED)
+	var c := sim.add_unit(crystal, 0, 400, 200)
+	var p := sim.add_unit(plain, 0, 400, 300)
+	var a := sim.add_unit(archer, 1, 600, 250)
+	sim._ranged_src = a
+	sim._damage(c, 50.0)
+	sim._damage(p, 50.0)
+	sim._ranged_src = -2
+	var share := float(GameData.perk("prism_reflect")["reflect"])
+	if not is_equal_approx(1000.0 - sim.hp[c], 50.0 * (1.0 - share)) or not is_equal_approx(1000.0 - sim.hp[p], 50.0):
+		return "a missile took %.1f / %.1f, want %.1f / 50" % [1000.0 - sim.hp[c], 1000.0 - sim.hp[p], 50.0 * (1.0 - share)]
+	if not is_equal_approx(1000.0 - sim.hp[a], 50.0 * share):
+		return "the shooter took %.1f back, want %.1f" % [1000.0 - sim.hp[a], 50.0 * share]
+	sim._damage(c, 50.0)   # a plain blow: no reflection
+	if not is_equal_approx(1000.0 - sim.hp[c], 50.0 * (1.0 - share) + 50.0):
+		return "a melee blow was reflected"
+	return ""
+
+
+func test_prism_beam_splits() -> String:
+	var sim := BattleSim.new(1, 800, 400)
+	var mage := _kind(sim, "prismborn", {"prism_beams": 3, "range": 150, "damage": 20, "hit_event": "hit", "hp": 2000, "speed": 0})
+	var man := _kind(sim, "light", {"damage": 0, "speed": 0})
+	sim.add_unit(mage, 0, 300, 200)
+	var foes: Array[int] = []
+	for v: Vector2 in [Vector2(400, 200), Vector2(410, 240), Vector2(410, 160), Vector2(420, 280)]:
+		foes.append(sim.add_unit(man, 1, v.x, v.y))
+	for i in 120:
+		sim.step()
+	var hit := 0
+	for u in foes:
+		if sim.hp[u] < sim.max_hp[u]:
+			hit += 1
+	if hit < 3:
+		return "the prism beam struck only %d enemies" % hit
+	return ""
+
+
+func test_crystal_mines_and_slow_armies() -> String:
+	var c := _game("prismborn")
+	var hill := -1
+	for p in c.map.province_count:
+		if c.map.terrain[p] == "mountains" or c.map.terrain[p] == "hills":
+			hill = p
+			break
+	if hill < 0:
+		return "no hills on the map"
+	c.owner[hill] = -1
+	var before: Dictionary = c.province_yield(hill)
+	c.owner[hill] = 0
+	var y: Dictionary = GameData.perk("crystal_mines")["yield"][c.map.terrain[hill]]
+	var after: Dictionary = c.province_yield(hill)
+	if float(after.get("mana", 0.0)) <= float(before.get("mana", 0.0)) and float(y["mana"]) > 0.0:
+		return "crystal mines give no mana: %s -> %s" % [before, after]
+	var a: Dictionary = {}
+	for army in c.armies:
+		if int(army["faction"]) == 0:
+			a = army
+			break
+	if c.heroes.move_points(a) >= Campaign.MOVE_POINTS:
+		return "the Prismborn are not slower on the map"
+	return ""
+
+
+func test_prismborn_kingdoms_play_many_turns() -> String:
+	var c := _game("prismborn", 21)
+	for f in range(1, c.factions.size()):
+		c.factions[f]["race"] = "prismborn"
+	for i in 30:
+		c.end_turn()
+	if c.turn < 30:
+		return "turns did not advance"
+	return ""
