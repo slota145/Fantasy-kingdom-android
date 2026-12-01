@@ -22,7 +22,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 
 [fantasy_kingdom]
 
-build=59
+build=60
 apk_build=3
 
 [display]
