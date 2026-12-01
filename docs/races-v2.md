@@ -4,7 +4,7 @@ Powód: tester (kolega właściciela) — gra wciąga, ale obecne rasy są „ba
 oryginalnych, **każda z własną zasadą rozgrywki** (nie tylko inny wygląd). Decyzje z ankiet właściciela poniżej;
 mechaniki to propozycje do potwierdzenia przy robieniu rasy. Kolejność: **najpierw Burzoskrzydli**.
 
-Stan (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
+Stan (build 66): Burzoskrzydli włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
 stolice z PixelLab w `assets/pixellab/castle_<rasa>/` (też nowe stolice 6 obecnych ras; `tools/pixellab_castles.tsv` +
 `tools/pixellab_castle.py` — flaga = magentowy klucz koloru gracza). Wioski (`village`) nowych ras = wioska Światła
 (do zrobienia z rasą). Jednostek, perków, technologii ras i armii startowych jeszcze nie ma; testy pomijają rasy z
@@ -14,8 +14,18 @@ strona w scenariuszu „Dobro kontra Zło” (`data/scenarios.json` → `sides`)
 Uwaga projektowa: nie kopiować znanych ras z innych gier (np. jaszczuroludzie z Warhammera, Zergi) — własne
 pomysły (smoki rządzą, jaszczury służą; bajkowa paleta).
 
+## Lista kontrolna nowej rasy (z Burzoskrzydlich, build 66)
+Ankiety (zasady + wygląd 7 jednostek i elit) → PixelLab 14 jednostek (`docs/pixellab-units.md`) → dane:
+`units.json` (14 wpisów), `races.json` (`enabled`, `units`, `start_army`, `perks`, `marker_unit`, `faction_key`,
+`village`), `perks.json` (perk mapy + bitwy, zamiana w nieumarłych `soul_harvest.raise_as`), `techs.json` (2 techy
+rasy + `rules.ai`), `spells.json` (4 czary szkoły rasy, kręgi 1-2-2-3), `hero_perks.json` (2 perki rasy),
+`heroes.json` (`names`), `scenarios.json` (strona), tłumaczenia (jednostki + `_DESC`, perki, techy, czary, perki
+bohatera, `HERO_<RASA>_0..7`, `FACTION_<RASA>`), 17 budynków + wioska (PixelLab, `tools/pixellab_buildings.tsv`),
+armie testowe (`scenes/battle/battle.gd`, `tools/battle_ai_duel.gd`, `tools/race_matrix.sh`), testy mechanik, balans.
+Testy `test_every_race_*` / `test_data_is_well_formed` wyłapią braki.
+
 ## Dobre
-### Burzoskrzydli / Stormwings (`stormwings`)
+### Burzoskrzydli / Stormwings (`stormwings`) — GOTOWE (build 66, `docs/units.md`)
 Ptakoludzie powiązani z gromem, stolica na szczycie gór.
 - Zasada: prawie wszystko lata (rzeki, mury, las nie przeszkadzają), ale mało hp i słaby pancerz.
 - Pioruny łańcuchowe (przeskok na 2–3 cele). Mapa: premia w górach.

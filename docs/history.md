@@ -329,3 +329,16 @@ Decyzje: `docs/game-design.md` „Etap 4 — nowe akcje”. Reguły liczbowe: `d
   taran i zatonięcie okrętu, pętle: wrzawa bitwy, fale morza.
 - `tools/import_audio.sh` + `tools/audio_sources.tsv` (pobieranie z biblioteki PixelLab, OGG, normalizacja głośności).
 - Rozmiar: ~11 MB (muzyka ~2,3 MB na utwór, Vorbis q3).
+
+## Build 66 — Burzoskrzydli (pierwsza nowa rasa)
+- Ankiety właściciela: wszystko lata, perk bitewny = piorun łańcuchowy gromnika, perk mapy = lot nad mapą; wygląd —
+  mieszanka ptaków, błękit + złoto; tier 6 wielki orzeł → orzeł gromu, tier 7 feniks powietrza → feniks burzy.
+- `BattleSim`: `chain` (`_chain`, perk `storm_chain`: skoki/zasięg/osłabienie w `perks.json`, tech `chain_jumps`),
+  `gust` / `gust_push` / `gust_stun` (`_gust` przy każdym czarze szamana; krasnoludy i machiny tylko się chwieją),
+  `low_flight` → `k_air` (kolizje i blokowanie liczone dla „powietrza”, teren dla `k_fly`), linia „back” dla
+  zasięgu ≥ 100. `BattleAI._role_of_kind`: dystansowe = pocisk albo zasięg ≥ 100; oskrzydlający = prędkość ≥ 70
+  (wcześniej każdy latający — inne rasy bez zmian, ich latające mają ≥ 70). Efekty: `gust`, wiązka `wind`, piorun.
+- Kampania: `step_cost` = 1 krok dla `sky_flight`, `Heroes.move_points` +1. Brak okrętów (pusty `ship_roster`).
+- 4 czary (Tylny wiatr, Wir, Uderzenie gromu, Burza), 2 perki bohatera (Pan przestworzy, Oko burzy), 2 techy
+  (Jeźdźcy wiatru, Wezwanie gromu), 17 budynków + wioska z PixelLab.
+- Usunięte stare eksporty SpriteKiln elfów i krasnoludów (zaakceptowane PixelLab).

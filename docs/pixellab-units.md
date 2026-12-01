@@ -133,3 +133,18 @@ zmieniał wygląd ulepszonego); snajper i żelazna tarcza też `attack2` pixmini
 kształt). Podgląd: `docs/style-exploration/pixellab-dwarves/battle_set.png`. Koszt krasnoludów: ~160 generacji.
 **Wszystkie 6 ras są już z PixelLab.**
 
+
+
+## Burzoskrzydli — postacie PixelLab (build 66, 2026-12-01, pierwsza nowa rasa)
+Wygląd z ankiety (mieszanka ptaków, błękit + złoto): jaskółka z oszczepem → harcownik ze złotymi okuciami i dwoma
+oszczepami; sokół z długim łukiem → złoty łuk, iskrzące strzały; kruk-gromnik z berłem burzy → pan burzy z koroną
+z iskier; płomykówka z prostą laską → arcyszaman burzy (śnieżny puchacz, złota maska, płaszcz z błękitnych piór,
+laska z kulą wiatru); dzierzba/sikora z lancą na dzierzbówcu (96) → rycerz w płytach na opancerzonym dzierzbówcu;
+bielik w złotym hełmie (128) → orzeł gromu (granat + świecące żyłki-błyskawice); feniks powietrza (128,
+biało-błękitny, długi ogon ze wstęg) → feniks burzy (granat + złoto, ogon zakończony piorunami). Idle: „hovering,
+wings flapping slowly”. Id, ataki i klatki trafień: `tools/pixellab_units.tsv` (szaman: `attack2` pixminimax — v3
+zmieniał laskę). Podgląd: `docs/style-exploration/pixellab-stormwings/battle_set.png`.
+Budynki miasta (17) i wioska też z PixelLab (`create_map_object` 96×96, high top-down, selective outline;
+`tools/pixellab_buildings.tsv` → `tools/pixellab_castle.py --buildings` → `assets/pixellab/building_<b>_<rasa>/`;
+`KilnFrames.building_base` szuka najpierw tam). Zgoda właściciela na budynki/wioski nowych ras w PixelLab (2026-12-01).
+Koszt rasy: ~150 generacji (jednostki) + ~20 (budynki).
