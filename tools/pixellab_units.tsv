@@ -55,3 +55,14 @@ troll	44c43692-c394-4972-a460-bf10c3d5ba6c	attack	4	hit	-
 troll_elite	9be8d66d-7d88-45c1-bdbf-52959887c85b	attack	5	hit	-
 wyvern_rider	ccbd3426-79be-4e2d-bf88-31411f493d5a	attack	4	hit	-
 wyvern_rider_elite	dbd78589-bfc2-444a-b7b5-7e2cd664a5dd	attack	4	hit	-	idle2
+dryad	4b8ae1b2-06b4-4deb-b3ae-0d8c0ec96811	attack2	2	hit	-
+dryad_elite	da3e0c1c-08e5-472f-8900-b11c5ffe942f	attack	7	hit	-
+elf_archer	82291730-11bc-4a49-9373-9d2e9133ce7b	attack	6	release	-
+elf_archer_elite	d03acd7a-7881-4f66-9daf-d1ddf8834c44	attack	6	release	-
+blade_dancer	b3cbd29b-0451-49e5-a7b3-8e2470efc910	attack	5	hit	-
+blade_dancer_elite	38ced5d9-41cc-4c18-8847-bb1c0c3ea09a	attack	6	hit	-
+druid	0f3bcde7-39b9-4183-9741-9821a55ecaee	attack	6	cast	-
+druid_elite	1bb1065c-5574-4b01-b271-c9fb2a07e9dd	attack	5	cast	-
+stag_rider	66182391-a416-461d-aa7c-a752dea14952	attack2	3	hit	-
+stag_rider_elite	b8d5db13-253e-4173-ae41-57e47a1ded70	attack2	3	hit	-
+forest_dragon_elite	8e42f0d5-d86d-41b1-b263-6abce5c31f5b	attack	5	release	-
