@@ -128,9 +128,9 @@ quartz_halberdier_elite	cc1c01c7-659d-4c20-b15d-65ac25230782	attack	7	hit	-
 prismatic	69179190-8f6b-4a52-b646-e45147c91d3f	attack	6	cast	-
 prismatic_elite	0f095688-7ef5-4566-b1cc-27e6fe7ffec5	attack	6	cast	-
 crystal_rhino_rider	0e743af8-6a30-40d5-b15e-466b2ae515ad	attack2	5	hit	-
-crystal_rhino_rider_elite	f0b61a6b-958d-481b-a19b-221908863671	attack2	4	hit	-
+crystal_rhino_rider_elite	9f61ffac-ac6c-4529-b898-1a392a582625	attack	4	hit	-
 geode_crawler	90b15d37-a79c-4b66-af6d-7eb4042929ef	attack	4	hit	-
-geode_crawler_elite	68b05914-a759-48d5-ac4b-73934dcaad93	attack2	4	hit	-
+geode_crawler_elite	4703405f-35db-4ce8-b45f-872c5b78255b	attack	4	hit	-
 crystal_colossus	bdf3208c-8eed-4813-adcc-c3f0a6d18376	attack	4	cast	-
 crystal_colossus_elite	80521b53-7e2a-4540-9d9e-031e96523bb1	attack	4	cast	-
-hero_prismborn	9a38dee4-6b7b-4990-9590-d8ce4092061f	cast	4	cast	-
+hero_prismborn	9a38dee4-6b7b-4990-9590-d8ce4092061f	cast	5	cast	-

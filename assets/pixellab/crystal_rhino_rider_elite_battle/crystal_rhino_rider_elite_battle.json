@@ -4,125 +4,125 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "idle_se_1": {
    "frame": {
-    "x": 124,
+    "x": 116,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "idle_se_2": {
    "frame": {
-    "x": 248,
+    "x": 232,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "idle_se_3": {
    "frame": {
-    "x": 372,
+    "x": 348,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "idle_se_4": {
    "frame": {
-    "x": 496,
+    "x": 464,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "idle_se_5": {
    "frame": {
-    "x": 620,
+    "x": 580,
     "y": 0,
-    "w": 124,
-    "h": 124
+    "w": 116,
+    "h": 116
    },
    "duration": 150
   },
   "attack_se_0": {
    "frame": {
     "x": 0,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 80
   },
   "attack_se_1": {
    "frame": {
-    "x": 124,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 116,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 110
   },
   "attack_se_2": {
    "frame": {
-    "x": 248,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 232,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 160
   },
   "attack_se_3": {
    "frame": {
-    "x": 372,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 348,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 50
   },
   "attack_se_4": {
    "frame": {
-    "x": 496,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 464,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 80
   },
   "attack_se_5": {
    "frame": {
-    "x": 620,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 580,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 100
   },
   "attack_se_6": {
    "frame": {
-    "x": 744,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 696,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 120
   },
   "attack_se_7": {
    "frame": {
-    "x": 868,
-    "y": 124,
-    "w": 124,
-    "h": 124
+    "x": 812,
+    "y": 116,
+    "w": 116,
+    "h": 116
    },
    "duration": 130
   }
@@ -131,18 +131,18 @@
   "app": "pixellab (tools/pixellab_sheet.py)",
   "image": "crystal_rhino_rider_elite_battle.png",
   "size": {
-   "w": 992,
-   "h": 248
+   "w": 928,
+   "h": 232
   },
   "scale": "1"
  },
  "spritekiln": {
   "format": 1,
   "name": "crystal_rhino_rider_elite_battle",
-  "frame_size": 124,
+  "frame_size": 116,
   "pivot": {
-   "x": 62.0,
-   "y": 95.0
+   "x": 52.0,
+   "y": 89.0
   },
   "directions": [
    "se"
