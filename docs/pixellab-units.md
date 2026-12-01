@@ -164,6 +164,15 @@ Budynki (17) + wioska: `tools/pixellab_buildings.tsv` (rynek, kopalnia, bibliote
 compact … building … on a small round base” — bez tego wychodziły rozsypane rekwizyty albo wnętrze).
 Koszt rasy: ~165 generacji (jednostki) + ~25 (budynki).
 
+## Pryzmaci — postacie PixelLab (build 69, 2026-12-01)
+Wygląd z ankiety (fiolet + róż + tęczowe odblaski, szarofioletowa skóra, złoto): szermierz z ostrzami z przedramion,
+miotacz odłamków (kolce na plecach jak jeżozwierz), halabardnik w kwarcu → ametyst, pryzmatyk z laską-pryzmatem,
+jeździec na kryształowym nosorożcu (96), geodowy pełzacz (128, kamienny „pająk” na 4 nogach) → skorpion, kryształowy
+kolos (128) strzelający promieniem z piersi. Poprawki właściciela: elita nosorożca pierwsza „jak z parady równości”
+(tęczowa) → ciemny kamień + ametyst + złoto, bez tęczy (seed 12); skorpion pierwszy „zwykły” → golem ze skał z
+wystającymi kryształami (seed 12, 176 px klatka). `attack2` pixminimax: nosorożec. Id: `tools/pixellab_units.tsv`;
+budynki: `tools/pixellab_buildings.tsv`. Koszt rasy ~200 generacji.
+
 ## Bohaterowie — PixelLab (build 68, 2026-12-01)
 Jeden bohater na rasę, 64 px (jak jednostki, ale bogatsi: korona, peleryna), `idle` 6 + `cast` 8 klatek, id w
 `tools/pixellab_units.tsv` (`hero_<rasa>` → `assets/pixellab/hero_<rasa>_battle/`). `HeroArt.base` bierze najpierw

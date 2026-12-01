@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 68 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 69 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -58,6 +58,16 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 69:** **Pryzmaci grywalni** (`docs/units.md` „Pryzmaci”, `docs/races-v2.md`): 14 jednostek PixelLab
+  (elita nosorożca i skorpion przerobione po uwagach — bez „tęczowej parady”, skorpion skalno-kryształowy), perk
+  bitwy odbicie 17% pocisków/promieni/czarów (`BattleSim._ranged_src`), promień pryzmatyka na 3/5 celów
+  (`prism_beams`), perk mapy kopalnie kryształów (+złoto/mana z gór i wzgórz, armie −1 krok), 2 techy, 4 czary,
+  2 perki bohatera, bohater, 17 budynków + wioska. **Lud Przypływu wchodzi na akweny** (uwaga właściciela: marsz po
+  dnie był nieczytelny): armia na wybrzeżu podświetla akweny, wchodzi jako „głęboka” flota (`Campaign.dive`,
+  `is_deep`), idzie 2 akweny/turę, ląduje, atakuje okręty (auto), okręty jej nie widzą jako celu. Do oceny na
+  telefonie: wygląd Pryzmatów, promienie, czytelność wchodzenia w morze. Bohaterowie i ikona z build 68 zaakceptowane
+  → można usunąć stare `assets/spritekiln/hero_*` (jeszcze nie usunięte). **Następnie:** kolejna nowa rasa z
+  `docs/races-v2.md` (Smocza Dynastia / Wieczna Zima / Pajęcze Gniazdo — zapytaj którą; ankieta zasad i wyglądu).
 - **Build 68 (nowy APK):** bohaterowie z PixelLab dla 8 ras (portrety, mapa) i nowa ikona gry (błękitne niebo,
   korona nad zamkiem). Do oceny na telefonie: ikona w launcherze (okrągła maska), portrety bohaterów; po akceptacji
   usunąć stare `assets/spritekiln/hero_*`.
@@ -122,6 +132,6 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Wszystkie rasy mają już jednostki z PixelLab, a 6 nowych ras jest
-> zaplanowanych (docs/races-v2.md), Burzoskrzydli i Lud Przypływu są już grywalni. Zapytaj o ocenę Ludu Przypływu na
-> telefonie (oraz nowych bohaterów i ikony gry z build 68), potem robimy kolejną nową rasę — Pryzmaci (najpierw ankieta zasad rasy i wyglądu jednostek, lista kontrolna w races-v2.md).
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Pryzmaci i wchodzenie Ludu Przypływu
+> na akweny weszły w build 69 — zapytaj o ocenę na telefonie. Potem kolejna nowa rasa z docs/races-v2.md (zapytaj
+> którą; ankieta zasad i wyglądu jednostek, lista kontrolna w races-v2.md).

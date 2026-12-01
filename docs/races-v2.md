@@ -4,7 +4,7 @@ Powód: tester (kolega właściciela) — gra wciąga, ale obecne rasy są „ba
 oryginalnych, **każda z własną zasadą rozgrywki** (nie tylko inny wygląd). Decyzje z ankiet właściciela poniżej;
 mechaniki to propozycje do potwierdzenia przy robieniu rasy. Kolejność: **najpierw Burzoskrzydli**.
 
-Stan (build 67): Burzoskrzydli i Lud Przypływu włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
+Stan (build 69): Burzoskrzydli, Lud Przypływu i Pryzmaci włączeni (jednostki, perki, techy, czary, budynki). Wcześniej (build 65): rasy są w `data/races.json` z `enabled: false` (kafel „wkrótce” na ekranie nowej gry, drugi rząd),
 stolice z PixelLab w `assets/pixellab/castle_<rasa>/` (też nowe stolice 6 obecnych ras; `tools/pixellab_castles.tsv` +
 `tools/pixellab_castle.py` — flaga = magentowy klucz koloru gracza). Wioski (`village`) nowych ras = wioska Światła
 (do zrobienia z rasą). Jednostek, perków, technologii ras i armii startowych jeszcze nie ma; testy pomijają rasy z
@@ -72,7 +72,7 @@ Lud ryb i krabów (rybia łuska, muszle, koral) — nie wodne elfy.
   7. `leviathan` (128, najsilniejsza) — wężowaty lewiatan (morski wąż-wieloryb z płetwami, sunie na brzuchu, gejzer
      z grzbietu) → pradawny lewiatan z rafą na grzbiecie.
 
-### Pryzmaci / Prismborn (`prismborn`)
+### Pryzmaci / Prismborn (`prismborn`) — GOTOWE (build 69, `docs/units.md`)
 Humanoidzi, którym z ciała wyrastają kryształy; magowie-pryzmatycy, kryształowe bestie jako wierzchowce.
 - Zasada (propozycja): odbijają część obrażeń od czarów i pocisków; światło pryzmatów.
 - Barwy: fiolety, róże, tęczowe odblaski, gładkie fasety (odróżnić od lodu!).
