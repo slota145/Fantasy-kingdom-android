@@ -1,7 +1,13 @@
-# PixelLab capital (castle) map icons of the second six races: race, object id. Fetch: tools/pixellab_castle.py
+# PixelLab capital (castle) map icons of every race: race, object id. Fetch + convert: tools/pixellab_castle.py
 stormwings	a23963c0-5678-47bd-8dd6-6254831ce812
 tidefolk	4cc2a463-1aae-4275-923e-c75be72cd292
 prismborn	9070b523-dd22-4031-9080-767ecdce0362
 dragons	97bbd84c-97b4-41e7-9cb7-864eb48bb102
 everwinter	309e8bac-bcd5-4b2f-9436-07b63f07e308
 spiders	84bb4fce-9f33-4ef2-beea-e11b1d04115c
+light	69592d25-3ef1-46f6-8fde-ac192a42bd97
+orcs	96687bf9-370a-4055-b486-0324353700b1
+undead	1f9fd6d9-390d-4344-8bc5-9d99e51a9bb1
+wood_elves	150aa92d-c4af-4953-9c91-897851ed2b46
+demons	3eaf7939-6597-4491-ba5a-9a64539d6aa5
+dwarves	549936fe-349c-4081-913c-910829337720
