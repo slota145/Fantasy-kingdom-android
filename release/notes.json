@@ -1,8 +1,8 @@
 {
- "build": 63,
+ "build": 64,
  "min_apk": 3,
  "notes": {
-  "pl": "Leśne elfy z nowymi grafikami (PixelLab): driady, łuczniczki, tancerze ostrzy, druidzi, jeźdźcy na jeleniach, enty i leśne smoki wraz z ulepszeniami.",
-  "en": "Wood elves get new PixelLab art: dryads, archers, blade dancers, druids, stag riders, ents and forest dragons, plus their upgrades."
+  "pl": "Krasnoludy z nowymi grafikami (PixelLab): górnicy, strzelcy, żelazne tarcze, kowale run, jeźdźcy na baranach, żyrokoptery i parowe wozy wojenne wraz z ulepszeniami. Wszystkie rasy mają już nowe jednostki.",
+  "en": "Dwarves get new PixelLab art: miners, riflemen, ironshields, runesmiths, ram riders, gyrocopters and steam war-wagons, plus their upgrades. Every race now has the new unit art."
  }
 }

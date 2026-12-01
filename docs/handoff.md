@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 63 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 64 (2026-12-01).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -58,6 +58,10 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
   (14 jednostek, `docs/pixellab-units.md` — procedura + id postaci). Szyki rzadsze (`BattleSim.FORMATION_GAP` 2.3 → 2.9
   promienia; balans bez zmian w granicach szumu). Poprawka: jednostki nie ścinają rogu do wody przy brodzie.
   Do oceny na telefonie: wygląd Światła, odstępy w szyku.
+- **Build 64:** krasnoludy z PixelLab (14 jednostek, wygląd z ankiety; podgląd
+  `docs/style-exploration/pixellab-dwarves/battle_set.png`) — **wszystkie rasy są już z PixelLab**. Do oceny na
+  telefonie: elfy i krasnoludy; po akceptacji usunąć ich stare eksporty SpriteKiln (`assets/spritekiln/<unit>_battle`,
+  zostają machiny oblężnicze catapult/ram). Potem: wybór kolejnego dużego tematu z właścicielem (lista niżej).
 - **Build 63:** leśne elfy z PixelLab (14 jednostek, wygląd z ankiety; podgląd
   `docs/style-exploration/pixellab-elves/battle_set.png`) — do oceny na telefonie. Demony i orki zaakceptowane, ich
   stare eksporty SpriteKiln usunięte. **Następnie: krasnoludy** (ostatnia rasa; ankieta wyglądu przed generacją),
@@ -100,5 +104,5 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Po dużym zadaniu: handoff + nowa sesja (zasada 11).
 
 ## Prompt startowy dla nowej sesji
-> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Światło, nieumarli, demony, orki i leśne elfy są już z PixelLab
-> (docs/pixellab-units.md). Zapytaj o ocenę elfów na telefonie, potem krasnoludy tą samą procedurą (najpierw ankieta wyglądu).
+> Cześć! Kontynuujemy Fantasy Kingdom. Przeczytaj CLAUDE.md i docs/handoff.md. Wszystkie rasy mają już jednostki z PixelLab
+> (docs/pixellab-units.md). Zapytaj o ocenę elfów i krasnoludów na telefonie (po akceptacji usuń stare eksporty), potem zaproponuj kolejny temat z handoffu.

@@ -1,9 +1,9 @@
 # Jednostki bitewne z PixelLab (decyzja właściciela 2026-11-30)
 
-Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62), **leśne elfy** (build 63).
-Została ostatnia rasa: krasnoludy. Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
+Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62), **leśne elfy** (build 63), **krasnoludy** (build 64) — wszystkie rasy.
+Przy nowych jednostkach: najpierw ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
-usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło, nieumarli, demony i orki: usunięte 2026-12-01).
+usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło, nieumarli, demony i orki: usunięte 2026-12-01; elfy i krasnoludy czekają na ocenę).
 
 ## Procedura dla jednej rasy (~130 generacji na 14 jednostek)
 1. **Postać** — `create_character_pro_flash`: `view: "high top-down"`, `seed: 11`, `style_image.url` = obrót
@@ -118,4 +118,18 @@ skrzydłami i zarodnikami. Barwy: zieleń + złoto + jesienna czerwień, magia z
 Id, ataki i klatki trafień: `tools/pixellab_units.tsv`. Enty: atak `attack2` pixminimax (v3 zamieniał koronę w ogień
 albo dorabiał rogi); driada i jeźdźcy na jeleniach też `attack2` pixminimax. Podgląd:
 `docs/style-exploration/pixellab-elves/battle_set.png`. Koszt elfów: ~135 generacji.
+
+
+## Krasnoludy — postacie PixelLab (build 64, 2026-12-01)
+Wygląd z ankiety: rudobrody górnik w skórzanej czapce ze świeczką z kilofem → brygadzista w okutym hełmie z latarnią,
+w kaftanie z ćwiekami, z dwuręcznym kilofem; siwobrody strzelec w czerwonej tunice i hełmie z rondem z rusznicą →
+snajper z goglami, bandolierem i długim karabinem z lunetą; żelazna tarcza = krasnolud za wysoką tarczą z włócznią
+→ falanga z pawężą z kolcami i halabardą; młody kowal run z obcęgami i rozżarzonym metalem → mistrz z kowadłem na
+łańcuchach na plecach i płonącym młotem; jeździec z młotem na kudłatym baranie (96) → rycerz z kopią na baranie w
+żelaznej masce; mały żyrokopter (96) → bojowy dwuwirnikowy ze strzelcem; parowy wóz wojenny na 6 kołach (128) →
+runiczny moloch. Barwy: stal + mosiądz + czerwień, runy złoto-pomarańczowe.
+Id, ataki i klatki trafień: `tools/pixellab_units.tsv`. Czołgi: `attack2` pixminimax (v3 strzelał w 1. klatce i
+zmieniał wygląd ulepszonego); snajper i żelazna tarcza też `attack2` pixminimax (v3: błysk zza głowy, tarcza zmieniała
+kształt). Podgląd: `docs/style-exploration/pixellab-dwarves/battle_set.png`. Koszt krasnoludów: ~160 generacji.
+**Wszystkie 6 ras są już z PixelLab.**
 
