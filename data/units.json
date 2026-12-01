@@ -2328,7 +2328,7 @@
  "miner": {
   "name_key": "UNIT_MINER",
   "plural_key": "UNIT_MINER_PLURAL",
-  "sheet": "res://assets/spritekiln/miner_battle/miner_battle",
+  "sheet": "res://assets/pixellab/miner_battle/miner_battle",
   "race": "dwarves",
   "hp": 49,
   "damage": 6,
@@ -2355,7 +2355,7 @@
  "rifleman": {
   "name_key": "UNIT_RIFLEMAN",
   "plural_key": "UNIT_RIFLEMAN_PLURAL",
-  "sheet": "res://assets/spritekiln/rifleman_battle/rifleman_battle",
+  "sheet": "res://assets/pixellab/rifleman_battle/rifleman_battle",
   "race": "dwarves",
   "hp": 58,
   "damage": 24,
@@ -2389,7 +2389,7 @@
  "ironshield": {
   "name_key": "UNIT_IRONSHIELD",
   "plural_key": "UNIT_IRONSHIELD_PLURAL",
-  "sheet": "res://assets/spritekiln/ironshield_battle/ironshield_battle",
+  "sheet": "res://assets/pixellab/ironshield_battle/ironshield_battle",
   "race": "dwarves",
   "hp": 122,
   "damage": 12,
@@ -2419,7 +2419,7 @@
  "runesmith": {
   "name_key": "UNIT_RUNESMITH",
   "plural_key": "UNIT_RUNESMITH_PLURAL",
-  "sheet": "res://assets/spritekiln/runesmith_battle/runesmith_battle",
+  "sheet": "res://assets/pixellab/runesmith_battle/runesmith_battle",
   "race": "dwarves",
   "hp": 69,
   "damage": 0,
@@ -2453,7 +2453,7 @@
  "ram_rider": {
   "name_key": "UNIT_RAM_RIDER",
   "plural_key": "UNIT_RAM_RIDER_PLURAL",
-  "sheet": "res://assets/spritekiln/ram_rider_battle/ram_rider_battle",
+  "sheet": "res://assets/pixellab/ram_rider_battle/ram_rider_battle",
   "race": "dwarves",
   "hp": 171,
   "damage": 17,
@@ -2483,7 +2483,7 @@
  "gyrocopter": {
   "name_key": "UNIT_GYROCOPTER",
   "plural_key": "UNIT_GYROCOPTER_PLURAL",
-  "sheet": "res://assets/spritekiln/gyrocopter_battle/gyrocopter_battle",
+  "sheet": "res://assets/pixellab/gyrocopter_battle/gyrocopter_battle",
   "race": "dwarves",
   "hp": 196,
   "damage": 20,
@@ -2520,7 +2520,7 @@
  "steam_tank": {
   "name_key": "UNIT_STEAM_TANK",
   "plural_key": "UNIT_STEAM_TANK_PLURAL",
-  "sheet": "res://assets/spritekiln/steam_tank_battle/steam_tank_battle",
+  "sheet": "res://assets/pixellab/steam_tank_battle/steam_tank_battle",
   "race": "dwarves",
   "hp": 635,
   "damage": 30,
@@ -2557,7 +2557,7 @@
  "miner_elite": {
   "name_key": "UNIT_MINER_ELITE",
   "plural_key": "UNIT_MINER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/miner_elite_battle/miner_elite_battle",
+  "sheet": "res://assets/pixellab/miner_elite_battle/miner_elite_battle",
   "race": "dwarves",
   "hp": 67,
   "damage": 8,
@@ -2590,7 +2590,7 @@
  "rifleman_elite": {
   "name_key": "UNIT_RIFLEMAN_ELITE",
   "plural_key": "UNIT_RIFLEMAN_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/rifleman_elite_battle/rifleman_elite_battle",
+  "sheet": "res://assets/pixellab/rifleman_elite_battle/rifleman_elite_battle",
   "race": "dwarves",
   "hp": 80,
   "damage": 31,
@@ -2628,7 +2628,7 @@
  "ironshield_elite": {
   "name_key": "UNIT_IRONSHIELD_ELITE",
   "plural_key": "UNIT_IRONSHIELD_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/ironshield_elite_battle/ironshield_elite_battle",
+  "sheet": "res://assets/pixellab/ironshield_elite_battle/ironshield_elite_battle",
   "race": "dwarves",
   "hp": 167,
   "damage": 16,
@@ -2662,7 +2662,7 @@
  "runesmith_elite": {
   "name_key": "UNIT_RUNESMITH_ELITE",
   "plural_key": "UNIT_RUNESMITH_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/runesmith_elite_battle/runesmith_elite_battle",
+  "sheet": "res://assets/pixellab/runesmith_elite_battle/runesmith_elite_battle",
   "race": "dwarves",
   "hp": 94,
   "damage": 0,
@@ -2700,7 +2700,7 @@
  "ram_rider_elite": {
   "name_key": "UNIT_RAM_RIDER_ELITE",
   "plural_key": "UNIT_RAM_RIDER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/ram_rider_elite_battle/ram_rider_elite_battle",
+  "sheet": "res://assets/pixellab/ram_rider_elite_battle/ram_rider_elite_battle",
   "race": "dwarves",
   "hp": 234,
   "damage": 22,
@@ -2734,7 +2734,7 @@
  "gyrocopter_elite": {
   "name_key": "UNIT_GYROCOPTER_ELITE",
   "plural_key": "UNIT_GYROCOPTER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/gyrocopter_elite_battle/gyrocopter_elite_battle",
+  "sheet": "res://assets/pixellab/gyrocopter_elite_battle/gyrocopter_elite_battle",
   "race": "dwarves",
   "hp": 267,
   "damage": 26,
@@ -2775,7 +2775,7 @@
  "steam_tank_elite": {
   "name_key": "UNIT_STEAM_TANK_ELITE",
   "plural_key": "UNIT_STEAM_TANK_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/steam_tank_elite_battle/steam_tank_elite_battle",
+  "sheet": "res://assets/pixellab/steam_tank_elite_battle/steam_tank_elite_battle",
   "race": "dwarves",
   "hp": 867,
   "damage": 39,
