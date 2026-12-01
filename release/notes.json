@@ -1,8 +1,8 @@
 {
- "build": 61,
+ "build": 62,
  "min_apk": 3,
  "notes": {
-  "pl": "Cień pod jednostkami (Światło, nieumarli, demony) jest teraz pod stopami, a nie pod bronią czy ogonem.",
-  "en": "The shadow under units (Light, undead, demons) now sits under their feet, not under a weapon or tail."
+  "pl": "Orki w nowej grafice (PixelLab): gobliny, wojownicy, miotacze toporów, szamani, wilczy jeźdźcy, trolle i jeźdźcy wiwern + ich ulepszenia.",
+  "en": "Orcs in new art (PixelLab): goblins, warriors, axe throwers, shamans, wolf riders, trolls and wyvern riders + their upgrades."
  }
 }
