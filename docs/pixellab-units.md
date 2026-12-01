@@ -1,7 +1,7 @@
 # Jednostki bitewne z PixelLab (decyzja właściciela 2026-11-30)
 
-Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62).
-Kolejność dalej: do ustalenia z właścicielem (leśne elfy, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
+Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58), **demony** (build 60), **orki** (build 62), **leśne elfy** (build 63).
+Została ostatnia rasa: krasnoludy. Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
 usunięcia, gdy właściciel zaakceptuje nowe grafiki (Światło, nieumarli, demony i orki: usunięte 2026-12-01).
 
@@ -106,7 +106,7 @@ młotem; ork z włócznią na zielonej wiwernie (128) → pan wiwern na czerwone
 Id, ataki i klatki trafień: `tools/pixellab_units.tsv` (pan wiwern: idle = `idle2`). Podgląd:
 `docs/style-exploration/pixellab-orcs/battle_set.png`. Koszt orków: ~125 generacji.
 
-## Leśne elfy — postacie PixelLab (w toku, 2026-12-01)
+## Leśne elfy — postacie PixelLab (build 63, 2026-12-01)
 Wygląd z ankiety: driada z kory, włosy z liści, sukienka z pnączy, pazury-gałązki → starsza driada w jesiennych
 liściach z koroną kwiatów, kolcami z kory i świecącymi żyłkami soku; łowczyni z rudą kitą w skórzanej zbroi z łukiem
 z rogu → mistrzyni łuku w zielono-złotej zbroi z liści z łukiem z żywego drewna; tancerz z dwoma liściastymi ostrzami
@@ -115,3 +115,7 @@ kosturem z żywego drewna → starszy druid z porożem-koroną z kwiatami i kost
 elf z włócznią na brązowym jeleniu (96) → władca na białym jeleniu z glewią; ent-dąb (128) → prastary ent ze
 srebrną korą, jesienną koroną i runami; zielony liściasty smok (128) → prastary z grzywą z mchu, porożem, jesiennymi
 skrzydłami i zarodnikami. Barwy: zieleń + złoto + jesienna czerwień, magia złotozielona.
+Id, ataki i klatki trafień: `tools/pixellab_units.tsv`. Enty: atak `attack2` pixminimax (v3 zamieniał koronę w ogień
+albo dorabiał rogi); driada i jeźdźcy na jeleniach też `attack2` pixminimax. Podgląd:
+`docs/style-exploration/pixellab-elves/battle_set.png`. Koszt elfów: ~135 generacji.
+
