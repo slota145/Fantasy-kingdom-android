@@ -1,7 +1,7 @@
 # Jednostki bitewne z PixelLab (decyzja właściciela 2026-11-30)
 
-Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55).
-Kolejność dalej: do ustalenia z właścicielem (orki, nieumarli, elfy, demony, krasnoludy).
+Wszystkie rasy przechodzą ze SpriteKiln na PixelLab, **po kolei, rasa po rasie**. Gotowe: **Światło** (build 55), **nieumarli** (build 58).
+Kolejność dalej: do ustalenia z właścicielem (orki, elfy, demony, krasnoludy). Przed generacją: ankieta z propozycjami wyglądu (właściciel tego chce).
 Stare eksporty SpriteKiln zostają w `assets/spritekiln/` (powrót = zmiana `sheet` w `data/units.json`) — do
 usunięcia, gdy właściciel zaakceptuje nowe grafiki.
 
@@ -11,7 +11,7 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
    `usage_description` „Match the pixel art style, outline, shading, proportions and character size of this knight”.
    Rozmiar: piechota 64, jeźdźcy/wierzchowce 96 (`template_id: custom`), największe jednostki rasy 128.
    Opis kończy się: „Bright saturated fairytale colors, purple-tinted shadows, soft shading, selective dark outline.”
-   Ulepszona = ta sama wielkość, wyraźnie inny wygląd (więcej płyty/złota, inna broń); większa tylko najlepsza jednostka.
+   Ulepszona = ta sama wielkość, **znacznie** inny wygląd (więcej płyty/złota, inna broń); największa jednostka rasy (smok/anioł) i jej ulepszenie — 128; mag latający (lisz) 96, większy od zwykłego maga.
 2. **Animacje** — `animate_character` (v3), `directions: ["south-east"]`, `keep_first_frame: false`:
    `idle` 6 klatek („standing in place, breathing calmly, holding …”; latające: „hovering, wings flapping slowly”),
    `attack` 8 klatek (opis ruchu broni). Koszt 1 gen. (64 px), 2 (96–128), 3–4 (168).
@@ -45,7 +45,7 @@ usunięcia, gdy właściciel zaakceptuje nowe grafiki.
 | angel_elite — serafin (128) | 97302d4e-11f4-4eca-acf8-82a57f0a32bd | attack (3) |
 Podgląd: `docs/style-exploration/pixellab-light/battle_set.png`. Koszt Światła: ~120 generacji.
 
-## Nieumarli — postacie PixelLab (w toku, 2026-12-01)
+## Nieumarli — postacie PixelLab (build 58, 2026-12-01)
 Wygląd wybrany w ankiecie: szkielet goły z mieczem → czempion w napierśniku z hełmem, buzdyganem i tarczą; łucznik
 z łukiem → strzelec z ciężką kuszą; zombie atakuje rękami → osiłek ze złamanym mieczem w resztkach zbroi; rycerz
 śmierci z kosą → władca ze sztandarem z czaszką (koń w zbroi); nekromanta = stary mag z kosturem → arcynekromanta z
@@ -53,17 +53,18 @@ lewitującą księgą; lisz (96 px, lata) = król-szkielet → arcylisz czteror�
 (oba 128 px). Magia zielona.
 | jednostka | id | atak (klatka trafienia) |
 |---|---|---|
-| skeleton | 80253a7e-d5f9-4aa5-b720-5457dd22938f | |
-| skeleton_elite | 267ec62d-c939-42a1-a733-9ceb8a44d6af | |
-| skeleton_archer | f4723c97-1901-4f92-bdfe-63155fd552ee | |
-| skeleton_archer_elite | f48800f7-74a9-43d7-8b07-3d1a7e371533 | |
-| zombie | ab75ea8d-5b14-4a46-b9e9-2a8cd96b940d | |
-| zombie_elite | d9e02929-a28a-4776-a0b7-a579e38577db | |
-| necromancer | 81ad7c2a-9ff6-4c57-bab8-e81357c936e2 | |
-| necromancer_elite | 8119f0ca-4265-4178-b905-abc26862aac1 | |
-| death_knight (96) | 422cbd8b-aa26-4a25-889f-6147b7b9525e | |
-| death_knight_elite (96) | 20b92994-1e80-47d0-8046-24c6011b6459 | |
-| lich (96) | 16098cf0-6b1d-474b-962e-c2f3609e8de8 | |
-| lich_elite (96) | 13d99527-b9dc-4d85-a082-654a013c533b | |
-| bone_dragon (128) | dd1b24ce-b8bd-47f8-b0aa-acf8471d8dee | |
-| bone_dragon_elite (128) | 467df115-ddf4-4668-bd4c-40d2caceacd9 | |
+| skeleton | 80253a7e-d5f9-4aa5-b720-5457dd22938f | attack (6) |
+| skeleton_elite | 267ec62d-c939-42a1-a733-9ceb8a44d6af | attack (5) |
+| skeleton_archer | f4723c97-1901-4f92-bdfe-63155fd552ee | attack (6, release) |
+| skeleton_archer_elite | f48800f7-74a9-43d7-8b07-3d1a7e371533 | attack3 pixminimax (3, release) |
+| zombie | ab75ea8d-5b14-4a46-b9e9-2a8cd96b940d | attack3 pixminimax (5) |
+| zombie_elite | d9e02929-a28a-4776-a0b7-a579e38577db | attack (6) |
+| necromancer | 81ad7c2a-9ff6-4c57-bab8-e81357c936e2 | attack (5, cast) |
+| necromancer_elite | 8119f0ca-4265-4178-b905-abc26862aac1 | attack (5, cast) |
+| death_knight (96) | 422cbd8b-aa26-4a25-889f-6147b7b9525e | attack (4) |
+| death_knight_elite (96) | 20b92994-1e80-47d0-8046-24c6011b6459 | attack (5) |
+| lich (96) | 16098cf0-6b1d-474b-962e-c2f3609e8de8 | attack (6, release) |
+| lich_elite (96) | 13d99527-b9dc-4d85-a082-654a013c533b | attack (6, release) |
+| bone_dragon (128) | dd1b24ce-b8bd-47f8-b0aa-acf8471d8dee | attack3 pixminimax (6), idle2 pixminimax |
+| bone_dragon_elite (128) | 467df115-ddf4-4668-bd4c-40d2caceacd9 | attack (5) |
+Podgląd: `docs/style-exploration/pixellab-undead/battle_set.png`. Koszt nieumarłych: ~125 generacji.

@@ -450,7 +450,7 @@
  "skeleton": {
   "name_key": "UNIT_SKELETON",
   "plural_key": "UNIT_SKELETON_PLURAL",
-  "sheet": "res://assets/spritekiln/skeleton_battle/skeleton_battle",
+  "sheet": "res://assets/pixellab/skeleton_battle/skeleton_battle",
   "race": "undead",
   "hp": 40,
   "damage": 6,
@@ -475,7 +475,7 @@
  "skeleton_archer": {
   "name_key": "UNIT_SKELETON_ARCHER",
   "plural_key": "UNIT_SKELETON_ARCHER_PLURAL",
-  "sheet": "res://assets/spritekiln/skeleton_archer_battle/skeleton_archer_battle",
+  "sheet": "res://assets/pixellab/skeleton_archer_battle/skeleton_archer_battle",
   "race": "undead",
   "hp": 50,
   "damage": 8,
@@ -506,7 +506,7 @@
  "zombie": {
   "name_key": "UNIT_ZOMBIE",
   "plural_key": "UNIT_ZOMBIE_PLURAL",
-  "sheet": "res://assets/spritekiln/zombie_battle/zombie_battle",
+  "sheet": "res://assets/pixellab/zombie_battle/zombie_battle",
   "race": "undead",
   "hp": 149,
   "damage": 13,
@@ -534,7 +534,7 @@
  "death_knight": {
   "name_key": "UNIT_DEATH_KNIGHT",
   "plural_key": "UNIT_DEATH_KNIGHT_PLURAL",
-  "sheet": "res://assets/spritekiln/death_knight_battle/death_knight_battle",
+  "sheet": "res://assets/pixellab/death_knight_battle/death_knight_battle",
   "race": "undead",
   "hp": 190,
   "damage": 20,
@@ -563,7 +563,7 @@
  "necromancer": {
   "name_key": "UNIT_NECROMANCER",
   "plural_key": "UNIT_NECROMANCER_PLURAL",
-  "sheet": "res://assets/spritekiln/necromancer_battle/necromancer_battle",
+  "sheet": "res://assets/pixellab/necromancer_battle/necromancer_battle",
   "race": "undead",
   "hp": 50,
   "damage": 0,
@@ -596,7 +596,7 @@
  "lich": {
   "name_key": "UNIT_LICH",
   "plural_key": "UNIT_LICH_PLURAL",
-  "sheet": "res://assets/spritekiln/lich_battle/lich_battle",
+  "sheet": "res://assets/pixellab/lich_battle/lich_battle",
   "race": "undead",
   "hp": 160,
   "damage": 14.0,
@@ -631,7 +631,7 @@
  "bone_dragon": {
   "name_key": "UNIT_BONE_DRAGON",
   "plural_key": "UNIT_BONE_DRAGON_PLURAL",
-  "sheet": "res://assets/spritekiln/bone_dragon_battle/bone_dragon_battle",
+  "sheet": "res://assets/pixellab/bone_dragon_battle/bone_dragon_battle",
   "race": "undead",
   "hp": 380,
   "damage": 36,
@@ -1586,7 +1586,7 @@
  "skeleton_elite": {
   "name_key": "UNIT_SKELETON_ELITE",
   "plural_key": "UNIT_SKELETON_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/skeleton_elite_battle/skeleton_elite_battle",
+  "sheet": "res://assets/pixellab/skeleton_elite_battle/skeleton_elite_battle",
   "race": "undead",
   "hp": 55,
   "damage": 8,
@@ -1617,7 +1617,7 @@
  "skeleton_archer_elite": {
   "name_key": "UNIT_SKELETON_ARCHER_ELITE",
   "plural_key": "UNIT_SKELETON_ARCHER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/skeleton_archer_elite_battle/skeleton_archer_elite_battle",
+  "sheet": "res://assets/pixellab/skeleton_archer_elite_battle/skeleton_archer_elite_battle",
   "race": "undead",
   "hp": 68,
   "damage": 10,
@@ -1652,7 +1652,7 @@
  "zombie_elite": {
   "name_key": "UNIT_ZOMBIE_ELITE",
   "plural_key": "UNIT_ZOMBIE_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/zombie_elite_battle/zombie_elite_battle",
+  "sheet": "res://assets/pixellab/zombie_elite_battle/zombie_elite_battle",
   "race": "undead",
   "hp": 206,
   "damage": 17,
@@ -1684,7 +1684,7 @@
  "death_knight_elite": {
   "name_key": "UNIT_DEATH_KNIGHT_ELITE",
   "plural_key": "UNIT_DEATH_KNIGHT_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/death_knight_elite_battle/death_knight_elite_battle",
+  "sheet": "res://assets/pixellab/death_knight_elite_battle/death_knight_elite_battle",
   "race": "undead",
   "hp": 260,
   "damage": 26,
@@ -1717,7 +1717,7 @@
  "necromancer_elite": {
   "name_key": "UNIT_NECROMANCER_ELITE",
   "plural_key": "UNIT_NECROMANCER_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/necromancer_elite_battle/necromancer_elite_battle",
+  "sheet": "res://assets/pixellab/necromancer_elite_battle/necromancer_elite_battle",
   "race": "undead",
   "hp": 68,
   "damage": 0,
@@ -1754,7 +1754,7 @@
  "lich_elite": {
   "name_key": "UNIT_LICH_ELITE",
   "plural_key": "UNIT_LICH_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/lich_elite_battle/lich_elite_battle",
+  "sheet": "res://assets/pixellab/lich_elite_battle/lich_elite_battle",
   "race": "undead",
   "hp": 219,
   "damage": 18,
@@ -1793,7 +1793,7 @@
  "bone_dragon_elite": {
   "name_key": "UNIT_BONE_DRAGON_ELITE",
   "plural_key": "UNIT_BONE_DRAGON_ELITE_PLURAL",
-  "sheet": "res://assets/spritekiln/bone_dragon_elite_battle/bone_dragon_elite_battle",
+  "sheet": "res://assets/pixellab/bone_dragon_elite_battle/bone_dragon_elite_battle",
   "race": "undead",
   "hp": 521,
   "damage": 46,
