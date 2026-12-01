@@ -163,3 +163,17 @@ lewiatan (v3 prawie się nie ruszały). Podgląd: `docs/style-exploration/pixell
 Budynki (17) + wioska: `tools/pixellab_buildings.tsv` (rynek, kopalnia, biblioteka, port powtórzone z „a single
 compact … building … on a small round base” — bez tego wychodziły rozsypane rekwizyty albo wnętrze).
 Koszt rasy: ~165 generacji (jednostki) + ~25 (budynki).
+
+## Bohaterowie — PixelLab (build 68, 2026-12-01)
+Jeden bohater na rasę, 64 px (jak jednostki, ale bogatsi: korona, peleryna), `idle` 6 + `cast` 8 klatek, id w
+`tools/pixellab_units.tsv` (`hero_<rasa>` → `assets/pixellab/hero_<rasa>_battle/`). `HeroArt.base` bierze najpierw
+PixelLab, potem stary SpriteKiln (`assets/spritekiln/hero_<rasa>` — do usunięcia po akceptacji). Wygląd: stare rasy
+te same koncepcje (król-paladyn, wódz-szaman orków, król-lisz, arcydruid z porożem, władca demonów z płonącym
+mieczem, król krasnoludów z młotem run); Burzoskrzydli — orzeł-władca burzy z włócznią-piorunem; Lud Przypływu —
+królowa syren z laską z muszlą. Test `test_every_race_has_a_hero` (grafika PixelLab, tytuł, imiona).
+
+## Ikona gry (build 68)
+`create_image_pro` 128×128 (4 kandydatki; właściciel: błękitne niebo z chmurami, korona na środku nad zamkiem).
+Źródło `assets/ui/icon/icon_source_95.png` (przycięte z ramki), `icon.png` 512 (ikona projektu), Android:
+`icon_192.png` + adaptacyjna `adaptive_background_432.png` (obraz zmniejszony ×3 z powieleniem brzegów, żeby korona
+mieściła się w okrągłej masce) i pusta `adaptive_foreground_432.png` (`export_presets.cfg` → `launcher_icons/*`).

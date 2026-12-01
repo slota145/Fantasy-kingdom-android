@@ -339,6 +339,25 @@ func test_every_race_has_town_art() -> String:
 	return ""
 
 
+func test_every_race_has_a_hero() -> String:
+	var hr: Dictionary = GameData.table("heroes")["races"]
+	for race: String in GameData.table("races"):
+		if race.begins_with("_") or not GameData.table("races")[race]["enabled"]:
+			continue
+		if not HeroArt.base(race).begins_with("res://assets/pixellab/hero_"):
+			return "%s has no PixelLab hero art (%s)" % [race, HeroArt.base(race)]
+		var title := "HERO_TITLE_" + race.to_upper()
+		if TranslationServer.translate(title) == title:
+			return "%s has no hero title (%s)" % [race, title]
+		if not hr.has(race):
+			return "%s has no hero names in heroes.json" % race
+		for i in int(hr[race]["names"]):
+			var key := "HERO_%s_%d" % [race.to_upper(), i]
+			if TranslationServer.translate(key) == key:
+				return "%s has no hero name %s" % [race, key]
+	return ""
+
+
 func test_town_hall_adds_gold_and_slots() -> String:
 	var c := _game()
 	var p := -1
