@@ -22,6 +22,7 @@ var sel_fleet: int = -1
 var fleet_target: int = -1  # planned voyage
 var fleet_path := PackedInt32Array()
 var land_target: int = -1   # coast tapped once to land the selected fleet's soldiers
+var dive_target: int = -1   # sea zone tapped once to walk the selected Tidefolk army into the sea
 var sel_spy: int = -1       # the player's selected spy (taps on provinces in reach move it)
 
 var _busy: bool = false
@@ -203,6 +204,15 @@ func _on_tap(world_pos: Vector2) -> void:
 		p = -1
 	if sel_fleet >= 0 and _fleet_tap(p, z, hit):
 		return
+	if z >= 0 and sel_army >= 0 and hit < 0 and campaign.can_dive(campaign.army_by_id(sel_army), z):
+		if z == dive_target:
+			_dive()   # second tap on the same zone confirms
+		else:
+			_clear_plan()
+			dive_target = z
+			selected = campaign.army_by_id(sel_army)["province"]
+			_refresh()
+		return
 	if z >= 0:
 		_select_zone(z, hit)
 		return
@@ -349,6 +359,7 @@ func _deselect_army() -> void:
 
 
 func _clear_plan() -> void:
+	dive_target = -1
 	plan_target = -1
 	plan_path = PackedInt32Array()
 
@@ -577,11 +588,19 @@ func _naval_prebattle(fleet_id: int, zone: int) -> void:
 	var mine := campaign.fleet_strength(fl)
 	var ratio := mine / maxf(theirs, 0.001)
 	var odds := "ODDS_GOOD" if ratio > 1.4 else ("ODDS_EVEN" if ratio > 0.8 else "ODDS_BAD")
-	var lines: PackedStringArray = [tr("NAVAL_TITLE"), tr("NAVAL_YOURS") % [_units_text(fl["ships"]), int(round(mine))]]
-	if not (fl["cargo"] as Dictionary).is_empty():
+	var deep := Campaign.is_deep(fl)
+	var lines: PackedStringArray = [tr("NAVAL_TITLE"), tr("NAVAL_YOURS") % [_units_text(fl["cargo" if deep else "ships"]), int(round(mine))]]
+	if not deep and not (fl["cargo"] as Dictionary).is_empty():
 		lines.append(tr("NAVAL_ABOARD") % _units_text(fl["cargo"]))
 	lines.append(tr("NAVAL_THEIRS") % [_faction_name(enemies[0]["faction"]), _units_text(their_ships), int(round(theirs))])
 	lines.append(tr(odds))
+	if deep:   # an army on the sea floor against ships: auto-resolved only
+		lines.append(tr("DEEP_PREBATTLE_NOTE"))
+		_show_popup("\n".join(lines), [
+			[tr("PREBATTLE_AUTO"), func() -> void: _naval_auto(fleet_id, zone)],
+			[tr("PREBATTLE_HOLD"), _close_popup],
+		])
+		return
 	lines.append(tr("NAVAL_PREBATTLE_NOTE"))
 	lines.append(tr("PREBATTLE_MANA") % int(campaign.player()["res"]["mana"]))
 	_show_popup("\n".join(lines), [
@@ -891,17 +910,22 @@ func _zone_panel(z: int) -> void:
 		var is_sel: bool = id == sel_fleet
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 6)
-		head.add_child(UiKit.icon_rect("ships", 28))
-		var name_l := UiKit.label(tr("ACT_YOUR_FLEET") if mine.size() == 1 else tr("ACT_FLEET_N") % (i + 1), 20,
+		var deep := Campaign.is_deep(f)
+		head.add_child(UiKit.icon_rect("march" if deep else "ships", 28))
+		var name_l := UiKit.label(tr("ACT_DEEP_ARMY") if deep else (tr("ACT_YOUR_FLEET") if mine.size() == 1 else tr("ACT_FLEET_N") % (i + 1)), 20,
 				Color(1.0, 0.95, 0.6) if is_sel else Color(0.7, 0.85, 1.0))
 		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(name_l)
-		head.add_child(UiKit.amount("move", "%d / %d" % [int(f["mp"]), campaign.fleet_move_points(0)], 26, 18,
-				Color(0.85, 0.9, 1.0), tr("PROV_MOVE_POINTS") % [int(f["mp"]), campaign.fleet_move_points(0)]))
+		var full_mp := campaign.fleet_move_points(0, deep)
+		head.add_child(UiKit.amount("move", "%d / %d" % [int(f["mp"]), full_mp], 26, 18,
+				Color(0.85, 0.9, 1.0), tr("PROV_MOVE_POINTS") % [int(f["mp"]), full_mp]))
 		_panel_box.add_child(head)
-		_add_units(f["ships"], 56)
-		_add_text(tr("ACT_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f)], 16, Color(0.85, 0.9, 0.8))
-		_add_units(f["cargo"], 46)
+		if deep:
+			_add_units(f["cargo"], 56)
+		else:
+			_add_units(f["ships"], 56)
+			_add_text(tr("ACT_CARGO") % [AutoBattle.count(f["cargo"]), c.fleet_capacity(f)], 16, Color(0.85, 0.9, 0.8))
+			_add_units(f["cargo"], 46)
 		var acts := _flow()
 		if is_sel and int(f["mp"]) > 0:
 			_add_text(tr("FLEET_PICK_TARGET"), 16, Color(1, 0.92, 0.5))
@@ -910,7 +934,7 @@ func _zone_panel(z: int) -> void:
 				sel_fleet = id
 				_refresh())
 		if is_sel:
-			if not _armies_for_fleet(f).is_empty():
+			if not deep and not _armies_for_fleet(f).is_empty():
 				var eb := _act_button(acts, "embark", tr("ACT_EMBARK"), func() -> void: _embark_from_fleet(id))
 				if c.fleet_space(f) <= 0:
 					eb.disabled = true
@@ -922,6 +946,8 @@ func _zone_panel(z: int) -> void:
 					_act_button(acts, "march", tr("ACT_LAND"), func() -> void: _land_menu(id))
 			if AutoBattle.count(f["ships"]) > 1:
 				_act_button(acts, "split", tr("ACT_SPLIT"), func() -> void: _open_split(id, true))
+			if deep and int(f["mp"]) > 0 and not c.hostile_fleets(0, z).is_empty():   # ships right above them
+				_act_button(acts, "attack", tr("ROUTE_ATTACK"), func() -> void: _naval_prebattle(id, z))
 		if not (f["path"] as Array).is_empty():
 			_add_text(tr("FLEET_ORDER") % (f["path"] as Array).size(), 16, Color(0.8, 0.85, 0.95))
 			_act_button(acts, "cancel", tr("ACT_STOP_MARCH"), func() -> void:
@@ -996,6 +1022,49 @@ func _landing_panel(fl: Dictionary, p: int) -> void:
 	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
 
 
+## Panel after a lit sea zone was tapped with a Tidefolk army selected: walk into the sea.
+func _dive_panel(z: int) -> void:
+	_panel.visible = true
+	_add_text(tr("DIVE_TITLE"), 24, Color.WHITE)
+	_add_text(tr("SEA_ZONE_COASTS") % _coast_names(z), 16, Color(0.75, 0.85, 1.0))
+	var enemies := campaign.hostile_fleets(0, z)
+	for e in enemies:
+		_add_text(tr("ACT_FLEET_OF") % [_faction_name(e["faction"]), int(round(campaign.fleet_strength(e)))],
+				18, Color(1, 0.65, 0.6))
+		_add_units(e["ships"], 46)
+	_add_text(tr("DIVE_HINT"), 16, Color(0.8, 0.9, 1.0))
+	var acts := _flow()
+	_act_button(acts, "attack" if not enemies.is_empty() else "march", tr("ACT_DIVE"), _dive)
+	_act_button(acts, "cancel", tr("PROV_CANCEL"), func() -> void:
+		dive_target = -1
+		_refresh())
+	_add_text(tr("ROUTE_HINT"), 15, Color(0.75, 0.75, 0.82))
+
+
+## The selected Tidefolk army walks into the sea zone dive_target (a deep army there; fights enemy ships at once).
+func _dive() -> void:
+	var z := dive_target
+	dive_target = -1
+	if sel_army < 0 or z < 0:
+		return
+	var r := campaign.dive(sel_army, z)
+	if r.is_empty():
+		_refresh()
+		return
+	Sound.play(&"army_move")
+	sel_army = -1
+	selected = -1
+	var fl := campaign.fleet_by_id(r["fleet"])
+	if fl.is_empty():
+		_deselect_fleet()
+	else:
+		_select_zone(int(fl["zone"]), int(fl["id"]))
+	GameState.save_campaign()
+	_refresh()
+	if not (r["battle"] as Dictionary).is_empty():
+		_show_naval(r["battle"])
+
+
 # ------------------------------------------------------------------ refresh
 
 func _visibility() -> PackedByteArray:
@@ -1028,6 +1097,11 @@ func _refresh() -> void:
 	if not a.is_empty():
 		for p: int in campaign.reachable(a):
 			reach.append(p)
+		for z: int in campaign.dive_zones(a):   # the Tidefolk can walk into the sea
+			zone_reach.append(z)
+		if dive_target >= 0:
+			view.set_plan(PackedVector2Array([view.province_pos(a["province"]), view.zone_pos(dive_target)]),
+					PackedInt32Array([0]), not campaign.hostile_fleets(0, dive_target).is_empty())
 		if plan_target >= 0:
 			var pts := PackedVector2Array([view.province_pos(a["province"])])
 			for p in plan_path:
@@ -1108,6 +1182,9 @@ func _refresh_panel() -> void:
 	var fl := campaign.fleet_by_id(sel_fleet) if sel_fleet >= 0 else {}
 	if land_target >= 0 and not fl.is_empty():
 		_landing_panel(fl, land_target)
+		return
+	if dive_target >= 0 and sel_army >= 0:
+		_dive_panel(dive_target)
 		return
 	if sel_zone >= 0:
 		_zone_panel(sel_zone)

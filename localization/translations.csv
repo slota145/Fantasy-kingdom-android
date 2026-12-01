@@ -1536,7 +1536,7 @@ UNIT_LEVIATHAN_ELITE,Ancient Leviathan,Pradawny lewiatan
 UNIT_LEVIATHAN_ELITE_PLURAL,Ancient Leviathans,Pradawne lewiatany
 UNIT_LEVIATHAN_ELITE_DESC,The upgraded version: a coral reef grows on its back; stronger in every way.,Ulepszona wersja: na grzbiecie rośnie mu rafa; silniejsza pod każdym względem.
 PERK_SEABED_MARCH,Seabed March,Marsz po dnie
-PERK_SEABED_MARCH_DESC,"Armies walk the sea floor without ships: a sea crossing costs a plain step, and from a coast they can march to any coast of the same sea (2 steps).","Armie chodzą po dnie morza bez okrętów: przeprawa morska kosztuje zwykły krok, a z wybrzeża mogą dojść na każde wybrzeże tego samego akwenu (2 kroki)."
+PERK_SEABED_MARCH_DESC,"Armies walk the sea floor without ships: from a coast they march to any coast of the same sea (2 steps) or walk into the sea itself (lit sea zones) — there they move like a fleet, land anywhere, sink enemy ships, and no ship can attack them.","Armie chodzą po dnie morza bez okrętów: z wybrzeża dojdą na każde wybrzeże tego samego akwenu (2 kroki) albo wejdą w morze (podświetlone akweny) — tam idą jak flota, lądują gdzie chcą, zatapiają wrogie okręty, a żaden okręt nie może ich zaatakować."
 PERK_TIDE_STRENGTH,Strength of the Tide,Siła przypływu
 PERK_TIDE_STRENGTH_DESC,"They swim across rivers and ponds anywhere (faster than they walk); in and by the water they hit 20% harder and heal.","Przepływają rzeki i stawy w dowolnym miejscu (szybciej, niż chodzą); w wodzie i przy wodzie biją o 20% mocniej i się leczą."
 TECH_REEF_TACTICS,Reef Tactics,Taktyka rafy
@@ -1563,3 +1563,8 @@ HERO_TIDEFOLK_4,Brakk,Brakk
 HERO_TIDEFOLK_5,Pelagia,Pelagia
 HERO_TIDEFOLK_6,Riptid,Wirek
 HERO_TIDEFOLK_7,Ondine,Ondyna
+DIVE_TITLE,Into the sea,Wejście w morze
+DIVE_HINT,"The army walks the sea floor: it moves like a fleet and lands on any coast. Ships cannot attack it.","Armia idzie po dnie: porusza się jak flota i ląduje na dowolnym wybrzeżu. Okręty nie mogą jej zaatakować."
+ACT_DIVE,Into the sea,W morze
+ACT_DEEP_ARMY,Army on the sea floor,Armia na dnie morza
+DEEP_PREBATTLE_NOTE,"Your army strikes the ships from below (auto-resolved). They cannot strike back at you on the sea floor.","Twoja armia atakuje okręty od spodu (rozstrzygane automatycznie). Na dnie nie mogą się odgryźć."

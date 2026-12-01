@@ -394,6 +394,62 @@ func test_seabed_march_walks_along_the_sea() -> String:
 	return "no two coasts of one sea zone on the map"
 
 
+func test_tidefolk_dive_into_the_sea_and_land() -> String:
+	var c := _game("tidefolk")
+	var a: Dictionary = {}
+	var zone := -1
+	for army in c.armies:
+		if int(army["faction"]) == 0:
+			for p in c.map.province_count:   # put the army on a coast
+				if not c.map.province_seas[p].is_empty():
+					c.owner[p] = 0
+					army["province"] = p
+					zone = c.map.province_seas[p][0]
+					break
+			a = army
+			break
+	if zone < 0:
+		return "no own coast"
+	var other := c.armies.filter(func(x: Dictionary) -> bool: return int(x["faction"]) != 0)
+	if not other.is_empty() and c.can_dive(other[0], zone) and not c.has_perk(int(other[0]["faction"]), "seabed_march"):
+		return "others can walk into the sea"
+	var n := AutoBattle.count(a["units"])
+	var r := c.dive(a["id"], zone)
+	if r.is_empty() or c.armies.has(a):
+		return "the army did not walk into the sea"
+	var fl := c.fleet_by_id(r["fleet"])
+	if not Campaign.is_deep(fl) or AutoBattle.count(fl["cargo"]) != n or not (fl["ships"] as Dictionary).is_empty():
+		return "the deep army is wrong: %s" % fl
+	# enemy ships in the zone cannot attack it, but it sinks them
+	var foe := 1
+	c.diplomacy.declare_war(0, foe)
+	var ship := ""
+	for k: String in GameData.table("units"):
+		if c.is_ship(k):
+			ship = k
+			break
+	var enemy := c._add_fleet(foe, zone, {ship: 1})
+	if c.diplomacy.at_war(0, foe):
+		if not c.hostile_fleets(foe, zone).filter(func(e: Dictionary) -> bool: return e["faction"] == 0).is_empty():
+			return "ships can attack the army on the sea floor"
+		var b := c.naval_battle(fl["id"], zone)
+		if b.is_empty() or not b["won"] or c.fleets.has(enemy):
+			return "the deep army did not sink a lone ship: %s" % b
+	fl["mp"] = 1
+	var sites := c.landing_sites(fl)
+	var home := -1
+	for p in sites:
+		if c.is_friendly(0, p):
+			home = p
+			break
+	if home < 0:
+		return "no own coast to land on"
+	var land := c.disembark(fl["id"], home)
+	if land.get("type", "") != "landed" or c.fleets.has(fl):
+		return "landing on its own coast should end the deep army: %s" % land
+	return ""
+
+
 func test_tide_strength_swim_and_wet_bonus() -> String:
 	var sim := BattleSim.new(1, 800, 400)
 	var t := BattleTerrain.new(800, 400)

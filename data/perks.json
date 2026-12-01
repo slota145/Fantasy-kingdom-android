@@ -179,7 +179,8 @@
   "race": "tidefolk",
   "name_key": "PERK_SEABED_MARCH",
   "desc_key": "PERK_SEABED_MARCH_DESC",
-  "sea_step": 2
+  "sea_step": 2,
+  "sea_moves": 2
  },
  "tide_strength": {
   "type": "battle",
