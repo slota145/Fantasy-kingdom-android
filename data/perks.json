@@ -84,7 +84,14 @@
    "wind_shaman": "necromancer",
    "shrike_rider": "death_knight",
    "great_eagle": "lich",
-   "air_phoenix": "bone_dragon"
+   "air_phoenix": "bone_dragon",
+   "tide_warrior": "skeleton",
+   "frog_javelin": "skeleton_archer",
+   "crab_guard": "zombie",
+   "tide_priestess": "necromancer",
+   "shark_rider": "death_knight",
+   "sea_hydra": "lich",
+   "leviathan": "bone_dragon"
   }
  },
  "unfeeling": {
