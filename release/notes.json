@@ -1,8 +1,8 @@
 {
- "build": 69,
+ "build": 70,
  "min_apk": 68,
  "notes": {
-  "pl": "Nowa rasa: Pryzmaci (14 jednostek, odbicie pocisków i czarów, kopalnie kryształów, czary, budynki, bohater). Lud Przypływu może wchodzić na akweny: armia na dnie idzie jak flota, zatapia okręty, a okręty nie mogą jej zaatakować.",
-  "en": "New race: Prismborn (14 units, missile and spell reflection, crystal mines, spells, buildings, hero). Tidefolk armies can walk into sea zones: they move like fleets, sink ships and cannot be attacked by them."
+  "pl": "Szybsze duże bitwy: symulacja i rysowanie ok. 40% lżejsze przy ~2000 jednostek (szukanie wroga tylko wśród wrogów, leczący nie szukają co chwilę, drzewa liczone raz)",
+  "en": "Faster big battles: simulation and drawing about 40% lighter at ~2000 units"
  }
 }
