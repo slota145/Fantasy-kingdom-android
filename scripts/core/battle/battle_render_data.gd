@@ -38,7 +38,14 @@ var prop_y := PackedFloat32Array()
 var prop_cell := PackedInt32Array()
 
 var _order: PackedInt32Array = []
+var _keys: PackedInt32Array = []   # each unit's sort key this tick (-1 = faded out, not drawn)
 var _bucket: PackedInt32Array = []
+var _last_order: PackedInt32Array = []   # last tick's order: a prop in the same slot is not written again
+var _last_n := 0                         # sim.count of last tick (props sit at n + p in the order)
+var _props_dirty := true                 # props changed (set_props): write every prop slot again
+var _prop_counts: PackedInt32Array = []  # bucket counts of the props alone (they never move): the sort starts from it
+var _prop_key: PackedInt32Array = []     # each prop's sort key (its row)
+var _prop_h := -1                        # the field height the two above were made for (-1 = to make)
 
 
 ## `row_offsets[k]` / `col_offsets[k]` = where kind k's sheet starts in the combined atlas (in cells);
@@ -81,6 +88,8 @@ func set_props(terrain: BattleTerrain, first_kind: int) -> void:
 	prop_cell.resize(prop_x.size())
 	for p in prop_x.size():
 		prop_cell[p] = kind_idle[first_kind + terrain.prop_kind[p]]
+	_props_dirty = true
+	_prop_h = -1
 
 
 func set_recolor(recolor: PackedByteArray) -> void:
@@ -131,114 +140,157 @@ func _build_units(sim: BattleSim) -> void:
 	# counting sort by y (integer rows), dead and fading units included, fully faded ones skipped
 	var h := int(sim.height) + 2
 	var span := h * 2   # flyers use keys h..2h-1: drawn after every ground unit
-	if _bucket.size() != span + 1:
-		_bucket.resize(span + 1)
-	_bucket.fill(0)
-	var bucket := _bucket
-	var visible := 0
-	for i in n:
-		if sim.alive[i] == 0 and sim.death_t[i] >= BattleSim.DEATH_FADE:
-			continue
-		bucket[_key(sim, i, h) + 1] += 1
-		visible += 1
 	var props := prop_x.size()
-	for p in props:
-		bucket[clampi(int(prop_y[p]), 0, h - 1) + 1] += 1
-	visible += props
+	if _prop_h != h:   # the props' share of the sort: once per battle (and after a wall breach)
+		_prop_h = h
+		_prop_counts.resize(span + 1)
+		_prop_counts.fill(0)
+		_prop_key.resize(props)
+		for p in props:
+			var y := clampi(int(prop_y[p]), 0, h - 1)
+			_prop_key[p] = y
+			_prop_counts[y + 1] += 1
+	var bucket := _prop_counts.duplicate()
+	var alive := sim.alive
+	var death_t := sim.death_t
+	var spy := sim.py
+	var skind := sim.kind
+	var kfly := kind_fly
+	var keys := _keys
+	if keys.size() < n:
+		keys.resize(n)
+	var visible := props
+	for i in n:
+		if alive[i] == 0 and death_t[i] >= BattleSim.DEATH_FADE:
+			keys[i] = -1
+			continue
+		var key := clampi(int(spy[i]), 0, h - 1) + (h if kfly[skind[i]] == 1 else 0)
+		keys[i] = key
+		bucket[key + 1] += 1
+		visible += 1
 	for y in span:
 		bucket[y + 1] += bucket[y]
 	if _order.size() < visible:
 		_order.resize(visible)
 	var order := _order
-	for i in n:
-		if sim.alive[i] == 0 and sim.death_t[i] >= BattleSim.DEATH_FADE:
-			continue
-		var y := _key(sim, i, h)
-		order[bucket[y]] = i
-		bucket[y] += 1
-	for p in props:
-		var y := clampi(int(prop_y[p]), 0, h - 1)
+	var pkey := _prop_key
+	for p in props:   # props first within a row: a soldier on the same row stands in front of the tree
+		var y := pkey[p]
 		order[bucket[y]] = n + p
 		bucket[y] += 1
+	for i in n:
+		var y := keys[i]
+		if y < 0:
+			continue
+		order[bucket[y]] = i
+		bucket[y] += 1
+	_keys = keys
 	_order = order
 	_bucket = bucket
 
 	if unit_buffer.size() < visible * FLOATS:
+		var old := unit_buffer.size() / FLOATS
 		unit_buffer.resize(maxi(visible, 64) * FLOATS * 2)
+		# the transform's fixed part (no rotation, no scale) is the same for every instance: written once
+		for o in range(old, unit_buffer.size() / FLOATS):
+			var p := o * FLOATS
+			unit_buffer[p] = 1.0
+			unit_buffer[p + 5] = 1.0
+		_props_dirty = true
 	var b := unit_buffer
 	var px := sim.px
 	var py := sim.py
 	var ox := sim.prev_x
 	var oy := sim.prev_y
+	var last := _last_order
+	var last_n := _last_n
+	var check_last := not _props_dirty and last.size() >= visible
+	# the sim's arrays as locals: a member lookup per access is the slow part of this loop
+	var state := sim.state
+	var anim_t := sim.anim_t
+	var team := sim.team
+	var structure := sim.k_structure
+	var flash_t := sim.flash_t
+	var charm_t := sim.charm_t
+	var poison_t := sim.poison_t
+	var on_fire := sim.on_fire
+	var shield_t := sim.shield_t
+	var facing := sim.facing_left
+	var moving := sim.moving
+	var kclass := sim.k_class
+	var recolor := kind_recolor
+	var idle := kind_idle
+	var offx := kind_offset_x
+	var offy := kind_offset_y
+	var tiers := _tiers
+	var time := sim.time
 	for o in visible:
 		var i := order[o]
 		var p := o * FLOATS
 		if i >= n:   # a tree / rock: still, no team colour
+			if check_last and last[o] >= last_n and last[o] - last_n == i - n:
+				continue   # the same prop in the same slot as last tick: already written
 			_write_prop(b, p, i - n)
 			continue
-		var k := sim.kind[i]
-		var cell := kind_idle[k]
-		var fly := kind_fly[k] == 1
-		if fly and not kind_idle_cells[k].is_empty():
+		var k := skind[i]
+		var cell := idle[k]
+		var flyer := kfly[k] == 1
+		if flyer and not kind_idle_cells[k].is_empty():
 			var ends := kind_idle_ends[k]
-			var t := fmod(sim.time + float((i * 37) % 100) / 100.0 * kind_idle_len[k], kind_idle_len[k])
+			var t := fmod(time + float((i * 37) % 100) / 100.0 * kind_idle_len[k], kind_idle_len[k])
 			var f := 0
 			while f < ends.size() - 1 and t >= ends[f]:
 				f += 1
 			cell = kind_idle_cells[k][f]
-		if sim.state[i] == BattleSim.STATE_ATTACK and sim.alive[i] == 1:
+		var living := alive[i] == 1
+		if living and state[i] == BattleSim.STATE_ATTACK:
 			var ends := kind_attack_ends[k]
-			var t := sim.anim_t[i]
+			var t := anim_t[i]
 			var f := 0
 			while f < ends.size() - 1 and t >= ends[f]:
 				f += 1
 			cell = kind_attack[k][f]
-		var alpha := 1.0
-		if sim.alive[i] == 0:
-			alpha = 1.0 - sim.death_t[i] / BattleSim.DEATH_FADE
-		b[p] = 1.0
-		b[p + 1] = 0.0
-		b[p + 2] = 0.0
-		b[p + 3] = px[i] + kind_offset_x[k]
-		b[p + 4] = 0.0
-		b[p + 5] = 1.0
-		b[p + 6] = 0.0
-		b[p + 7] = py[i] + kind_offset_y[k]
+		b[p + 3] = px[i] + offx[k]   # (the fixed 1, 0, 0 / 0, 1, 0 part is written once at resize)
+		b[p + 7] = py[i] + offy[k]
 		# 0 = team 0; 1 = team 1, its blue cloth turns crimson; 2 = team 1, nothing to recolour
-		var t := float(sim.team[i])
-		if t > 0.5 and (kind_recolor.size() <= k or kind_recolor[k] == 0):
-			t = 2.0
-		b[p + 8] = t
-		b[p + 9] = float((i * 37) % 100) / 100.0 if sim.k_structure[k] == 0 else -1.0
+		var tm := team[i]
+		var tf := float(tm)
+		if tm > 0 and (recolor.size() <= k or recolor[k] == 0):
+			tf = 2.0
+		b[p + 8] = tf
+		b[p + 9] = float((i * 37) % 100) / 100.0 if structure[k] == 0 else -1.0
 		# hit flash (white); negative = a tint: -1 poisoned (green), -2 burning (orange), -3 charmed (pink)
-		var tint := clampf(sim.flash_t[i] * 8.0, 0.0, 1.0)
-		if sim.flash_t[i] <= 0.0:
-			if sim.charm_t[i] > 0.0:
+		var fl := flash_t[i]
+		var tint := clampf(fl * 8.0, 0.0, 1.0)
+		if fl <= 0.0:
+			if charm_t[i] > 0.0:
 				tint = -3.0
-			elif sim.poison_t[i] > 0.0:
-				tint = -2.0 if sim.on_fire[i] == 1 else -1.0
-			elif sim.shield_t[i] > 0.0:
+			elif poison_t[i] > 0.0:
+				tint = -2.0 if on_fire[i] == 1 else -1.0
+			elif shield_t[i] > 0.0:
 				tint = -4.0   # runic shield (gold)
 		b[p + 10] = tint
-		b[p + 11] = alpha
+		b[p + 11] = 1.0 if living else 1.0 - death_t[i] / BattleSim.DEATH_FADE
 		b[p + 12] = ox[i] - px[i]
 		b[p + 13] = oy[i] - py[i]
 		b[p + 14] = float(cell)
-		var tm := sim.team[i]
-		b[p + 15] = float(sim.facing_left[i] + 2 * sim.moving[i] + (4 if fly else 0)
-				+ 8 * _tiers[8 + tm] + 32 * _tiers[tm * 4 + sim.k_class[k]])
+		b[p + 15] = float(facing[i] + 2 * moving[i] + (4 if flyer else 0)
+				+ 8 * tiers[8 + tm] + 32 * tiers[tm * 4 + kclass[k]])
 	unit_buffer = b
 	unit_visible = visible
+	if _last_order.size() < visible:
+		_last_order.resize(_order.size())
+	# remember this tick's slots (only the first `visible` matter)
+	var lo := _last_order
+	for o in visible:
+		lo[o] = order[o]
+	_last_order = lo
+	_last_n = n
+	_props_dirty = false
 
 
 func _write_prop(b: PackedFloat32Array, p: int, q: int) -> void:
-	b[p] = 1.0
-	b[p + 1] = 0.0
-	b[p + 2] = 0.0
 	b[p + 3] = prop_x[q]
-	b[p + 4] = 0.0
-	b[p + 5] = 1.0
-	b[p + 6] = 0.0
 	b[p + 7] = prop_y[q]
 	b[p + 8] = 0.0
 	b[p + 9] = -1.0   # no team outline

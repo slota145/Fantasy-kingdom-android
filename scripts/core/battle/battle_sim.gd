@@ -156,6 +156,11 @@ var grid_w: int = 1
 var grid_h: int = 1
 var cell_head: PackedInt32Array = []
 var cell_next: PackedInt32Array = []
+# the same grid split by team (team_head[t * cells + c], team_next shared): enemy searches walk only enemies
+var team_head: PackedInt32Array = []
+var team_next: PackedInt32Array = []
+# each team's bounding box in grid cells (x0, y0, x1, y1 per team; x0 > x1 = nobody): searches far from it stop at once
+var team_box: PackedInt32Array = [1, 1, 0, 0, 1, 1, 0, 0]
 var rng := RandomNumberGenerator.new()
 var time: float = 0.0
 var ticks: int = 0
@@ -240,6 +245,7 @@ func _init(seed_value: int = 1, field_w: float = 2400.0, field_h: float = 1300.0
 	grid_w = int(ceil(width / CELL))
 	grid_h = int(ceil(height / CELL))
 	cell_head.resize(grid_w * grid_h)
+	team_head.resize(grid_w * grid_h * 2)
 	_p_holy_armor = float(GameData.perk("holy_ground").get("armor", 0))
 	_p_frenzy_below = float(GameData.perk("frenzy").get("below", 0))
 	_p_frenzy_mult = float(GameData.perk("frenzy").get("damage", 1))
@@ -410,6 +416,7 @@ func add_unit(unit_kind: int, unit_team: int, x: float, y: float) -> int:
 	orig_team.append(unit_team)
 	orig_squad.append(-1)
 	cell_next.append(-1)
+	team_next.append(-1)
 	if k_structure[unit_kind] == 0:
 		alive_count[unit_team] += 1
 	return i
@@ -675,16 +682,39 @@ func step() -> void:
 
 func _rebuild_grid() -> void:
 	cell_head.fill(-1)
+	team_head.fill(-1)
 	var head := cell_head
 	var nxt := cell_next
+	var thead := team_head
+	var tnxt := team_next
+	var cells := grid_w * grid_h
+	var box := PackedInt32Array([grid_w, grid_h, -1, -1, grid_w, grid_h, -1, -1])
 	for i in count:
 		if alive[i] == 0 or k_wall[kind[i]] == 1:
 			continue
-		var c := _cell_of(px[i], py[i])
+		var cx := clampi(int(px[i] / CELL), 0, grid_w - 1)
+		var cy := clampi(int(py[i] / CELL), 0, grid_h - 1)
+		var c := cy * grid_w + cx
 		nxt[i] = head[c]
 		head[c] = i
+		var t := team[i]
+		var tc := t * cells + c
+		tnxt[i] = thead[tc]
+		thead[tc] = i
+		var b := t * 4
+		if cx < box[b]:
+			box[b] = cx
+		if cy < box[b + 1]:
+			box[b + 1] = cy
+		if cx > box[b + 2]:
+			box[b + 2] = cx
+		if cy > box[b + 3]:
+			box[b + 3] = cy
 	cell_head = head
 	cell_next = nxt
+	team_head = thead
+	team_next = tnxt
+	team_box = box
 
 
 func _cell_of(x: float, y: float) -> int:
@@ -1091,9 +1121,10 @@ func _blocked(i: int, dir: Vector2) -> bool:
 	var cx := clampi(int(px[i] / CELL), 0, grid_w - 1)
 	var cy := clampi(int(py[i] / CELL), 0, grid_h - 1)
 	var checks := 0
+	var base := team[i] * grid_w * grid_h   # allies only: the team's own grid
 	for gy in range(maxi(cy - 1, 0), mini(cy + 1, grid_h - 1) + 1):
 		for gx in range(maxi(cx - 1, 0), mini(cx + 1, grid_w - 1) + 1):
-			var j := cell_head[gy * grid_w + gx]
+			var j := team_head[base + gy * grid_w + gx]
 			while j >= 0 and checks < 14:
 				if j != i and team[j] == team[i] and k_air[kind[j]] == 0 and moving[j] == 0:
 					checks += 1
@@ -1105,7 +1136,7 @@ func _blocked(i: int, dir: Vector2) -> bool:
 						var d := sqrt(d2)
 						if (dx * dir.x + dy * dir.y) / d > 0.55:
 							return true
-				j = cell_next[j]
+				j = team_next[j]
 	return false
 
 
@@ -1114,10 +1145,11 @@ func _blocked(i: int, dir: Vector2) -> bool:
 func _update_healer(i: int, home: Vector2, phase: int) -> void:
 	var k := kind[i]
 	var j := target[i]
-	if j < 0 or alive[j] == 0 or team[j] != team[i] or hp[j] >= max_hp[j] * 0.95 \
+	# a failed search (-2) waits for this unit's turn instead of scanning again every tick
+	if j == -1 or (j >= 0 and (alive[j] == 0 or team[j] != team[i] or hp[j] >= max_hp[j] * 0.95)) \
 			or (i % RETARGET_EVERY) == phase:
 		j = _most_wounded_ally(i, k_range[k] * 2.5)
-		target[i] = j
+		target[i] = j if j >= 0 else -2
 	var here := Vector2(px[i], py[i])
 	var goal := home
 	if j >= 0:
@@ -1230,9 +1262,9 @@ func _shield_around(i: int, target_u: int) -> void:
 func _update_charmer(i: int, home: Vector2, phase: int) -> void:
 	var k := kind[i]
 	var j := target[i]
-	if j < 0 or alive[j] == 0 or team[j] == team[i] or (i % RETARGET_EVERY) == phase:
+	if j == -1 or (j >= 0 and (alive[j] == 0 or team[j] == team[i])) or (i % RETARGET_EVERY) == phase:
 		j = _charmable_near(i, k_range[k] * 2.0)
-		target[i] = j
+		target[i] = j if j >= 0 else -2
 	var here := Vector2(px[i], py[i])
 	var goal := home
 	if j >= 0:
@@ -1308,9 +1340,9 @@ func _uncharm(j: int) -> void:
 func _update_raiser(i: int, home: Vector2, phase: int) -> void:
 	var k := kind[i]
 	var j := target[i]
-	if j < 0 or alive[j] == 1 or not corpses.has(j) or (i % RETARGET_EVERY) == phase:
+	if j == -1 or (j >= 0 and (alive[j] == 1 or not corpses.has(j))) or (i % RETARGET_EVERY) == phase:
 		j = _nearest_corpse(Vector2(px[i], py[i]), k_range[k] * 2.5)
-		target[i] = j
+		target[i] = j if j >= 0 else -2
 	var here := Vector2(px[i], py[i])
 	var goal := home
 	if j >= 0:
@@ -1382,9 +1414,11 @@ func _most_wounded_ally(i: int, max_dist: float) -> int:
 	var best := -1
 	var best_share := 0.9
 	var max2 := max_dist * max_dist
-	for gy in range(maxi(cy - r, 0), mini(cy + r, grid_h - 1) + 1):
-		for gx in range(maxi(cx - r, 0), mini(cx + r, grid_w - 1) + 1):
-			var j := cell_head[gy * grid_w + gx]
+	var base := t * grid_w * grid_h   # allies only: the team's own grid
+	var b := t * 4
+	for gy in range(maxi(cy - r, team_box[b + 1]), mini(cy + r, team_box[b + 3]) + 1):
+		for gx in range(maxi(cx - r, team_box[b]), mini(cx + r, team_box[b + 2]) + 1):
+			var j := team_head[base + gy * grid_w + gx]
 			while j >= 0:
 				if j != i and team[j] == t and k_structure[kind[j]] == 0:
 					var share := hp[j] / max_hp[j]
@@ -1394,7 +1428,7 @@ func _most_wounded_ally(i: int, max_dist: float) -> int:
 						if dx * dx + dy * dy <= max2:
 							best_share = share
 							best = j
-				j = cell_next[j]
+				j = team_next[j]
 	return best
 
 
@@ -1404,36 +1438,51 @@ func _separate() -> void:
 	var y := py
 	var head := cell_head
 	var nxt := cell_next
+	var tm := team
+	var kd := kind
+	var al := alive
+	var rad := k_radius
+	var air := k_air
+	var struct := k_structure
 	var has_terrain := terrain != null
 	var tcells := terrain.cells if has_terrain else PackedByteArray()
 	var tgw := terrain.gw if has_terrain else 1
 	var tgh := terrain.gh if has_terrain else 1
 	var inv_tc := 1.0 / BattleTerrain.CELL
+	var gw := grid_w
+	var gh := grid_h
 	for i in count:
-		if alive[i] == 0 or k_structure[kind[i]] == 1:
+		if al[i] == 0:
 			continue
-		var ri := k_radius[kind[i]]
-		var stubborn := k_perk[kind[i]] == PERK_STUBBORN   # holds its ground: enemies do not push it back
-		var cx := clampi(int(x[i] / CELL), 0, grid_w - 1)
-		var cy := clampi(int(y[i] / CELL), 0, grid_h - 1)
+		var ki := kd[i]
+		if struct[ki] == 1:
+			continue
+		var ri := rad[ki]
+		var air_i := air[ki]
+		var ti := tm[i]
+		var stubborn := k_perk[ki] == PERK_STUBBORN   # holds its ground: enemies do not push it back
+		var cx := clampi(int(x[i] / CELL), 0, gw - 1)
+		var cy := clampi(int(y[i] / CELL), 0, gh - 1)
+		var gx0 := maxi(cx - 1, 0)
+		var gx1 := mini(cx + 1, gw - 1)
+		var gy1 := mini(cy + 1, gh - 1)
 		var checks := 0
 		var push_x := 0.0
 		var push_y := 0.0
-		for oy in range(-1, 2):
-			var gy := cy + oy
-			if gy < 0 or gy >= grid_h:
-				continue
-			for ox in range(-1, 2):
-				var gx := cx + ox
-				if gx < 0 or gx >= grid_w:
-					continue
-				var j := head[gy * grid_w + gx]
+		var xi := x[i]
+		var yi := y[i]
+		var gy := maxi(cy - 1, 0)
+		while gy <= gy1 and checks < MAX_PUSH_CHECKS:
+			var gx := gx0
+			while gx <= gx1:
+				var j := head[gy * gw + gx]
 				while j >= 0 and checks < MAX_PUSH_CHECKS:
-					if j != i and k_air[kind[j]] == k_air[kind[i]] and not (stubborn and team[j] != team[i]):
+					var kj := kd[j]
+					if j != i and air[kj] == air_i and not (stubborn and tm[j] != ti):
 						checks += 1
-						var dx := x[i] - x[j]
-						var dy := y[i] - y[j]
-						var min_d := ri + k_radius[kind[j]]
+						var dx := xi - x[j]
+						var dy := yi - y[j]
+						var min_d := ri + rad[kj]
 						var d2 := dx * dx + dy * dy
 						if d2 < min_d * min_d:
 							var d := sqrt(d2)
@@ -1445,17 +1494,19 @@ func _separate() -> void:
 								dx = cos(ang) * sgn
 								dy = sin(ang) * sgn
 								d = 1.0
-							var overlap := (min_d - d) * (1.0 if k_structure[kind[j]] == 1 else 0.5)
+							var overlap := (min_d - d) * (1.0 if struct[kj] == 1 else 0.5)
 							push_x += dx / d * overlap
 							push_y += dy / d * overlap
 					j = nxt[j]
+				gx += 1
+			gy += 1
 		if push_x == 0.0 and push_y == 0.0:
 			continue
-		var nx := clampf(x[i] + push_x, 4.0, width - 4.0)
-		var ny := clampf(y[i] + push_y, 4.0, height - 4.0)
-		if has_terrain and k_fly[kind[i]] == 0:
+		var nx := clampf(xi + push_x, 4.0, width - 4.0)
+		var ny := clampf(yi + push_y, 4.0, height - 4.0)
+		if has_terrain and k_fly[ki] == 0:
 			var tn: int = tcells[clampi(int(ny * inv_tc), 0, tgh - 1) * tgw + clampi(int(nx * inv_tc), 0, tgw - 1)]
-			if _blocks(tn, k_perk[kind[i]] == PERK_TIDE) and terrain.passable(x[i], y[i]):
+			if _blocks(tn, k_perk[ki] == PERK_TIDE) and terrain.passable(xi, yi):
 				continue   # the bank / the rock holds: no pushing into it
 		x[i] = nx
 		y[i] = ny
@@ -1468,20 +1519,32 @@ func _nearest_enemy_of(of_team: int, from: Vector2, max_dist: float, exclude: Di
 	var cx := clampi(int(from.x / CELL), 0, grid_w - 1)
 	var cy := clampi(int(from.y / CELL), 0, grid_h - 1)
 	var rings := int(ceil(max_dist / CELL))
+	# only the enemy team's grid, and only the cells inside its bounding box
+	var et := 1 - of_team
+	var b := et * 4
+	var bx0 := team_box[b]
+	var by0 := team_box[b + 1]
+	var bx1 := team_box[b + 2]
+	var by1 := team_box[b + 3]
+	if bx0 > bx1 or cx + rings < bx0 or cx - rings > bx1 or cy + rings < by0 or cy - rings > by1:
+		return -1   # no enemy within reach of the search square at all
+	# no ring closer than the box can hold anything: start at the first ring touching it
+	var r0 := maxi(maxi(bx0 - cx, cx - bx1), maxi(by0 - cy, cy - by1))
+	var base := et * grid_w * grid_h
+	var head := team_head
+	var nxt := team_next
 	var best := -1
 	var best_d2 := max_dist * max_dist
 	var found_ring := -1
-	for r in rings + 1:
+	for r in range(maxi(r0, 0), rings + 1):
 		if found_ring >= 0 and r > found_ring + 1:
 			break
-		for gy in range(cy - r, cy + r + 1):
-			if gy < 0 or gy >= grid_h:
-				continue
+		for gy in range(maxi(cy - r, by0), mini(cy + r, by1) + 1):
 			var edge_row := gy == cy - r or gy == cy + r
 			var gx := cx - r
 			while gx <= cx + r:
-				if gx >= 0 and gx < grid_w:
-					var j := cell_head[gy * grid_w + gx]
+				if gx >= bx0 and gx <= bx1:
+					var j := head[base + gy * grid_w + gx]
 					while j >= 0:
 						if team[j] != of_team and not exclude.has(j):
 							var dx := px[j] - from.x
@@ -1492,7 +1555,7 @@ func _nearest_enemy_of(of_team: int, from: Vector2, max_dist: float, exclude: Di
 								best = j
 								if found_ring < 0:
 									found_ring = r
-						j = cell_next[j]
+						j = nxt[j]
 				# inner rows: only the two edge cells of the ring
 				gx += 1 if edge_row or r == 0 else 2 * r
 	return best
