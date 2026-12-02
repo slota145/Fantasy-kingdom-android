@@ -22,6 +22,8 @@ const ARMIES := {
 	"undead": {"skeleton": 40, "skeleton_archer": 30, "zombie": 40, "death_knight": 12, "necromancer": 6, "lich": 5},
 	"stormwings": {"swallow_scout": 40, "storm_archer": 30, "thunderer": 12, "shrike_rider": 12, "wind_shaman": 6, "great_eagle": 7},
 	"tidefolk": {"tide_warrior": 40, "frog_javelin": 30, "crab_guard": 30, "shark_rider": 12, "tide_priestess": 6, "sea_hydra": 4},
+	"undead_late": {"skeleton": 484, "zombie": 255, "skeleton_archer": 467, "necromancer": 29, "lich": 88, "bone_dragon": 37, "death_knight": 200},
+	"elves_ents": {"ent": 200, "elf_archer": 250, "dryad": 150, "druid": 20},
 	"prismborn": {"prism_blade": 40, "shard_thrower": 30, "quartz_halberdier": 24, "crystal_rhino_rider": 10, "prismatic": 6, "geode_crawler": 3},
 }   # about 1200 gold each
 

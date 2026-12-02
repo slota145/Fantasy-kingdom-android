@@ -1,7 +1,7 @@
 # Przekazanie sesji (handoff)
 
 Aktualizuj na końcu każdego dużego zadania (zasada 11 w CLAUDE.md). **Krótko** — szczegóły techniczne buildów idą do
-`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 69 (2026-12-01).
+`docs/history.md` (czytaj tylko potrzebną sekcję, grep). Ostatnia aktualizacja: build 70 (2026-12-02).
 
 ## Stan gry (build 45) — gdzie czego szukać
 - Kampania `scripts/core/world/` (mapa, ekonomia, armie, dyplomacja, wydarzenia, tygodnie/najazdy, zapisy w slotach),
@@ -52,6 +52,11 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
+- **Build 70: wydajność dużych bitew** (zgłoszenie: armia ~1500 nieumarłych vs elfy w lesie z rzeką, na telefonie
+  „sim 150 ms”). Siatka per drużyna + bbox w `_nearest_enemy_of`, leczący/nekromanci nie szukają co tick, tańsze
+  `BattleRenderData` — ~2200 jedn. 28 → 17 ms/tick na PC (`docs/battle-prototype.md` „Optymalizacje”, nowe narzędzie
+  `tools/bench_battle.gd`). Do sprawdzenia na telefonie: ile teraz pokazuje „sim … ms” w podobnej bitwie. Jeśli dalej
+  za wolno: GDExtension (C++) albo tick 15 Hz / rzadsza separacja (zmienia odczucie walki — decyzja właściciela).
 - **Build 52**: całe UI w stylu drewno + złoto (PixelLab, `UiTheme`) i pikselowy font Jersey 15 (`docs/history.md`
   „Build 52”) — do oceny na telefonie: czytelność fontu, ramki na różnych proporcjach ekranu.
 - **Build 55:** decyzja właściciela — **wszystkie rasy przechodzą na PixelLab, rasa po rasie**. Gotowe: Światło

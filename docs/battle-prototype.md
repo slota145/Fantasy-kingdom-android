@@ -165,6 +165,14 @@ Teraz wszystkie MultiMeshe bitwy mają `custom_aabb` = całe pole. Kontur druży
 | Separacja z limitem 10 sąsiadów na jednostkę | stały koszt w ścisku |
 | MultiMesh + jeden bufor na tick, interpolacja i podskok w shaderze | render = 2 draw calle, CPU nie liczy pozycji co klatkę |
 | Symulacja na osobnym wątku | render i symulacja równolegle |
+| Build 70: siatka osobno dla każdej drużyny + ramka (bbox) drużyny — szukanie wroga chodzi tylko po wrogach i kończy się od razu, gdy wróg jest dalej niż zasięg; `_blocked` / leczący chodzą tylko po swoich | szukanie wroga 8–9 → 0.7–2 ms/tick; w ścisku (tłum własnych przy brodzie) nie przegląda sojuszników |
+| Build 70: leczący, nekromanci i sukkuby po nieudanym szukaniu czekają na swoją kolejkę (cel −2), zamiast szukać co tick | koniec ~600 komórek na leczącego na tick, gdy nikt nie jest ranny |
+| Build 70: dane renderu — drzewa/propy liczone do sortowania raz na bitwę, nieprzesunięte propy nie są przepisywane, stała część macierzy pisana raz, tablice symulacji jako zmienne lokalne | dane renderu 5.4 → 2.3 ms/tick (las, ~1400 drzew) |
+
+Pomiar build 70 (`tools/bench_battle.gd -- 1 undead_late:elves_ents forest 1200`: ~2200 jednostek, las + rzeka, AI,
+armia jak z późnej kampanii): symulacja + dane renderu **28.2 → 16.9 ms/tick** (−40%), najgorszy tick 98 → 38 ms;
+`tools/bench_sim.gd` (rycerze, równina): 2000 jedn. 17.9 → 13.5 ms, 3200 jedn. 31.6 → 20.9 ms.
+Teraz największe kawałki: separacja (~5.5 ms) i reszta pętli jednostek (~6 ms) — dalej już tylko GDExtension (C++).
 
 ## Wyniki (kontener cloud: 4 vCPU, renderowanie programowe lavapipe — NIE telefon)
 
