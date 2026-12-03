@@ -1,8 +1,8 @@
 {
- "build": 72,
+ "build": 73,
  "min_apk": 68,
  "notes": {
-  "pl": "Księga czarów wygląda jak prawdziwa księga: ikony czarów, kartkowanie stron; w karcie bohatera otwiera się przyciskiem z ikoną księgi. Nowe efekty czarów w bitwie",
-  "en": "The spellbook is a real book: spell icons, page turning; on the hero card it opens from a book button. New spell effects in battle"
+  "pl": "Księga czarów: czytelne litery (bez obwódki, większe), 2 czary na stronę",
+  "en": "Spellbook: readable text (no outline, bigger), 2 spells per page"
  }
 }
