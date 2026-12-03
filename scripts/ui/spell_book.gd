@@ -12,11 +12,11 @@ signal closed
 
 const BOOK := preload("res://assets/ui/spellbook.png")
 const SCALE := 4.0
-const PER_PAGE := 3
+const PER_PAGE := 2
 # the pages inside the book art (source pixels)
-const PAGES: Array[Rect2] = [Rect2(19, 9, 88, 108), Rect2(129, 9, 88, 108)]
+const PAGES: Array[Rect2] = [Rect2(19, 9, 79, 108), Rect2(129, 9, 86, 108)]   # the left one stops before the ribbon
 const INK := Color(0.29, 0.18, 0.1)
-const INK_SOFT := Color(0.42, 0.3, 0.2)
+const INK_SOFT := Color(0.36, 0.24, 0.14)
 
 var _entries: Array = []
 var _spread: int = 0
@@ -56,7 +56,8 @@ func _ready() -> void:
 	_folio = Label.new()
 	_folio.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_folio.add_theme_color_override("font_color", INK_SOFT)
-	_folio.add_theme_font_size_override("font_size", 18)
+	_folio.add_theme_font_size_override("font_size", 20)
+	_folio.add_theme_constant_override("outline_size", 0)
 	_folio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_folio.size = Vector2(120, 26)
 	_folio.position = Vector2(_book.size.x * 0.5 - 60, (PAGES[0].end.y + 2) * SCALE - 26)
@@ -159,7 +160,7 @@ func _entry(e: Dictionary) -> Control:
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(e["on_press"])
 		box = b
-	box.custom_minimum_size = Vector2(PAGES[0].size.x * SCALE, PAGES[0].size.y * SCALE / PER_PAGE - 10)
+	box.custom_minimum_size = Vector2(0, PAGES[0].size.y * SCALE / PER_PAGE - 10)
 	box.clip_contents = true
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -181,15 +182,15 @@ func _entry(e: Dictionary) -> Control:
 	col.add_theme_constant_override("separation", 0)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(col)
-	col.add_child(_text(String(e.get("title", "")), 20, INK))
+	col.add_child(_text(String(e.get("title", "")), 24, INK))
 	if String(e.get("sub", "")) != "":
-		col.add_child(_text(String(e["sub"]), 15, INK_SOFT))
-	var desc := _text(String(e.get("desc", "")), 14, INK_SOFT)
+		col.add_child(_text(String(e["sub"]), 18, INK_SOFT))
+	var desc := _text(String(e.get("desc", "")), 18, INK)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.max_lines_visible = 2 if has_button else 3
+	desc.max_lines_visible = 3
 	col.add_child(desc)
 	if String(e.get("badge", "")) != "":
-		var badge := _text(String(e["badge"]), 15, e.get("badge_color", INK))
+		var badge := _text(String(e["badge"]), 17, e.get("badge_color", INK))
 		badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(badge)
 	if has_button:
@@ -212,6 +213,7 @@ func _text(t: String, font_size: int, c: Color) -> Label:
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", c)
+	l.add_theme_constant_override("outline_size", 0)   # ink on parchment: the theme's dark outline would blot it
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
