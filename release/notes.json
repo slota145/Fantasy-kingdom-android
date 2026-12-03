@@ -1,8 +1,8 @@
 {
- "build": 74,
+ "build": 75,
  "min_apk": 68,
  "notes": {
-  "pl": "Efekty czarów widoczne nad jednostkami (piorun z uderzeniem w każdego trafionego, kule ognia, filary); trwałe kręgi zostają na ziemi",
-  "en": "Spell effects drawn above the units (chain lightning strikes each target, fireballs, pillars); lasting circles stay on the ground"
+  "pl": "Ustawiona formacja wojska zapamiętuje się między bitwami kampanii",
+  "en": "Your army formation is remembered between campaign battles"
  }
 }
