@@ -234,6 +234,8 @@ func start_battle(total: int, gap: float, setup: Dictionary = {}) -> void:
 			_terrain_label.text += "  ·  " + tr("BATTLE_SIEGE_DEFEND" if siege_team == 0 else "BATTLE_SIEGE")
 	sim.spawn_layout(0, comp0, zones[0])
 	sim.spawn_layout(1, comp1, zones[1])
+	if campaign_mode:   # the formation the player set up last time (Campaign: the player's faction keeps it)
+		sim.apply_formation(0, GameState.campaign.player().get("formation", []), zones[0])
 	_setup_heroes(setup, a, b)
 	# the benchmark keeps the simple charge (comparable numbers); campaign battles follow the game's difficulty
 	_enemy_ai = BattleAI.new(sim, 1, 0 if benchmark else int(setup.get("ai_level", 1)), bool(setup.get("ai_defends", false)))
@@ -672,6 +674,8 @@ func _queue_order(id: int, order: int, point: Vector2 = Vector2.INF) -> void:
 
 func _start_fight() -> void:
 	deploying = false
+	if campaign_mode:   # remember this deployment for the next battles (saved with the campaign)
+		GameState.campaign.player()["formation"] = sim.formation_of(0, zones[0])
 	Sound.play(&"battle_horn")
 	_sel_squad = -1
 	_acc = 0.0

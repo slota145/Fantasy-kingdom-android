@@ -617,6 +617,74 @@ func split_squad(id: int) -> int:
 	return nid
 
 
+## The team's deployment as data, to be remembered between battles: one entry per squad — its unit type
+## (name), its share of that type's soldiers and its centre relative to the deployment zone (0..1).
+func formation_of(of_team: int, zone: Rect2) -> Array:
+	var per_kind := {}
+	var squads: Array = []
+	for id in squad_count:
+		if sq_team[id] != of_team:
+			continue
+		var n := squad_units(id).size()
+		if n == 0:
+			continue
+		var kname := kind_names[sq_kind[id]]
+		per_kind[kname] = int(per_kind.get(kname, 0)) + n
+		squads.append([id, kname, n])
+	var out: Array = []
+	for q: Array in squads:
+		var c := (squad_center(q[0]) - zone.position) / zone.size
+		out.append({"kind": q[1], "share": float(q[2]) / float(per_kind[q[1]]), "x": c.x, "y": c.y})
+	return out
+
+
+## Lays the team out as a remembered formation (formation_of): each unit type present in it is split into the
+## same squads (by share) at the same places of `zone`; types it does not know keep their default place.
+## Expects one squad per type (as spawn_layout makes them).
+func apply_formation(of_team: int, formation: Array, zone: Rect2) -> void:
+	var by_kind := {}
+	for e in formation:
+		if e is Dictionary and kind_names.has(String(e.get("kind", ""))):
+			if not by_kind.has(e["kind"]):
+				by_kind[e["kind"]] = []
+			by_kind[e["kind"]].append(e)
+	for id in squad_count:
+		if sq_team[id] != of_team or not by_kind.has(kind_names[sq_kind[id]]):
+			continue
+		var units := squad_units(id)
+		var entries: Array = by_kind[kind_names[sq_kind[id]]]
+		var total := 0.0
+		for e: Dictionary in entries:
+			total += maxf(float(e.get("share", 0.0)), 0.0)
+		var start := 0
+		for n in entries.size():
+			var e: Dictionary = entries[n]
+			var take := units.size() - start if n == entries.size() - 1 \
+					else int(round(units.size() * maxf(float(e.get("share", 0.0)), 0.0) / maxf(total, 0.0001)))
+			take = clampi(take, 0, units.size() - start)
+			if take == 0:
+				continue
+			var sid := id
+			if start > 0:   # every further share: a new squad of the same type
+				sid = squad_count
+				squad_count += 1
+				sq_team.append(of_team)
+				sq_kind.append(sq_kind[id])
+				sq_order.append(sq_order[id])
+			for u in range(start, start + take):
+				squad[units[u]] = sid
+			start += take
+			var c := zone.position + Vector2(clampf(float(e.get("x", 0.5)), 0.0, 1.0), clampf(float(e.get("y", 0.5)), 0.0, 1.0)) * zone.size
+			reform(sid, c)
+			# keep the whole squad inside the zone (a bigger army makes bigger blocks)
+			var r := squad_rect(sid)
+			var half := r.size * 0.5
+			var cc := Vector2(clampf(c.x, zone.position.x + half.x, maxf(zone.end.x - half.x, zone.position.x + half.x)),
+					clampf(c.y, zone.position.y + half.y, maxf(zone.end.y - half.y, zone.position.y + half.y)))
+			if cc != c:
+				reform(sid, cc)
+
+
 ## Joins squad b into squad a (same team and unit type).
 func merge_squads(a: int, b: int) -> bool:
 	if a == b or sq_team[a] != sq_team[b] or sq_kind[a] != sq_kind[b]:
