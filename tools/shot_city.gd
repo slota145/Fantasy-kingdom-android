@@ -1,5 +1,5 @@
 extends SceneTree
-## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city [race] [--tech]   (writes /tmp/city_<tab>.png)
+## Screenshots of the city screen tabs: xvfb-run -a godot --path . --rendering-driver opengl3 -s "$PWD/tools/shot_city.gd" -- /tmp/city [race] [--tech]   (writes /tmp/city_<tab>.png; env SHOT_UNIT=<unit> for the recruit preview)
 func _initialize() -> void:
 	_run.call_deferred()
 func _shot(path: String) -> void:
@@ -32,6 +32,8 @@ func _run() -> void:
 		s._city.open(c, cap, t)
 		await _shot(out + "_" + t + ".png")
 	s._city._unit = "catapult" if OS.get_cmdline_user_args().has("--tech") else "cavalry"
+	if OS.get_environment("SHOT_UNIT") != "":   # env SHOT_UNIT=ent: that unit in the recruit preview
+		s._city._unit = OS.get_environment("SHOT_UNIT")
 	s._city._amount = 5
 	s._city._rebuild()
 	for i in 70:

@@ -1,8 +1,8 @@
 {
- "build": 70,
+ "build": 71,
  "min_apk": 68,
  "notes": {
-  "pl": "Szybsze duże bitwy: symulacja i rysowanie ok. 40% lżejsze przy ~2000 jednostek (szukanie wroga tylko wśród wrogów, leczący nie szukają co chwilę, drzewa liczone raz)",
-  "en": "Faster big battles: simulation and drawing about 40% lighter at ~2000 units"
+  "pl": "Podgląd jednostek w rekrutacji: wszystkie w tej samej skali (widać różnice wzrostu, duże jednostki z bliska) i ramka wokół okna podglądu",
+  "en": "Recruit preview: every unit at the same scale (sizes compare, big units up close) and a frame around the preview"
  }
 }
