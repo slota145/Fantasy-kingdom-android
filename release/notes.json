@@ -1,8 +1,8 @@
 {
- "build": 73,
+ "build": 74,
  "min_apk": 68,
  "notes": {
-  "pl": "Księga czarów: czytelne litery (bez obwódki, większe), 2 czary na stronę",
-  "en": "Spellbook: readable text (no outline, bigger), 2 spells per page"
+  "pl": "Efekty czarów widoczne nad jednostkami (piorun z uderzeniem w każdego trafionego, kule ognia, filary); trwałe kręgi zostają na ziemi",
+  "en": "Spell effects drawn above the units (chain lightning strikes each target, fireballs, pillars); lasting circles stay on the ground"
  }
 }
