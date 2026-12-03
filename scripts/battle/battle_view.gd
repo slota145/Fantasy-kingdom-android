@@ -302,8 +302,57 @@ func _draw() -> void:
 					draw_polyline(PackedVector2Array([a, mid, b]), Color(1, 1, 1, 1.0 - k), 1.0)
 
 
+# PixelLab VFX for the hero spells (tools/pixellab_spellbook.py -> assets/vfx/spell_<key>.png + .json):
+# the spell's "fx" -> [sprite key, width on the field in spell radii, loops while the spell lasts]
+const SPELL_VFX := {"burst": ["burst", 2.6, false], "ring": ["ring", 2.4, false], "aura": ["zone", 2.2, true],
+		"zone": ["zone", 2.2, true], "pillar": ["pillar", 2.2, false], "shock": ["shock", 2.3, false],
+		"quake": ["shock", 2.3, false], "cloud": ["cloud", 2.4, false], "roots": ["roots", 2.6, false]}
+static var _vfx: Dictionary = {}
+
+
+## A loaded effect strip: {tex, frames, w, h, origin, tint}; {} when it is missing.
+static func vfx(key: String) -> Dictionary:
+	if not _vfx.has(key):
+		var base := "res://assets/vfx/spell_%s" % key
+		var d := {}
+		if ResourceLoader.exists(base + ".png") and FileAccess.file_exists(base + ".json"):
+			d = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+			d["tex"] = load(base + ".png")
+		_vfx[key] = d
+	return _vfx[key]
+
+
+## Draws frame `t` (0..1 through the strip) of an effect: its origin at `p`, `width` px wide.
+func _draw_vfx(key: String, p: Vector2, width: float, t: float, c: Color) -> void:
+	var v := vfx(key)
+	if v.is_empty():
+		return
+	var n := int(v["frames"])
+	var f := clampi(int(t * n), 0, n - 1)
+	var w := float(v["w"])
+	var h := float(v["h"])
+	var sc := minf(width / w, 1.5)   # pixel art: never blown up much (the faint ring shows the whole area)
+	var o: Array = v["origin"]
+	var mod := Color(c.r, c.g, c.b, 1.0).lightened(0.25) if bool(v["tint"]) else Color.WHITE
+	draw_texture_rect_region(v["tex"], Rect2(p - Vector2(float(o[0]), float(o[1])) * sc, Vector2(w, h) * sc),
+			Rect2(f * w, 0, w, h), mod)
+
+
 ## The look of a hero's spell (data/spells.json "fx" and "color"); k = 0..1 over its life.
 func _draw_hero_spell(fx: Dictionary, k: float) -> void:
+	var sv: Array = SPELL_VFX.get(String(fx["fx"]), [])
+	if not sv.is_empty():
+		var r0: float = maxf(float(fx.get("radius", 60.0)), 20.0)
+		var t := fmod(float(fx["age"]) * 1.2, 1.0) if sv[2] else k
+		var col: Color = fx["color"]
+		var fade0 := 1.0 - k
+		if sv[2]:   # a lasting spell: fades only at its end
+			fade0 = clampf((fx["life"] - float(fx["age"])) / 0.6, 0.0, 1.0)
+		# a faint ring shows the area it works on; the PixelLab effect does the rest
+		draw_circle(fx["pos"], r0, Color(col.r, col.g, col.b, 0.1 * fade0))
+		draw_arc(fx["pos"], r0, 0, TAU, 48, Color(col.r, col.g, col.b, 0.45 * fade0), 2.0)
+		_draw_vfx(sv[0], fx["pos"], r0 * float(sv[1]), t, col)
+		return
 	var p: Vector2 = fx["pos"]
 	var r: float = maxf(float(fx.get("radius", 60.0)), 20.0)
 	var c: Color = fx["color"]

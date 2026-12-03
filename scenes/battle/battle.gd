@@ -101,8 +101,7 @@ var _spell_buttons: Dictionary = {}   # spell -> its bar button
 var _bar: Array[String] = []          # spells on the bar
 var _spell_bar: HBoxContainer
 var _book_button: Button
-var _book_panel: PanelContainer
-var _book_box: VBoxContainer
+var _book: SpellBook
 var _book_open: bool = false
 var _hero_race: String = ""           # the player's hero ("" = none: no spells)
 var _drag_spell: String = ""          # a spell being dragged from the bar
@@ -901,36 +900,19 @@ func _select_spell(spell: StringName) -> void:
 # ------------------------------------------------------------------ the hero's spellbook and the spell bar
 
 func _build_book() -> void:
-	_book_panel = PanelContainer.new()
-	_book_panel.add_theme_stylebox_override("panel", UiTheme.panel())
-	_book_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_book_panel.offset_left = 60
-	_book_panel.offset_right = -60
-	_book_panel.offset_top = 40
-	_book_panel.offset_bottom = -40
-	_book_panel.visible = false
-	_hud.add_child(_book_panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	_book_panel.add_child(col)
-	var title := _label(28)
-	title.text = "BATTLE_BOOK_TITLE"
-	col.add_child(title)
+	_book = SpellBook.new()
+	_book.visible = false
+	_hud.add_child(_book)
 	var hint := _label(18)
 	hint.text = "BATTLE_BOOK_HINT"
-	hint.add_theme_color_override("font_color", Color(0.8, 0.82, 0.95))
-	col.add_child(hint)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	_book_box = VBoxContainer.new()
-	_book_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_book_box.add_theme_constant_override("separation", 8)
-	scroll.add_child(_book_box)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_color", Color(0.9, 0.88, 0.95))
 	var resume := _button("BATTLE_BOOK_RESUME", _toggle_book)
-	resume.custom_minimum_size = Vector2(300, 68)
-	col.add_child(resume)
+	resume.custom_minimum_size = Vector2(300, 60)
+	resume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_book.set_footer([hint, resume])
+	_book.closed.connect(func() -> void:
+		_book_open = false)
 
 
 ## Opening the book pauses the battle; its spells go onto the bar (or off it) with a tap.
@@ -938,46 +920,33 @@ func _toggle_book() -> void:
 	if _hero_race == "":
 		return
 	_book_open = not _book_open
-	_book_panel.visible = _book_open
 	if _book_open:
-		_fill_book()
+		_fill_book(false)
+	else:
+		_book.visible = false
 
 
-func _fill_book() -> void:
-	for n in _book_box.get_children():
-		n.queue_free()
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	_book_box.add_child(grid)
+func _fill_book(keep_page: bool = true) -> void:
+	var entries: Array = []
 	for s in sim.spells.known[0]:
 		var on := _bar.has(s)
 		var d := BattleSpells.data(s)
-		var b := Button.new()
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.text = "%s  ·  %s\n%s" % [HeroArt.spell_name(s), tr("HERO_SPELL_COST") % int(round(sim.spells.cost(0, StringName(s)))),
-				HeroArt.spell_desc(s)] + ("\n✓ " + tr("BATTLE_BOOK_ON_BAR") if on else "")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(540, 96)
-		b.add_theme_font_size_override("font_size", 18)
-		b.add_theme_color_override("font_color", HeroArt.spell_color(s).lightened(0.3) if on else Color(0.9, 0.9, 0.95))
-		b.toggle_mode = true
-		UiTheme.style_button(b, false, Color.WHITE, true)
-		b.button_pressed = on
-		b.pressed.connect(func() -> void:
-			if _bar.has(s):
-				_bar.erase(s)
-			elif _bar.size() < BAR_SLOTS:
-				_bar.append(s)
-			else:
-				_bar[BAR_SLOTS - 1] = s
-			_rebuild_spell_bar()
-			_fill_book.call_deferred())
-		grid.add_child(b)
-		if int(d.get("circle", 1)) < 0:
-			b.disabled = true
+		entries.append({"spell": String(s), "title": HeroArt.spell_name(s),
+				"sub": tr("HERO_SPELL_COST") % int(round(sim.spells.cost(0, StringName(s)))),
+				"desc": HeroArt.spell_desc(s), "dim": int(d.get("circle", 1)) < 0,
+				"badge": "✓ " + tr("BATTLE_BOOK_ON_BAR") if on else "", "badge_color": Color(0.15, 0.45, 0.15),
+				"on_press": func() -> void:
+					if int(d.get("circle", 1)) < 0:
+						return
+					if _bar.has(s):
+						_bar.erase(s)
+					elif _bar.size() < BAR_SLOTS:
+						_bar.append(s)
+					else:
+						_bar[BAR_SLOTS - 1] = s
+					_rebuild_spell_bar()
+					_fill_book.call_deferred()})
+	_book.open_book(entries, keep_page)
 
 
 func _rebuild_spell_bar() -> void:

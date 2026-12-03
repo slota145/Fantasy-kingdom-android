@@ -1,8 +1,8 @@
 {
- "build": 71,
+ "build": 72,
  "min_apk": 68,
  "notes": {
-  "pl": "Podgląd jednostek w rekrutacji: wszystkie w tej samej skali (widać różnice wzrostu, duże jednostki z bliska) i ramka wokół okna podglądu",
-  "en": "Recruit preview: every unit at the same scale (sizes compare, big units up close) and a frame around the preview"
+  "pl": "Księga czarów wygląda jak prawdziwa księga: ikony czarów, kartkowanie stron; w karcie bohatera otwiera się przyciskiem z ikoną księgi. Nowe efekty czarów w bitwie",
+  "en": "The spellbook is a real book: spell icons, page turning; on the hero card it opens from a book button. New spell effects in battle"
  }
 }
