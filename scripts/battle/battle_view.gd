@@ -13,6 +13,7 @@ var _unit_mat: ShaderMaterial
 var prop_blight := Vector2.ZERO   # set before setup(): withered / charred trees (BattleSim setup "blight")
 var _arrow_mat: ShaderMaterial
 var _fx: Array[Dictionary] = []
+var _top: Node2D
 
 
 ## Builds the combined atlas from the sim's sheets: every frame is copied into an equal cell so that all units'
@@ -114,6 +115,11 @@ func setup(sim: BattleSim, base_paths: PackedStringArray, render_data: BattleRen
 	move_child(_shadows, 0)   # under the units
 	_arrows = _make_multimesh(_quad(Vector2(-12, -6), Vector2(24, 12)), _arrow_mat)
 	_arrows.z_index = 1
+	# spell animations above the soldiers (their ground rings stay under them, drawn by this node)
+	_top = Node2D.new()
+	_top.z_index = 2
+	_top.draw.connect(_draw_top)
+	add_child(_top)
 	# the buffers are uploaded raw (multimesh_set_buffer), so the bounds Godot culls with would stay those of the
 	# first upload: missiles fired elsewhere later were culled as off-screen. Bounds = the whole field.
 	var bounds := AABB(Vector3(-200, -200, 0), Vector3(sim.width + 400, sim.height + 400, 0))
@@ -197,6 +203,33 @@ func _process(delta: float) -> void:
 		fx["age"] += delta
 	_fx = _fx.filter(func(fx: Dictionary) -> bool: return fx["age"] < fx["life"])
 	queue_redraw()
+	if _top != null:
+		_top.queue_redraw()
+
+
+## Above the units: the hero spells' PixelLab animations and the chain lightning.
+func _draw_top() -> void:
+	for fx in _fx:
+		if fx["spell"] != &"hero_spell":
+			continue
+		var k: float = fx["age"] / fx["life"]
+		var col: Color = fx["color"]
+		if String(fx["fx"]) == "chain":
+			var pts: Array = fx.get("points", [])
+			for i in range(1, pts.size()):
+				var a: Vector2 = pts[i - 1] - Vector2(0, 18)
+				var b: Vector2 = pts[i] - Vector2(0, 18)
+				var mid := (a + b) * 0.5 + Vector2(randf_range(-12, 12), randf_range(-12, 12))
+				_top.draw_polyline(PackedVector2Array([a, mid, b]), Color(col.r, col.g, col.b, 1.0 - k), 6.0)
+				_top.draw_polyline(PackedVector2Array([a, mid, b]), Color(1, 1, 1, 1.0 - k), 2.0)
+			for q: Vector2 in pts:   # a strike on every one it jumps to
+				_draw_vfx(_top, "pillar", q, 70.0, k, col)
+			continue
+		var sv: Array = SPELL_VFX.get(String(fx["fx"]), [])
+		if sv.is_empty() or sv[2]:   # lasting circles stay on the ground (they would hide the soldiers for seconds)
+			continue
+		var r0: float = maxf(float(fx.get("radius", 60.0)), 20.0)
+		_draw_vfx(_top, sv[0], fx["pos"], r0 * float(sv[1]), k, col)
 
 
 func _draw() -> void:
@@ -323,7 +356,7 @@ static func vfx(key: String) -> Dictionary:
 
 
 ## Draws frame `t` (0..1 through the strip) of an effect: its origin at `p`, `width` px wide.
-func _draw_vfx(key: String, p: Vector2, width: float, t: float, c: Color) -> void:
+func _draw_vfx(canvas: CanvasItem, key: String, p: Vector2, width: float, t: float, c: Color) -> void:
 	var v := vfx(key)
 	if v.is_empty():
 		return
@@ -334,7 +367,7 @@ func _draw_vfx(key: String, p: Vector2, width: float, t: float, c: Color) -> voi
 	var sc := minf(width / w, 1.5)   # pixel art: never blown up much (the faint ring shows the whole area)
 	var o: Array = v["origin"]
 	var mod := Color(c.r, c.g, c.b, 1.0).lightened(0.25) if bool(v["tint"]) else Color.WHITE
-	draw_texture_rect_region(v["tex"], Rect2(p - Vector2(float(o[0]), float(o[1])) * sc, Vector2(w, h) * sc),
+	canvas.draw_texture_rect_region(v["tex"], Rect2(p - Vector2(float(o[0]), float(o[1])) * sc, Vector2(w, h) * sc),
 			Rect2(f * w, 0, w, h), mod)
 
 
@@ -343,7 +376,6 @@ func _draw_hero_spell(fx: Dictionary, k: float) -> void:
 	var sv: Array = SPELL_VFX.get(String(fx["fx"]), [])
 	if not sv.is_empty():
 		var r0: float = maxf(float(fx.get("radius", 60.0)), 20.0)
-		var t := fmod(float(fx["age"]) * 1.2, 1.0) if sv[2] else k
 		var col: Color = fx["color"]
 		var fade0 := 1.0 - k
 		if sv[2]:   # a lasting spell: fades only at its end
@@ -351,7 +383,8 @@ func _draw_hero_spell(fx: Dictionary, k: float) -> void:
 		# a faint ring shows the area it works on; the PixelLab effect does the rest
 		draw_circle(fx["pos"], r0, Color(col.r, col.g, col.b, 0.1 * fade0))
 		draw_arc(fx["pos"], r0, 0, TAU, 48, Color(col.r, col.g, col.b, 0.45 * fade0), 2.0)
-		_draw_vfx(sv[0], fx["pos"], r0 * float(sv[1]), t, col)
+		if sv[2]:   # a lasting circle: under the units; a strike / burst: _draw_top, above them
+			_draw_vfx(self, sv[0], fx["pos"], r0 * float(sv[1]), fmod(float(fx["age"]) * 1.2, 1.0), col)
 		return
 	var p: Vector2 = fx["pos"]
 	var r: float = maxf(float(fx.get("radius", 60.0)), 20.0)
@@ -379,13 +412,7 @@ func _draw_hero_spell(fx: Dictionary, k: float) -> void:
 				draw_line(q - Vector2(0, 4), q + Vector2(0, 4), Color(c.r, c.g, c.b, fade), 2.0)
 				draw_line(q - Vector2(4, 0), q + Vector2(4, 0), Color(c.r, c.g, c.b, fade), 2.0)
 		"chain":
-			var pts: Array = fx.get("points", [])
-			for i in range(1, pts.size()):
-				var a: Vector2 = pts[i - 1] - Vector2(0, 18)
-				var b: Vector2 = pts[i] - Vector2(0, 18)
-				var mid := (a + b) * 0.5 + Vector2(randf_range(-10, 10), randf_range(-10, 10))
-				draw_polyline(PackedVector2Array([a, mid, b]), Color(c.r, c.g, c.b, fade), 3.0)
-				draw_polyline(PackedVector2Array([a, mid, b]), Color(1, 1, 1, fade), 1.0)
+			pass   # drawn above the units (_draw_top)
 		"pillar":   # a column of light from the sky
 			var w := r * (1.0 - 0.6 * k)
 			draw_rect(Rect2(p.x - w * 0.5, p.y - 400.0, w, 400.0), Color(c.r, c.g, c.b, 0.45 * fade))
