@@ -379,9 +379,13 @@ func _recruit_tab() -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	right.add_child(top)
+	var preview_frame := PanelContainer.new()   # the wood-and-gold frame around the preview window
+	preview_frame.add_theme_stylebox_override("panel", UiTheme.frame())
+	preview_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(preview_frame)
 	_preview = UnitPreview.new()
-	_preview.custom_minimum_size = Vector2(340, 250)
-	top.add_child(_preview)
+	_preview.custom_minimum_size = Vector2(340, 290)
+	preview_frame.add_child(_preview)
 	_stats_box = VBoxContainer.new()
 	_stats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_stats_box)
