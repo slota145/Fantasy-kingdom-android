@@ -15,6 +15,7 @@ var province: int = -1        # tavern mode when hero_id < 0
 var army_id: int = -1         # the army the card was opened from (lead / leave)
 
 var _content: VBoxContainer
+var _book: SpellBook
 var _title: Label
 
 
@@ -128,6 +129,15 @@ func _hero_card() -> void:
 		acts.add_child(_button(tr("HERO_LEAD"), func() -> void:
 			hs.assign(hero_id, army_id)
 			_done()))
+	# spellbook: opens as a book on a tap of its icon
+	var known_n := (h["spells"] as Array).size()
+	var open := _button(tr("HERO_OPEN_BOOK") % [known_n, hs.book(h).size()], func() -> void:
+		_open_book(false))
+	open.icon = SpellBook.BOOK
+	open.expand_icon = true
+	open.custom_minimum_size = Vector2(300, 64)
+	open.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	acts.add_child(open)
 	# the level-up choice
 	if not (h["offer"] as Array).is_empty():
 		var box := _panel(Color(0.28, 0.22, 0.1))
@@ -152,50 +162,47 @@ func _hero_card() -> void:
 		var l := _label(HeroArt.perk_text(key, int(h["perks"][key])), 18)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_content.add_child(l)
-	# spellbook
-	_content.add_child(_label(tr("HERO_CARD_SPELLS"), 24, Color(0.85, 0.9, 1.0)))
+
+
+## The hero's book: every spell of it, known ones first; learnable ones with their price.
+func _open_book(keep_page: bool) -> void:
+	if _book == null:
+		_book = SpellBook.new()
+		add_child(_book)
+	var hs := campaign.heroes
+	var h: Dictionary = hs.by_id(hero_id)
 	var learnable := hs.learnable(h)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_content.add_child(grid)
-	for s in hs.book(h):
-		grid.add_child(_spell_card(h, s, learnable.has(s)))
-
-
-func _spell_card(h: Dictionary, s: String, can_learn: bool) -> Control:
-	var known := (h["spells"] as Array).has(s)
-	var sd := Heroes.spell_data(s)
-	var card := _panel(Color(0.15, 0.13, 0.26) if known else Color(0.11, 0.1, 0.16))
-	card.custom_minimum_size = Vector2(590, 0)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	card.add_child(row)
-	var dot := ColorRect.new()
-	dot.color = HeroArt.spell_color(s) if known else HeroArt.spell_color(s).darkened(0.6)
-	dot.custom_minimum_size = Vector2(14, 0)
-	row.add_child(dot)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(col)
-	col.add_child(_label("%s  ·  %s  ·  %s" % [HeroArt.spell_name(s), tr("HERO_CIRCLE") % int(sd["circle"]),
-			tr("HERO_SPELL_COST") % int(sd["mana"])], 19, Color.WHITE if known else Color(0.7, 0.7, 0.78)))
-	var d := _label(HeroArt.spell_desc(s), 15, Color(0.8, 0.82, 0.9))
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(d)
-	if known:
-		col.add_child(_label(tr("HERO_KNOWN"), 15, Color(0.6, 1.0, 0.6)))
-	elif can_learn:
-		var cost := campaign.heroes.learn_cost(s, 0)
-		var b := _button(tr("HERO_LEARN") % _cost_text(cost), func() -> void:
-			campaign.heroes.learn(hero_id, s)
-			_done())
-		b.disabled = not campaign.can_afford(h["faction"], cost)
-		col.add_child(b)
-	else:
-		col.add_child(_label(tr("HERO_NEEDS_TOWER") % int(sd["circle"]), 15, Color(0.75, 0.7, 0.6)))
-	return card
+	var book: Array = hs.book(h)
+	var order: Array = []
+	for s in book:
+		if (h["spells"] as Array).has(s):
+			order.append(s)
+	for s in book:
+		if not order.has(s):
+			order.append(s)
+	var entries: Array = []
+	for s: String in order:
+		var known := (h["spells"] as Array).has(s)
+		var sd := Heroes.spell_data(s)
+		var e := {"spell": s, "title": HeroArt.spell_name(s), "dim": not known,
+				"sub": "%s  ·  %s" % [tr("HERO_CIRCLE") % int(sd["circle"]), tr("HERO_SPELL_COST") % int(sd["mana"])],
+				"desc": HeroArt.spell_desc(s)}
+		if known:
+			e["badge"] = tr("HERO_KNOWN")
+			e["badge_color"] = Color(0.15, 0.45, 0.15)
+		elif learnable.has(s):
+			var cost := hs.learn_cost(s, 0)
+			e["button"] = tr("HERO_LEARN") % _cost_text(cost)
+			e["button_disabled"] = not campaign.can_afford(h["faction"], cost)
+			e["on_press"] = func() -> void:
+				hs.learn(hero_id, s)
+				_done()
+				_open_book(true)
+		else:
+			e["badge"] = tr("HERO_NEEDS_TOWER") % int(sd["circle"])
+			e["badge_color"] = Color(0.5, 0.25, 0.15)
+		entries.append(e)
+	_book.open_book(entries, keep_page)
 
 
 # ------------------------------------------------------------------ tavern

@@ -203,6 +203,8 @@ func _initialize() -> void:
 		camp.buildings[cap].append("tavern")
 		if args.has("--hero"):
 			scene._heroes_screen.open_hero(camp, h["id"], h["army"])
+			if args.has("--book"):   # the hero's spellbook opened
+				scene._heroes_screen._open_book(false)
 		elif args.has("--tavern"):
 			scene._heroes_screen.open_tavern(camp, cap)
 		else:

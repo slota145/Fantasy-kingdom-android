@@ -52,6 +52,11 @@ pieniądze); licz `grep -c winner=0`. Wynik skacze przy małych zmianach (prawo 
 - Pancerz odejmuje się od każdego ciosu — szybkie słabe ciosy słabo działają na pancernych.
 - Skrypt GDScript z błędem uruchomiony przez `-s` nie kończy się (wisi) — przy „zawieszeniu” sprawdź wyjście.
 ## Stan bieżący i następne kroki
+- **Build 72: księga czarów jako książka** (PixelLab): `SpellBook` (`scripts/ui/spell_book.gd`) — otwarta księga
+  4×, 3 czary na stronę, strzałki/przesunięcie palcem; w bitwie (wybór na pasek) i w karcie bohatera (przycisk
+  z ikoną księgi → nauka). 42 ikony `assets/ui/spells/`, efekty `assets/vfx/spell_*` (darmowy VFX workbench:
+  presety + „wybuch korzeni” właściciela; szare, barwione kolorem czaru; `BattleView.SPELL_VFX`). Wszystko
+  odtwarza `tools/pixellab_spellbook.py`. Bez nowych efektów zostały: chain, wall, rain (rysowane kodem).
 - **Build 70: wydajność dużych bitew** (zgłoszenie: armia ~1500 nieumarłych vs elfy w lesie z rzeką, na telefonie
   „sim 150 ms”). Siatka per drużyna + bbox w `_nearest_enemy_of`, leczący/nekromanci nie szukają co tick, tańsze
   `BattleRenderData` — ~2200 jedn. 28 → 17 ms/tick na PC (`docs/battle-prototype.md` „Optymalizacje”, nowe narzędzie
